@@ -128,7 +128,7 @@ private def sizes : Except String Unit := do
 
 /-- error: Cannot resolve the implementation. -/
 #guard_msgs in
-private def failedLink := certify_equations
+example := certify_equations
   (.error "Cannot resolve the implementation." : Except String Contract)
   [.method Examples.Escrow.IEscrow.fund.sig (.total 1)]
 

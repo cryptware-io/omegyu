@@ -16,6 +16,8 @@ namespace Tests.Gas.Bounds
 
 open Omegyu Evm Evm.Gas Examples.Wrapped
 
+-- Anonymous examples let Lean check the diagnostics without compiling
+-- error-recovery terms into the native test runner.
 /--
 error: could not synthesize default value for field 'evidence' of 'Omegyu.Contract.Budgets' using tactics
 ---
@@ -24,7 +26,7 @@ error: deposit(): cannot certify resource limits
   inferred: gas 24032 total, 24032 local, memory 2, stack 6
 -/
 #guard_msgs in
-private def zeroGas : contract.Budgets where
+example : contract.Budgets where
   rules := budgets.rules.map fun rule =>
     if rule.route == .method IWrapped.deposit.sig then
       { rule with budget := { rule.budget with gas := .total 0 } }
@@ -36,15 +38,15 @@ error: deposit(): cannot certify resource limits
   inferred: gas 24032 total, 24032 local, memory 2, stack 6
 -/
 #guard_msgs in
-private def impossible := certify_contract contract [.method IWrapped.deposit.sig (.total 0)]
+example := certify_contract contract [.method IWrapped.deposit.sig (.total 0)]
 
 /-- error: Duplicate resource limit for the same entrypoint. -/
 #guard_msgs in
-private def duplicateLimit := certify_contract contract [.receive {}, .receive {}]
+example := certify_contract contract [.receive {}, .receive {}]
 
 /-- error: balanceOf(address): resource analysis inconclusive. Check the analysis depth and input bounds. -/
 #guard_msgs in
-private def shallow := certify_contract contract (fuel := 1)
+example := certify_contract contract (fuel := 1)
 
 theorem exact_memory : Memory.capacity 20_000 = 2522 := by
   apply Nat.le_antisymm

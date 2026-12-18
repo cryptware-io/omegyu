@@ -1,3 +1,4 @@
+import Lean.Util.Sorry
 import OmegyuNative
 import Tests.Abi
 import Tests.Addressable
@@ -99,6 +100,17 @@ import Tests.Wrapped
 
 `lake test` runs it and fails when a test does.
 -/
+
+-- A guarded error can still leave a named definition with a synthetic
+-- sorry. Report the declaration before native initialization can run it.
+open Lean in
+run_cmd do
+  let header := (← getEnv).header
+  for mod in header.moduleNames, data in header.moduleData do
+    unless mod.getRoot ∈ [`Tests, `Examples, `Omegyu, `OmegyuNative] do continue
+    for decl in data.constants do
+      if decl.type.hasSorry || (decl.value? (allowOpaque := true)).any (·.hasSorry) then
+        throwError "Found a sorry placeholder in {decl.name} from {mod}."
 
 def main : IO UInt32 := do
   Tests.Execution.smoke

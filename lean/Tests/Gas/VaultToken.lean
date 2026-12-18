@@ -156,7 +156,7 @@ error: deposit exceeds its linked limits.
   Gas breakdown 77298 local + 68754 in children
 -/
 #guard_msgs in
-private def insufficient := certify_links Vault.certifyWithToken 42 [
+example := certify_links Vault.certifyWithToken 42 [
   .method IERC4626.deposit.sig (.total 146_051) ]
 
 private def limitsChecked : Except String Unit := do

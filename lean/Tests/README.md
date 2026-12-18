@@ -17,5 +17,10 @@ Keep the invalid case beside the accepted case. Assert observable behavior
 or the expected diagnostic. A passing comparison covers its inputs.
 Prove general claims in the library or in the contract's laws.
 
+Use an anonymous `example` under `#guard_msgs` for a term that should fail.
+Lean can keep a failed named definition with a `sorry` placeholder even
+when the diagnostic matches. [The test runner](Main.lean) checks imported
+project declarations for these placeholders before linking.
+
 `just test` runs the regression driver. The [Prague corpus](../testdata/ethereum/README.md)
 has a separate runner. Both full runs are part of [CI](../../ci/README.md).

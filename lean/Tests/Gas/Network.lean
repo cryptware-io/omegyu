@@ -66,7 +66,7 @@ private def limited : Except String Unit := do
 
 /-- error: withdraw needs 80710 gas for its certificate. The caller requests 30000 with 0 guaranteed stipend. -/
 #guard_msgs in
-private def insufficient := certify_links limited
+example := certify_links limited
 
 private def composition : Except String Unit := do
   let client ← c.certify

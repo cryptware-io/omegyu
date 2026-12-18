@@ -79,7 +79,7 @@ error: At size 1, total(uint256[]): cannot certify resource limits
   inferred: gas 398 total, 398 local, memory 5, stack 7
 -/
 #guard_msgs in
-private def tight := certify_method contract ILoops.total.sig 10 (.linear 299 98)
+example := certify_method contract ILoops.total.sig 10 (.linear 299 98)
 
 private def schedules : Except String Unit := do
   let numbers ← contract.certifyMethod ILoops.sum.sig 10 (.linear 131 80)
