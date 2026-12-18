@@ -3,7 +3,7 @@ import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync, rmSy
 import { resolve, join } from 'node:path';
 import { browser, browserVersion } from './content/browser.ts';
 import { hovers } from './content/hovers.ts';
-import { projectImports } from './content/imports.ts';
+import { lakeLeanArgs, projectImports } from './content/imports.ts';
 import { publishFiles } from './content/files.ts';
 import { contracts } from './content/contracts.ts';
 import { createHash } from 'node:crypto';
@@ -78,7 +78,7 @@ const version = execFileSync('lake', ['env', 'lean', '--version'], {
 const toolchain = /version ([^, ]+)/.exec(version)?.[1];
 if (toolchain !== pinned && toolchain !== browserVersion)
   throw new Error(`Use Lean ${pinned} or ${browserVersion} for the documentation.`);
-lake('--wfail', 'build', ...Object.values(listings), 'Omegyu.Compile.Abi', 'Tests.Gas.Transaction');
+lake('--wfail', 'build', ...Object.values(listings));
 for (const [name, mod] of Object.entries(listings)) {
   snippets[name] = read(join(lean, mod.replaceAll('.', '/') + '.lean'));
 }
@@ -86,7 +86,7 @@ for (const [name, mod] of Object.entries(listings)) {
 const examples = [...checked, 'Counter', 'Openings', 'Linked', 'BlockHashes'];
 for (const name of examples) {
   const file = join(app, 'snippets', name + '.lean');
-  lake('env', 'lean', '-DwarningAsError=true', file);
+  lake(...lakeLeanArgs(file));
   snippets[name] = read(file);
 }
 // Publish the input bounds that the native test module checks.
@@ -119,7 +119,7 @@ const generatedExamples = ['Many', 'CounterBudget'];
 for (const name of generatedExamples) {
   const path = join(generated, name + '.lean');
   writeFileSync(path, snippets[name]!);
-  lake('env', 'lean', '-DwarningAsError=true', path);
+  lake(...lakeLeanArgs(path));
 }
 const sol = await contracts(app, listings, snippets.Counter!, lake);
 const runner = read(join(app, 'snippets/Run.lean.in'));
@@ -145,15 +145,8 @@ snippets.Trace = read(join(app, 'snippets/Trace.lean.in')).replace(
 writeFileSync(compile, snippets.Trace);
 rmSync(sources, { recursive: true, force: true });
 mkdirSync(sources, { recursive: true });
-lake('env', 'lean', '-DwarningAsError=true', '--run', compile, sources);
-lake(
-  'env',
-  'lean',
-  '-DwarningAsError=true',
-  '--run',
-  join(app, 'scripts/Vault.lean'),
-  join(generated, 'vault.json'),
-);
+lake(...lakeLeanArgs(compile, [sources]));
+lake(...lakeLeanArgs(join(app, 'scripts/Vault.lean'), [join(generated, 'vault.json')]));
 const reports = [
   ['HistoryReceipts', 'BlockHashes', '-- History source', 'history'],
   ['Paths', 'Openings', '-- Opening source', 'paths'],
@@ -165,7 +158,7 @@ for (const [name, source, marker, report] of reports) {
     () => snippets[source]!,
   );
   writeFileSync(file, snippets[name]);
-  lake('env', 'lean', '-DwarningAsError=true', '--run', file, join(generated, report + '.json'));
+  lake(...lakeLeanArgs(file, [join(generated, report + '.json')]));
 }
 publishFiles(app, sol);
 for (const [name, source] of Object.entries(snippets))

@@ -4,6 +4,7 @@ import { actions, users } from '../../src/evm/model.ts';
 import { join } from 'node:path';
 import { compileSolidity } from './solidity.ts';
 import { compare } from './benchmark.ts';
+import { lakeLeanArgs } from './imports.ts';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 // Name the deployed values explicitly. A module can define several contracts.
@@ -123,7 +124,7 @@ def writeVerifier (dir : System.FilePath) : IO Unit := do
       ),
   ];
   writeFileSync(driver, commands.join('\n') + '\n');
-  lake('env', 'lean', '-DwarningAsError=true', '--run', driver, builds);
+  lake(...lakeLeanArgs(driver, [builds]));
   const published = Object.fromEntries(
     Object.values(entries)
       .flat()

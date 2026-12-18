@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { AbiCoder, Interface, concat, getAddress, hexlify, keccak256, toBeHex } from 'ethers';
 import { wasmUrl } from 'revm-wasm/wasm-url';
 import { openChain, type Chain } from '../../src/evm/chain.ts';
+import { lakeLeanArgs } from './imports.ts';
 import { type Artifact, type Name, names, compileSolidity } from './solidity.ts';
 
 const owner = getAddress('0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266');
@@ -261,14 +262,10 @@ export async function compare(
   mkdirSync(scratch, { recursive: true });
   const trace = join(scratch, 'comparison.json');
   writeFileSync(trace, JSON.stringify(cases));
-  execFileSync(
-    'lake',
-    ['env', 'lean', '-DwarningAsError=true', '--run', 'scripts/Compare.lean', trace],
-    {
-      cwd: join(app, '../../lean'),
-      timeout: 180000,
-      stdio: 'inherit',
-    },
-  );
+  execFileSync('lake', lakeLeanArgs('scripts/Compare.lean', [trace]), {
+    cwd: join(app, '../../lean'),
+    timeout: 180000,
+    stdio: 'inherit',
+  });
   return { version, revision, solc: sol.version, runs: sol.settings.optimizer.runs, results };
 }

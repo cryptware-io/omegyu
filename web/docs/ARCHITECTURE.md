@@ -3,7 +3,9 @@
 ## Publish the guide
 
 The [content build](../app/scripts/content.ts) checks the native Lean
-version, builds the selected modules and runs the example drivers.
+version and builds the selected modules. For each snippet and driver,
+[`lake lean`](../app/scripts/content/imports.ts) builds the file's imports
+before Lean checks or runs it.
 [The counter trace](../app/snippets/Trace.lean.in) records creation, two
 increments, an unknown selector and a read. [The Merkle driver](../app/snippets/Paths.lean.in)
 checks openings before and after a change. The diagrams show these
