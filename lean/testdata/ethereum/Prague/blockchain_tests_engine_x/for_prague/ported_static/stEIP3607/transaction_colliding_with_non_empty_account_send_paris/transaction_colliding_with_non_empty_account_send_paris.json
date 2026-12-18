@@ -1,0 +1,97 @@
+{
+    "tests/ported_static/stEIP3607/test_transaction_colliding_with_non_empty_account_send_paris.py::test_transaction_colliding_with_non_empty_account_send_paris[fork_Prague-blockchain_test_engine_x_from_state_test]": {
+        "network": "Prague",
+        "config": {
+            "network": "Prague",
+            "chainid": "0x01",
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            }
+        },
+        "lastblockhash": "0x9ed5ea9e20fbb3f56a9039f2374c696b2209ddc40d612e78481797a283141d4d",
+        "preHash": "0xb1d919c36bb3a1e7",
+        "postStateDiff": {},
+        "engineNewPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0x9ed5ea9e20fbb3f56a9039f2374c696b2209ddc40d612e78481797a283141d4d",
+                        "feeRecipient": "0xeb201d2887816e041f6e807e804f64f3a7a226fe",
+                        "stateRoot": "0x15e7906f9a5fb42094063921ab08727e0820ce9df2ba606021d6a81d8aba74d5",
+                        "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+                        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "blockNumber": "0x1",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x0",
+                        "timestamp": "0x3e8",
+                        "extraData": "0x00",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000020000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0xb8a325aadb29cd39f196b8bed04f5714d20127cc344ab2a6a8dec019598043ae",
+                        "transactions": [
+                            "0xf863800a83061a809476fae819612a29489a1a43208613d8f8557b8898830186a08026a03b852037e4e51ca931f4ba6d3812b804951dbdd4597822a1bf76c114c83f1737a0316d1bc8b32d15bdd7b63fd0a41a3399a312abd7a20d8e3438c546240f1ece7b"
+                        ],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    []
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3",
+                "validationError": "TransactionException.SENDER_NOT_EOA"
+            }
+        ],
+        "syncPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0xb8a325aadb29cd39f196b8bed04f5714d20127cc344ab2a6a8dec019598043ae",
+                        "feeRecipient": "0xb1d919c36bb3a1e7b0a8bc076edd83256a3cb4d2",
+                        "stateRoot": "0xdfecc6a7936b7099b15fd93f70a4be244cadef30bb6891f55da4874ecf3e5241",
+                        "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+                        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "blockNumber": "0x2",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x0",
+                        "timestamp": "0x3f4",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0xfc38bf431290c0682f60fa46f795541403d614a5c56ef47c971ca0c2486e8375",
+                        "transactions": [],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    []
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3"
+            }
+        ],
+        "_info": {
+            "hash": "0x1b83697380121740d4d78ed1d84046e49142466a919de17b12faf85ba07590d8",
+            "fixture-format": "blockchain_test_engine_x",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Account with non-empty code attempts to send tx to another account...",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP3607/test_transaction_colliding_with_non_empty_account_send_paris.py#L26",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    }
+}

@@ -1,0 +1,113 @@
+{
+    "tests/ported_static/stExample/test_yul_example.py::test_yul_example[fork_Prague-state_test]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xa6095a391f4252d3be7da82443ad493731584255": {
+                "nonce": "0x00",
+                "balance": "0x0ba1a9ce0ba1a9ce",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xa8c915b4a294647edf359eaa2062f238d7b4de9e": {
+                "nonce": "0x01",
+                "balance": "0x0ba1a9ce0ba1a9ce",
+                "code": "0x600360005560206000f3",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x01000000"
+            ],
+            "to": "0xa8c915b4a294647edf359eaa2062f238d7b4de9e",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xa6095a391f4252d3be7da82443ad493731584255",
+            "secretKey": "0x1e0ef0449f70f7813ce3f3fec2bf0900bd7f52660d184e03047debab2fc1fbed"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x599202efcfd6ea3375dad0b8657e0e80d41f5c419c1236800038473ac604c4ad",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x12fc85a92a8c2fd5611565fa6fb921e0390e85c0a6a6fc33fadfd192351d61d0",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xa86b",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182a86bb9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf861800a840100000094a8c915b4a294647edf359eaa2062f238d7b4de9e808025a0f3ad8bf2a9c55bc7a3c6fc47c890272ef7de511ef0250aeeb0b6aa37826f9dcaa031553cd944dd43f6ed9cb4a626c78f0f515357de161df2bbcd70388ebb69d204",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xa6095a391f4252d3be7da82443ad493731584255": {
+                            "nonce": "0x01",
+                            "balance": "0x0ba1a9ce0b9b15a0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xa8c915b4a294647edf359eaa2062f238d7b4de9e": {
+                            "nonce": "0x01",
+                            "balance": "0x0ba1a9ce0ba1a9ce",
+                            "code": "0x600360005560206000f3",
+                            "storage": {
+                                "0x00": "0x03"
+                            }
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x01f941",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x4400c5b849ff7617fa2edf8498453269c73dc05964bc8182bcbbac83eb8a4828",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "An example test for using simple yul contracts in the test.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stExample/test_yul_example.py#L22"
+        }
+    }
+}

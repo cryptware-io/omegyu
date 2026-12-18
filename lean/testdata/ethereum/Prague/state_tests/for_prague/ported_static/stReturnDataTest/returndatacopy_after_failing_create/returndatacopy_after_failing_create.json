@@ -1,0 +1,116 @@
+{
+    "tests/ported_static/stReturnDataTest/test_returndatacopy_after_failing_create.py::test_returndatacopy_after_failing_create[fork_Prague-state_test]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x1b206bdc60ea797a25bd4a6cd5503d78b9027ba4": {
+                "nonce": "0x00",
+                "balance": "0x6400000000",
+                "code": "0x",
+                "storage": {}
+            },
+            "0x9f2bfeaa87e541aa1181c850eb26bca78bb080df": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x69600260005260206000fd600052600a60166000f0503d6000556020600060003e60005160015500",
+                "storage": {
+                    "0x00": "0x01"
+                }
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0x9f2bfeaa87e541aa1181c850eb26bca78bb080df",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0x1b206bdc60ea797a25bd4a6cd5503d78b9027ba4",
+            "secretKey": "0x712537c0b28fb0959e62f748b5797d9ebb8a709444e1f4d7c7d562c87965883b"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x887ed0ee4478b38a2f606b995c9caa5324c9ec1924078daf1908fb4923991cd6",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x3e6cc77ccb69bada213a3f2ef15702c12e9b2dc8619c83696f02f5a143ccfb11",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x01392c",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf90109018301392cb9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830186a0949f2bfeaa87e541aa1181c850eb26bca78bb080df808025a0e03471ec686a42937cd28577db887e4547506fa8a6b3df9b53f6ff7f4fb578a1a04426624ca5de63dbf43299cbd2262c5f9af3e2205ad73dbe38e4ce87937bf962",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x1b206bdc60ea797a25bd4a6cd5503d78b9027ba4": {
+                            "nonce": "0x01",
+                            "balance": "0x63fff3c448",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x9f2bfeaa87e541aa1181c850eb26bca78bb080df": {
+                            "nonce": "0x02",
+                            "balance": "0x00",
+                            "code": "0x69600260005260206000fd600052600a60166000f0503d6000556020600060003e60005160015500",
+                            "storage": {
+                                "0x00": "0x20",
+                                "0x01": "0x02"
+                            }
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x03ab84",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xa2dd7fda39855e129a2f1e079424434b017aeb9041c6a468466a09bfffde7683",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Returndatacopy after failing create case due to 0xfd code.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stReturnDataTest/test_returndatacopy_after_failing_create.py#L24"
+        }
+    }
+}

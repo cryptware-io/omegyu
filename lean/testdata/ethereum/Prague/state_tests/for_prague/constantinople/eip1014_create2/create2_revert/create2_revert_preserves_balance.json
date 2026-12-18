@@ -1,0 +1,127 @@
+{
+    "tests/constantinople/eip1014_create2/test_create2_revert.py::test_create2_revert_preserves_balance[fork_Prague-state_test]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xd5a3841935d4a6c7144bcdc779bea01c56a5246c": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x36600060003760003660006000f560005500",
+                "storage": {
+                    "0x00": "0xba5e"
+                }
+            },
+            "0x170a89a85da5159f4e019fbdbcb19a05d6ac3e43": {
+                "nonce": "0x00",
+                "balance": "0x01",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x07270e00"
+            ],
+            "to": "0xd5a3841935d4a6c7144bcdc779bea01c56a5246c",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x600160005560006000fd"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xc96a3e5575baf5886e3f5ccdf054038da8506cb7c01a47f1acc90616231c2d5a",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0xc64c7de91aaf5b75ab1486b77d3644b4c1d0e683cbee68fb3014fdad49a3e04a",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0126d3",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf9010901830126d3b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf86b800a8407270e0094d5a3841935d4a6c7144bcdc779bea01c56a5246c808a600160005560006000fd26a09dea347222480b2c0dcc55eb27512c0b31d842be5395c2968f3d7dd16bec61ffa0087002b745e744212b62cf8cdf480d7b2e4f7266039c5ffa7e35e967e7a6b6eb",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xd5a3841935d4a6c7144bcdc779bea01c56a5246c": {
+                            "nonce": "0x02",
+                            "balance": "0x00",
+                            "code": "0x36600060003760003660006000f560005500",
+                            "storage": {}
+                        },
+                        "0x170a89a85da5159f4e019fbdbcb19a05d6ac3e43": {
+                            "nonce": "0x00",
+                            "balance": "0x01",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f47bc2",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x037479",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x170f1ca2ddd0eacfa7ebb9c85b104a3293f0c3bf5e3c02cad57c756690961209",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test that CREATE2 revert preserves pre-existing balance at target.\n\nAddress X has a pre-existing balance but no code. CREATE2 targets X\nwith init code that reverts. After the revert, X must still have its\noriginal balance, nonce=0, and no code or storage.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/constantinople/eip1014_create2/test_create2_revert.py#L24",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-1014.md",
+            "reference-spec-version": "31d4d62ec1dfc9f2bb26ca648f05d4cc2f47da09"
+        }
+    }
+}

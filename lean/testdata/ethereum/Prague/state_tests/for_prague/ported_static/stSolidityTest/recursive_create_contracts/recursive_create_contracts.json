@@ -1,0 +1,1434 @@
+{
+    "tests/ported_static/stSolidityTest/test_recursive_create_contracts.py::test_recursive_create_contracts[fork_Prague-state_test]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            },
+            "0x65ceab4e469df634921d2edd2f2363214050d61b": {
+                "nonce": "0x01",
+                "balance": "0x20000000",
+                "code": "0x3460011461003a575b60a36100646000393060a35260003560c3526000600060006000600160e360006000f06000f161003457fe5b60006000f35b3060005560003560015560526100b560003930605252600035607252609260006000f05060006000f3604060a3609239600160b251036000556000600160b25103116027575b600060005260016000f35b60526051600039609251605252600160b25103607252609260006000f0505b600060005260016000f3604060526040396001606051036000556000600160605103116027575b600060005260016000f35b6001606051036000526000600060206000600060405160325a03f1604757005b600060005260016000f3",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x07270e00"
+            ],
+            "to": "0x65ceab4e469df634921d2edd2f2363214050d61b",
+            "value": [
+                "0x01"
+            ],
+            "data": [
+                "0x0000000000000000000000000000000000000000000000000000000000000304"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x9f0fe09f4b2373771b425e9086f0b9e2ef163a975d955b9f69a3834006c7a161",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0xcf0aefed8514d05a50a4cafec96e3742d5929ad9df68f6e76fb00cdbedb029aa",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x95b5a7",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf90109018395b5a7b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf881800a8407270e009465ceab4e469df634921d2edd2f2363214050d61b01a0000000000000000000000000000000000000000000000000000000000000030425a03e9a44616a9bdbc63c0fb080d61528341121ca02b660a96585e1b9ab0ee595eca05f559d99e9371c1236361a9a8e07fa178f589cce3f72727f599c9e10d031a271",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce226e779",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x65ceab4e469df634921d2edd2f2363214050d61b": {
+                            "nonce": "0x54",
+                            "balance": "0x1fffffaf",
+                            "code": "0x3460011461003a575b60a36100646000393060a35260003560c3526000600060006000600160e360006000f06000f161003457fe5b60006000f35b3060005560003560015560526100b560003930605252600035607252609260006000f05060006000f3604060a3609239600160b251036000556000600160b25103116027575b600060005260016000f35b60526051600039609251605252600160b25103607252609260006000f0505b600060005260016000f3604060526040396001606051036000556000600160605103116027575b600060005260016000f35b6001606051036000526000600060206000600060405160325a03f1604757005b600060005260016000f3",
+                            "storage": {
+                                "0x00": "0x65ceab4e469df634921d2edd2f2363214050d61b",
+                                "0x01": "0x0304"
+                            }
+                        },
+                        "0x465eebf9d5b86e03a0b9e01d19998921e6ee6789": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0303"
+                            }
+                        },
+                        "0xbea9d93d715bffb1f7f97cadbdec7e19e6152d44": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0302"
+                            }
+                        },
+                        "0x51e76db2525101f7fc5ed94b406d6f2d006ed1d3": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0301"
+                            }
+                        },
+                        "0xdcc0cecd11b5681ba5be8ef15ff2903be70ef098": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0300"
+                            }
+                        },
+                        "0x85a0bde6693b7d9eb893f2ec12c14b5cbb8ac714": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02ff"
+                            }
+                        },
+                        "0xab34fd7c73979f51d1340557cdbf74d1192ad04d": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02fe"
+                            }
+                        },
+                        "0x80ab0fbbc2d7ea9274bb06b06263a267fbae09ec": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02fd"
+                            }
+                        },
+                        "0x06b88e81c41b64f460d6364fd3ac836a51b18585": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02fc"
+                            }
+                        },
+                        "0xbdbdd360347b0f59123936fc46edd4b5450b76dc": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02fb"
+                            }
+                        },
+                        "0x7700143529f257bbcb137c74f2299c358a0d3c1c": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02fa"
+                            }
+                        },
+                        "0xaff958d50057a19b3c257b801e8c932735e73afd": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02f9"
+                            }
+                        },
+                        "0xba6f5503ec2d246741ca6dd84d6025e34cd29649": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02f8"
+                            }
+                        },
+                        "0x3e4e678a2d230e6d40168de3858408dd292ac630": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02f7"
+                            }
+                        },
+                        "0x004c178ecc667645afef7cbea5fbdbac701c21b0": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02f6"
+                            }
+                        },
+                        "0x1dd76c354fb04ce302ef3f5df18e9d46857b0540": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02f5"
+                            }
+                        },
+                        "0xccfe426fb1bcc2a15abbc92d7463baaf53e13941": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02f4"
+                            }
+                        },
+                        "0x8b827bba898b694bb563d4324af89363316ab395": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02f3"
+                            }
+                        },
+                        "0x48a108ceed48907ed631f7afe211cd9c73eacde5": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02f2"
+                            }
+                        },
+                        "0x55790ef1de61fc6d1749019e75b2e28975665a4c": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02f1"
+                            }
+                        },
+                        "0x24030ee4d39241e3e3f0ce28b2c50d2d37cdeffa": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02f0"
+                            }
+                        },
+                        "0xa9af5b2552bbce104fe1f8721ec4605f69d127c0": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02ef"
+                            }
+                        },
+                        "0xb447bc7df9c8103500ebf698fb21c287b36ece36": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02ee"
+                            }
+                        },
+                        "0x2d3d2837792686d01fa6f8ae651040e9dcce45c5": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02ed"
+                            }
+                        },
+                        "0xf26c76d548215da9d0ce1a3b3e8ac6ed2bfefef6": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02ec"
+                            }
+                        },
+                        "0x4c15c7eb406e90b6fd0e98eee5c3c4630f688080": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02eb"
+                            }
+                        },
+                        "0xd55f233a30c6d651580ea804a2ef9ee8c62b837c": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02ea"
+                            }
+                        },
+                        "0x7a53d8d40eaf5b7f5ffb773e58f0e822addfbb63": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02e9"
+                            }
+                        },
+                        "0x7ced9858f93506332827ef7fedebfa80f1b5ee90": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02e8"
+                            }
+                        },
+                        "0xb7817bb9755254e337f1afbc6fa4bf67bcbb3c81": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02e7"
+                            }
+                        },
+                        "0x65d42b3a025bad69da847cd4a9468fda10106e26": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02e6"
+                            }
+                        },
+                        "0x41000e6be084a80e43a013eb69dca4cf51b3b0e1": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02e5"
+                            }
+                        },
+                        "0x8fac4f032e6d0e64b9040505310fb22350df8f49": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02e4"
+                            }
+                        },
+                        "0x414d95fea563ca858475aa865a2727ea703830df": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02e3"
+                            }
+                        },
+                        "0x0babc231e322fc82fb3bc10080d9812f7806dc73": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02e2"
+                            }
+                        },
+                        "0xda5c5df262157ee478d6b50eeda7c984e24fd9b3": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02e1"
+                            }
+                        },
+                        "0xcd66ee617e814bdf0c74470edc34695d529778a4": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02e0"
+                            }
+                        },
+                        "0x2a74da00d2b6411d20835c989d7147a4604899ad": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02df"
+                            }
+                        },
+                        "0xe05eff43484bc37108d42023129bbfe02d3adfd9": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02de"
+                            }
+                        },
+                        "0xbb75c012bde4f5a12343bcf4d2e3b3074f496f35": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02dd"
+                            }
+                        },
+                        "0x9e6f31d3664551b343156669cf9fd19b2005f873": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02dc"
+                            }
+                        },
+                        "0xcd02342582c383f0499ddf47e8fdb0e249134f32": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02db"
+                            }
+                        },
+                        "0xf443c0b5f837402e02df87967431de63346732cf": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02da"
+                            }
+                        },
+                        "0xfbcf96ae9b55b44ba75cd44973a3d41aa86f8eb0": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02d9"
+                            }
+                        },
+                        "0xb05e47469b463668c7166095478de396e01c35d7": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02d8"
+                            }
+                        },
+                        "0x3283d135713996927754590eec4b8fd2cc515a5b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02d7"
+                            }
+                        },
+                        "0x87a308e061a36472f436e4212f56288a1f411b11": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02d6"
+                            }
+                        },
+                        "0x215dc24f4ad8b9f6906b0929711e55c8a29335b1": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02d5"
+                            }
+                        },
+                        "0x890f6345fd6ad72a5ef09ae19d09ee6566795f0e": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02d4"
+                            }
+                        },
+                        "0x38915ed2444bb8106753dcbf7f0d854b604e5d2c": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02d3"
+                            }
+                        },
+                        "0x1367b15311fa30139681244de82078a80b23bcc2": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02d2"
+                            }
+                        },
+                        "0xb8a330ab11a7a169a12befe04cf726428d21d7e3": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02d1"
+                            }
+                        },
+                        "0xe10008dbc0c0142ffc274c1d053d8cd373542120": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02d0"
+                            }
+                        },
+                        "0x196cd6703e160704a2b194d9d598ee097c5caae4": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02cf"
+                            }
+                        },
+                        "0x193616389017580d9e2d4b1e87e6d30acad5d1fe": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02ce"
+                            }
+                        },
+                        "0x2a8cbef71c1de8c32cb0f2fcea451cd77bac4c4b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02cd"
+                            }
+                        },
+                        "0x0bf4e1351ca79a355220f1c96d260cf6587ea2fc": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02cc"
+                            }
+                        },
+                        "0x89ada4d33eef7edfd6cabd72e25696d9d9d48ee6": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02cb"
+                            }
+                        },
+                        "0x5628f1a641ee5c590f853bbd9ce91a7e91121669": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02ca"
+                            }
+                        },
+                        "0xf6fa7bbc9dbdd8b2d4e8b4e8290c684ac8454aa0": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02c9"
+                            }
+                        },
+                        "0xff04e491334b6557cf1ff518d48af38082c83c25": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02c8"
+                            }
+                        },
+                        "0xe0c5cb0d3546438a17eb249e5a9d5b11528fa29d": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02c7"
+                            }
+                        },
+                        "0x172c017007d9bd369d1336e178340749db8ffe35": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02c6"
+                            }
+                        },
+                        "0x6778794b15203d35462a7757cdfbfc61700541ac": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02c5"
+                            }
+                        },
+                        "0x517be7b4eca0826cc2d3b9a2dfe2303c4b2e8f5c": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02c4"
+                            }
+                        },
+                        "0xfac28c4f6e22bac07ce4b8ce522fee4028812793": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02c3"
+                            }
+                        },
+                        "0x5259cff0b463864936bcb0730c27542c55eec7c3": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02c2"
+                            }
+                        },
+                        "0x2510d8e3b33c08d1fdb54b2c186a0e273c90850e": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02c1"
+                            }
+                        },
+                        "0xaa827047ceb48daebbe2ccfe5575642b25770546": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02c0"
+                            }
+                        },
+                        "0x5d493b08583f7d1557b96e3b5bd96843381f8caa": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02bf"
+                            }
+                        },
+                        "0xe93a89c9420afaa19bfe860065551dcae4a7d03b": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02be"
+                            }
+                        },
+                        "0x4970116c434c4785738a7061faf67e81255554bb": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02bd"
+                            }
+                        },
+                        "0x4eb85a3aa28b27144e8fec7146732997e3f015c5": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02bc"
+                            }
+                        },
+                        "0x193d8b8d906b1b3335a8cd6fe5d7748dc2afb6f3": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02bb"
+                            }
+                        },
+                        "0x0134b44c72545fb761c424b9a3dae824753dc9c9": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02ba"
+                            }
+                        },
+                        "0xe307896e5874ab7e7d2026d6f9f74b4ac38f0dbc": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02b9"
+                            }
+                        },
+                        "0x0960dfa236ca1b3988eace783c9e874e0f64ec83": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02b8"
+                            }
+                        },
+                        "0xde13d779a6d32eb1958218e2c7b01390af804b18": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02b7"
+                            }
+                        },
+                        "0xd072a46f1e7ae16b295ff9be9f4519ca788213c5": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02b6"
+                            }
+                        },
+                        "0xeffc5e48b882aab9bb1a01b0db5e669b4d4496a2": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02b5"
+                            }
+                        },
+                        "0x132c4ee4958861d6fa169d536c27be4ed5033cfa": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02b4"
+                            }
+                        },
+                        "0x52c90d39e1d1b23f12f898129c54876fa6e86b00": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02b3"
+                            }
+                        },
+                        "0xdb0e228e4ec535b1b72f9e9e0391858134cfc7bc": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02b2"
+                            }
+                        },
+                        "0xa84c277353a25f30603dbee80a3184ecb4db4b43": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02b1"
+                            }
+                        },
+                        "0x6f73cbdf94288266043f2eef484381687f87073e": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02b0"
+                            }
+                        },
+                        "0x0a6ef59134e56bca446ec510d627d8f1288dbd9e": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02af"
+                            }
+                        },
+                        "0x98283f03827f2110ef1d9819e59468aeb17e5eea": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02ae"
+                            }
+                        },
+                        "0x8a25907b37bdbba5599380f8f93bbe3c24570ab1": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02ad"
+                            }
+                        },
+                        "0x6cd5678949765f9ab54deadaca37a39f49da9439": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02ac"
+                            }
+                        },
+                        "0xd1322283dddd56afc0f326d9a0ada4ea8534363c": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02ab"
+                            }
+                        },
+                        "0xd1bcdd565d3c52bcab1bfaccbe6bbb4e63577f26": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02aa"
+                            }
+                        },
+                        "0x1325b00836ec70001534fc8629d64f2ab912ab31": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02a9"
+                            }
+                        },
+                        "0xd306cc21e752ef68a172abb1b89d548196eb6488": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02a8"
+                            }
+                        },
+                        "0x1c2735ec51fb0b2a72854a25e84d156f68ff34de": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02a7"
+                            }
+                        },
+                        "0x3b3b7d23d6a4a073b8333cf7618e2aa37a517903": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02a6"
+                            }
+                        },
+                        "0x1227e5b41489e76d7de16fef58b0e87b59926c3b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02a5"
+                            }
+                        },
+                        "0xf1e2e6260d97570a4fb599faac8b88ab3b6740e8": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02a4"
+                            }
+                        },
+                        "0xbbd3c13f5bba67dd9204d55dd465f97f410d5ff0": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02a3"
+                            }
+                        },
+                        "0x7889d0bb1ae17ea4d0c7ff231237fdb1dbab0a90": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02a2"
+                            }
+                        },
+                        "0x96e64725eb67b30d7747dd263055208b54d88eb9": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02a1"
+                            }
+                        },
+                        "0x4f4120ccdc58c5bc9b78f6ec303b5f0e75afea5b": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x02a0"
+                            }
+                        },
+                        "0x589a2ed2d8a4681ca43681323f86fb30a005518a": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x029f"
+                            }
+                        },
+                        "0xbc12cbd85e1cd529197ea941d6fe3304177f1168": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x029e"
+                            }
+                        },
+                        "0xa81d33c93d6446359492117e0070f82a0b35c53b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x029d"
+                            }
+                        },
+                        "0xa4921a67ef456e7235052d805af647170d5d24d5": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x029c"
+                            }
+                        },
+                        "0x8080d7de684fc44fdf3917256cd3fd5f314024f6": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x029b"
+                            }
+                        },
+                        "0x42f39f17be09ef84666f3aaea492912e48d5db6e": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x029a"
+                            }
+                        },
+                        "0xd79e94e80cebd8f7ceaabbcfadd804c630ba842a": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0299"
+                            }
+                        },
+                        "0xbf4238885d9d0c32e275aaecf57fae15425ca4f2": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0298"
+                            }
+                        },
+                        "0xe2765cd5e86be6dd56d8f8ba59b20eceaf4156a1": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0297"
+                            }
+                        },
+                        "0x9467da4ea11fb8757a220ddb9ce68b9286fdb1bc": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0296"
+                            }
+                        },
+                        "0x0563fd84d8f1d9e147325e464469b65c56d1c3f8": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0295"
+                            }
+                        },
+                        "0x260ea490c989c23a0053db7e51f31294724075a8": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0294"
+                            }
+                        },
+                        "0x3ef7ffa2cdec59bd3bf810e819697f313d49cd2b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0293"
+                            }
+                        },
+                        "0xcdab7a563a2d52aeb47139f9f01982651fa66f9c": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0292"
+                            }
+                        },
+                        "0x146f4d7a86d2319584d25b7ebe22a2cd5a26bab1": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0291"
+                            }
+                        },
+                        "0x64c311279bd248aaeea6c2bb1814137752e474cf": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0290"
+                            }
+                        },
+                        "0xca84ad558206fcfbbaccbc1d26f19cbec03f426f": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x028f"
+                            }
+                        },
+                        "0x03e7c2a6db50373a30f6aa37b977644fa1327ad0": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x028e"
+                            }
+                        },
+                        "0x38ecb8f62ccbe90f21601118a7acfc62b936838d": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x028d"
+                            }
+                        },
+                        "0x5f00c3f453f80acd2052ca81ea917dd7926a3928": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x028c"
+                            }
+                        },
+                        "0x125ea9f0da8862fd188eec9197e53a792767e093": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x028b"
+                            }
+                        },
+                        "0x677b478eeb5a5094617df7bfae7cf13ee2ab359b": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x028a"
+                            }
+                        },
+                        "0x679566524c5978f9e6f49472fba741b76ba64297": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0289"
+                            }
+                        },
+                        "0xb97ff1e6ae937e9d810b11c199e479b60562f5e2": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0288"
+                            }
+                        },
+                        "0x21c58269ca5f78758b2cfa9be41a236888068a0c": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0287"
+                            }
+                        },
+                        "0x611de501647703b406ced8cd7a4cf23ee3a6056a": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0286"
+                            }
+                        },
+                        "0x1e1462b92c412943c7a0f85d716c91c7a04076ac": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0285"
+                            }
+                        },
+                        "0x73e352bf41922190bcd97609b4093c1e7535a854": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0284"
+                            }
+                        },
+                        "0xf61565a361ef1b799e2607aa3313f3252351bf06": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0283"
+                            }
+                        },
+                        "0x8bbfbe4f5f3a71a73ff5837490953588052e15b1": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0282"
+                            }
+                        },
+                        "0x064c6417283008ef9c2f5185d777688f1487b501": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0281"
+                            }
+                        },
+                        "0x431ce8c844174e0fc329fb41f495b845b8132dcf": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0280"
+                            }
+                        },
+                        "0xf3f799fecabf569a83e5f0b4b61e3c79160ea9f5": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x027f"
+                            }
+                        },
+                        "0x33f7648e5fc35dde801d48f0f6896b6d2944ee8a": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x027e"
+                            }
+                        },
+                        "0x587c80ff95abd037ecacea2e2b5890556fc5a0c0": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x027d"
+                            }
+                        },
+                        "0x01afe1d74790caf9e3faf7aa34490a395545411f": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x027c"
+                            }
+                        },
+                        "0xd30c2b08e2ffbffd77f27ebc9aa496cd2e3799e2": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x027b"
+                            }
+                        },
+                        "0xe8f56ff2d2eec8f908093d3d85e381999e00183b": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x027a"
+                            }
+                        },
+                        "0x6c0f146c52490b192e02feed894311580aa1d7cf": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0279"
+                            }
+                        },
+                        "0x0f51e5cf3f638fc48c1bfe39622a8d00f6db61dc": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0278"
+                            }
+                        },
+                        "0x7b5eedd4a61fbea37a382826fb54a7c5ee59db2e": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0277"
+                            }
+                        },
+                        "0x54d60ece2835346a37d5189e715ae4ed97f69f91": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0276"
+                            }
+                        },
+                        "0x1fbf06791e9ecaf0fb89f84c222a3256af48e1d3": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0275"
+                            }
+                        },
+                        "0xbccd5223582a3ee80ef28953ca5bd8f6bf98790a": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0274"
+                            }
+                        },
+                        "0x393ffe624ee81d3be9408117a0b0e7017b0cc9ef": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0273"
+                            }
+                        },
+                        "0xc9697b8d35733223d013a24d40fcc3535b548c79": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0272"
+                            }
+                        },
+                        "0x138b7e6b16dcca0fcce5e18aaa1666b3c7e6b519": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0271"
+                            }
+                        },
+                        "0xada56c40842d1d24444598b0749f5ee9dab39abb": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0270"
+                            }
+                        },
+                        "0xb410433d386a9345a8f28cf2fe98bda21c88d1b7": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x026f"
+                            }
+                        },
+                        "0x9e841bd91b53012bab5c2aa572210caee1cffff0": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x026e"
+                            }
+                        },
+                        "0x789394c89b25ddb160bf30d935950627d6017a71": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x026d"
+                            }
+                        },
+                        "0x621df8e6dab3c4439312a3677e9761212f5d6536": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x026c"
+                            }
+                        },
+                        "0x1d94e3ad4426f5b5ecdc5a7f9c65b7285839d817": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x026b"
+                            }
+                        },
+                        "0xa0bca4518c89082579b772ac45b2135c55b7828e": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x026a"
+                            }
+                        },
+                        "0x54ec29b9686595b955fbd02c22f076fb77ee69f4": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0269"
+                            }
+                        },
+                        "0x96158a82a2efd206456da65e4c4d902089cfa421": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0268"
+                            }
+                        },
+                        "0x7b2ed02d3b235e65e67b88c30dfe4485330faf3f": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0267"
+                            }
+                        },
+                        "0x8246ebb1eefa0b771b5456f748d9594062c57534": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0266"
+                            }
+                        },
+                        "0x08189d7a0fc7ce657fa3bc575056d6bf22235e4d": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0265"
+                            }
+                        },
+                        "0x3426297303b13b6524dbfc11f7db5fe4c281f3d9": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0264"
+                            }
+                        },
+                        "0xf93618286fb5895cbb636e5dfb149a685719d913": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0263"
+                            }
+                        },
+                        "0xe4f7fa0159d45ece013648a07282020ebc7a1eb3": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0262"
+                            }
+                        },
+                        "0x4f7686d839887b9c7a461bcb974ed61c8c62cbd6": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0261"
+                            }
+                        },
+                        "0x7e0b2ff17d658655650c9ec9bf84644055a70ef9": {
+                            "nonce": "0x02",
+                            "balance": "0x01",
+                            "code": "0x00",
+                            "storage": {
+                                "0x00": "0x0260"
+                            }
+                        },
+                        "0x715fc7efba02f3ea7e3f2a49a6ace5d75d183af1": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x",
+                            "storage": {
+                                "0x00": "0x025f"
+                            }
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x01c120f5",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x81b400b56cacb9bde4e09814f03fc4c9256ce8631dd150a802a27b3300585b19",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Recursive contract creation runs dry at the expected depth.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stSolidityTest/test_recursive_create_contracts.py#L30"
+        }
+    }
+}

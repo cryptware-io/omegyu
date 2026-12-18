@@ -1,0 +1,83 @@
+name: Publish a Lake release
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: omegyu-release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: Read the package version on master
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - run: test "$GITHUB_REF" = refs/heads/master
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: lakefile.toml
+          sparse-checkout-cone-mode: false
+      - id: version
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import re, tomllib
+          with open("lakefile.toml", "rb") as f:
+              version = tomllib.load(f)["version"]
+          if not re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", version):
+              raise SystemExit("Use a major.minor.patch package version.")
+          print("tag=v" + version)
+          PY
+
+  verify:
+    needs: version
+    uses: ./.github/workflows/verify.yml
+    with:
+      stage-release: true
+
+  prague:
+    needs: version
+    uses: ./.github/workflows/prague.yml
+
+  publish:
+    name: Publish the checked commit
+    if: github.ref == 'refs/heads/master'
+    needs: [version, verify, prague]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: release-*
+          path: assets
+          merge-multiple: true
+      - name: Check the inventory and generate checksums
+        working-directory: assets
+        run: |
+          test -s "omegyu-${TAG#v}-src.tar.gz"
+          test -s "omegyu-${TAG#v}-foundry.tar.gz"
+          for cache in omegyu-x86_64-*-linux*.tar.gz omegyu-aarch64-*-linux*.tar.gz omegyu-*-apple-darwin*.tar.gz; do
+            test -s "$cache"
+          done
+          files=(omegyu-*.tar.gz)
+          test "${#files[@]}" = 5
+          sha256sum "${files[@]}" >SHA256SUMS
+      - name: Create the GitHub release
+        working-directory: assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq .object.sha)
+          test "$head" = "$GITHUB_SHA"
+          tags=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$TAG")
+          jq -e --arg ref "refs/tags/$TAG" 'all(.[]; .ref != $ref)' <<<"$tags" >/dev/null
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Omegyu $TAG" --generate-notes SHA256SUMS omegyu-*.tar.gz

@@ -1,0 +1,442 @@
+{
+    "tests/frontier/opcodes/test_blockhash_state_test_recency.py::test_blockhash_zero_out_of_window[fork_Prague-state_test-far_out_of_window]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x100000",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x1da506e21aed0391762e9c53186ea790284e0465": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60004060005560004015600155",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x07270e00"
+            ],
+            "to": "0x1da506e21aed0391762e9c53186ea790284e0465",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xc2df961b559e6977e5c044e4049647c2acca1df0d0c908d964f3a27dd4fc5198",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x17c9722ede33eb7c55c91d4db01f52883912be79c6c7c2ba594286fc521ff713",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xb12b",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182b12bb9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf861800a8407270e00941da506e21aed0391762e9c53186ea790284e046580801ba099e68b578ef89d389c201c060e6754a34702e7ce943015eb692d0269e6ee593ca026fb9d911b12c2b0eef1add6a2fa206bb866e2171bf3a4f64b2fd9ae70821879",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x1da506e21aed0391762e9c53186ea790284e0465": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60004060005560004015600155",
+                            "storage": {
+                                "0x01": "0x01"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f91452",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x021381",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xbddda2b76558f70c95be6611203521d539eb88ab20e0ecce65b940c28e6352ab",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "BLOCKHASH(0) must be 0 when block 0 is outside the recency window.\n\nAt ``current_number`` well past the window, block 0 is ancient, so every\nspec-conformant client returns 0. Nethermind's state-test runner instead\nreturns ``keccak256(\"0\")`` because ``TestBlockhashProvider`` skips the\nwindow check, which is the bug this test guards against.\n\nMarked ``state_test_only``: the bug lives solely in the state-test code\npath (the production blockhash provider enforces the window), and a state\ntest with such a high ``env.number`` cannot be converted into a real\nblockchain-test fixture (no genesis chain up to that height).",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_blockhash_state_test_recency.py#L44"
+        }
+    },
+    "tests/frontier/opcodes/test_blockhash_state_test_recency.py::test_blockhash_zero_out_of_window[fork_Prague-state_test-fuzzer_discovered_number]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0xa63cce",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x1da506e21aed0391762e9c53186ea790284e0465": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60004060005560004015600155",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x07270e00"
+            ],
+            "to": "0x1da506e21aed0391762e9c53186ea790284e0465",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xc2df961b559e6977e5c044e4049647c2acca1df0d0c908d964f3a27dd4fc5198",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x17c9722ede33eb7c55c91d4db01f52883912be79c6c7c2ba594286fc521ff713",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xb12b",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182b12bb9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf861800a8407270e00941da506e21aed0391762e9c53186ea790284e046580801ba099e68b578ef89d389c201c060e6754a34702e7ce943015eb692d0269e6ee593ca026fb9d911b12c2b0eef1add6a2fa206bb866e2171bf3a4f64b2fd9ae70821879",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x1da506e21aed0391762e9c53186ea790284e0465": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60004060005560004015600155",
+                            "storage": {
+                                "0x01": "0x01"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f91452",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x021381",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x1826f345a9e1c1799083da75040b067615e41c8dee815dd4e42a04aab6994ac9",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "BLOCKHASH(0) must be 0 when block 0 is outside the recency window.\n\nAt ``current_number`` well past the window, block 0 is ancient, so every\nspec-conformant client returns 0. Nethermind's state-test runner instead\nreturns ``keccak256(\"0\")`` because ``TestBlockhashProvider`` skips the\nwindow check, which is the bug this test guards against.\n\nMarked ``state_test_only``: the bug lives solely in the state-test code\npath (the production blockhash provider enforces the window), and a state\ntest with such a high ``env.number`` cannot be converted into a real\nblockchain-test fixture (no genesis chain up to that height).",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_blockhash_state_test_recency.py#L44"
+        }
+    },
+    "tests/frontier/opcodes/test_blockhash_state_test_recency.py::test_blockhash_zero_out_of_window[fork_Prague-state_test-just_past_256_window]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x0101",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x1da506e21aed0391762e9c53186ea790284e0465": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60004060005560004015600155",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x07270e00"
+            ],
+            "to": "0x1da506e21aed0391762e9c53186ea790284e0465",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xc2df961b559e6977e5c044e4049647c2acca1df0d0c908d964f3a27dd4fc5198",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x17c9722ede33eb7c55c91d4db01f52883912be79c6c7c2ba594286fc521ff713",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xb12b",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182b12bb9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf861800a8407270e00941da506e21aed0391762e9c53186ea790284e046580801ba099e68b578ef89d389c201c060e6754a34702e7ce943015eb692d0269e6ee593ca026fb9d911b12c2b0eef1add6a2fa206bb866e2171bf3a4f64b2fd9ae70821879",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x1da506e21aed0391762e9c53186ea790284e0465": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60004060005560004015600155",
+                            "storage": {
+                                "0x01": "0x01"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f91452",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x021381",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xf1dd34c4c9836e85f36db7454287c4ddbdbf0fae5b3d528dc14c7d8f7dd55837",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "BLOCKHASH(0) must be 0 when block 0 is outside the recency window.\n\nAt ``current_number`` well past the window, block 0 is ancient, so every\nspec-conformant client returns 0. Nethermind's state-test runner instead\nreturns ``keccak256(\"0\")`` because ``TestBlockhashProvider`` skips the\nwindow check, which is the bug this test guards against.\n\nMarked ``state_test_only``: the bug lives solely in the state-test code\npath (the production blockhash provider enforces the window), and a state\ntest with such a high ``env.number`` cannot be converted into a real\nblockchain-test fixture (no genesis chain up to that height).",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_blockhash_state_test_recency.py#L44"
+        }
+    },
+    "tests/frontier/opcodes/test_blockhash_state_test_recency.py::test_blockhash_zero_out_of_window[fork_Prague-state_test-just_past_8191_window]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x2001",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x1da506e21aed0391762e9c53186ea790284e0465": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60004060005560004015600155",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x07270e00"
+            ],
+            "to": "0x1da506e21aed0391762e9c53186ea790284e0465",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xc2df961b559e6977e5c044e4049647c2acca1df0d0c908d964f3a27dd4fc5198",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x17c9722ede33eb7c55c91d4db01f52883912be79c6c7c2ba594286fc521ff713",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xb12b",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182b12bb9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf861800a8407270e00941da506e21aed0391762e9c53186ea790284e046580801ba099e68b578ef89d389c201c060e6754a34702e7ce943015eb692d0269e6ee593ca026fb9d911b12c2b0eef1add6a2fa206bb866e2171bf3a4f64b2fd9ae70821879",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x1da506e21aed0391762e9c53186ea790284e0465": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60004060005560004015600155",
+                            "storage": {
+                                "0x01": "0x01"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f91452",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x021381",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xc30890f20a2d65d91c8c96e185782d641357083e8c104f9ade57ade2ed9f27fc",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "BLOCKHASH(0) must be 0 when block 0 is outside the recency window.\n\nAt ``current_number`` well past the window, block 0 is ancient, so every\nspec-conformant client returns 0. Nethermind's state-test runner instead\nreturns ``keccak256(\"0\")`` because ``TestBlockhashProvider`` skips the\nwindow check, which is the bug this test guards against.\n\nMarked ``state_test_only``: the bug lives solely in the state-test code\npath (the production blockhash provider enforces the window), and a state\ntest with such a high ``env.number`` cannot be converted into a real\nblockchain-test fixture (no genesis chain up to that height).",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_blockhash_state_test_recency.py#L44"
+        }
+    }
+}

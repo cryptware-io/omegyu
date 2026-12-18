@@ -1,0 +1,2396 @@
+{
+    "tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py::test_mcopy_memory_expansion_cost[fork_Prague-state_test-dst0_src0_size0]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x0f4240",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x64903c57",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000020000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x0a",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x60478971839c84963db1986c096a4f416ff31f42": {
+                "nonce": "0x00",
+                "balance": "0x3b9aca00",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60015f556040356020355f355e595f5500",
+                "storage": {
+                    "0x00": "0xfa11ed"
+                }
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xcb16a75447144d162016f67918cd6d06233b8341",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+            ],
+            "sender": "0x60478971839c84963db1986c096a4f416ff31f42",
+            "secretKey": "0x0780c0d9cc9aa08b530e12726c9cac8368b979e6d6ad77d3073bd4c8ac56468a"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x5a3da6877acc633ca9e2c037c6d49ccda029d1e0461524aee47e141de235f96b",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0xd44901140ce19e5934de50ee0272027ed3d14b8c590bc7130d0d3b6d684acbf9",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x55c8",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf90108018255c8b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf8c1800a830186a094cb16a75447144d162016f67918cd6d06233b834180b86000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000025a05168371ef5eeab17a7934ea44ee33d712e19bbeb592cb97a081d12778897bbbba02083faa8a470bc1940eebf98366092c2f9c97d1641ef42a4d6364561d81184da",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x60478971839c84963db1986c096a4f416ff31f42": {
+                            "nonce": "0x01",
+                            "balance": "0x3b977030",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60015f556040356020355f355e595f5500",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x0723263c0029ce7039bcb5e284c531ae00e40c5f1b7ae05fc8f6774460cfbd91",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test cases for the memory expansion cost in the MCOPY instruction.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py#L29",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py::test_mcopy_memory_expansion_cost[fork_Prague-state_test-dst0_src31_size706]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x0f4240",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x64903c57",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000020000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x0a",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x60478971839c84963db1986c096a4f416ff31f42": {
+                "nonce": "0x00",
+                "balance": "0x3b9aca00",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60015f556040356020355f355e595f5500",
+                "storage": {
+                    "0x00": "0xfa11ed"
+                }
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xcb16a75447144d162016f67918cd6d06233b8341",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001f00000000000000000000000000000000000000000000000000000000000002c2"
+            ],
+            "sender": "0x60478971839c84963db1986c096a4f416ff31f42",
+            "secretKey": "0x0780c0d9cc9aa08b530e12726c9cac8368b979e6d6ad77d3073bd4c8ac56468a"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x30bdbd3d8493f520d3017183fe935f61f1964ccd54c6acc4102a69d3d2e525cc",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x3133a8cf9a92a9a10f691b363fd6b4f24c5eae9dc6db888e8ff9d7662a211085",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x6843",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf9010801826843b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf8c1800a830186a094cb16a75447144d162016f67918cd6d06233b834180b8600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001f00000000000000000000000000000000000000000000000000000000000002c226a04227a0671ea4d4ac4d4d6667102e2cba230ebf50c03956dcf2d5dc639a7fb65da05a2d509967e0dbbe91983ee8a5f72a151aa53a4b3c9892a4ee43e07d1f8b0c44",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x60478971839c84963db1986c096a4f416ff31f42": {
+                            "nonce": "0x01",
+                            "balance": "0x3b96b762",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60015f556040356020355f355e595f5500",
+                            "storage": {
+                                "0x00": "0x0300"
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x50ac29d42910a4b131860e749888b5f44cf1964ec0720c4d237378ec25b5d9d5",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test cases for the memory expansion cost in the MCOPY instruction.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py#L29",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py::test_mcopy_memory_expansion_cost[fork_Prague-state_test-dst0_src64_size1344]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x0f4240",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x64903c57",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000020000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x0a",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x60478971839c84963db1986c096a4f416ff31f42": {
+                "nonce": "0x00",
+                "balance": "0x3b9aca00",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60015f556040356020355f355e595f5500",
+                "storage": {
+                    "0x00": "0xfa11ed"
+                }
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xcb16a75447144d162016f67918cd6d06233b8341",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000540"
+            ],
+            "sender": "0x60478971839c84963db1986c096a4f416ff31f42",
+            "secretKey": "0x0780c0d9cc9aa08b530e12726c9cac8368b979e6d6ad77d3073bd4c8ac56468a"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xe2d5f32a1d2563f6b5664984f5e4293c7ea40f90869b86108232cb9e636346ef",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x217a6b6ce7ff502da34b9497ed660488a20e05a98772d4c5b4f4d9f946284286",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x68ba",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf90108018268bab9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf8c1800a830186a094cb16a75447144d162016f67918cd6d06233b834180b86000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000054026a05a102d4366d196da6746006512a2f3b72e0a520f1d31ffb5f4555b716ebcc979a03eaeb9a257b004143c675bafc8e0e9999f5dbe245ea2113a299bc2c47f815c35",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x60478971839c84963db1986c096a4f416ff31f42": {
+                            "nonce": "0x01",
+                            "balance": "0x3b96b2bc",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60015f556040356020355f355e595f5500",
+                            "storage": {
+                                "0x00": "0x0580"
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x551343c68b931cc34199fa1ba50618ff60b0f9c48e4a46ac361acfcb2e39352a",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test cases for the memory expansion cost in the MCOPY instruction.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py#L29",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py::test_mcopy_memory_expansion_cost[fork_Prague-state_test-dst1_src33_size1344]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x0f4240",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x64903c57",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000020000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x0a",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x60478971839c84963db1986c096a4f416ff31f42": {
+                "nonce": "0x00",
+                "balance": "0x3b9aca00",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60015f556040356020355f355e595f5500",
+                "storage": {
+                    "0x00": "0xfa11ed"
+                }
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xcb16a75447144d162016f67918cd6d06233b8341",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000210000000000000000000000000000000000000000000000000000000000000540"
+            ],
+            "sender": "0x60478971839c84963db1986c096a4f416ff31f42",
+            "secretKey": "0x0780c0d9cc9aa08b530e12726c9cac8368b979e6d6ad77d3073bd4c8ac56468a"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xc1364044eec7370e6c3ec5d47d50b2e46925b3d6560490adeb3a541ff71e6614",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x503708f08bb208d881f7340395612888db4df79c59945f7670241223dc9db843",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x68c6",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf90108018268c6b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf8c1800a830186a094cb16a75447144d162016f67918cd6d06233b834180b86000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000021000000000000000000000000000000000000000000000000000000000000054026a0901248885704801003817f2f3b0d6c82ef2c0ffcb49289cff16f3f81e62c0f1ca029d03e6f104cdfec000e470cae439b2acc39c64084eb40b0d5b43dc7d86dad19",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x60478971839c84963db1986c096a4f416ff31f42": {
+                            "nonce": "0x01",
+                            "balance": "0x3b96b244",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60015f556040356020355f355e595f5500",
+                            "storage": {
+                                "0x00": "0x0580"
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xe035810afae86794b13345a9c78002559858b9e751b06728796b7bb85158ec20",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test cases for the memory expansion cost in the MCOPY instruction.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py#L29",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py::test_mcopy_memory_expansion_cost[fork_Prague-state_test-dst31_src0_size706]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x0f4240",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x64903c57",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000020000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x0a",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x60478971839c84963db1986c096a4f416ff31f42": {
+                "nonce": "0x00",
+                "balance": "0x3b9aca00",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60015f556040356020355f355e595f5500",
+                "storage": {
+                    "0x00": "0xfa11ed"
+                }
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xcb16a75447144d162016f67918cd6d06233b8341",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x000000000000000000000000000000000000000000000000000000000000001f000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002c2"
+            ],
+            "sender": "0x60478971839c84963db1986c096a4f416ff31f42",
+            "secretKey": "0x0780c0d9cc9aa08b530e12726c9cac8368b979e6d6ad77d3073bd4c8ac56468a"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x30bdbd3d8493f520d3017183fe935f61f1964ccd54c6acc4102a69d3d2e525cc",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x0d341d3d3273f8e498bb4483d1596bf1f9cbe160c15f5466631f79fde90f1c1f",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x6843",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf9010801826843b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf8c1800a830186a094cb16a75447144d162016f67918cd6d06233b834180b860000000000000000000000000000000000000000000000000000000000000001f000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002c226a091c7a9b02f66362be128e118435f2abbda38ec73ac19a2708c5244845bf8cfeea02fb722d543dce64817d3ba410d3e69dfda29e8008fe86b3359ca269653f728f3",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x60478971839c84963db1986c096a4f416ff31f42": {
+                            "nonce": "0x01",
+                            "balance": "0x3b96b762",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60015f556040356020355f355e595f5500",
+                            "storage": {
+                                "0x00": "0x0300"
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x4bd944c652485621d38be7fd974282277e1c5489e42c4d188e6559096734217e",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test cases for the memory expansion cost in the MCOPY instruction.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py#L29",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py::test_mcopy_memory_expansion_cost[fork_Prague-state_test-dst31_src62_size706]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x0f4240",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x64903c57",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000020000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x0a",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x60478971839c84963db1986c096a4f416ff31f42": {
+                "nonce": "0x00",
+                "balance": "0x3b9aca00",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60015f556040356020355f355e595f5500",
+                "storage": {
+                    "0x00": "0xfa11ed"
+                }
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xcb16a75447144d162016f67918cd6d06233b8341",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x000000000000000000000000000000000000000000000000000000000000001f000000000000000000000000000000000000000000000000000000000000003e00000000000000000000000000000000000000000000000000000000000002c2"
+            ],
+            "sender": "0x60478971839c84963db1986c096a4f416ff31f42",
+            "secretKey": "0x0780c0d9cc9aa08b530e12726c9cac8368b979e6d6ad77d3073bd4c8ac56468a"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x2c1a88e6538b4729586094e9cc75e173730fcd30d0433a1fe75f74d05aaa1c81",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x0ff55ce24dbf02f5167ebbc5f79db69d026d9da01690d8e8de229bec765b0417",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x684f",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182684fb9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf8c1800a830186a094cb16a75447144d162016f67918cd6d06233b834180b860000000000000000000000000000000000000000000000000000000000000001f000000000000000000000000000000000000000000000000000000000000003e00000000000000000000000000000000000000000000000000000000000002c225a0a8b780ace4a0f9fa38a9380afdf65fdc0fca192defc1ff9d276ccabcceb4e5b6a015c22430fb45eaf7658869bfdecc24ffe8c776536d78aab8c17ff5df0a50ea55",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x60478971839c84963db1986c096a4f416ff31f42": {
+                            "nonce": "0x01",
+                            "balance": "0x3b96b6ea",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60015f556040356020355f355e595f5500",
+                            "storage": {
+                                "0x00": "0x0300"
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x5e37c03f8f5d93094e1d6964b56ed4205b0b8cb51eb5a19fec429193d6a8fdd0",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test cases for the memory expansion cost in the MCOPY instruction.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py#L29",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py::test_mcopy_memory_expansion_cost[fork_Prague-state_test-dst33_src1_size1344]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x0f4240",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x64903c57",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000020000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x0a",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x60478971839c84963db1986c096a4f416ff31f42": {
+                "nonce": "0x00",
+                "balance": "0x3b9aca00",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60015f556040356020355f355e595f5500",
+                "storage": {
+                    "0x00": "0xfa11ed"
+                }
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xcb16a75447144d162016f67918cd6d06233b8341",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x000000000000000000000000000000000000000000000000000000000000002100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000540"
+            ],
+            "sender": "0x60478971839c84963db1986c096a4f416ff31f42",
+            "secretKey": "0x0780c0d9cc9aa08b530e12726c9cac8368b979e6d6ad77d3073bd4c8ac56468a"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xc1364044eec7370e6c3ec5d47d50b2e46925b3d6560490adeb3a541ff71e6614",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x6e1a7aef1dd6b04381aa6a9566919981ac227cf7bcde1532d1d19ac7ce40b781",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x68c6",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf90108018268c6b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf8c1800a830186a094cb16a75447144d162016f67918cd6d06233b834180b86000000000000000000000000000000000000000000000000000000000000000210000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000054026a052dcc5cd296d5c1b3d185a0b759c47401c7412c83fd01455c75caf86a56ab9e3a079631a360082690bd20d2bd6a5e9bc04818c8c2c8fbb45a47b155ffe3aa274c2",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x60478971839c84963db1986c096a4f416ff31f42": {
+                            "nonce": "0x01",
+                            "balance": "0x3b96b244",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60015f556040356020355f355e595f5500",
+                            "storage": {
+                                "0x00": "0x0580"
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xd4d52f5d90c8a316974ef4fb9f448c2a373c4b7c305ce8da6e67083bba4094ff",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test cases for the memory expansion cost in the MCOPY instruction.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py#L29",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py::test_mcopy_memory_expansion_cost[fork_Prague-state_test-dst33_src33_size1344]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x0f4240",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x64903c57",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000020000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x0a",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x60478971839c84963db1986c096a4f416ff31f42": {
+                "nonce": "0x00",
+                "balance": "0x3b9aca00",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60015f556040356020355f355e595f5500",
+                "storage": {
+                    "0x00": "0xfa11ed"
+                }
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xcb16a75447144d162016f67918cd6d06233b8341",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x000000000000000000000000000000000000000000000000000000000000002100000000000000000000000000000000000000000000000000000000000000210000000000000000000000000000000000000000000000000000000000000540"
+            ],
+            "sender": "0x60478971839c84963db1986c096a4f416ff31f42",
+            "secretKey": "0x0780c0d9cc9aa08b530e12726c9cac8368b979e6d6ad77d3073bd4c8ac56468a"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xc1364044eec7370e6c3ec5d47d50b2e46925b3d6560490adeb3a541ff71e6614",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x89e916b364d7a57ec394bc6480f80ce8c8aae39d7d11f311164a7cf8ab455a61",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x68c6",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf90108018268c6b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf8c1800a830186a094cb16a75447144d162016f67918cd6d06233b834180b86000000000000000000000000000000000000000000000000000000000000000210000000000000000000000000000000000000000000000000000000000000021000000000000000000000000000000000000000000000000000000000000054026a0104e7d05dc6925e3f129e53058b3082678ad06c8a53fb4b9751727711ee95e5fa0250b30212fd8fcc076fa88d199c13bf865432424f1110a6ea4594b7a4e6a6104",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x60478971839c84963db1986c096a4f416ff31f42": {
+                            "nonce": "0x01",
+                            "balance": "0x3b96b244",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60015f556040356020355f355e595f5500",
+                            "storage": {
+                                "0x00": "0x0580"
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x718ec74309105ee08daa5bcfe045de57aa8d726da4e17e4e9cb059263781f0bd",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test cases for the memory expansion cost in the MCOPY instruction.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py#L29",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py::test_mcopy_memory_expansion_cost[fork_Prague-state_test-dst33_src64_size1344]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x0f4240",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x64903c57",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000020000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x0a",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x60478971839c84963db1986c096a4f416ff31f42": {
+                "nonce": "0x00",
+                "balance": "0x3b9aca00",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60015f556040356020355f355e595f5500",
+                "storage": {
+                    "0x00": "0xfa11ed"
+                }
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xcb16a75447144d162016f67918cd6d06233b8341",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x000000000000000000000000000000000000000000000000000000000000002100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000540"
+            ],
+            "sender": "0x60478971839c84963db1986c096a4f416ff31f42",
+            "secretKey": "0x0780c0d9cc9aa08b530e12726c9cac8368b979e6d6ad77d3073bd4c8ac56468a"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xc1364044eec7370e6c3ec5d47d50b2e46925b3d6560490adeb3a541ff71e6614",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0xf440067e4543cf3e0fb2dac6d939162e290666966f403248ca933e0cc820fd06",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x68c6",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf90108018268c6b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf8c1800a830186a094cb16a75447144d162016f67918cd6d06233b834180b86000000000000000000000000000000000000000000000000000000000000000210000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000054025a071a6a8bef91da765a7cd8cfaa484a2ea1a8696a78b78051222e340f37e1c30bea02dc8d1acf0ac8a272cb83843facb976c89f17487230d9f7ea65024f77aa9b0e4",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x60478971839c84963db1986c096a4f416ff31f42": {
+                            "nonce": "0x01",
+                            "balance": "0x3b96b244",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60015f556040356020355f355e595f5500",
+                            "storage": {
+                                "0x00": "0x0580"
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xcb089f11f8b1619063accd2be31767fb94894ff0972ea5af7871e065dbee73f8",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test cases for the memory expansion cost in the MCOPY instruction.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py#L29",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py::test_mcopy_memory_expansion_cost[fork_Prague-state_test-dst62_src31_size706]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x0f4240",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x64903c57",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000020000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x0a",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x60478971839c84963db1986c096a4f416ff31f42": {
+                "nonce": "0x00",
+                "balance": "0x3b9aca00",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60015f556040356020355f355e595f5500",
+                "storage": {
+                    "0x00": "0xfa11ed"
+                }
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xcb16a75447144d162016f67918cd6d06233b8341",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x000000000000000000000000000000000000000000000000000000000000003e000000000000000000000000000000000000000000000000000000000000001f00000000000000000000000000000000000000000000000000000000000002c2"
+            ],
+            "sender": "0x60478971839c84963db1986c096a4f416ff31f42",
+            "secretKey": "0x0780c0d9cc9aa08b530e12726c9cac8368b979e6d6ad77d3073bd4c8ac56468a"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x2c1a88e6538b4729586094e9cc75e173730fcd30d0433a1fe75f74d05aaa1c81",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x783a573b5872d86938bcda0cf4a25b9faf073d68989d8c24b9e2b428da61ceb0",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x684f",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182684fb9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf8c1800a830186a094cb16a75447144d162016f67918cd6d06233b834180b860000000000000000000000000000000000000000000000000000000000000003e000000000000000000000000000000000000000000000000000000000000001f00000000000000000000000000000000000000000000000000000000000002c226a01dbe2a33947771ea3bf307083f3540060d09dc075010b6f1e53329babf3fb0dba01fd09c403aaa47b8999568d7ba8c37bb2407dd751ae95178f345a4cb94465570",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x60478971839c84963db1986c096a4f416ff31f42": {
+                            "nonce": "0x01",
+                            "balance": "0x3b96b6ea",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60015f556040356020355f355e595f5500",
+                            "storage": {
+                                "0x00": "0x0300"
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xcdedc7d63518b97cac0892f3c9b552a71a1c46cdb45e194741a79cb6597187b6",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test cases for the memory expansion cost in the MCOPY instruction.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py#L29",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py::test_mcopy_memory_expansion_cost[fork_Prague-state_test-dst62_src62_size706]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x0f4240",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x64903c57",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000020000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x0a",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x60478971839c84963db1986c096a4f416ff31f42": {
+                "nonce": "0x00",
+                "balance": "0x3b9aca00",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60015f556040356020355f355e595f5500",
+                "storage": {
+                    "0x00": "0xfa11ed"
+                }
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xcb16a75447144d162016f67918cd6d06233b8341",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x000000000000000000000000000000000000000000000000000000000000003e000000000000000000000000000000000000000000000000000000000000003e00000000000000000000000000000000000000000000000000000000000002c2"
+            ],
+            "sender": "0x60478971839c84963db1986c096a4f416ff31f42",
+            "secretKey": "0x0780c0d9cc9aa08b530e12726c9cac8368b979e6d6ad77d3073bd4c8ac56468a"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x2c1a88e6538b4729586094e9cc75e173730fcd30d0433a1fe75f74d05aaa1c81",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x4d2351d94e9ea906b7f6b4e3287678ec2d27457e95809c4fec6c6ef6639b7346",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x684f",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182684fb9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf8c1800a830186a094cb16a75447144d162016f67918cd6d06233b834180b860000000000000000000000000000000000000000000000000000000000000003e000000000000000000000000000000000000000000000000000000000000003e00000000000000000000000000000000000000000000000000000000000002c225a09b08f65ad82afb4b76beee7a7ebefd5ef75c51759cc0f57ff0076d7024904c7ea0726f435885114334e26cab47e2c9aa01c6896845f045e07739b6406b1fea60ed",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x60478971839c84963db1986c096a4f416ff31f42": {
+                            "nonce": "0x01",
+                            "balance": "0x3b96b6ea",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60015f556040356020355f355e595f5500",
+                            "storage": {
+                                "0x00": "0x0300"
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xa67dcaa72ad48e2dea9af5a036d13dd7be3f376360ff44a6ed87f21067f7f61f",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test cases for the memory expansion cost in the MCOPY instruction.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py#L29",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py::test_mcopy_memory_expansion_cost[fork_Prague-state_test-dst64_src0_size1344]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x0f4240",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x64903c57",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000020000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x0a",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x60478971839c84963db1986c096a4f416ff31f42": {
+                "nonce": "0x00",
+                "balance": "0x3b9aca00",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60015f556040356020355f355e595f5500",
+                "storage": {
+                    "0x00": "0xfa11ed"
+                }
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xcb16a75447144d162016f67918cd6d06233b8341",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000540"
+            ],
+            "sender": "0x60478971839c84963db1986c096a4f416ff31f42",
+            "secretKey": "0x0780c0d9cc9aa08b530e12726c9cac8368b979e6d6ad77d3073bd4c8ac56468a"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xe2d5f32a1d2563f6b5664984f5e4293c7ea40f90869b86108232cb9e636346ef",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x07a74f302c58c84c52e02919beb81995c420da33d08ca23db96142a010e0c5be",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x68ba",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf90108018268bab9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf8c1800a830186a094cb16a75447144d162016f67918cd6d06233b834180b86000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000054026a0300170f25063a514eb68a34ee74b6aba351f446be57d6196847e1a1e6372148da0296f3fb322be90fb0d2b1ff461e0d71c396f6cfdf7747e7983618e65850088a8",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x60478971839c84963db1986c096a4f416ff31f42": {
+                            "nonce": "0x01",
+                            "balance": "0x3b96b2bc",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60015f556040356020355f355e595f5500",
+                            "storage": {
+                                "0x00": "0x0580"
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xe6372c05d295aa52b8c0193974475cceafab43c8c0a5643e8bfc8febfe6a1034",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test cases for the memory expansion cost in the MCOPY instruction.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py#L29",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py::test_mcopy_memory_expansion_cost[fork_Prague-state_test-dst64_src33_size1344]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x0f4240",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x64903c57",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000020000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x0a",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x60478971839c84963db1986c096a4f416ff31f42": {
+                "nonce": "0x00",
+                "balance": "0x3b9aca00",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60015f556040356020355f355e595f5500",
+                "storage": {
+                    "0x00": "0xfa11ed"
+                }
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xcb16a75447144d162016f67918cd6d06233b8341",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000210000000000000000000000000000000000000000000000000000000000000540"
+            ],
+            "sender": "0x60478971839c84963db1986c096a4f416ff31f42",
+            "secretKey": "0x0780c0d9cc9aa08b530e12726c9cac8368b979e6d6ad77d3073bd4c8ac56468a"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xc1364044eec7370e6c3ec5d47d50b2e46925b3d6560490adeb3a541ff71e6614",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x946eaebe18a5eb5ea0134ac774bfcce8cbab41d9a6db7b2e761ef61324c48f63",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x68c6",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf90108018268c6b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf8c1800a830186a094cb16a75447144d162016f67918cd6d06233b834180b86000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000021000000000000000000000000000000000000000000000000000000000000054026a07e93c77db04f62e234d793887695533c916e2a1ddb1a50259c6d3028b8a4e142a02219eb33a1ad7b2f74c57401d89fd69a35e90204a4e87b7c7260b255db417f3b",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x60478971839c84963db1986c096a4f416ff31f42": {
+                            "nonce": "0x01",
+                            "balance": "0x3b96b244",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60015f556040356020355f355e595f5500",
+                            "storage": {
+                                "0x00": "0x0580"
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x69858f4c8c697114e6a0131db2c3483d6cec1b7a36687f375810953b38900c0c",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test cases for the memory expansion cost in the MCOPY instruction.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py#L29",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py::test_mcopy_memory_expansion_cost[fork_Prague-state_test-dst64_src64_size1344]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x0f4240",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x64903c57",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000020000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x0a",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x60478971839c84963db1986c096a4f416ff31f42": {
+                "nonce": "0x00",
+                "balance": "0x3b9aca00",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60015f556040356020355f355e595f5500",
+                "storage": {
+                    "0x00": "0xfa11ed"
+                }
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xcb16a75447144d162016f67918cd6d06233b8341",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000540"
+            ],
+            "sender": "0x60478971839c84963db1986c096a4f416ff31f42",
+            "secretKey": "0x0780c0d9cc9aa08b530e12726c9cac8368b979e6d6ad77d3073bd4c8ac56468a"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xc1364044eec7370e6c3ec5d47d50b2e46925b3d6560490adeb3a541ff71e6614",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0xaf2c51b1fe17450c91fb3a8fd20f8b49049322121c8f13ea2ab4eab9ab465a93",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x68c6",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf90108018268c6b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf8c1800a830186a094cb16a75447144d162016f67918cd6d06233b834180b86000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000054026a040ab0da878f08be36a68623c9970853043b551dad7aedc4fa27850c75ec6a88aa0541db1646798e2c0040c829a3518fd73b6a00ff97b4883c5c78cc4940c60d400",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x60478971839c84963db1986c096a4f416ff31f42": {
+                            "nonce": "0x01",
+                            "balance": "0x3b96b244",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60015f556040356020355f355e595f5500",
+                            "storage": {
+                                "0x00": "0x0580"
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xa7ea08ce8ce11e3470bcf4a3a032fd5ec244a9846a90625128036c8f850e9c3a",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test cases for the memory expansion cost in the MCOPY instruction.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py#L29",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py::test_mcopy_memory_expansion_cost[fork_Prague-state_test-huge_dst0_size1]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x0f4240",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x64903c57",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000020000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x0a",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x60478971839c84963db1986c096a4f416ff31f42": {
+                "nonce": "0x00",
+                "balance": "0x3b9aca00",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60015f556040356020355f355e595f5500",
+                "storage": {
+                    "0x00": "0xfa11ed"
+                }
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xcb16a75447144d162016f67918cd6d06233b8341",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x0000000000000000000000000000000000000000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0000000000000000000000000000000000000000000000000000000000000001"
+            ],
+            "sender": "0x60478971839c84963db1986c096a4f416ff31f42",
+            "secretKey": "0x0780c0d9cc9aa08b530e12726c9cac8368b979e6d6ad77d3073bd4c8ac56468a"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x59775c0dfb4beddd7e1fc923f9358bbbb955a0f47cc68a8892314eab2c5a5ee0",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x1cb86c3d46ca4cb0cdf2841382a6724bcdb93eeb187c1c7697e9da4787389808",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf8c1800a830186a094cb16a75447144d162016f67918cd6d06233b834180b8600000000000000000000000000000000000000000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff000000000000000000000000000000000000000000000000000000000000000126a0459a432edfb7dcfc8578ed39328389b19ca1df58d3f017a62847dd990f53a0a6a017507b4c418923aadc909ff5ed54513548ec7cfe12ec3fd44c735d2d0042321a",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x60478971839c84963db1986c096a4f416ff31f42": {
+                            "nonce": "0x01",
+                            "balance": "0x3b8b87c0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60015f556040356020355f355e595f5500",
+                            "storage": {
+                                "0x00": "0xfa11ed"
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xf7750b17c660cadf7a5238acbb2bd37d957b6e1afc6b8fd09b04359570bb61ea",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test cases for the memory expansion cost in the MCOPY instruction.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py#L29",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py::test_mcopy_memory_expansion_cost[fork_Prague-state_test-huge_dst0_size_n256]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x0f4240",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x64903c57",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000020000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x0a",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x60478971839c84963db1986c096a4f416ff31f42": {
+                "nonce": "0x00",
+                "balance": "0x3b9aca00",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60015f556040356020355f355e595f5500",
+                "storage": {
+                    "0x00": "0xfa11ed"
+                }
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xcb16a75447144d162016f67918cd6d06233b8341",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+            ],
+            "sender": "0x60478971839c84963db1986c096a4f416ff31f42",
+            "secretKey": "0x0780c0d9cc9aa08b530e12726c9cac8368b979e6d6ad77d3073bd4c8ac56468a"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x59775c0dfb4beddd7e1fc923f9358bbbb955a0f47cc68a8892314eab2c5a5ee0",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0xd58e3f38033da80dcc4fe5248f6a292c34d2b79911012f037e97e3c5036b5407",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf8c1800a830186a094cb16a75447144d162016f67918cd6d06233b834180b86000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff25a08117b0a2480fa334ccc919810b40414b2a8fcefce1acba9dc92997c160b8e218a009bef740940c33faac1b5a46c12061f958bbdc7c97087879c35670ac09aae64a",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x60478971839c84963db1986c096a4f416ff31f42": {
+                            "nonce": "0x01",
+                            "balance": "0x3b8b87c0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60015f556040356020355f355e595f5500",
+                            "storage": {
+                                "0x00": "0xfa11ed"
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xfdccb4fec9f6ea06377674514527b51bb930193c2faefcdf22fe00a953648954",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test cases for the memory expansion cost in the MCOPY instruction.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py#L29",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py::test_mcopy_memory_expansion_cost[fork_Prague-state_test-huge_size0]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x0f4240",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x64903c57",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000020000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x0a",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x60478971839c84963db1986c096a4f416ff31f42": {
+                "nonce": "0x00",
+                "balance": "0x3b9aca00",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60015f556040356020355f355e595f5500",
+                "storage": {
+                    "0x00": "0xfa11ed"
+                }
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xcb16a75447144d162016f67918cd6d06233b8341",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0000000000000000000000000000000000000000000000000000000000000000"
+            ],
+            "sender": "0x60478971839c84963db1986c096a4f416ff31f42",
+            "secretKey": "0x0780c0d9cc9aa08b530e12726c9cac8368b979e6d6ad77d3073bd4c8ac56468a"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xea173d5f6db5d3fad6b6bb1e43b689e40acda3d84f795deb9692dbf95a70467a",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x83c8960c6ddb92f33e2e9daef18cebf98a17f2db8e5c2380ce33e4ab7d9f9aec",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x5d48",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf9010801825d48b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf8c1800a830186a094cb16a75447144d162016f67918cd6d06233b834180b860ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff000000000000000000000000000000000000000000000000000000000000000025a0d862329dc162ab034abc1667e3fabec1890ac4e0286f4e35d5415f18fd5c3615a075b11ac7aed03562c31c0b2705858e72d0f751751a1c9c2f1b0eb849864095e8",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x60478971839c84963db1986c096a4f416ff31f42": {
+                            "nonce": "0x01",
+                            "balance": "0x3b972530",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60015f556040356020355f355e595f5500",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x719f3fc238a68dc55f41e53769f6ea58c123625b2ee51f8f046b1a8c78858253",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test cases for the memory expansion cost in the MCOPY instruction.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py#L29",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py::test_mcopy_memory_expansion_cost[fork_Prague-state_test-huge_size_n255]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x0f4240",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x64903c57",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000020000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x0a",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x60478971839c84963db1986c096a4f416ff31f42": {
+                "nonce": "0x00",
+                "balance": "0x3b9aca00",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60015f556040356020355f355e595f5500",
+                "storage": {
+                    "0x00": "0xfa11ed"
+                }
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xcb16a75447144d162016f67918cd6d06233b8341",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000"
+            ],
+            "sender": "0x60478971839c84963db1986c096a4f416ff31f42",
+            "secretKey": "0x0780c0d9cc9aa08b530e12726c9cac8368b979e6d6ad77d3073bd4c8ac56468a"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x59775c0dfb4beddd7e1fc923f9358bbbb955a0f47cc68a8892314eab2c5a5ee0",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x94ac19da3915b6de2e0a3735ce70459963da53665f57fa14a6135ab4941ad3b1",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf8c1800a830186a094cb16a75447144d162016f67918cd6d06233b834180b86000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000026a05d1b320a813c06ca2b170d0bffc3b444200ed57a537953c11fa5647cacc7e88ca07828aa2427d3413ce4fa50b6e9a15677bc459490c4126c2702facaf3dd1c9cb0",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x60478971839c84963db1986c096a4f416ff31f42": {
+                            "nonce": "0x01",
+                            "balance": "0x3b8b87c0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60015f556040356020355f355e595f5500",
+                            "storage": {
+                                "0x00": "0xfa11ed"
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x9f42a8be7caeba9fc91118a2a51051862fc0be57da014a9838890ef8206cc3b6",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test cases for the memory expansion cost in the MCOPY instruction.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py#L29",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py::test_mcopy_memory_expansion_cost[fork_Prague-state_test-huge_size_n63]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x0f4240",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x64903c57",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000020000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x0a",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x60478971839c84963db1986c096a4f416ff31f42": {
+                "nonce": "0x00",
+                "balance": "0x3b9aca00",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60015f556040356020355f355e595f5500",
+                "storage": {
+                    "0x00": "0xfa11ed"
+                }
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xcb16a75447144d162016f67918cd6d06233b8341",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000"
+            ],
+            "sender": "0x60478971839c84963db1986c096a4f416ff31f42",
+            "secretKey": "0x0780c0d9cc9aa08b530e12726c9cac8368b979e6d6ad77d3073bd4c8ac56468a"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x59775c0dfb4beddd7e1fc923f9358bbbb955a0f47cc68a8892314eab2c5a5ee0",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0xccaebb629f90122e01eaf3d2aecced623b63bbeca8c21676bff0b98e60914f03",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf8c1800a830186a094cb16a75447144d162016f67918cd6d06233b834180b86000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000800000000000000026a05b83b8b0adccce491fdd658ac2dbe9248b91395a6dd4b0df7a5a7ed13b955f3ba00fbd3f17ebecb999e5bf746ea66bbe7a1de49ab9810c882e793d91b39484c507",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x60478971839c84963db1986c096a4f416ff31f42": {
+                            "nonce": "0x01",
+                            "balance": "0x3b8b87c0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60015f556040356020355f355e595f5500",
+                            "storage": {
+                                "0x00": "0xfa11ed"
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x484679e56b9a202473c6ea8697d334558934d740c14aa4842997de3ecd5b8b4b",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test cases for the memory expansion cost in the MCOPY instruction.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py#L29",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py::test_mcopy_memory_expansion_cost[fork_Prague-state_test-huge_size_n64]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x0f4240",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x64903c57",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000020000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x0a",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x60478971839c84963db1986c096a4f416ff31f42": {
+                "nonce": "0x00",
+                "balance": "0x3b9aca00",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60015f556040356020355f355e595f5500",
+                "storage": {
+                    "0x00": "0xfa11ed"
+                }
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xcb16a75447144d162016f67918cd6d06233b8341",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000ffffffffffffffff"
+            ],
+            "sender": "0x60478971839c84963db1986c096a4f416ff31f42",
+            "secretKey": "0x0780c0d9cc9aa08b530e12726c9cac8368b979e6d6ad77d3073bd4c8ac56468a"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x59775c0dfb4beddd7e1fc923f9358bbbb955a0f47cc68a8892314eab2c5a5ee0",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x4d82ee33224171dfd2961aab57a500a55df23dd5d2d272ee391f55d6cc6a7adb",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf8c1800a830186a094cb16a75447144d162016f67918cd6d06233b834180b86000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000ffffffffffffffff26a02b66b8708525049cffbb5def54498d8c1145446c991a3e3593e8279fab175f9fa058d78ebfdcc278a0f15ef883786a426c5d9f1d8bf6a5a648083cdd03cc1a3c9e",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x60478971839c84963db1986c096a4f416ff31f42": {
+                            "nonce": "0x01",
+                            "balance": "0x3b8b87c0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60015f556040356020355f355e595f5500",
+                            "storage": {
+                                "0x00": "0xfa11ed"
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x4d4ad6b6df4874db70e9c32d33986be736bd50c664ef33081e1b198c0f70870a",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test cases for the memory expansion cost in the MCOPY instruction.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py#L29",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py::test_mcopy_memory_expansion_cost[fork_Prague-state_test-huge_src0_size1]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x0f4240",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x64903c57",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000020000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x0a",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x60478971839c84963db1986c096a4f416ff31f42": {
+                "nonce": "0x00",
+                "balance": "0x3b9aca00",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60015f556040356020355f355e595f5500",
+                "storage": {
+                    "0x00": "0xfa11ed"
+                }
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xcb16a75447144d162016f67918cd6d06233b8341",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001"
+            ],
+            "sender": "0x60478971839c84963db1986c096a4f416ff31f42",
+            "secretKey": "0x0780c0d9cc9aa08b530e12726c9cac8368b979e6d6ad77d3073bd4c8ac56468a"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x59775c0dfb4beddd7e1fc923f9358bbbb955a0f47cc68a8892314eab2c5a5ee0",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x3af27dc097d24cb881b2823de6af55d9cf5af1d9ae20006e236bed7219669945",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf8c1800a830186a094cb16a75447144d162016f67918cd6d06233b834180b860ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000125a0b6759a6f12b6771dfb755218c8e9a7c531f73602dbcf1b8ffc887d880c7e9a01a0304243d8fa10c142199711918105336e632170d927ad39243a82a6807975aa0d",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x60478971839c84963db1986c096a4f416ff31f42": {
+                            "nonce": "0x01",
+                            "balance": "0x3b8b87c0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60015f556040356020355f355e595f5500",
+                            "storage": {
+                                "0x00": "0xfa11ed"
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x553010367df94cc539cf4cc9dd2f60cc3e0e2e745755955bdfefbb4176c2e4e1",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test cases for the memory expansion cost in the MCOPY instruction.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py#L29",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py::test_mcopy_memory_expansion_cost[fork_Prague-state_test-huge_src0_size_n256]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x0f4240",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x64903c57",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000020000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x0a",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x60478971839c84963db1986c096a4f416ff31f42": {
+                "nonce": "0x00",
+                "balance": "0x3b9aca00",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60015f556040356020355f355e595f5500",
+                "storage": {
+                    "0x00": "0xfa11ed"
+                }
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xcb16a75447144d162016f67918cd6d06233b8341",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+            ],
+            "sender": "0x60478971839c84963db1986c096a4f416ff31f42",
+            "secretKey": "0x0780c0d9cc9aa08b530e12726c9cac8368b979e6d6ad77d3073bd4c8ac56468a"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x59775c0dfb4beddd7e1fc923f9358bbbb955a0f47cc68a8892314eab2c5a5ee0",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x87d11d42879a5689c3fe1ac6b03f97401dfce6f2057e9d570abdc188e8521961",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf8c1800a830186a094cb16a75447144d162016f67918cd6d06233b834180b86000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff26a00832faf1ccca2ac50f2a09e0276bdc88626746f106550c00d0a660e97c94015ca0082f9d68950b6c797362eae60bbbc14f29c179663f35029acd505fb1cbb1aaab",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x60478971839c84963db1986c096a4f416ff31f42": {
+                            "nonce": "0x01",
+                            "balance": "0x3b8b87c0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xcb16a75447144d162016f67918cd6d06233b8341": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60015f556040356020355f355e595f5500",
+                            "storage": {
+                                "0x00": "0xfa11ed"
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xc643449633e4705554c401dab93d06182bd574b4e73d18e3b3cf56233b5c05e0",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test cases for the memory expansion cost in the MCOPY instruction.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP5656_MCOPY/test_mcopy_memory_expansion_cost.py#L29",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    }
+}

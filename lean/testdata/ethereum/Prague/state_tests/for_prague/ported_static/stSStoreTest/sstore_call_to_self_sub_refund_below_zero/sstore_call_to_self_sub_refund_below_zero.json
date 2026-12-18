@@ -1,0 +1,115 @@
+{
+    "tests/ported_static/stSStoreTest/test_sstore_call_to_self_sub_refund_below_zero.py::test_sstore_call_to_self_sub_refund_below_zero[fork_Prague-state_test]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x440413aa7276815188a9ae173613c1ab5adeaeb0": {
+                "nonce": "0x00",
+                "balance": "0xffffffffffffffff",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xcf804774df28b1dc2317c306b2c3062415aa96d9": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x3330146015576000600155600080808080305af1005b600360015500",
+                "storage": {
+                    "0x01": "0x02"
+                }
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x241eb2"
+            ],
+            "to": "0xcf804774df28b1dc2317c306b2c3062415aa96d9",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0x440413aa7276815188a9ae173613c1ab5adeaeb0",
+            "secretKey": "0xbdbe060982fc03ba0397dc1de0e28f53526ab08a726844b57af7512ee3012d44"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x8c438c0a235123dde255738478aeab64118c82b4e5b063f294b170ffe4aef006",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0xcbc3bcdd4466bd6ff7f5588742076761df5f36544c80cf7c5974ea33b70e6791",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x66a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf90108018266a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a83241eb294cf804774df28b1dc2317c306b2c3062415aa96d9808025a0cf6c0defb88c0ffce1916248dc58ff88a4bf57ee61e6181b07a7747910a5cc66a0231fcf6d55ab4380cedd306424ce2d4f6a51076b004c830cd14498940c8f8497",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x440413aa7276815188a9ae173613c1ab5adeaeb0": {
+                            "nonce": "0x01",
+                            "balance": "0xfffffffffffbfdbf",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xcf804774df28b1dc2317c306b2c3062415aa96d9": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x3330146015576000600155600080808080305af1005b600360015500",
+                            "storage": {
+                                "0x01": "0x03"
+                            }
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0133e0",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xf81409380804b72687e2c358cf85115de7c254b8f4b9950965e688b9ab7ef7de",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test where accnt has slot 1 value of '2', is cleared, then calls...",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stSStoreTest/test_sstore_call_to_self_sub_refund_below_zero.py#L22"
+        }
+    }
+}

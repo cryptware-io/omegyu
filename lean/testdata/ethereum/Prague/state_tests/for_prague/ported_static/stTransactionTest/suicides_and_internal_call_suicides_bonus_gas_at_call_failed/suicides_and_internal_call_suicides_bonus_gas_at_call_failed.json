@@ -1,0 +1,117 @@
+{
+    "tests/ported_static/stTransactionTest/test_suicides_and_internal_call_suicides_bonus_gas_at_call_failed.py::test_suicides_and_internal_call_suicides_bonus_gas_at_call_failed[fork_Prague-state_test]": {
+        "env": {
+            "currentCoinbase": "0xb94f5374fce5edbc8e2a8697c15331677e6ebf0b",
+            "currentGasLimit": "0x0f4240",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000020000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x0a",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x962aea7d0a0e077e3075514cae986ba883e67d22": {
+                "nonce": "0x00",
+                "balance": "0x05f5e100",
+                "code": "0x",
+                "storage": {}
+            },
+            "0x0000000000000000000000000000000000000000": {
+                "nonce": "0x00",
+                "balance": "0x00",
+                "code": "0x6001ff00",
+                "storage": {}
+            },
+            "0xa2d47dd1c76ffcc96fd135fe541842ad5750b0cb": {
+                "nonce": "0x00",
+                "balance": "0x0a",
+                "code": "0x6000600060006000600060006000f1506000ff00",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0xc350"
+            ],
+            "to": "0xa2d47dd1c76ffcc96fd135fe541842ad5750b0cb",
+            "value": [
+                "0x0a"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0x962aea7d0a0e077e3075514cae986ba883e67d22",
+            "secretKey": "0x3c97ed7c250b5b584e879ff945fce81a2a4dd748a7421b36aaf9f6411567ebbb"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x6680336dd3434cc490145766e6bc261dccedfc3798587aa986f4cdd5333edc92",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0xdebbfa35aa67dad973baad2868bcd8a5d84512cdaaf988827b2c0c3461dcba70",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x6fd2",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf9010801826fd2b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf85f800a82c35094a2d47dd1c76ffcc96fd135fe541842ad5750b0cb0a8025a083e6599cc2a8357b3572c1c7f7fb60f3803bc9454a27217c6cc3e7207f4f2131a04e77c55b572e10adf3ec0f6002dec761ce7f46cc7af81c2bfd8aee6a7f4a2461",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x962aea7d0a0e077e3075514cae986ba883e67d22": {
+                            "nonce": "0x01",
+                            "balance": "0x05f182c2",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x0000000000000000000000000000000000000000": {
+                            "nonce": "0x00",
+                            "balance": "0x14",
+                            "code": "0x6001ff00",
+                            "storage": {}
+                        },
+                        "0xa2d47dd1c76ffcc96fd135fe541842ad5750b0cb": {
+                            "nonce": "0x00",
+                            "balance": "0x00",
+                            "code": "0x6000600060006000600060006000f1506000ff00",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xb611f35b30aa1873e86a1f4b8053927e603c456803993f0657182775b1d4555c",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test_suicides_and_internal_call_suicides_bonus_gas_at_call_failed.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stTransactionTest/test_suicides_and_internal_call_suicides_bonus_gas_at_call_failed.py#L24"
+        }
+    }
+}

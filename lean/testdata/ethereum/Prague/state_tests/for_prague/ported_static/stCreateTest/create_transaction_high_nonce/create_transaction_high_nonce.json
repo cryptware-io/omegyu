@@ -1,0 +1,168 @@
+{
+    "tests/ported_static/stCreateTest/test_create_transaction_high_nonce.py::test_create_transaction_high_nonce[fork_Prague-state_test--v0]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x24f962e9fa1cc84819c2760cda9326272e0196ed": {
+                "nonce": "0xffffffffffffffff",
+                "balance": "0x5af3107a4000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0xffffffffffffffff",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x015f90"
+            ],
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x60016000f3"
+            ],
+            "sender": "0x24f962e9fa1cc84819c2760cda9326272e0196ed",
+            "secretKey": "0xef61292547cf6a11beb76a0741fe98264bbce55f6a291ebcfac70e446a7ed4be",
+            "to": ""
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x1d48735621715535503c00c1be1428c94d1391dcc23b26177101ddd9e192324f",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "txbytes": "0xf85988ffffffffffffffff0a83015f9080808560016000f325a0d93c62a4815388fbf197834fe9dd032371cce59f034bfbf95e75af6fb78567f6a009a1a32a16a003ba82b0c39df48ef2f5f616d708d66ba8a1ee0ad1a32ede6d19",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x24f962e9fa1cc84819c2760cda9326272e0196ed": {
+                            "nonce": "0xffffffffffffffff",
+                            "balance": "0x5af3107a4000",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    },
+                    "expectException": "TransactionException.NONCE_IS_MAX"
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x97fa876a2bca323bb3e56f4741d9ee149c131f01ff170b9502d6c5556ea36007",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "The test check if the create transaction is reject if the origin's...",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stCreateTest/test_create_transaction_high_nonce.py#L34"
+        }
+    },
+    "tests/ported_static/stCreateTest/test_create_transaction_high_nonce.py::test_create_transaction_high_nonce[fork_Prague-state_test--v1]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x24f962e9fa1cc84819c2760cda9326272e0196ed": {
+                "nonce": "0xffffffffffffffff",
+                "balance": "0x5af3107a4000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0xffffffffffffffff",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x015f90"
+            ],
+            "value": [
+                "0x01"
+            ],
+            "data": [
+                "0x60016000f3"
+            ],
+            "sender": "0x24f962e9fa1cc84819c2760cda9326272e0196ed",
+            "secretKey": "0xef61292547cf6a11beb76a0741fe98264bbce55f6a291ebcfac70e446a7ed4be",
+            "to": ""
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x1d48735621715535503c00c1be1428c94d1391dcc23b26177101ddd9e192324f",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "txbytes": "0xf85988ffffffffffffffff0a83015f9080018560016000f325a06a0cb88b3312ba7a3c9588d0157b7c01ad14722b7336dbcebe790f21b88233daa0219974ebd509ec1c0ef3ffb23e9664568ee8ac796781a39d51c5b7dff1cf12ee",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x24f962e9fa1cc84819c2760cda9326272e0196ed": {
+                            "nonce": "0xffffffffffffffff",
+                            "balance": "0x5af3107a4000",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    },
+                    "expectException": "TransactionException.NONCE_IS_MAX"
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xe38edab48f128f515a67fa5655e1311218772657810f14d76a6acbff7c333e84",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "The test check if the create transaction is reject if the origin's...",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stCreateTest/test_create_transaction_high_nonce.py#L34"
+        }
+    }
+}

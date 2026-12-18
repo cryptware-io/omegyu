@@ -1,0 +1,57 @@
+.vault-prices select {
+  font-family: var(--mono);
+}
+.vault-total {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  align-items: baseline;
+  color: var(--muted);
+}
+.vault-total strong {
+  color: var(--ink);
+  font: 580 clamp(28px, 4vw, 42px) / 1.2 var(--mono);
+  letter-spacing: -0.065em;
+}
+.vault-track {
+  margin: 20px 0 12px;
+  height: 13px;
+  overflow: hidden;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(
+      -52deg,
+      transparent 0 4px,
+      color-mix(in srgb, var(--surface) 40%, transparent) 4px 6px
+    ),
+    var(--verm);
+}
+.vault-track span {
+  display: block;
+  height: 100%;
+  background: var(--ocean);
+  box-shadow: 0 0 0 3px var(--surface);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vault-track span {
+    transition: width 240ms ease-out;
+  }
+}
+.vault-split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  justify-content: space-between;
+  font: 14px/1.5 var(--mono);
+  margin: 0;
+}
+.vault-split > div:first-child {
+  color: var(--ocean);
+}
+.vault-split > div:last-child {
+  color: var(--red);
+}
+.vault-split dd {
+  font-size: 19px;
+  margin: 2px 0;
+}

@@ -1,0 +1,1589 @@
+{
+    "tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py::test_invalid_multi_type_requests_engine[fork_Prague-duplicate_consolidation_request-blockchain_test_engine_x-correct_requests_hash_in_header_True]": {
+        "network": "Prague",
+        "config": {
+            "network": "Prague",
+            "chainid": "0x01",
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            }
+        },
+        "lastblockhash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+        "preHash": "0x35fd9a5415125294",
+        "postStateDiff": {},
+        "engineNewPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+                        "feeRecipient": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+                        "stateRoot": "0x369fa977b2a2762db08f6716ae098846633b685baeca710b2913afd721cb70c2",
+                        "receiptsRoot": "0xafe8a0350c7539fe797c0cb8e7976c305651d2bb676348def6ed3dc20087d8c6",
+                        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "blockNumber": "0x1",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x1ccde",
+                        "timestamp": "0xc",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0xed5fb656788366c83aaf99ee1e12a5755ddb9e89eeae5081f28566b623f5dc7e",
+                        "transactions": [
+                            "0xf8c2800a8407270e00940000bbddc7ce488642fb579f8b00f3a59000725101b86000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000125a01493177f9c0ea7cf7fac424d7a1db5448eb519ae1f8bdd9cebfa04fc18493796a06356afe92aba95bebf39b136aa30250dbd36c82c43c93268cd353bf4782fff39"
+                        ],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    [
+                        "0x02a94f5374fce5edbc8e2a8697c15331677e6ebf0b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+                        "0x02a94f5374fce5edbc8e2a8697c15331677e6ebf0b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001"
+                    ]
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3",
+                "validationError": "BlockException.INVALID_REQUESTS|BlockException.INVALID_BLOCK_HASH",
+                "errorCode": "-32602"
+            }
+        ],
+        "_info": {
+            "hash": "0xa34089bc2a1d04904c786612b9040364e518d5f4eefbbaceda3cb6ad10553c14",
+            "fixture-format": "blockchain_test_engine_x",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Negative testing for all request types in the same block with incorrect\nparameters in the Engine API new payload parameters, but with the correct\nrequests hash in the header so the block hash is correct.\n\nIn these tests, the requests hash in the header reflects what's actually in\nthe executed block, so the block might execute properly if the client\nignores the requests in the new payload parameters.\n\nNote that the only difference between the engine version produced by this\ntest and the ones produced by `test_invalid_multi_type_requests` is the\n`blockHash` value in the new payloads, which is calculated using different\nrequest hashes for each test, but since the request hash is not a value\nthat is included in the payload, it might not be immediately apparent.\n\nAlso these tests would not fail if the block is imported via RLP (syncing\nfrom a peer), so we only generate the BlockchainTestEngine for them.\n\nThe client also might reject the block with an invalid-block-hash error\nbecause it might convert the requests in the new payload parameters to the\nrequests hash in the header and compare it with the block hash.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py#L416",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-7685.md",
+            "reference-spec-version": "67ecb425d78f1d40c4f1cb957f3214afd0ece945"
+        }
+    },
+    "tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py::test_invalid_multi_type_requests_engine[fork_Prague-duplicate_deposit_request-blockchain_test_engine_x-correct_requests_hash_in_header_True]": {
+        "network": "Prague",
+        "config": {
+            "network": "Prague",
+            "chainid": "0x01",
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            }
+        },
+        "lastblockhash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+        "preHash": "0x35fd9a5415125294",
+        "postStateDiff": {},
+        "engineNewPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+                        "feeRecipient": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+                        "stateRoot": "0xcfeaf29200fb931213d5c864c9304769893bd372b38b14810b24d94cee33050f",
+                        "receiptsRoot": "0x4a060d35ca9821ee527f19bc5cfed7576aea98314a3a8a5a3f82e16a274092c5",
+                        "logsBloom": "0x00000000000000000000400000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000020000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000",
+                        "blockNumber": "0x1",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x14312",
+                        "timestamp": "0xc",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0xfbbc1a875c5979692e7f00a64bcb6453a02c835bd1554a02600735acaeb6025e",
+                        "transactions": [
+                            "0xf901ff800a8407270e009400000000219ab540356cbb839cbe05303d7705fa880de0b6b3a7640000b9019422895118000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000d00000000000000000000000000000000000000000000000000000000000000110930b3ed9b990c017e50e759b4fcac5bc8526dd18e3b6437216ec5d7260a8a675000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000225a02312da1c7139fc6d72aea799cb5a0e7cfcdb138ad9659bab15d32fb574045e87a07922e751c62f27cf81acaedff68411b713fbc480e72b735731d490874e254728"
+                        ],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    [
+                        "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100ca9a3b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000",
+                        "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100ca9a3b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000"
+                    ]
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3",
+                "validationError": "BlockException.INVALID_REQUESTS|BlockException.INVALID_BLOCK_HASH",
+                "errorCode": "-32602"
+            }
+        ],
+        "_info": {
+            "hash": "0xfee45eb8bb493b4027bad5726576b1f98e20def7693cbaeb670ab377ede94526",
+            "fixture-format": "blockchain_test_engine_x",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Negative testing for all request types in the same block with incorrect\nparameters in the Engine API new payload parameters, but with the correct\nrequests hash in the header so the block hash is correct.\n\nIn these tests, the requests hash in the header reflects what's actually in\nthe executed block, so the block might execute properly if the client\nignores the requests in the new payload parameters.\n\nNote that the only difference between the engine version produced by this\ntest and the ones produced by `test_invalid_multi_type_requests` is the\n`blockHash` value in the new payloads, which is calculated using different\nrequest hashes for each test, but since the request hash is not a value\nthat is included in the payload, it might not be immediately apparent.\n\nAlso these tests would not fail if the block is imported via RLP (syncing\nfrom a peer), so we only generate the BlockchainTestEngine for them.\n\nThe client also might reject the block with an invalid-block-hash error\nbecause it might convert the requests in the new payload parameters to the\nrequests hash in the header and compare it with the block hash.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py#L416",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-7685.md",
+            "reference-spec-version": "67ecb425d78f1d40c4f1cb957f3214afd0ece945"
+        }
+    },
+    "tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py::test_invalid_multi_type_requests_engine[fork_Prague-duplicate_withdrawal_request-blockchain_test_engine_x-correct_requests_hash_in_header_True]": {
+        "network": "Prague",
+        "config": {
+            "network": "Prague",
+            "chainid": "0x01",
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            }
+        },
+        "lastblockhash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+        "preHash": "0x35fd9a5415125294",
+        "postStateDiff": {},
+        "engineNewPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+                        "feeRecipient": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+                        "stateRoot": "0xee8ecddd71ff63b9d1cef0d1e5f5a50c51ba83fc316ddad37489bd95fa15f394",
+                        "receiptsRoot": "0x9a0f4df7fafb928195577e1face135f5159bd4f4e2d0d273b4122374e55728b0",
+                        "logsBloom": "0x00000000008000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "blockNumber": "0x1",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x17489",
+                        "timestamp": "0xc",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0x6151e7a096754e7ae6c2c830adce569328f1fd82c0a898297f63f82cd6e24291",
+                        "transactions": [
+                            "0xf89a800a8407270e009400000961ef480eb55e80d19ad83579a64c00700201b838000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000026a0dda9240a03e64201c32b5e0394ca67741b6868ff4cdc662a8450cfec1d043bc4a066802c204feb36b78b6c65c52b27d9a24533326ac5d83fec8e5806ae90dc0708"
+                        ],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    [
+                        "0x01a94f5374fce5edbc8e2a8697c15331677e6ebf0b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "0x01a94f5374fce5edbc8e2a8697c15331677e6ebf0b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+                    ]
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3",
+                "validationError": "BlockException.INVALID_REQUESTS|BlockException.INVALID_BLOCK_HASH",
+                "errorCode": "-32602"
+            }
+        ],
+        "_info": {
+            "hash": "0x5ab2c63dfe1434c9f29f264ac85e48e6a2dec90466650fd6d363ca7f3a5e1373",
+            "fixture-format": "blockchain_test_engine_x",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Negative testing for all request types in the same block with incorrect\nparameters in the Engine API new payload parameters, but with the correct\nrequests hash in the header so the block hash is correct.\n\nIn these tests, the requests hash in the header reflects what's actually in\nthe executed block, so the block might execute properly if the client\nignores the requests in the new payload parameters.\n\nNote that the only difference between the engine version produced by this\ntest and the ones produced by `test_invalid_multi_type_requests` is the\n`blockHash` value in the new payloads, which is calculated using different\nrequest hashes for each test, but since the request hash is not a value\nthat is included in the payload, it might not be immediately apparent.\n\nAlso these tests would not fail if the block is imported via RLP (syncing\nfrom a peer), so we only generate the BlockchainTestEngine for them.\n\nThe client also might reject the block with an invalid-block-hash error\nbecause it might convert the requests in the new payload parameters to the\nrequests hash in the header and compare it with the block hash.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py#L416",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-7685.md",
+            "reference-spec-version": "67ecb425d78f1d40c4f1cb957f3214afd0ece945"
+        }
+    },
+    "tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py::test_invalid_multi_type_requests_engine[fork_Prague-extra_empty_request-blockchain_test_engine_x-correct_requests_hash_in_header_True]": {
+        "network": "Prague",
+        "config": {
+            "network": "Prague",
+            "chainid": "0x01",
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            }
+        },
+        "lastblockhash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+        "preHash": "0x35fd9a5415125294",
+        "postStateDiff": {},
+        "engineNewPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+                        "feeRecipient": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+                        "stateRoot": "0xba4140fc668cd075cb1f245fff35fc903b588bfe55d52fe324656640136212dc",
+                        "receiptsRoot": "0x869771ef78097366381a7d2f1e63076b5f2aab4319c353dc3af95a8f1f57f37e",
+                        "logsBloom": "0x00000000008000000000400000000040000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000020000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400400000000000000000000000020000000000000000000001000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000",
+                        "blockNumber": "0x1",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x48479",
+                        "timestamp": "0xc",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0xbf617050090c8150363cd9f0548b7dd1abb8f8bb2a1abc4048c43bcdf8fc3954",
+                        "transactions": [
+                            "0xf901ff800a8402625a009400000000219ab540356cbb839cbe05303d7705fa880de0b6b3a7640000b9019422895118000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000d00000000000000000000000000000000000000000000000000000000000000110930b3ed9b990c017e50e759b4fcac5bc8526dd18e3b6437216ec5d7260a8a675000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000226a0b472018839c85ced5df88e5bd9cb5ff937fe0e9f00478ca203a0faddc57dee9ea02c788aa2c49ae690fd369322e11516caa2da73a82cf6c833eba7affd4dd1276f",
+                            "0xf89a800a8402625a009400000961ef480eb55e80d19ad83579a64c00700201b838000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000025a097992aacf64c111292fea0e6c7842e5f766b3f9c77dfebb09b1ccdfac6fed204a006006c90a20382857e492fbe696e9b5cea543123f93264e15131607d771a279c",
+                            "0xf8c2800a8402625a00940000bbddc7ce488642fb579f8b00f3a59000725101b86000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000125a08ee477e0f9844a3591a35efb0b463a514c877e5ce96b20123a985d8a1e2f7effa004110a876532c38065f71b3beef26be33445e895ff81f1106cffe92c02db6c76"
+                        ],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    [
+                        "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100ca9a3b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000",
+                        "0x01a94f5374fce5edbc8e2a8697c15331677e6ebf0b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "0x02a94f5374fce5edbc8e2a8697c15331677e6ebf0b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+                        "0x"
+                    ]
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3",
+                "validationError": "BlockException.INVALID_REQUESTS|BlockException.INVALID_BLOCK_HASH",
+                "errorCode": "-32602"
+            }
+        ],
+        "_info": {
+            "hash": "0xa94b98d4ff90232a73546bba1d34b56ca0a2d55f4a99e833b6febb6d33762b8a",
+            "fixture-format": "blockchain_test_engine_x",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Negative testing for all request types in the same block with incorrect\nparameters in the Engine API new payload parameters, but with the correct\nrequests hash in the header so the block hash is correct.\n\nIn these tests, the requests hash in the header reflects what's actually in\nthe executed block, so the block might execute properly if the client\nignores the requests in the new payload parameters.\n\nNote that the only difference between the engine version produced by this\ntest and the ones produced by `test_invalid_multi_type_requests` is the\n`blockHash` value in the new payloads, which is calculated using different\nrequest hashes for each test, but since the request hash is not a value\nthat is included in the payload, it might not be immediately apparent.\n\nAlso these tests would not fail if the block is imported via RLP (syncing\nfrom a peer), so we only generate the BlockchainTestEngine for them.\n\nThe client also might reject the block with an invalid-block-hash error\nbecause it might convert the requests in the new payload parameters to the\nrequests hash in the header and compare it with the block hash.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py#L416",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-7685.md",
+            "reference-spec-version": "67ecb425d78f1d40c4f1cb957f3214afd0ece945"
+        }
+    },
+    "tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py::test_invalid_multi_type_requests_engine[fork_Prague-extra_invalid_type_request_with_data_0x00-blockchain_test_engine_x-correct_requests_hash_in_header_True]": {
+        "network": "Prague",
+        "config": {
+            "network": "Prague",
+            "chainid": "0x01",
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            }
+        },
+        "lastblockhash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+        "preHash": "0x35fd9a5415125294",
+        "postStateDiff": {},
+        "engineNewPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+                        "feeRecipient": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+                        "stateRoot": "0xba4140fc668cd075cb1f245fff35fc903b588bfe55d52fe324656640136212dc",
+                        "receiptsRoot": "0x869771ef78097366381a7d2f1e63076b5f2aab4319c353dc3af95a8f1f57f37e",
+                        "logsBloom": "0x00000000008000000000400000000040000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000020000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400400000000000000000000000020000000000000000000001000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000",
+                        "blockNumber": "0x1",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x48479",
+                        "timestamp": "0xc",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0xbf617050090c8150363cd9f0548b7dd1abb8f8bb2a1abc4048c43bcdf8fc3954",
+                        "transactions": [
+                            "0xf901ff800a8402625a009400000000219ab540356cbb839cbe05303d7705fa880de0b6b3a7640000b9019422895118000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000d00000000000000000000000000000000000000000000000000000000000000110930b3ed9b990c017e50e759b4fcac5bc8526dd18e3b6437216ec5d7260a8a675000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000226a0b472018839c85ced5df88e5bd9cb5ff937fe0e9f00478ca203a0faddc57dee9ea02c788aa2c49ae690fd369322e11516caa2da73a82cf6c833eba7affd4dd1276f",
+                            "0xf89a800a8402625a009400000961ef480eb55e80d19ad83579a64c00700201b838000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000025a097992aacf64c111292fea0e6c7842e5f766b3f9c77dfebb09b1ccdfac6fed204a006006c90a20382857e492fbe696e9b5cea543123f93264e15131607d771a279c",
+                            "0xf8c2800a8402625a00940000bbddc7ce488642fb579f8b00f3a59000725101b86000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000125a08ee477e0f9844a3591a35efb0b463a514c877e5ce96b20123a985d8a1e2f7effa004110a876532c38065f71b3beef26be33445e895ff81f1106cffe92c02db6c76"
+                        ],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    [
+                        "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100ca9a3b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000",
+                        "0x01a94f5374fce5edbc8e2a8697c15331677e6ebf0b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "0x02a94f5374fce5edbc8e2a8697c15331677e6ebf0b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+                        "0x0300"
+                    ]
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3",
+                "validationError": "BlockException.INVALID_REQUESTS|BlockException.INVALID_BLOCK_HASH"
+            }
+        ],
+        "syncPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0xbf617050090c8150363cd9f0548b7dd1abb8f8bb2a1abc4048c43bcdf8fc3954",
+                        "feeRecipient": "0xaee41fb41e8609e974dec9958f7286c458009dfd",
+                        "stateRoot": "0x5372d4640fd9616a74b2533da7c5e330b8f72f44c68a486b16087e7f04926f52",
+                        "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+                        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "blockNumber": "0x2",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x0",
+                        "timestamp": "0x18",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0x56432e674d7a1a2a5a2f17a57aeac2fc00996c1609d4336761f0bdf3a3c1d577",
+                        "transactions": [],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    []
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3"
+            }
+        ],
+        "_info": {
+            "hash": "0xbb5d6f653f0fb3c545161d4555d4ed2291876ba7e2a96a8fa9abe00b52822e6b",
+            "fixture-format": "blockchain_test_engine_x",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Negative testing for all request types in the same block with incorrect\nparameters in the Engine API new payload parameters, but with the correct\nrequests hash in the header so the block hash is correct.\n\nIn these tests, the requests hash in the header reflects what's actually in\nthe executed block, so the block might execute properly if the client\nignores the requests in the new payload parameters.\n\nNote that the only difference between the engine version produced by this\ntest and the ones produced by `test_invalid_multi_type_requests` is the\n`blockHash` value in the new payloads, which is calculated using different\nrequest hashes for each test, but since the request hash is not a value\nthat is included in the payload, it might not be immediately apparent.\n\nAlso these tests would not fail if the block is imported via RLP (syncing\nfrom a peer), so we only generate the BlockchainTestEngine for them.\n\nThe client also might reject the block with an invalid-block-hash error\nbecause it might convert the requests in the new payload parameters to the\nrequests hash in the header and compare it with the block hash.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py#L416",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-7685.md",
+            "reference-spec-version": "67ecb425d78f1d40c4f1cb957f3214afd0ece945"
+        }
+    },
+    "tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py::test_invalid_multi_type_requests_engine[fork_Prague-extra_invalid_type_request_with_data_0x01-blockchain_test_engine_x-correct_requests_hash_in_header_True]": {
+        "network": "Prague",
+        "config": {
+            "network": "Prague",
+            "chainid": "0x01",
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            }
+        },
+        "lastblockhash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+        "preHash": "0x35fd9a5415125294",
+        "postStateDiff": {},
+        "engineNewPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+                        "feeRecipient": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+                        "stateRoot": "0xba4140fc668cd075cb1f245fff35fc903b588bfe55d52fe324656640136212dc",
+                        "receiptsRoot": "0x869771ef78097366381a7d2f1e63076b5f2aab4319c353dc3af95a8f1f57f37e",
+                        "logsBloom": "0x00000000008000000000400000000040000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000020000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400400000000000000000000000020000000000000000000001000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000",
+                        "blockNumber": "0x1",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x48479",
+                        "timestamp": "0xc",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0xbf617050090c8150363cd9f0548b7dd1abb8f8bb2a1abc4048c43bcdf8fc3954",
+                        "transactions": [
+                            "0xf901ff800a8402625a009400000000219ab540356cbb839cbe05303d7705fa880de0b6b3a7640000b9019422895118000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000d00000000000000000000000000000000000000000000000000000000000000110930b3ed9b990c017e50e759b4fcac5bc8526dd18e3b6437216ec5d7260a8a675000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000226a0b472018839c85ced5df88e5bd9cb5ff937fe0e9f00478ca203a0faddc57dee9ea02c788aa2c49ae690fd369322e11516caa2da73a82cf6c833eba7affd4dd1276f",
+                            "0xf89a800a8402625a009400000961ef480eb55e80d19ad83579a64c00700201b838000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000025a097992aacf64c111292fea0e6c7842e5f766b3f9c77dfebb09b1ccdfac6fed204a006006c90a20382857e492fbe696e9b5cea543123f93264e15131607d771a279c",
+                            "0xf8c2800a8402625a00940000bbddc7ce488642fb579f8b00f3a59000725101b86000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000125a08ee477e0f9844a3591a35efb0b463a514c877e5ce96b20123a985d8a1e2f7effa004110a876532c38065f71b3beef26be33445e895ff81f1106cffe92c02db6c76"
+                        ],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    [
+                        "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100ca9a3b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000",
+                        "0x01a94f5374fce5edbc8e2a8697c15331677e6ebf0b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "0x02a94f5374fce5edbc8e2a8697c15331677e6ebf0b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+                        "0x0301"
+                    ]
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3",
+                "validationError": "BlockException.INVALID_REQUESTS|BlockException.INVALID_BLOCK_HASH"
+            }
+        ],
+        "syncPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0xbf617050090c8150363cd9f0548b7dd1abb8f8bb2a1abc4048c43bcdf8fc3954",
+                        "feeRecipient": "0x09dd70780ab0f51adc3dbdedd8e9259b71dac932",
+                        "stateRoot": "0x5372d4640fd9616a74b2533da7c5e330b8f72f44c68a486b16087e7f04926f52",
+                        "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+                        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "blockNumber": "0x2",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x0",
+                        "timestamp": "0x18",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0xb70a3c9263062e25a74fbfb5480ff6f5c0c127092d946fc1837fdd635313fdf8",
+                        "transactions": [],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    []
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3"
+            }
+        ],
+        "_info": {
+            "hash": "0xd298c69682802ae1e1c0abd179f96ed80a048b89eedc334f7d3be82516b689e5",
+            "fixture-format": "blockchain_test_engine_x",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Negative testing for all request types in the same block with incorrect\nparameters in the Engine API new payload parameters, but with the correct\nrequests hash in the header so the block hash is correct.\n\nIn these tests, the requests hash in the header reflects what's actually in\nthe executed block, so the block might execute properly if the client\nignores the requests in the new payload parameters.\n\nNote that the only difference between the engine version produced by this\ntest and the ones produced by `test_invalid_multi_type_requests` is the\n`blockHash` value in the new payloads, which is calculated using different\nrequest hashes for each test, but since the request hash is not a value\nthat is included in the payload, it might not be immediately apparent.\n\nAlso these tests would not fail if the block is imported via RLP (syncing\nfrom a peer), so we only generate the BlockchainTestEngine for them.\n\nThe client also might reject the block with an invalid-block-hash error\nbecause it might convert the requests in the new payload parameters to the\nrequests hash in the header and compare it with the block hash.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py#L416",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-7685.md",
+            "reference-spec-version": "67ecb425d78f1d40c4f1cb957f3214afd0ece945"
+        }
+    },
+    "tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py::test_invalid_multi_type_requests_engine[fork_Prague-extra_invalid_type_request_with_data_0xff-blockchain_test_engine_x-correct_requests_hash_in_header_True]": {
+        "network": "Prague",
+        "config": {
+            "network": "Prague",
+            "chainid": "0x01",
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            }
+        },
+        "lastblockhash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+        "preHash": "0x35fd9a5415125294",
+        "postStateDiff": {},
+        "engineNewPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+                        "feeRecipient": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+                        "stateRoot": "0xba4140fc668cd075cb1f245fff35fc903b588bfe55d52fe324656640136212dc",
+                        "receiptsRoot": "0x869771ef78097366381a7d2f1e63076b5f2aab4319c353dc3af95a8f1f57f37e",
+                        "logsBloom": "0x00000000008000000000400000000040000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000020000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400400000000000000000000000020000000000000000000001000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000",
+                        "blockNumber": "0x1",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x48479",
+                        "timestamp": "0xc",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0xbf617050090c8150363cd9f0548b7dd1abb8f8bb2a1abc4048c43bcdf8fc3954",
+                        "transactions": [
+                            "0xf901ff800a8402625a009400000000219ab540356cbb839cbe05303d7705fa880de0b6b3a7640000b9019422895118000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000d00000000000000000000000000000000000000000000000000000000000000110930b3ed9b990c017e50e759b4fcac5bc8526dd18e3b6437216ec5d7260a8a675000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000226a0b472018839c85ced5df88e5bd9cb5ff937fe0e9f00478ca203a0faddc57dee9ea02c788aa2c49ae690fd369322e11516caa2da73a82cf6c833eba7affd4dd1276f",
+                            "0xf89a800a8402625a009400000961ef480eb55e80d19ad83579a64c00700201b838000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000025a097992aacf64c111292fea0e6c7842e5f766b3f9c77dfebb09b1ccdfac6fed204a006006c90a20382857e492fbe696e9b5cea543123f93264e15131607d771a279c",
+                            "0xf8c2800a8402625a00940000bbddc7ce488642fb579f8b00f3a59000725101b86000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000125a08ee477e0f9844a3591a35efb0b463a514c877e5ce96b20123a985d8a1e2f7effa004110a876532c38065f71b3beef26be33445e895ff81f1106cffe92c02db6c76"
+                        ],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    [
+                        "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100ca9a3b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000",
+                        "0x01a94f5374fce5edbc8e2a8697c15331677e6ebf0b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "0x02a94f5374fce5edbc8e2a8697c15331677e6ebf0b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+                        "0x03ff"
+                    ]
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3",
+                "validationError": "BlockException.INVALID_REQUESTS|BlockException.INVALID_BLOCK_HASH"
+            }
+        ],
+        "syncPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0xbf617050090c8150363cd9f0548b7dd1abb8f8bb2a1abc4048c43bcdf8fc3954",
+                        "feeRecipient": "0x79e11a9a47d3c5c7e377fe7b28f2f14de378aba9",
+                        "stateRoot": "0x5372d4640fd9616a74b2533da7c5e330b8f72f44c68a486b16087e7f04926f52",
+                        "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+                        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "blockNumber": "0x2",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x0",
+                        "timestamp": "0x18",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0xcb45d69ed80cd898bdd8886284a3dc4d1654a97edc9774ee5e242ab088ad1d37",
+                        "transactions": [],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    []
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3"
+            }
+        ],
+        "_info": {
+            "hash": "0x0d54482c6aa7862f6ef21c4cbbcf3eafc1efa5230f4c434ea2401555ffcebabc",
+            "fixture-format": "blockchain_test_engine_x",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Negative testing for all request types in the same block with incorrect\nparameters in the Engine API new payload parameters, but with the correct\nrequests hash in the header so the block hash is correct.\n\nIn these tests, the requests hash in the header reflects what's actually in\nthe executed block, so the block might execute properly if the client\nignores the requests in the new payload parameters.\n\nNote that the only difference between the engine version produced by this\ntest and the ones produced by `test_invalid_multi_type_requests` is the\n`blockHash` value in the new payloads, which is calculated using different\nrequest hashes for each test, but since the request hash is not a value\nthat is included in the payload, it might not be immediately apparent.\n\nAlso these tests would not fail if the block is imported via RLP (syncing\nfrom a peer), so we only generate the BlockchainTestEngine for them.\n\nThe client also might reject the block with an invalid-block-hash error\nbecause it might convert the requests in the new payload parameters to the\nrequests hash in the header and compare it with the block hash.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py#L416",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-7685.md",
+            "reference-spec-version": "67ecb425d78f1d40c4f1cb957f3214afd0ece945"
+        }
+    },
+    "tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py::test_invalid_multi_type_requests_engine[fork_Prague-extra_invalid_type_request_with_no_data-blockchain_test_engine_x-correct_requests_hash_in_header_True]": {
+        "network": "Prague",
+        "config": {
+            "network": "Prague",
+            "chainid": "0x01",
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            }
+        },
+        "lastblockhash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+        "preHash": "0x35fd9a5415125294",
+        "postStateDiff": {},
+        "engineNewPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+                        "feeRecipient": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+                        "stateRoot": "0xba4140fc668cd075cb1f245fff35fc903b588bfe55d52fe324656640136212dc",
+                        "receiptsRoot": "0x869771ef78097366381a7d2f1e63076b5f2aab4319c353dc3af95a8f1f57f37e",
+                        "logsBloom": "0x00000000008000000000400000000040000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000020000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400400000000000000000000000020000000000000000000001000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000",
+                        "blockNumber": "0x1",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x48479",
+                        "timestamp": "0xc",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0xbf617050090c8150363cd9f0548b7dd1abb8f8bb2a1abc4048c43bcdf8fc3954",
+                        "transactions": [
+                            "0xf901ff800a8402625a009400000000219ab540356cbb839cbe05303d7705fa880de0b6b3a7640000b9019422895118000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000d00000000000000000000000000000000000000000000000000000000000000110930b3ed9b990c017e50e759b4fcac5bc8526dd18e3b6437216ec5d7260a8a675000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000226a0b472018839c85ced5df88e5bd9cb5ff937fe0e9f00478ca203a0faddc57dee9ea02c788aa2c49ae690fd369322e11516caa2da73a82cf6c833eba7affd4dd1276f",
+                            "0xf89a800a8402625a009400000961ef480eb55e80d19ad83579a64c00700201b838000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000025a097992aacf64c111292fea0e6c7842e5f766b3f9c77dfebb09b1ccdfac6fed204a006006c90a20382857e492fbe696e9b5cea543123f93264e15131607d771a279c",
+                            "0xf8c2800a8402625a00940000bbddc7ce488642fb579f8b00f3a59000725101b86000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000125a08ee477e0f9844a3591a35efb0b463a514c877e5ce96b20123a985d8a1e2f7effa004110a876532c38065f71b3beef26be33445e895ff81f1106cffe92c02db6c76"
+                        ],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    [
+                        "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100ca9a3b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000",
+                        "0x01a94f5374fce5edbc8e2a8697c15331677e6ebf0b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "0x02a94f5374fce5edbc8e2a8697c15331677e6ebf0b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+                        "0x03"
+                    ]
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3",
+                "validationError": "BlockException.INVALID_REQUESTS|BlockException.INVALID_BLOCK_HASH",
+                "errorCode": "-32602"
+            }
+        ],
+        "_info": {
+            "hash": "0x21d46c6fee4ccb7e9d2f6a1af0e1a11648b3c6d87b8cebf4b04bbada86019875",
+            "fixture-format": "blockchain_test_engine_x",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Negative testing for all request types in the same block with incorrect\nparameters in the Engine API new payload parameters, but with the correct\nrequests hash in the header so the block hash is correct.\n\nIn these tests, the requests hash in the header reflects what's actually in\nthe executed block, so the block might execute properly if the client\nignores the requests in the new payload parameters.\n\nNote that the only difference between the engine version produced by this\ntest and the ones produced by `test_invalid_multi_type_requests` is the\n`blockHash` value in the new payloads, which is calculated using different\nrequest hashes for each test, but since the request hash is not a value\nthat is included in the payload, it might not be immediately apparent.\n\nAlso these tests would not fail if the block is imported via RLP (syncing\nfrom a peer), so we only generate the BlockchainTestEngine for them.\n\nThe client also might reject the block with an invalid-block-hash error\nbecause it might convert the requests in the new payload parameters to the\nrequests hash in the header and compare it with the block hash.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py#L416",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-7685.md",
+            "reference-spec-version": "67ecb425d78f1d40c4f1cb957f3214afd0ece945"
+        }
+    },
+    "tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py::test_invalid_multi_type_requests_engine[fork_Prague-incorrect_order_first_request_at_end-blockchain_test_engine_x-correct_requests_hash_in_header_True]": {
+        "network": "Prague",
+        "config": {
+            "network": "Prague",
+            "chainid": "0x01",
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            }
+        },
+        "lastblockhash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+        "preHash": "0x35fd9a5415125294",
+        "postStateDiff": {},
+        "engineNewPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+                        "feeRecipient": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+                        "stateRoot": "0xbae8f50867e00cb02d72126c791601c4b74a115bb69e538dbb6cc318c76a3ec0",
+                        "receiptsRoot": "0xd62aadac009c4e7c6fcc2d14b25df6bee49da4ca7c69e4e508930339860a45d3",
+                        "logsBloom": "0x00000000008000000000400000000040000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000020000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400400000000000000000000000020000000000000000000001000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000",
+                        "blockNumber": "0x1",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x48479",
+                        "timestamp": "0xc",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0x4c1adc773aea7a22a3a437352be450a882efc6db67dcedbe49764ce07a9a3029",
+                        "transactions": [
+                            "0xf89a800a8402625a009400000961ef480eb55e80d19ad83579a64c00700201b838000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000026a07eaf2b5c5846767b571f8fee077595660450955f46b7ca621c8b4364dfde44a6a027901ab09d32b08c765723c562b91c728a7124d2152a799c41f9d96732644433",
+                            "0xf8c2800a8402625a00940000bbddc7ce488642fb579f8b00f3a59000725101b86000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000125a0cdedace636f89c254e2c078343573c7215389ca191d121ac091f053d0d024b92a04f40b562ca60ce693de143bf57487311f9ed109bc20aa015e29b723b2fc7c70a",
+                            "0xf901ff800a8402625a009400000000219ab540356cbb839cbe05303d7705fa880de0b6b3a7640000b9019422895118000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000d00000000000000000000000000000000000000000000000000000000000000110930b3ed9b990c017e50e759b4fcac5bc8526dd18e3b6437216ec5d7260a8a675000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000226a01424fc0223e5ebb39a2526e9bc0c5768c875ce27f8710acb418a567845bf38b4a06f59515d27231527349d0be7f14d6ab8209b4be3b045775194b15632742a1f35"
+                        ],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    [
+                        "0x01a94f5374fce5edbc8e2a8697c15331677e6ebf0b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "0x02a94f5374fce5edbc8e2a8697c15331677e6ebf0b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+                        "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100ca9a3b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000"
+                    ]
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3",
+                "validationError": "BlockException.INVALID_REQUESTS|BlockException.INVALID_BLOCK_HASH",
+                "errorCode": "-32602"
+            }
+        ],
+        "_info": {
+            "hash": "0x8ededee73f669ae24f1ecf2d6fbcf4c6e9e2535948a60deed887a72dc64d8863",
+            "fixture-format": "blockchain_test_engine_x",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Negative testing for all request types in the same block with incorrect\nparameters in the Engine API new payload parameters, but with the correct\nrequests hash in the header so the block hash is correct.\n\nIn these tests, the requests hash in the header reflects what's actually in\nthe executed block, so the block might execute properly if the client\nignores the requests in the new payload parameters.\n\nNote that the only difference between the engine version produced by this\ntest and the ones produced by `test_invalid_multi_type_requests` is the\n`blockHash` value in the new payloads, which is calculated using different\nrequest hashes for each test, but since the request hash is not a value\nthat is included in the payload, it might not be immediately apparent.\n\nAlso these tests would not fail if the block is imported via RLP (syncing\nfrom a peer), so we only generate the BlockchainTestEngine for them.\n\nThe client also might reject the block with an invalid-block-hash error\nbecause it might convert the requests in the new payload parameters to the\nrequests hash in the header and compare it with the block hash.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py#L416",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-7685.md",
+            "reference-spec-version": "67ecb425d78f1d40c4f1cb957f3214afd0ece945"
+        }
+    },
+    "tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py::test_invalid_multi_type_requests_engine[fork_Prague-incorrect_order_last_request_at_beginning-blockchain_test_engine_x-correct_requests_hash_in_header_True]": {
+        "network": "Prague",
+        "config": {
+            "network": "Prague",
+            "chainid": "0x01",
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            }
+        },
+        "lastblockhash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+        "preHash": "0x35fd9a5415125294",
+        "postStateDiff": {},
+        "engineNewPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+                        "feeRecipient": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+                        "stateRoot": "0xbe52f5731e3d6ad5af04805f36ae032d2334686f38b02bd1bcf80221c3e82c9a",
+                        "receiptsRoot": "0xb72138bdecddc0abf6b91ddf97149bc8db1527696cd1e32d8057c1f5865f8055",
+                        "logsBloom": "0x00000000008000000000400000000040000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000020000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400400000000000000000000000020000000000000000000001000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000",
+                        "blockNumber": "0x1",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x48479",
+                        "timestamp": "0xc",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0x2aa872b09259815da86f3110c0014c1693239cd88c956a493c60b3dd3626f4b2",
+                        "transactions": [
+                            "0xf8c2800a8402625a00940000bbddc7ce488642fb579f8b00f3a59000725101b86000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000125a03c89966dacd58f496ad2071e2724629a189207a4d1d5c2d34bff34e2db8b3148a053b666a4522539abbb7ccbb1f0d8ed92a02fd8733a1713aeb0c364ebe5d54a34",
+                            "0xf901ff800a8402625a009400000000219ab540356cbb839cbe05303d7705fa880de0b6b3a7640000b9019422895118000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000d00000000000000000000000000000000000000000000000000000000000000110930b3ed9b990c017e50e759b4fcac5bc8526dd18e3b6437216ec5d7260a8a675000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000226a0d68d53d53b4e4eeec5b241afc1f8a946fc68fb80ef6c9a7377a7e8ed1287fc3ca044c69bb6e6532cfd5b4c87880ef2e24f6bd39f75eef12bc69652c4c821ca9fc1",
+                            "0xf89a800a8402625a009400000961ef480eb55e80d19ad83579a64c00700201b838000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000026a094aa6be2b0819fef6fd809c265aaa68ed04f4527939d31da1ce5614deb3e3898a0456eb09afc5aa97fdec777e424682cb77f53abe3afc2228ead6052388a844d51"
+                        ],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    [
+                        "0x02a94f5374fce5edbc8e2a8697c15331677e6ebf0b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+                        "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100ca9a3b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000",
+                        "0x01a94f5374fce5edbc8e2a8697c15331677e6ebf0b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+                    ]
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3",
+                "validationError": "BlockException.INVALID_REQUESTS|BlockException.INVALID_BLOCK_HASH",
+                "errorCode": "-32602"
+            }
+        ],
+        "_info": {
+            "hash": "0xa350ebae71300d0103b3a031de6759a52876374ce0873582b72b3f89226f0ba7",
+            "fixture-format": "blockchain_test_engine_x",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Negative testing for all request types in the same block with incorrect\nparameters in the Engine API new payload parameters, but with the correct\nrequests hash in the header so the block hash is correct.\n\nIn these tests, the requests hash in the header reflects what's actually in\nthe executed block, so the block might execute properly if the client\nignores the requests in the new payload parameters.\n\nNote that the only difference between the engine version produced by this\ntest and the ones produced by `test_invalid_multi_type_requests` is the\n`blockHash` value in the new payloads, which is calculated using different\nrequest hashes for each test, but since the request hash is not a value\nthat is included in the payload, it might not be immediately apparent.\n\nAlso these tests would not fail if the block is imported via RLP (syncing\nfrom a peer), so we only generate the BlockchainTestEngine for them.\n\nThe client also might reject the block with an invalid-block-hash error\nbecause it might convert the requests in the new payload parameters to the\nrequests hash in the header and compare it with the block hash.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py#L416",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-7685.md",
+            "reference-spec-version": "67ecb425d78f1d40c4f1cb957f3214afd0ece945"
+        }
+    },
+    "tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py::test_invalid_multi_type_requests_engine[fork_Prague-incorrect_order_second_request_at_end-blockchain_test_engine_x-correct_requests_hash_in_header_True]": {
+        "network": "Prague",
+        "config": {
+            "network": "Prague",
+            "chainid": "0x01",
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            }
+        },
+        "lastblockhash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+        "preHash": "0x35fd9a5415125294",
+        "postStateDiff": {},
+        "engineNewPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+                        "feeRecipient": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+                        "stateRoot": "0x8837012a28cef062075fd892a6450faca28008f495094e1a1a7f6325ce3c9a0e",
+                        "receiptsRoot": "0x301d3017063f32716dfb7c9fb2b1479b238ff1c21d868408515143584ed59996",
+                        "logsBloom": "0x00000000008000000000400000000040000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000020000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400400000000000000000000000020000000000000000000001000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000",
+                        "blockNumber": "0x1",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x48479",
+                        "timestamp": "0xc",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0x5a8564860813276abcd6a2bec6320d1d74de1306eb85b705950ebb4e52a068ab",
+                        "transactions": [
+                            "0xf901ff800a8402625a009400000000219ab540356cbb839cbe05303d7705fa880de0b6b3a7640000b9019422895118000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000d00000000000000000000000000000000000000000000000000000000000000110930b3ed9b990c017e50e759b4fcac5bc8526dd18e3b6437216ec5d7260a8a675000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000226a0b472018839c85ced5df88e5bd9cb5ff937fe0e9f00478ca203a0faddc57dee9ea02c788aa2c49ae690fd369322e11516caa2da73a82cf6c833eba7affd4dd1276f",
+                            "0xf8c2800a8402625a00940000bbddc7ce488642fb579f8b00f3a59000725101b86000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000125a0cdedace636f89c254e2c078343573c7215389ca191d121ac091f053d0d024b92a04f40b562ca60ce693de143bf57487311f9ed109bc20aa015e29b723b2fc7c70a",
+                            "0xf89a800a8402625a009400000961ef480eb55e80d19ad83579a64c00700201b838000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000026a094aa6be2b0819fef6fd809c265aaa68ed04f4527939d31da1ce5614deb3e3898a0456eb09afc5aa97fdec777e424682cb77f53abe3afc2228ead6052388a844d51"
+                        ],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    [
+                        "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100ca9a3b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000",
+                        "0x02a94f5374fce5edbc8e2a8697c15331677e6ebf0b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+                        "0x01a94f5374fce5edbc8e2a8697c15331677e6ebf0b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+                    ]
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3",
+                "validationError": "BlockException.INVALID_REQUESTS|BlockException.INVALID_BLOCK_HASH",
+                "errorCode": "-32602"
+            }
+        ],
+        "_info": {
+            "hash": "0x630236b8562d09b49f78fb9d7a0f7858fb29d15f956e4774a63ac6c2db0b0c1c",
+            "fixture-format": "blockchain_test_engine_x",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Negative testing for all request types in the same block with incorrect\nparameters in the Engine API new payload parameters, but with the correct\nrequests hash in the header so the block hash is correct.\n\nIn these tests, the requests hash in the header reflects what's actually in\nthe executed block, so the block might execute properly if the client\nignores the requests in the new payload parameters.\n\nNote that the only difference between the engine version produced by this\ntest and the ones produced by `test_invalid_multi_type_requests` is the\n`blockHash` value in the new payloads, which is calculated using different\nrequest hashes for each test, but since the request hash is not a value\nthat is included in the payload, it might not be immediately apparent.\n\nAlso these tests would not fail if the block is imported via RLP (syncing\nfrom a peer), so we only generate the BlockchainTestEngine for them.\n\nThe client also might reject the block with an invalid-block-hash error\nbecause it might convert the requests in the new payload parameters to the\nrequests hash in the header and compare it with the block hash.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py#L416",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-7685.md",
+            "reference-spec-version": "67ecb425d78f1d40c4f1cb957f3214afd0ece945"
+        }
+    },
+    "tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py::test_invalid_multi_type_requests_engine[fork_Prague-no_requests_and_invalid_hash_calculation_method-blockchain_test_engine_x-correct_requests_hash_in_header_True]": {
+        "network": "Prague",
+        "config": {
+            "network": "Prague",
+            "chainid": "0x01",
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            }
+        },
+        "lastblockhash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+        "preHash": "0x35fd9a5415125294",
+        "postStateDiff": {},
+        "engineNewPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+                        "feeRecipient": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+                        "stateRoot": "0x234a1213d9b99b233357aa483ea36d80e390cc64db8022c4eaef8f9674fb4ab1",
+                        "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+                        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "blockNumber": "0x1",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x0",
+                        "timestamp": "0xc",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0xac08f991eda6e35d10968894f0c71c7cf63c43665a3fcbe339ce3c49a019dc8c",
+                        "transactions": [],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    [
+                        "0x00",
+                        "0x01",
+                        "0x02"
+                    ]
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3",
+                "validationError": "BlockException.INVALID_REQUESTS|BlockException.INVALID_BLOCK_HASH",
+                "errorCode": "-32602"
+            }
+        ],
+        "_info": {
+            "hash": "0x025ea567e215802f33790f0278845bbe4de104ed963fe246e16fc064350cc863",
+            "fixture-format": "blockchain_test_engine_x",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Negative testing for all request types in the same block with incorrect\nparameters in the Engine API new payload parameters, but with the correct\nrequests hash in the header so the block hash is correct.\n\nIn these tests, the requests hash in the header reflects what's actually in\nthe executed block, so the block might execute properly if the client\nignores the requests in the new payload parameters.\n\nNote that the only difference between the engine version produced by this\ntest and the ones produced by `test_invalid_multi_type_requests` is the\n`blockHash` value in the new payloads, which is calculated using different\nrequest hashes for each test, but since the request hash is not a value\nthat is included in the payload, it might not be immediately apparent.\n\nAlso these tests would not fail if the block is imported via RLP (syncing\nfrom a peer), so we only generate the BlockchainTestEngine for them.\n\nThe client also might reject the block with an invalid-block-hash error\nbecause it might convert the requests in the new payload parameters to the\nrequests hash in the header and compare it with the block hash.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py#L416",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-7685.md",
+            "reference-spec-version": "67ecb425d78f1d40c4f1cb957f3214afd0ece945"
+        }
+    },
+    "tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py::test_invalid_multi_type_requests_engine[fork_Prague-no_requests_and_invalid_hash_calculation_method_2-blockchain_test_engine_x-correct_requests_hash_in_header_True]": {
+        "network": "Prague",
+        "config": {
+            "network": "Prague",
+            "chainid": "0x01",
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            }
+        },
+        "lastblockhash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+        "preHash": "0x35fd9a5415125294",
+        "postStateDiff": {},
+        "engineNewPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+                        "feeRecipient": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+                        "stateRoot": "0x234a1213d9b99b233357aa483ea36d80e390cc64db8022c4eaef8f9674fb4ab1",
+                        "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+                        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "blockNumber": "0x1",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x0",
+                        "timestamp": "0xc",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0xac08f991eda6e35d10968894f0c71c7cf63c43665a3fcbe339ce3c49a019dc8c",
+                        "transactions": [],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    [
+                        "0x",
+                        "0x",
+                        "0x"
+                    ]
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3",
+                "validationError": "BlockException.INVALID_REQUESTS|BlockException.INVALID_BLOCK_HASH",
+                "errorCode": "-32602"
+            }
+        ],
+        "_info": {
+            "hash": "0x1a7b4e32f0aff54b21a66d5866ef968c687fd4b235697bc2266ef2c8e97091f4",
+            "fixture-format": "blockchain_test_engine_x",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Negative testing for all request types in the same block with incorrect\nparameters in the Engine API new payload parameters, but with the correct\nrequests hash in the header so the block hash is correct.\n\nIn these tests, the requests hash in the header reflects what's actually in\nthe executed block, so the block might execute properly if the client\nignores the requests in the new payload parameters.\n\nNote that the only difference between the engine version produced by this\ntest and the ones produced by `test_invalid_multi_type_requests` is the\n`blockHash` value in the new payloads, which is calculated using different\nrequest hashes for each test, but since the request hash is not a value\nthat is included in the payload, it might not be immediately apparent.\n\nAlso these tests would not fail if the block is imported via RLP (syncing\nfrom a peer), so we only generate the BlockchainTestEngine for them.\n\nThe client also might reject the block with an invalid-block-hash error\nbecause it might convert the requests in the new payload parameters to the\nrequests hash in the header and compare it with the block hash.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py#L416",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-7685.md",
+            "reference-spec-version": "67ecb425d78f1d40c4f1cb957f3214afd0ece945"
+        }
+    },
+    "tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py::test_invalid_multi_type_requests_engine[fork_Prague-single_consolidation_empty_requests_list-blockchain_test_engine_x-correct_requests_hash_in_header_True]": {
+        "network": "Prague",
+        "config": {
+            "network": "Prague",
+            "chainid": "0x01",
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            }
+        },
+        "lastblockhash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+        "preHash": "0x35fd9a5415125294",
+        "postStateDiff": {},
+        "engineNewPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+                        "feeRecipient": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+                        "stateRoot": "0x369fa977b2a2762db08f6716ae098846633b685baeca710b2913afd721cb70c2",
+                        "receiptsRoot": "0xafe8a0350c7539fe797c0cb8e7976c305651d2bb676348def6ed3dc20087d8c6",
+                        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "blockNumber": "0x1",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x1ccde",
+                        "timestamp": "0xc",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0xed5fb656788366c83aaf99ee1e12a5755ddb9e89eeae5081f28566b623f5dc7e",
+                        "transactions": [
+                            "0xf8c2800a8407270e00940000bbddc7ce488642fb579f8b00f3a59000725101b86000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000125a01493177f9c0ea7cf7fac424d7a1db5448eb519ae1f8bdd9cebfa04fc18493796a06356afe92aba95bebf39b136aa30250dbd36c82c43c93268cd353bf4782fff39"
+                        ],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    []
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3",
+                "validationError": "BlockException.INVALID_REQUESTS|BlockException.INVALID_BLOCK_HASH"
+            }
+        ],
+        "syncPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0xed5fb656788366c83aaf99ee1e12a5755ddb9e89eeae5081f28566b623f5dc7e",
+                        "feeRecipient": "0x8e9ff5a88a3323b96316178d8d493b27b47019d8",
+                        "stateRoot": "0xb5d02ce720155d10378da06a3a45003b4543c2cff6f31b638f4fee474ce84231",
+                        "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+                        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "blockNumber": "0x2",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x0",
+                        "timestamp": "0x18",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0x68d22dd5b2c8024aa2076c8873e6260df8cd3020748b52cfe0a02e7030b7039d",
+                        "transactions": [],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    []
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3"
+            }
+        ],
+        "_info": {
+            "hash": "0xff63c012f6aa216dce3309d6dd66d6309b4571de03fb7fb65015e7618ff9da9a",
+            "fixture-format": "blockchain_test_engine_x",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Negative testing for all request types in the same block with incorrect\nparameters in the Engine API new payload parameters, but with the correct\nrequests hash in the header so the block hash is correct.\n\nIn these tests, the requests hash in the header reflects what's actually in\nthe executed block, so the block might execute properly if the client\nignores the requests in the new payload parameters.\n\nNote that the only difference between the engine version produced by this\ntest and the ones produced by `test_invalid_multi_type_requests` is the\n`blockHash` value in the new payloads, which is calculated using different\nrequest hashes for each test, but since the request hash is not a value\nthat is included in the payload, it might not be immediately apparent.\n\nAlso these tests would not fail if the block is imported via RLP (syncing\nfrom a peer), so we only generate the BlockchainTestEngine for them.\n\nThe client also might reject the block with an invalid-block-hash error\nbecause it might convert the requests in the new payload parameters to the\nrequests hash in the header and compare it with the block hash.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py#L416",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-7685.md",
+            "reference-spec-version": "67ecb425d78f1d40c4f1cb957f3214afd0ece945"
+        }
+    },
+    "tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py::test_invalid_multi_type_requests_engine[fork_Prague-single_consolidation_missing_type_byte-blockchain_test_engine_x-correct_requests_hash_in_header_True]": {
+        "network": "Prague",
+        "config": {
+            "network": "Prague",
+            "chainid": "0x01",
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            }
+        },
+        "lastblockhash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+        "preHash": "0x35fd9a5415125294",
+        "postStateDiff": {},
+        "engineNewPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+                        "feeRecipient": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+                        "stateRoot": "0x369fa977b2a2762db08f6716ae098846633b685baeca710b2913afd721cb70c2",
+                        "receiptsRoot": "0xafe8a0350c7539fe797c0cb8e7976c305651d2bb676348def6ed3dc20087d8c6",
+                        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "blockNumber": "0x1",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x1ccde",
+                        "timestamp": "0xc",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0xed5fb656788366c83aaf99ee1e12a5755ddb9e89eeae5081f28566b623f5dc7e",
+                        "transactions": [
+                            "0xf8c2800a8407270e00940000bbddc7ce488642fb579f8b00f3a59000725101b86000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000125a01493177f9c0ea7cf7fac424d7a1db5448eb519ae1f8bdd9cebfa04fc18493796a06356afe92aba95bebf39b136aa30250dbd36c82c43c93268cd353bf4782fff39"
+                        ],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    [
+                        "0xa94f5374fce5edbc8e2a8697c15331677e6ebf0b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001"
+                    ]
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3",
+                "validationError": "BlockException.INVALID_REQUESTS|BlockException.INVALID_BLOCK_HASH"
+            }
+        ],
+        "syncPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0xed5fb656788366c83aaf99ee1e12a5755ddb9e89eeae5081f28566b623f5dc7e",
+                        "feeRecipient": "0xd06986f93e16e0f9154172fbaa2491bc3abf7f72",
+                        "stateRoot": "0xb5d02ce720155d10378da06a3a45003b4543c2cff6f31b638f4fee474ce84231",
+                        "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+                        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "blockNumber": "0x2",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x0",
+                        "timestamp": "0x18",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0x1bf4a61f8f4eae02cedcdf8022d99b296cadb63c13341f9ab7da5b9e32e8a585",
+                        "transactions": [],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    []
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3"
+            }
+        ],
+        "_info": {
+            "hash": "0x0a4c8d2d1580956fb4a99582b1a2f1c5793c2595283ee63f32d6ed5584933756",
+            "fixture-format": "blockchain_test_engine_x",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Negative testing for all request types in the same block with incorrect\nparameters in the Engine API new payload parameters, but with the correct\nrequests hash in the header so the block hash is correct.\n\nIn these tests, the requests hash in the header reflects what's actually in\nthe executed block, so the block might execute properly if the client\nignores the requests in the new payload parameters.\n\nNote that the only difference between the engine version produced by this\ntest and the ones produced by `test_invalid_multi_type_requests` is the\n`blockHash` value in the new payloads, which is calculated using different\nrequest hashes for each test, but since the request hash is not a value\nthat is included in the payload, it might not be immediately apparent.\n\nAlso these tests would not fail if the block is imported via RLP (syncing\nfrom a peer), so we only generate the BlockchainTestEngine for them.\n\nThe client also might reject the block with an invalid-block-hash error\nbecause it might convert the requests in the new payload parameters to the\nrequests hash in the header and compare it with the block hash.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py#L416",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-7685.md",
+            "reference-spec-version": "67ecb425d78f1d40c4f1cb957f3214afd0ece945"
+        }
+    },
+    "tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py::test_invalid_multi_type_requests_engine[fork_Prague-single_deposit_empty_requests_list-blockchain_test_engine_x-correct_requests_hash_in_header_True]": {
+        "network": "Prague",
+        "config": {
+            "network": "Prague",
+            "chainid": "0x01",
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            }
+        },
+        "lastblockhash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+        "preHash": "0x35fd9a5415125294",
+        "postStateDiff": {},
+        "engineNewPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+                        "feeRecipient": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+                        "stateRoot": "0xcfeaf29200fb931213d5c864c9304769893bd372b38b14810b24d94cee33050f",
+                        "receiptsRoot": "0x4a060d35ca9821ee527f19bc5cfed7576aea98314a3a8a5a3f82e16a274092c5",
+                        "logsBloom": "0x00000000000000000000400000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000020000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000",
+                        "blockNumber": "0x1",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x14312",
+                        "timestamp": "0xc",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0xfbbc1a875c5979692e7f00a64bcb6453a02c835bd1554a02600735acaeb6025e",
+                        "transactions": [
+                            "0xf901ff800a8407270e009400000000219ab540356cbb839cbe05303d7705fa880de0b6b3a7640000b9019422895118000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000d00000000000000000000000000000000000000000000000000000000000000110930b3ed9b990c017e50e759b4fcac5bc8526dd18e3b6437216ec5d7260a8a675000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000225a02312da1c7139fc6d72aea799cb5a0e7cfcdb138ad9659bab15d32fb574045e87a07922e751c62f27cf81acaedff68411b713fbc480e72b735731d490874e254728"
+                        ],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    []
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3",
+                "validationError": "BlockException.INVALID_REQUESTS|BlockException.INVALID_BLOCK_HASH"
+            }
+        ],
+        "syncPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0xfbbc1a875c5979692e7f00a64bcb6453a02c835bd1554a02600735acaeb6025e",
+                        "feeRecipient": "0xa20bc3c341b17598b1f491e501de9eea48b60c74",
+                        "stateRoot": "0x3a57b2bd167dae04a2ec0d74b45e727436a479e1922f8b94777c610f0a462b1b",
+                        "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+                        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "blockNumber": "0x2",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x0",
+                        "timestamp": "0x18",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0x579270b99192d2b7f104694a57ecc44e5b68d6b6a6d5d7e780393e2ebbe9ee23",
+                        "transactions": [],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    []
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3"
+            }
+        ],
+        "_info": {
+            "hash": "0xf75fd806b52e88554ca5fec7068cf9558a7ec8c6b854050bbc8a8a9532c9b602",
+            "fixture-format": "blockchain_test_engine_x",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Negative testing for all request types in the same block with incorrect\nparameters in the Engine API new payload parameters, but with the correct\nrequests hash in the header so the block hash is correct.\n\nIn these tests, the requests hash in the header reflects what's actually in\nthe executed block, so the block might execute properly if the client\nignores the requests in the new payload parameters.\n\nNote that the only difference between the engine version produced by this\ntest and the ones produced by `test_invalid_multi_type_requests` is the\n`blockHash` value in the new payloads, which is calculated using different\nrequest hashes for each test, but since the request hash is not a value\nthat is included in the payload, it might not be immediately apparent.\n\nAlso these tests would not fail if the block is imported via RLP (syncing\nfrom a peer), so we only generate the BlockchainTestEngine for them.\n\nThe client also might reject the block with an invalid-block-hash error\nbecause it might convert the requests in the new payload parameters to the\nrequests hash in the header and compare it with the block hash.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py#L416",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-7685.md",
+            "reference-spec-version": "67ecb425d78f1d40c4f1cb957f3214afd0ece945"
+        }
+    },
+    "tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py::test_invalid_multi_type_requests_engine[fork_Prague-single_deposit_missing_type_byte-blockchain_test_engine_x-correct_requests_hash_in_header_True]": {
+        "network": "Prague",
+        "config": {
+            "network": "Prague",
+            "chainid": "0x01",
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            }
+        },
+        "lastblockhash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+        "preHash": "0x35fd9a5415125294",
+        "postStateDiff": {},
+        "engineNewPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+                        "feeRecipient": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+                        "stateRoot": "0xcfeaf29200fb931213d5c864c9304769893bd372b38b14810b24d94cee33050f",
+                        "receiptsRoot": "0x4a060d35ca9821ee527f19bc5cfed7576aea98314a3a8a5a3f82e16a274092c5",
+                        "logsBloom": "0x00000000000000000000400000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000020000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000",
+                        "blockNumber": "0x1",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x14312",
+                        "timestamp": "0xc",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0xfbbc1a875c5979692e7f00a64bcb6453a02c835bd1554a02600735acaeb6025e",
+                        "transactions": [
+                            "0xf901ff800a8407270e009400000000219ab540356cbb839cbe05303d7705fa880de0b6b3a7640000b9019422895118000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000d00000000000000000000000000000000000000000000000000000000000000110930b3ed9b990c017e50e759b4fcac5bc8526dd18e3b6437216ec5d7260a8a675000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000225a02312da1c7139fc6d72aea799cb5a0e7cfcdb138ad9659bab15d32fb574045e87a07922e751c62f27cf81acaedff68411b713fbc480e72b735731d490874e254728"
+                        ],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    [
+                        "0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100ca9a3b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000"
+                    ]
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3",
+                "validationError": "BlockException.INVALID_REQUESTS|BlockException.INVALID_BLOCK_HASH"
+            }
+        ],
+        "syncPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0xfbbc1a875c5979692e7f00a64bcb6453a02c835bd1554a02600735acaeb6025e",
+                        "feeRecipient": "0x5c5d4f811d2b1bc57619ef6b8e81483ae34d3b49",
+                        "stateRoot": "0x3a57b2bd167dae04a2ec0d74b45e727436a479e1922f8b94777c610f0a462b1b",
+                        "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+                        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "blockNumber": "0x2",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x0",
+                        "timestamp": "0x18",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0xf8a66744f3fc68dc4a17f3d4f5f602e45bc44b75ca44e597b28b1bb995284dd2",
+                        "transactions": [],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    []
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3"
+            }
+        ],
+        "_info": {
+            "hash": "0xb6e1716ce73ebab4e77aabe5553f4fb8eb45e904c99f32757efa742e793edd68",
+            "fixture-format": "blockchain_test_engine_x",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Negative testing for all request types in the same block with incorrect\nparameters in the Engine API new payload parameters, but with the correct\nrequests hash in the header so the block hash is correct.\n\nIn these tests, the requests hash in the header reflects what's actually in\nthe executed block, so the block might execute properly if the client\nignores the requests in the new payload parameters.\n\nNote that the only difference between the engine version produced by this\ntest and the ones produced by `test_invalid_multi_type_requests` is the\n`blockHash` value in the new payloads, which is calculated using different\nrequest hashes for each test, but since the request hash is not a value\nthat is included in the payload, it might not be immediately apparent.\n\nAlso these tests would not fail if the block is imported via RLP (syncing\nfrom a peer), so we only generate the BlockchainTestEngine for them.\n\nThe client also might reject the block with an invalid-block-hash error\nbecause it might convert the requests in the new payload parameters to the\nrequests hash in the header and compare it with the block hash.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py#L416",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-7685.md",
+            "reference-spec-version": "67ecb425d78f1d40c4f1cb957f3214afd0ece945"
+        }
+    },
+    "tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py::test_invalid_multi_type_requests_engine[fork_Prague-single_withdrawal_empty_requests_list-blockchain_test_engine_x-correct_requests_hash_in_header_True]": {
+        "network": "Prague",
+        "config": {
+            "network": "Prague",
+            "chainid": "0x01",
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            }
+        },
+        "lastblockhash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+        "preHash": "0x35fd9a5415125294",
+        "postStateDiff": {},
+        "engineNewPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+                        "feeRecipient": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+                        "stateRoot": "0xee8ecddd71ff63b9d1cef0d1e5f5a50c51ba83fc316ddad37489bd95fa15f394",
+                        "receiptsRoot": "0x9a0f4df7fafb928195577e1face135f5159bd4f4e2d0d273b4122374e55728b0",
+                        "logsBloom": "0x00000000008000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "blockNumber": "0x1",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x17489",
+                        "timestamp": "0xc",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0x6151e7a096754e7ae6c2c830adce569328f1fd82c0a898297f63f82cd6e24291",
+                        "transactions": [
+                            "0xf89a800a8407270e009400000961ef480eb55e80d19ad83579a64c00700201b838000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000026a0dda9240a03e64201c32b5e0394ca67741b6868ff4cdc662a8450cfec1d043bc4a066802c204feb36b78b6c65c52b27d9a24533326ac5d83fec8e5806ae90dc0708"
+                        ],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    []
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3",
+                "validationError": "BlockException.INVALID_REQUESTS|BlockException.INVALID_BLOCK_HASH"
+            }
+        ],
+        "syncPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0x6151e7a096754e7ae6c2c830adce569328f1fd82c0a898297f63f82cd6e24291",
+                        "feeRecipient": "0xbdc4c3b1ca8a9b9367948dd092a2a6f14e9647f4",
+                        "stateRoot": "0x7b5412d0555784bb4dc890e34850a3a4d826ac819350f59ce210f3d98581e557",
+                        "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+                        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "blockNumber": "0x2",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x0",
+                        "timestamp": "0x18",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0x64dcdd069c41f8399875b179c830b254bec9be0c801d2b5ce1059a7fd472cf16",
+                        "transactions": [],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    []
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3"
+            }
+        ],
+        "_info": {
+            "hash": "0x59b31a5f5ff8d6354dc8f11fb61e39fa071426314dce8ab95ed01a879c6e9e2a",
+            "fixture-format": "blockchain_test_engine_x",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Negative testing for all request types in the same block with incorrect\nparameters in the Engine API new payload parameters, but with the correct\nrequests hash in the header so the block hash is correct.\n\nIn these tests, the requests hash in the header reflects what's actually in\nthe executed block, so the block might execute properly if the client\nignores the requests in the new payload parameters.\n\nNote that the only difference between the engine version produced by this\ntest and the ones produced by `test_invalid_multi_type_requests` is the\n`blockHash` value in the new payloads, which is calculated using different\nrequest hashes for each test, but since the request hash is not a value\nthat is included in the payload, it might not be immediately apparent.\n\nAlso these tests would not fail if the block is imported via RLP (syncing\nfrom a peer), so we only generate the BlockchainTestEngine for them.\n\nThe client also might reject the block with an invalid-block-hash error\nbecause it might convert the requests in the new payload parameters to the\nrequests hash in the header and compare it with the block hash.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py#L416",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-7685.md",
+            "reference-spec-version": "67ecb425d78f1d40c4f1cb957f3214afd0ece945"
+        }
+    },
+    "tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py::test_invalid_multi_type_requests_engine[fork_Prague-single_withdrawal_missing_type_byte-blockchain_test_engine_x-correct_requests_hash_in_header_True]": {
+        "network": "Prague",
+        "config": {
+            "network": "Prague",
+            "chainid": "0x01",
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            }
+        },
+        "lastblockhash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+        "preHash": "0x35fd9a5415125294",
+        "postStateDiff": {},
+        "engineNewPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+                        "feeRecipient": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+                        "stateRoot": "0xee8ecddd71ff63b9d1cef0d1e5f5a50c51ba83fc316ddad37489bd95fa15f394",
+                        "receiptsRoot": "0x9a0f4df7fafb928195577e1face135f5159bd4f4e2d0d273b4122374e55728b0",
+                        "logsBloom": "0x00000000008000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "blockNumber": "0x1",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x17489",
+                        "timestamp": "0xc",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0x6151e7a096754e7ae6c2c830adce569328f1fd82c0a898297f63f82cd6e24291",
+                        "transactions": [
+                            "0xf89a800a8407270e009400000961ef480eb55e80d19ad83579a64c00700201b838000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000026a0dda9240a03e64201c32b5e0394ca67741b6868ff4cdc662a8450cfec1d043bc4a066802c204feb36b78b6c65c52b27d9a24533326ac5d83fec8e5806ae90dc0708"
+                        ],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    [
+                        "0xa94f5374fce5edbc8e2a8697c15331677e6ebf0b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+                    ]
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3",
+                "validationError": "BlockException.INVALID_REQUESTS|BlockException.INVALID_BLOCK_HASH"
+            }
+        ],
+        "syncPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0x6151e7a096754e7ae6c2c830adce569328f1fd82c0a898297f63f82cd6e24291",
+                        "feeRecipient": "0xbeedbdba2c2c4a85d19e14ee4039a27f1f30b3a3",
+                        "stateRoot": "0x7b5412d0555784bb4dc890e34850a3a4d826ac819350f59ce210f3d98581e557",
+                        "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+                        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "blockNumber": "0x2",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x0",
+                        "timestamp": "0x18",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0xc9f0f5f7bc08fa8c6c0dcb8adb624aef08e73fee1c6f0f918d29659b28868a92",
+                        "transactions": [],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    []
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3"
+            }
+        ],
+        "_info": {
+            "hash": "0x8e729107941461a07686c8ee2e35f21d6172ba2725d1ed27b37cb04dd9dd9f20",
+            "fixture-format": "blockchain_test_engine_x",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Negative testing for all request types in the same block with incorrect\nparameters in the Engine API new payload parameters, but with the correct\nrequests hash in the header so the block hash is correct.\n\nIn these tests, the requests hash in the header reflects what's actually in\nthe executed block, so the block might execute properly if the client\nignores the requests in the new payload parameters.\n\nNote that the only difference between the engine version produced by this\ntest and the ones produced by `test_invalid_multi_type_requests` is the\n`blockHash` value in the new payloads, which is calculated using different\nrequest hashes for each test, but since the request hash is not a value\nthat is included in the payload, it might not be immediately apparent.\n\nAlso these tests would not fail if the block is imported via RLP (syncing\nfrom a peer), so we only generate the BlockchainTestEngine for them.\n\nThe client also might reject the block with an invalid-block-hash error\nbecause it might convert the requests in the new payload parameters to the\nrequests hash in the header and compare it with the block hash.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/prague/eip7685_general_purpose_el_requests/test_multi_type_requests.py#L416",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-7685.md",
+            "reference-spec-version": "67ecb425d78f1d40c4f1cb957f3214afd0ece945"
+        }
+    }
+}

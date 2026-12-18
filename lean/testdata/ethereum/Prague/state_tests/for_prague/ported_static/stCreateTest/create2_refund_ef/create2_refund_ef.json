@@ -1,0 +1,121 @@
+{
+    "tests/ported_static/stCreateTest/test_create2_refund_ef.py::test_create2_refund_ef[fork_Prague-state_test]": {
+        "env": {
+            "currentCoinbase": "0xa94f5374fce5edbc8e2a8697c15331677e6ebf0b",
+            "currentGasLimit": "0x0f4240",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000020000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x0a",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xa94f5374fce5edbc8e2a8697c15331677e6ebf0b": {
+                "nonce": "0x00",
+                "balance": "0x5af3107a4000",
+                "code": "0x",
+                "storage": {}
+            },
+            "0x00000000000000000000000000000000005ef94d": {
+                "nonce": "0x00",
+                "balance": "0x00",
+                "code": "0x6000805500",
+                "storage": {
+                    "0x00": "0x01"
+                }
+            },
+            "0x000000000000000000000000000000000c5ea705": {
+                "nonce": "0x00",
+                "balance": "0x00",
+                "code": "0x6000601980601183398180f560005500fe600080808080625ef94d61c350f15060ef60005360016000f3",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0x000000000000000000000000000000000c5ea705",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xa94f5374fce5edbc8e2a8697c15331677e6ebf0b",
+            "secretKey": "0x45a915e4d060149eb4365960e6a7a45f334393093061116b197e3240065ff2d8"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x87d4489229f31582e552e7d10210c874578cefba9f6a855af8b334c63c0d4089",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x7773d9f1c0b1315cd0449a82edfbd1527bd924bec0f23b5763c56a83ca44ae3a",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830186a094000000000000000000000000000000000c5ea705808025a0853f30ca3a8c9a6b807e113d4c0a10594e6ea0a7ff3bbffc00e45bd568ac92a5a02bf79de48f6e90fa6c5a8554815bceef1f0a8f3eba24976ed1630c387e0d7141",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xa94f5374fce5edbc8e2a8697c15331677e6ebf0b": {
+                            "nonce": "0x01",
+                            "balance": "0x5af3106afdc0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x00000000000000000000000000000000005ef94d": {
+                            "nonce": "0x00",
+                            "balance": "0x00",
+                            "code": "0x6000805500",
+                            "storage": {
+                                "0x00": "0x01"
+                            }
+                        },
+                        "0x000000000000000000000000000000000c5ea705": {
+                            "nonce": "0x00",
+                            "balance": "0x00",
+                            "code": "0x6000601980601183398180f560005500fe600080808080625ef94d61c350f15060ef60005360016000f3",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x1084fbadd81018c2622a2862f4237be2a505fe412d36b61b1b513ef172c6446b",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test combination of gas refund and EF-prefixed CREATE2 failure.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stCreateTest/test_create2_refund_ef.py#L26"
+        }
+    }
+}

@@ -1,0 +1,121 @@
+{
+    "tests/ported_static/stStaticCall/test_static_call_contract_to_create_contract_which_would_create_contract_if_called.py::test_static_call_contract_to_create_contract_which_would_create_contract_if_called[fork_Prague-state_test]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x10f01d60936d8d7ad4c34039faf4f8827f1a197b": {
+                "nonce": "0x00",
+                "balance": "0x02540be400",
+                "code": "0x",
+                "storage": {}
+            },
+            "0x8bb3b8fdad5766af1280ed1f8bc7f6833e81dce8": {
+                "nonce": "0x01",
+                "balance": "0x03e8",
+                "code": "0x74600c60005566602060406000f060205260076039f36000526015600b6001f06000556000600060006000600054620249f0fa60015500",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0493e0"
+            ],
+            "to": "0x8bb3b8fdad5766af1280ed1f8bc7f6833e81dce8",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0x10f01d60936d8d7ad4c34039faf4f8827f1a197b",
+            "secretKey": "0xb6ba19a390474bf456c78361df0fab95bc273e9c3e1d1cbd26945dd808036f3b"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xf5e2dac335f292e79fec87397c28015d16a8747f3601094a6331d8b18499bd4d",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0xe7194dd83fbd9254c9ed48316bb3a600f9ad469f43f400f8546b7589d080c8c3",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x03d4c2",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf90109018303d4c2b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830493e0948bb3b8fdad5766af1280ed1f8bc7f6833e81dce8808026a0cfdefc0c2cb60e4781fbf1f2e0244b0a6e6308bae86e9956d2091f293919fca3a07534432fe4f4e5fcd241658827b8c9b0aaf720a5bac7be97168c0a54bcd22853",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x10f01d60936d8d7ad4c34039faf4f8827f1a197b": {
+                            "nonce": "0x01",
+                            "balance": "0x0253e5946c",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x8bb3b8fdad5766af1280ed1f8bc7f6833e81dce8": {
+                            "nonce": "0x02",
+                            "balance": "0x03e7",
+                            "code": "0x74600c60005566602060406000f060205260076039f36000526015600b6001f06000556000600060006000600054620249f0fa60015500",
+                            "storage": {
+                                "0x00": "0x83ca11797ecb3ff5ef668651adb0fc5cee90d0dd"
+                            }
+                        },
+                        "0x83ca11797ecb3ff5ef668651adb0fc5cee90d0dd": {
+                            "nonce": "0x01",
+                            "balance": "0x01",
+                            "code": "0x602060406000f0",
+                            "storage": {
+                                "0x00": "0x0c"
+                            }
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0b7e46",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xbea9bcd23390a1da446a20c5f8b28da804cc27eaed19cf14fef856666eba9ee8",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test_static_call_contract_to_create_contract_which_would_create_con...",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stStaticCall/test_static_call_contract_to_create_contract_which_would_create_contract_if_called.py#L24"
+        }
+    }
+}

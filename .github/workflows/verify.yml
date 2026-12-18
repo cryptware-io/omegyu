@@ -1,0 +1,111 @@
+name: Verify Omegyu
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      stage-release:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  LEAN_NUM_THREADS: 3
+
+jobs:
+  lean:
+    name: Check Lean, native bindings and regression tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+      - uses: ./.github/actions/nix
+      - name: Check repository files
+        run: nix develop .#ci --no-write-lock-file -c ci/repository.sh
+      - name: Build every Lean target and run the regression driver
+        run: nix develop .#ci --no-write-lock-file -c ci/typecheck.sh
+
+  distribution:
+    name: Check release on ${{ matrix.system }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: x86_64-linux
+            os: ubuntu-24.04
+          - system: aarch64-linux
+            os: ubuntu-24.04-arm
+          - system: aarch64-darwin
+            os: macos-15
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The native consumer uses gnark-crypto and no execution fixtures.
+          submodules: true
+          sparse-checkout: |
+            /*
+            !/lean/testdata/
+          sparse-checkout-cone-mode: false
+      - uses: ./.github/actions/nix
+      - name: Build the archives and verify downstream reuse
+        run: nix build --no-write-lock-file -L .#checks.${{ matrix.system }}.distribution
+      - name: Run the native consumer in Lake and as an executable
+        run: nix build --no-link --no-write-lock-file -L .#checks.${{ matrix.system }}.native
+      - name: Stage Lake cache and one copy of the sources
+        if: inputs.stage-release
+        run: |
+          mkdir assets
+          cp result/omegyu-*-*-*.tar.gz assets/
+          if [ "${{ matrix.system }}" = x86_64-linux ]; then
+            cp result/*-src.tar.gz result/*-foundry.tar.gz assets/
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: inputs.stage-release
+        with:
+          name: release-${{ matrix.system }}
+          path: assets/*.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2
+
+  deployment:
+    name: Deploy and upgrade with Foundry
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+      - uses: ./.github/actions/nix
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.8.6
+      - run: nix develop .#ci --no-write-lock-file -c just foundry
+      - run: nix develop .#ci --no-write-lock-file -c ci/deploy.sh
+
+  site:
+    name: Build and test the documentation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/lean/testdata/ethereum/Prague/*/
+          sparse-checkout-cone-mode: false
+      - uses: ./.github/actions/nix
+      - run: nix develop .#docs --no-write-lock-file -c ci/site.sh

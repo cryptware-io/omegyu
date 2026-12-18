@@ -1,0 +1,3002 @@
+{
+    "tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py::test_top_frame_asks_more_gas_than_available[fork_Prague-call_opcode_CALL-state_test-ask_kind_honoured-flat]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x5a60005260206000f3",
+                "storage": {}
+            },
+            "0x8db6c6b772005685a84238cafb0d327ea382cdeb": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x6020600060006000600073a0fc973d080d35ec09b33f68835df662f6620c2b62075530f15060005160015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0f4240"
+            ],
+            "to": "0x8db6c6b772005685a84238cafb0d327ea382cdeb",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xa436fa2991168c7bd1d8aa3ae7a93c0a466a980a6d88f813f32cbe164e113521",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x26d7d55526ce328e254d29f2a6938a7d4eb70de7b7376d37616fb03a596d288c",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xb2b8",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182b2b8b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830f4240948db6c6b772005685a84238cafb0d327ea382cdeb808025a0f06092d62acb6a3f76f7c6dc8586c5782195169de85a0585b637aba59d90bcf8a01d49534d7ff10af15db5629ddf8c2d56c3b07594c48684a8e88b42c4962c5508",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x5a60005260206000f3",
+                            "storage": {}
+                        },
+                        "0x8db6c6b772005685a84238cafb0d327ea382cdeb": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x6020600060006000600073a0fc973d080d35ec09b33f68835df662f6620c2b62075530f15060005160015500",
+                            "storage": {
+                                "0x01": "0x07552e"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f904d0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x021828",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xac5fb8361c35c1d744f59cf6925c74766174321f196ddc3de95603fbc82b7b9e",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Verify the clamp when the transaction's own callee makes the ask.\n\nHere the ceiling comes from the transaction's grant, so `over_transaction`\nasks for one gas more than the whole transaction was given -- which is\nstill just an oversized ask, not an error.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py#L102",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py::test_top_frame_asks_more_gas_than_available[fork_Prague-call_opcode_CALL-state_test-ask_kind_honoured-mem_expansion]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x5a60005260206000f3",
+                "storage": {}
+            },
+            "0x21bd58cbe329c06ccd091bf6e52c3df829ffefe5": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x6020600060ff60ff600073a0fc973d080d35ec09b33f68835df662f6620c2b6207551af15060005160015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0f4240"
+            ],
+            "to": "0x21bd58cbe329c06ccd091bf6e52c3df829ffefe5",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xf5438ea5760af575af9272967395a7ca4163b7ab63581b6c15a41f078e3080e3",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0xf2214bd01630e77f5cbe4b7bf820dbf9bed4348eee9fb0207501f63eb6a25250",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xb2e5",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182b2e5b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830f42409421bd58cbe329c06ccd091bf6e52c3df829ffefe5808025a02286a85852bf1cb6a1b5a7d67bc2200a5862974945a8b54637a8173e8d0fd3a4a0499c2e5e3569675dd3f42f9c5b8f3aa810d5a4e86fd98364c3c75b082da43757",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x5a60005260206000f3",
+                            "storage": {}
+                        },
+                        "0x21bd58cbe329c06ccd091bf6e52c3df829ffefe5": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x6020600060ff60ff600073a0fc973d080d35ec09b33f68835df662f6620c2b6207551af15060005160015500",
+                            "storage": {
+                                "0x01": "0x075518"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f9030e",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0218af",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x4097a92590fba2dd7431ba5cfe5fa3a788b6bc79e853e03539f9b65ecb8ffb14",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Verify the clamp when the transaction's own callee makes the ask.\n\nHere the ceiling comes from the transaction's grant, so `over_transaction`\nasks for one gas more than the whole transaction was given -- which is\nstill just an oversized ask, not an error.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py#L102",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py::test_top_frame_asks_more_gas_than_available[fork_Prague-call_opcode_CALL-state_test-ask_kind_over_frame-flat]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x5a60005260206000f3",
+                "storage": {}
+            },
+            "0x286e14443a149e775ca1b658af91dd7f068ac9ec": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x6020600060006000600073a0fc973d080d35ec09b33f68835df662f6620c2b620eaa62f15060005160015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0f4240"
+            ],
+            "to": "0x286e14443a149e775ca1b658af91dd7f068ac9ec",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x604b91c3a2f59a973064e25557e178a5b497b5b9ded47282b29b40b6be0b69e5",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0xdcc613127200b52a8f0a832d69f1009b572c7c5caa2c852e1562550fc445bd95",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xb2b8",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182b2b8b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830f424094286e14443a149e775ca1b658af91dd7f068ac9ec808026a071336554721b45c30709a7290db7fd185061b204ba5111e17a32a941d2771dcfa0184737ccb8abfc4599d7fbc492abcfee0e6180cc5bdadbc6028941be0a59e317",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x5a60005260206000f3",
+                            "storage": {}
+                        },
+                        "0x286e14443a149e775ca1b658af91dd7f068ac9ec": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x6020600060006000600073a0fc973d080d35ec09b33f68835df662f6620c2b620eaa62f15060005160015500",
+                            "storage": {
+                                "0x01": "0x0eaa5f"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f904d0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x021828",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x85819c55b51e5e051d98edcf9c9baac905c4a5737edb425db443ac2d3e4bef57",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Verify the clamp when the transaction's own callee makes the ask.\n\nHere the ceiling comes from the transaction's grant, so `over_transaction`\nasks for one gas more than the whole transaction was given -- which is\nstill just an oversized ask, not an error.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py#L102",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py::test_top_frame_asks_more_gas_than_available[fork_Prague-call_opcode_CALL-state_test-ask_kind_over_frame-mem_expansion]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x5a60005260206000f3",
+                "storage": {}
+            },
+            "0x7f44d6c7fced0213b4497aeb6492860681974dc2": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x6020600060ff60ff600073a0fc973d080d35ec09b33f68835df662f6620c2b620eaa35f15060005160015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0f4240"
+            ],
+            "to": "0x7f44d6c7fced0213b4497aeb6492860681974dc2",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xad583d687538f6728c17a2e585abf694df7120526199a4910d249197420aa974",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x10fbd490ea29101acaa829e1dbffaaf20eacec7553330dcf885d4ce2be856683",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xb2e5",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182b2e5b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830f4240947f44d6c7fced0213b4497aeb6492860681974dc2808025a052be95a67cb1efc8935531c88c239ca462749fcd870f2fd16a6ed88672f9320da02f3ce0504022f2d185e03a26249af28fe8173d67312bdfca12480a1f87d7c73f",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x5a60005260206000f3",
+                            "storage": {}
+                        },
+                        "0x7f44d6c7fced0213b4497aeb6492860681974dc2": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x6020600060ff60ff600073a0fc973d080d35ec09b33f68835df662f6620c2b620eaa35f15060005160015500",
+                            "storage": {
+                                "0x01": "0x0eaa32"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f9030e",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0218af",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xebef4c6779bbb7ab6a217236e6797267c6f78d927b1a1cd7e59739dba6e6c117",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Verify the clamp when the transaction's own callee makes the ask.\n\nHere the ceiling comes from the transaction's grant, so `over_transaction`\nasks for one gas more than the whole transaction was given -- which is\nstill just an oversized ask, not an error.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py#L102",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py::test_top_frame_asks_more_gas_than_available[fork_Prague-call_opcode_CALL-state_test-ask_kind_over_transaction-flat]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x5a60005260206000f3",
+                "storage": {}
+            },
+            "0x730921efc5a7bfe183b1e60e6133db8c5c34fa06": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x6020600060006000600073a0fc973d080d35ec09b33f68835df662f6620c2b620f4241f15060005160015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0f4240"
+            ],
+            "to": "0x730921efc5a7bfe183b1e60e6133db8c5c34fa06",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x77139e732fe56fa9932a9d01ae7f191a6d45070807a901698e558fc3e277e9f7",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x75c081f73d36c422372730f7aaf4211bb31e062ba0e4b580c6f57c2aefaec8a5",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xb2b8",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182b2b8b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830f424094730921efc5a7bfe183b1e60e6133db8c5c34fa06808026a0937095b3c029a1f52e7c5961f863c0a65f103fda099e99c90824148245fef248a029316c85dc46b2f280ceba80d361582971ecf6083e35e62d9b5550ec814fe6e8",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x5a60005260206000f3",
+                            "storage": {}
+                        },
+                        "0x730921efc5a7bfe183b1e60e6133db8c5c34fa06": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x6020600060006000600073a0fc973d080d35ec09b33f68835df662f6620c2b620f4241f15060005160015500",
+                            "storage": {
+                                "0x01": "0x0eaa5f"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f904d0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x021828",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x83253c621785043bce9d7da1a4fbedac81a6909ad848a3680d159ef0107fd0ad",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Verify the clamp when the transaction's own callee makes the ask.\n\nHere the ceiling comes from the transaction's grant, so `over_transaction`\nasks for one gas more than the whole transaction was given -- which is\nstill just an oversized ask, not an error.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py#L102",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py::test_top_frame_asks_more_gas_than_available[fork_Prague-call_opcode_CALL-state_test-ask_kind_over_transaction-mem_expansion]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x5a60005260206000f3",
+                "storage": {}
+            },
+            "0x2b7486792b6241abd1ab6303ccab84ef3f37d2f6": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x6020600060ff60ff600073a0fc973d080d35ec09b33f68835df662f6620c2b620f4241f15060005160015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0f4240"
+            ],
+            "to": "0x2b7486792b6241abd1ab6303ccab84ef3f37d2f6",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xd5b2bb89b46a1ebbd6ae7431bad835e84dc6f4632d2e7fb2339c0c88e1ef9ec8",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x8600769e4c0e49857e1c0a3d17d352b0b3a47fd74140bd7debd769b20ba0ed24",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xb2e5",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182b2e5b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830f4240942b7486792b6241abd1ab6303ccab84ef3f37d2f6808026a0c3b0df64e3ae54bb9234acc6caeb3ce82365d8c58176c18a42ecd8c83b4795c4a0764f0f827808bcf37aca2d20a7065b14e22cd0a911c8918c7a5698a5b6c781d6",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x5a60005260206000f3",
+                            "storage": {}
+                        },
+                        "0x2b7486792b6241abd1ab6303ccab84ef3f37d2f6": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x6020600060ff60ff600073a0fc973d080d35ec09b33f68835df662f6620c2b620f4241f15060005160015500",
+                            "storage": {
+                                "0x01": "0x0eaa32"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f9030e",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0218af",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x4727312ae4729dfabd8902dd70594a38656f330a5c236ed3f83e565b125f3cb5",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Verify the clamp when the transaction's own callee makes the ask.\n\nHere the ceiling comes from the transaction's grant, so `over_transaction`\nasks for one gas more than the whole transaction was given -- which is\nstill just an oversized ask, not an error.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py#L102",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py::test_top_frame_asks_more_gas_than_available[fork_Prague-call_opcode_CALLCODE-state_test-ask_kind_honoured-flat]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x5a60005260206000f3",
+                "storage": {}
+            },
+            "0xd0287dbdd42070318e334960b4efa60717c5b136": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x6020600060006000600073a0fc973d080d35ec09b33f68835df662f6620c2b62075530f25060005160015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0f4240"
+            ],
+            "to": "0xd0287dbdd42070318e334960b4efa60717c5b136",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xb27a1d3ac0cf680925646ec2ee8974d551d7797b7be6aecedee88e8e31e94679",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x71fa75f986a60b11996b6ef6e11426c98a416d86ea9ccdefc8646155f7076a05",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xb2b8",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182b2b8b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830f424094d0287dbdd42070318e334960b4efa60717c5b136808025a086308626110ad9e78112616d232caea211145aaab7d698582adf214cdf81d5dca01bd9bfb2f4dc1aee787655214f8782233b6932b266f5987d14a6c66bf0da89f2",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x5a60005260206000f3",
+                            "storage": {}
+                        },
+                        "0xd0287dbdd42070318e334960b4efa60717c5b136": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x6020600060006000600073a0fc973d080d35ec09b33f68835df662f6620c2b62075530f25060005160015500",
+                            "storage": {
+                                "0x01": "0x07552e"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f904d0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x021828",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x95132502c7d9d584c12e6812cc4a7fba3064ae6dbda25819904c8b611808ee51",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Verify the clamp when the transaction's own callee makes the ask.\n\nHere the ceiling comes from the transaction's grant, so `over_transaction`\nasks for one gas more than the whole transaction was given -- which is\nstill just an oversized ask, not an error.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py#L102",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py::test_top_frame_asks_more_gas_than_available[fork_Prague-call_opcode_CALLCODE-state_test-ask_kind_honoured-mem_expansion]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x5a60005260206000f3",
+                "storage": {}
+            },
+            "0x5ee75781b6472cc75b32adace92b478779a6aa21": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x6020600060ff60ff600073a0fc973d080d35ec09b33f68835df662f6620c2b6207551af25060005160015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0f4240"
+            ],
+            "to": "0x5ee75781b6472cc75b32adace92b478779a6aa21",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xd9c57c45239e9ea07766d74122e0ca7378cf381ba539483c880e69500f8abb48",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x198299a65369327788e44f544d0a4f016da01397bb8297b6c391e0c8d5d13af9",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xb2e5",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182b2e5b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830f4240945ee75781b6472cc75b32adace92b478779a6aa21808026a07c42ad1db349dda355673511e366cb3cc9484074f9c46e6f7501078f307ed5f8a00ada080bfd2a50d14663386f7f488bb49197e2369e9db10e23f1d035ac836593",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x5a60005260206000f3",
+                            "storage": {}
+                        },
+                        "0x5ee75781b6472cc75b32adace92b478779a6aa21": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x6020600060ff60ff600073a0fc973d080d35ec09b33f68835df662f6620c2b6207551af25060005160015500",
+                            "storage": {
+                                "0x01": "0x075518"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f9030e",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0218af",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xdba66a4ed6c5269bdd3a315d09526408926d90dc72c228fb85476e56671440a7",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Verify the clamp when the transaction's own callee makes the ask.\n\nHere the ceiling comes from the transaction's grant, so `over_transaction`\nasks for one gas more than the whole transaction was given -- which is\nstill just an oversized ask, not an error.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py#L102",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py::test_top_frame_asks_more_gas_than_available[fork_Prague-call_opcode_CALLCODE-state_test-ask_kind_over_frame-flat]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x5a60005260206000f3",
+                "storage": {}
+            },
+            "0x2d041cff37f6aebd41998752e247980d55f068ef": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x6020600060006000600073a0fc973d080d35ec09b33f68835df662f6620c2b620eaa62f25060005160015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0f4240"
+            ],
+            "to": "0x2d041cff37f6aebd41998752e247980d55f068ef",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x1aac400e3b329a2640b1b7e3a53c5a54aee17d018c8c9c4e14537267abedf00e",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0xc7080789b3de65bd3fdc9b21bf3e4275ee9bdbc7b6bf3baf52495969cd236ef8",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xb2b8",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182b2b8b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830f4240942d041cff37f6aebd41998752e247980d55f068ef808025a05c64c34365dbdabdb67c4886fae34c285a74474bb7ae91acb2585407af53f0d7a04695fcc7a89d37dfaf60ff33e20f2674e793786b9ab0a77103e0e1fbc57dff1b",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x5a60005260206000f3",
+                            "storage": {}
+                        },
+                        "0x2d041cff37f6aebd41998752e247980d55f068ef": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x6020600060006000600073a0fc973d080d35ec09b33f68835df662f6620c2b620eaa62f25060005160015500",
+                            "storage": {
+                                "0x01": "0x0eaa5f"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f904d0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x021828",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x5280fdbbb2f9f6d0da379aae5a31db32a06b9828f02942e29e310a2baf49dced",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Verify the clamp when the transaction's own callee makes the ask.\n\nHere the ceiling comes from the transaction's grant, so `over_transaction`\nasks for one gas more than the whole transaction was given -- which is\nstill just an oversized ask, not an error.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py#L102",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py::test_top_frame_asks_more_gas_than_available[fork_Prague-call_opcode_CALLCODE-state_test-ask_kind_over_frame-mem_expansion]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x5a60005260206000f3",
+                "storage": {}
+            },
+            "0x9f2269922dcce6b74329a86c65548229c57cf484": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x6020600060ff60ff600073a0fc973d080d35ec09b33f68835df662f6620c2b620eaa35f25060005160015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0f4240"
+            ],
+            "to": "0x9f2269922dcce6b74329a86c65548229c57cf484",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x784f679c120416431c89429a605de6e4adb813d6057cbcb262ad75d911e86ad6",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0xba8e1f5480afc4a895c6115b592c47280e0b83ac51d650aeddf63b0c484ea357",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xb2e5",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182b2e5b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830f4240949f2269922dcce6b74329a86c65548229c57cf484808026a0737a9190e02f80c189c5cca85b3a9d21de8767cd2d40b7b2fed2e0385f78f52aa06f46fb0bd4b395e67a34cfef29545de72d5f412a77a8ebfc37e702c04f5ef528",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x5a60005260206000f3",
+                            "storage": {}
+                        },
+                        "0x9f2269922dcce6b74329a86c65548229c57cf484": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x6020600060ff60ff600073a0fc973d080d35ec09b33f68835df662f6620c2b620eaa35f25060005160015500",
+                            "storage": {
+                                "0x01": "0x0eaa32"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f9030e",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0218af",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xa7b04b0af2d6bd22f327bf8c3788fc0537dfe436c9db53774447d4315f8d126e",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Verify the clamp when the transaction's own callee makes the ask.\n\nHere the ceiling comes from the transaction's grant, so `over_transaction`\nasks for one gas more than the whole transaction was given -- which is\nstill just an oversized ask, not an error.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py#L102",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py::test_top_frame_asks_more_gas_than_available[fork_Prague-call_opcode_CALLCODE-state_test-ask_kind_over_transaction-flat]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x5a60005260206000f3",
+                "storage": {}
+            },
+            "0x9708d9784266ba0fe733c68e4f147c0e6a4aff03": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x6020600060006000600073a0fc973d080d35ec09b33f68835df662f6620c2b620f4241f25060005160015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0f4240"
+            ],
+            "to": "0x9708d9784266ba0fe733c68e4f147c0e6a4aff03",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x03d7fe77abe30bfebba2d0e2a58f2d1dfadecd128d1c46a03e18d8f3840dcde8",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0xc747695124b918ac045cb6a1c3e82e3f27129ae8a0b7e95c069e7226e3fe8b4f",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xb2b8",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182b2b8b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830f4240949708d9784266ba0fe733c68e4f147c0e6a4aff03808025a0e03cec1d7149988a27e72db0d8c9a1228dfd90d71d3a3d299c26a4a34e7a9ec7a049db3c2db15f04c3121877de5ab9336818aec89d30d6f53e866e0a1211df3c5a",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x5a60005260206000f3",
+                            "storage": {}
+                        },
+                        "0x9708d9784266ba0fe733c68e4f147c0e6a4aff03": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x6020600060006000600073a0fc973d080d35ec09b33f68835df662f6620c2b620f4241f25060005160015500",
+                            "storage": {
+                                "0x01": "0x0eaa5f"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f904d0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x021828",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x201a9f69b86aceece2195c4880d214f34bcd293ee1f311df728f89975bd726fe",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Verify the clamp when the transaction's own callee makes the ask.\n\nHere the ceiling comes from the transaction's grant, so `over_transaction`\nasks for one gas more than the whole transaction was given -- which is\nstill just an oversized ask, not an error.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py#L102",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py::test_top_frame_asks_more_gas_than_available[fork_Prague-call_opcode_CALLCODE-state_test-ask_kind_over_transaction-mem_expansion]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x5a60005260206000f3",
+                "storage": {}
+            },
+            "0xa050eb9bb8dbf923ca0c62d336fdb459daa18a37": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x6020600060ff60ff600073a0fc973d080d35ec09b33f68835df662f6620c2b620f4241f25060005160015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0f4240"
+            ],
+            "to": "0xa050eb9bb8dbf923ca0c62d336fdb459daa18a37",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xeb9887e0aec1a54af029a2f863da878b1b54a4ab1f49e513e309ec237b5aff70",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0xc03baaad18610fc2cc842ad2868475fd544577aa8847d0e0961deca5a7633104",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xb2e5",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182b2e5b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830f424094a050eb9bb8dbf923ca0c62d336fdb459daa18a37808026a093bbfcb6ef9964105ee8b25564c552eaa23cfffbbc0b6c7f2972e6006142d6dda062d21a020d368c2ee493807604bda9caca53c665e6dbba05c7a373d8cbef8676",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x5a60005260206000f3",
+                            "storage": {}
+                        },
+                        "0xa050eb9bb8dbf923ca0c62d336fdb459daa18a37": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x6020600060ff60ff600073a0fc973d080d35ec09b33f68835df662f6620c2b620f4241f25060005160015500",
+                            "storage": {
+                                "0x01": "0x0eaa32"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f9030e",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0218af",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x91a839b2330701e380e53cd2eb03dda6821e2e616320b6ee730e91f56ecd0b0c",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Verify the clamp when the transaction's own callee makes the ask.\n\nHere the ceiling comes from the transaction's grant, so `over_transaction`\nasks for one gas more than the whole transaction was given -- which is\nstill just an oversized ask, not an error.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py#L102",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py::test_top_frame_asks_more_gas_than_available[fork_Prague-call_opcode_DELEGATECALL-state_test-ask_kind_honoured-flat]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x5a60005260206000f3",
+                "storage": {}
+            },
+            "0xe765a1fa48960aa3ae8b17bfb70ec48597d07dd4": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x602060006000600073a0fc973d080d35ec09b33f68835df662f6620c2b62075532f45060005160015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0f4240"
+            ],
+            "to": "0xe765a1fa48960aa3ae8b17bfb70ec48597d07dd4",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xd84efe9ec5fd3d6311c610b81fa5f95f28bc488ed5746fe5f093b21d85293178",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0xe226a5c82d0a544f6e32bf0b960b13f4e4f1215a3ea90bec2f3be59346b370a7",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xb2b5",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182b2b5b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830f424094e765a1fa48960aa3ae8b17bfb70ec48597d07dd4808025a03117484d70ed14cf4c262646d02a6113392ad5ca74cfdad38002fde8181fea19a0329fd9cc6c6f618bfcf7fb898e91a9738033bb3acbd6712f229f8b8add660782",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x5a60005260206000f3",
+                            "storage": {}
+                        },
+                        "0xe765a1fa48960aa3ae8b17bfb70ec48597d07dd4": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x602060006000600073a0fc973d080d35ec09b33f68835df662f6620c2b62075532f45060005160015500",
+                            "storage": {
+                                "0x01": "0x075530"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f904ee",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x02181f",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x03d89caa34b4ef0b1e1fb4e20f707c2d92a9f81bb4ca31000d33510af4b44c01",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Verify the clamp when the transaction's own callee makes the ask.\n\nHere the ceiling comes from the transaction's grant, so `over_transaction`\nasks for one gas more than the whole transaction was given -- which is\nstill just an oversized ask, not an error.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py#L102",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py::test_top_frame_asks_more_gas_than_available[fork_Prague-call_opcode_DELEGATECALL-state_test-ask_kind_honoured-mem_expansion]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x5a60005260206000f3",
+                "storage": {}
+            },
+            "0xd5a794c79230d2fce7d9c81837043efd68c1a57f": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x6020600060ff60ff73a0fc973d080d35ec09b33f68835df662f6620c2b6207551bf45060005160015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0f4240"
+            ],
+            "to": "0xd5a794c79230d2fce7d9c81837043efd68c1a57f",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x7e9570083bc52c8c3ec27b83566c63ae40c397d140cfcd5ed7eb6d6b1e49856e",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x4ca7b80383fb65bcabc18b4980bcf857207f4eb0076c9614893cec030fcfa61f",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xb2e2",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182b2e2b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830f424094d5a794c79230d2fce7d9c81837043efd68c1a57f808026a0c9d593609faf093fb0a2ea1caffba89f707ce6db6ce8baf61e1c41ae54c724daa0133871d88fab4dc44532ad4d2fe19d51a7c05df7bf75a396e6efe1b2c6151ee5",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x5a60005260206000f3",
+                            "storage": {}
+                        },
+                        "0xd5a794c79230d2fce7d9c81837043efd68c1a57f": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x6020600060ff60ff73a0fc973d080d35ec09b33f68835df662f6620c2b6207551bf45060005160015500",
+                            "storage": {
+                                "0x01": "0x075519"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f9032c",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0218a6",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xff78f04c8b04e9b095d1de4ab030b149ca825a6ea73ff156fb2c5bbd72def7e5",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Verify the clamp when the transaction's own callee makes the ask.\n\nHere the ceiling comes from the transaction's grant, so `over_transaction`\nasks for one gas more than the whole transaction was given -- which is\nstill just an oversized ask, not an error.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py#L102",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py::test_top_frame_asks_more_gas_than_available[fork_Prague-call_opcode_DELEGATECALL-state_test-ask_kind_over_frame-flat]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x5a60005260206000f3",
+                "storage": {}
+            },
+            "0xe0260d2cac88b2a330e2f6d5ded3c610fd3fda97": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x602060006000600073a0fc973d080d35ec09b33f68835df662f6620c2b620eaa65f45060005160015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0f4240"
+            ],
+            "to": "0xe0260d2cac88b2a330e2f6d5ded3c610fd3fda97",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x759bf791583f07a0ab0cd4dadd017efe830e5cb026f8c1f6042b188ea8af27f2",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x2d11fa8fc7ef36484b34379fd4130e3b1d8369f739d913e66144b12bb799e0fe",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xb2b5",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182b2b5b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830f424094e0260d2cac88b2a330e2f6d5ded3c610fd3fda97808026a0121ca14dd81bcb723f61946a283dd3df589ee773cea582b9ccb1f3ac625ac864a0622ebe1fea8c586968c0b2c3edbf09bfba3ac43098e47ad24ee4d2e96cfe9b9e",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x5a60005260206000f3",
+                            "storage": {}
+                        },
+                        "0xe0260d2cac88b2a330e2f6d5ded3c610fd3fda97": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x602060006000600073a0fc973d080d35ec09b33f68835df662f6620c2b620eaa65f45060005160015500",
+                            "storage": {
+                                "0x01": "0x0eaa62"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f904ee",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x02181f",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x0b5cd9a5d8cbd8367620af7f564b7cbb480ef60cf7866e02aa0b64c76b6a5feb",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Verify the clamp when the transaction's own callee makes the ask.\n\nHere the ceiling comes from the transaction's grant, so `over_transaction`\nasks for one gas more than the whole transaction was given -- which is\nstill just an oversized ask, not an error.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py#L102",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py::test_top_frame_asks_more_gas_than_available[fork_Prague-call_opcode_DELEGATECALL-state_test-ask_kind_over_frame-mem_expansion]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x5a60005260206000f3",
+                "storage": {}
+            },
+            "0x075cbc9e433afa62bcd0ffc2d9f573ac4c180071": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x6020600060ff60ff73a0fc973d080d35ec09b33f68835df662f6620c2b620eaa38f45060005160015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0f4240"
+            ],
+            "to": "0x075cbc9e433afa62bcd0ffc2d9f573ac4c180071",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x91a3664e54e3b57a1b7ed74b601fff02fa23cfc3d826ed87ab9349c94a7b41f2",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x862db3e6c0b7f7df4399558926463e5f6ca81966199373fcdeeb513ac7762c81",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xb2e2",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182b2e2b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830f424094075cbc9e433afa62bcd0ffc2d9f573ac4c180071808025a0f981f4e5ac91e9af0ea1d7a3938d5f4bdbb974c448338b2b99b2bbac79889eaaa00b9320d0c2d3d04ed2f8ebf9f6a7236013ba0f526c3e6b50aba98cadf5a59d75",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x5a60005260206000f3",
+                            "storage": {}
+                        },
+                        "0x075cbc9e433afa62bcd0ffc2d9f573ac4c180071": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x6020600060ff60ff73a0fc973d080d35ec09b33f68835df662f6620c2b620eaa38f45060005160015500",
+                            "storage": {
+                                "0x01": "0x0eaa35"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f9032c",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0218a6",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x30ca53819ff97f4dfbea0fe11500998ff0f9d709e3689c642d1f5fe1416a1b78",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Verify the clamp when the transaction's own callee makes the ask.\n\nHere the ceiling comes from the transaction's grant, so `over_transaction`\nasks for one gas more than the whole transaction was given -- which is\nstill just an oversized ask, not an error.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py#L102",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py::test_top_frame_asks_more_gas_than_available[fork_Prague-call_opcode_DELEGATECALL-state_test-ask_kind_over_transaction-flat]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x5a60005260206000f3",
+                "storage": {}
+            },
+            "0x461c8eb226c7d7eee543d19f7dfda6dc345bb339": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x602060006000600073a0fc973d080d35ec09b33f68835df662f6620c2b620f4241f45060005160015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0f4240"
+            ],
+            "to": "0x461c8eb226c7d7eee543d19f7dfda6dc345bb339",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xb689a593ef22c5e38cc79b1c024bbefc39b8d33cea286c713ea7301898d17f64",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0xad247465608962f22ee734a8fc983d6dec2770d57f48901ac01ac92d7fb69791",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xb2b5",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182b2b5b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830f424094461c8eb226c7d7eee543d19f7dfda6dc345bb339808025a0a039ed92028a960d7ab6bf125b8f2c3c356c9a281e40bc20f82510777f92c78ba031dc0c06fac74a0794d49b45fc6a7bb8d4c2e1f5d460c78c84e11fd0e494abeb",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x5a60005260206000f3",
+                            "storage": {}
+                        },
+                        "0x461c8eb226c7d7eee543d19f7dfda6dc345bb339": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x602060006000600073a0fc973d080d35ec09b33f68835df662f6620c2b620f4241f45060005160015500",
+                            "storage": {
+                                "0x01": "0x0eaa62"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f904ee",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x02181f",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x4c5e821b875f0cd08dd43de7863543e4233e1461ccadaa376a17653fbcd21920",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Verify the clamp when the transaction's own callee makes the ask.\n\nHere the ceiling comes from the transaction's grant, so `over_transaction`\nasks for one gas more than the whole transaction was given -- which is\nstill just an oversized ask, not an error.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py#L102",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py::test_top_frame_asks_more_gas_than_available[fork_Prague-call_opcode_DELEGATECALL-state_test-ask_kind_over_transaction-mem_expansion]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x5a60005260206000f3",
+                "storage": {}
+            },
+            "0xf3d1e501f012a81cd309c9058491616d02fc0789": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x6020600060ff60ff73a0fc973d080d35ec09b33f68835df662f6620c2b620f4241f45060005160015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0f4240"
+            ],
+            "to": "0xf3d1e501f012a81cd309c9058491616d02fc0789",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x785d028c58c5d4d24444ad8550af49024b79ec85895396c13c254e9cabe2dcad",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x6490eb31c8b189a2cce1385aa7784c4f049f5532f4cd61c8c6131d72b071f5ea",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xb2e2",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182b2e2b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830f424094f3d1e501f012a81cd309c9058491616d02fc0789808026a0a215f80b4f856e15a6ad396b65ef13ab0e546ce71d517eb4051ab48ab60e0cefa0027a6f39f36a95c88cbaed23843c2c65092b8cc14c71a5f06749d008dad87eab",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x5a60005260206000f3",
+                            "storage": {}
+                        },
+                        "0xf3d1e501f012a81cd309c9058491616d02fc0789": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x6020600060ff60ff73a0fc973d080d35ec09b33f68835df662f6620c2b620f4241f45060005160015500",
+                            "storage": {
+                                "0x01": "0x0eaa35"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f9032c",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0218a6",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x12a92c6926b0a95b13b05c395a9ba8f511c13a2dee99eddd5d60bf833b359293",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Verify the clamp when the transaction's own callee makes the ask.\n\nHere the ceiling comes from the transaction's grant, so `over_transaction`\nasks for one gas more than the whole transaction was given -- which is\nstill just an oversized ask, not an error.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py#L102",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py::test_top_frame_asks_more_gas_than_available[fork_Prague-call_opcode_STATICCALL-state_test-ask_kind_honoured-flat]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x5a60005260206000f3",
+                "storage": {}
+            },
+            "0x8ff70d7e9f306df5fc822337b538f7e37afcd037": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x602060006000600073a0fc973d080d35ec09b33f68835df662f6620c2b62075532fa5060005160015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0f4240"
+            ],
+            "to": "0x8ff70d7e9f306df5fc822337b538f7e37afcd037",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xa558a740a1e1a03a557aa41b160d046f73f5a6c87abc27c4a8a2eec6d27ddcbd",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x159d119d2210f699188cf5659b0fb4950a87bfef1e10cb974a64aaa71229ed47",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xb2b5",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182b2b5b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830f4240948ff70d7e9f306df5fc822337b538f7e37afcd037808026a089177b67ec73c672810947d845790fe777856f37c35099ee520eba71cdcefe63a008b7b17a256ab13a707e789ee42b7f751c5a91059a112280b747c02207fba137",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x5a60005260206000f3",
+                            "storage": {}
+                        },
+                        "0x8ff70d7e9f306df5fc822337b538f7e37afcd037": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x602060006000600073a0fc973d080d35ec09b33f68835df662f6620c2b62075532fa5060005160015500",
+                            "storage": {
+                                "0x01": "0x075530"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f904ee",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x02181f",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xd2345870e14d555f41c5fa3a28d1ae80af567768795d85d0d29e9d198b9001c1",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Verify the clamp when the transaction's own callee makes the ask.\n\nHere the ceiling comes from the transaction's grant, so `over_transaction`\nasks for one gas more than the whole transaction was given -- which is\nstill just an oversized ask, not an error.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py#L102",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py::test_top_frame_asks_more_gas_than_available[fork_Prague-call_opcode_STATICCALL-state_test-ask_kind_honoured-mem_expansion]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x5a60005260206000f3",
+                "storage": {}
+            },
+            "0x98130b8abb6bd8531dd87ca923bfa7a3c1eed45a": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x6020600060ff60ff73a0fc973d080d35ec09b33f68835df662f6620c2b6207551bfa5060005160015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0f4240"
+            ],
+            "to": "0x98130b8abb6bd8531dd87ca923bfa7a3c1eed45a",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x5147b056f7abf0a50a9fb1faa2206ca460584eadad3ba89597019e6c52d45d2e",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0xab22b62fd6eecec820853e8c342a2ca60dea037117ff75053be4fcfb23f89e38",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xb2e2",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182b2e2b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830f42409498130b8abb6bd8531dd87ca923bfa7a3c1eed45a808026a0c0f3941be057748548e44406a1fcb1f4e553e582b90cb65cfcc18b683e0568caa039054ba3d11897057a34ac88aa620aacf05df4700c950239889f05af9a1cae28",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x5a60005260206000f3",
+                            "storage": {}
+                        },
+                        "0x98130b8abb6bd8531dd87ca923bfa7a3c1eed45a": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x6020600060ff60ff73a0fc973d080d35ec09b33f68835df662f6620c2b6207551bfa5060005160015500",
+                            "storage": {
+                                "0x01": "0x075519"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f9032c",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0218a6",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xc431f7532a2c091e08c60628c3cdad302d59a452c9c79e94c3a6090c56dfa389",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Verify the clamp when the transaction's own callee makes the ask.\n\nHere the ceiling comes from the transaction's grant, so `over_transaction`\nasks for one gas more than the whole transaction was given -- which is\nstill just an oversized ask, not an error.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py#L102",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py::test_top_frame_asks_more_gas_than_available[fork_Prague-call_opcode_STATICCALL-state_test-ask_kind_over_frame-flat]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x5a60005260206000f3",
+                "storage": {}
+            },
+            "0x427b588fb385f59f389fff0b0131ebc847c30475": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x602060006000600073a0fc973d080d35ec09b33f68835df662f6620c2b620eaa65fa5060005160015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0f4240"
+            ],
+            "to": "0x427b588fb385f59f389fff0b0131ebc847c30475",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x570d93fcadda7d782baad7f9338afe9e66fb6896da4404ce3f5ce470f355bba2",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x6b9dadad900266385818d2eb78c25df7a2e815970708b4c2443cd83c63c33184",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xb2b5",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182b2b5b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830f424094427b588fb385f59f389fff0b0131ebc847c30475808025a09edd138ed8d188a7b6b66fa697cae77cd806f7c13b25ea41482883d5e9774689a027e9838e93501869e430f7d1c86171c33a0ae8d674bf39fdeb6d474228bd445e",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x5a60005260206000f3",
+                            "storage": {}
+                        },
+                        "0x427b588fb385f59f389fff0b0131ebc847c30475": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x602060006000600073a0fc973d080d35ec09b33f68835df662f6620c2b620eaa65fa5060005160015500",
+                            "storage": {
+                                "0x01": "0x0eaa62"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f904ee",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x02181f",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x6652eaee439cfc857ec1a0bf172983f21a73e7c2557fd45f8d1e9e07a5babfe5",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Verify the clamp when the transaction's own callee makes the ask.\n\nHere the ceiling comes from the transaction's grant, so `over_transaction`\nasks for one gas more than the whole transaction was given -- which is\nstill just an oversized ask, not an error.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py#L102",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py::test_top_frame_asks_more_gas_than_available[fork_Prague-call_opcode_STATICCALL-state_test-ask_kind_over_frame-mem_expansion]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x5a60005260206000f3",
+                "storage": {}
+            },
+            "0xf34352552194ed6308fe22db6d04144efcd9f10e": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x6020600060ff60ff73a0fc973d080d35ec09b33f68835df662f6620c2b620eaa38fa5060005160015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0f4240"
+            ],
+            "to": "0xf34352552194ed6308fe22db6d04144efcd9f10e",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xe1150e26575df55f3851586e4177f4aaf6e7c90cc5a31bf7cb79b92ef65460b4",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0xeb6f4e54200aebb3a3bf628d6797ab0db8fdda751212f45635f7ad1a14edf1a2",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xb2e2",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182b2e2b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830f424094f34352552194ed6308fe22db6d04144efcd9f10e808025a0eeb127fa46b6d0d4d851cfd44018d9fcbd4896b5d7ec233fde2187a8f5932fc6a03c63c73c8c56760eafb3a27cd5f73547fa0da42a0ba30848f8d6f1b4c0408380",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x5a60005260206000f3",
+                            "storage": {}
+                        },
+                        "0xf34352552194ed6308fe22db6d04144efcd9f10e": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x6020600060ff60ff73a0fc973d080d35ec09b33f68835df662f6620c2b620eaa38fa5060005160015500",
+                            "storage": {
+                                "0x01": "0x0eaa35"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f9032c",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0218a6",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x82335f5fbbc39327140c33dfc02e471c7351dce67b8c53c6a503a25e8f3472b9",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Verify the clamp when the transaction's own callee makes the ask.\n\nHere the ceiling comes from the transaction's grant, so `over_transaction`\nasks for one gas more than the whole transaction was given -- which is\nstill just an oversized ask, not an error.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py#L102",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py::test_top_frame_asks_more_gas_than_available[fork_Prague-call_opcode_STATICCALL-state_test-ask_kind_over_transaction-flat]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x5a60005260206000f3",
+                "storage": {}
+            },
+            "0x6fb4692077726df5bb4b328bc22de990d3685387": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x602060006000600073a0fc973d080d35ec09b33f68835df662f6620c2b620f4241fa5060005160015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0f4240"
+            ],
+            "to": "0x6fb4692077726df5bb4b328bc22de990d3685387",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x201d52b2fe614c8f418088ec90704868f554744a0f1d6aa2c8745d651d34642c",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x8183412aae8d8d992f92cb2c8422a5aa9e1695f634893424be6224a5707aef17",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xb2b5",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182b2b5b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830f4240946fb4692077726df5bb4b328bc22de990d3685387808026a00428edf7cf69ce7ec84405a4fdb46cf108892ad2a062194bfe947b76d2d3af4ba03c7b4827d0751a4948c712d6b5523c92e18f57d35e3a4016076d753147d85eb1",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x5a60005260206000f3",
+                            "storage": {}
+                        },
+                        "0x6fb4692077726df5bb4b328bc22de990d3685387": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x602060006000600073a0fc973d080d35ec09b33f68835df662f6620c2b620f4241fa5060005160015500",
+                            "storage": {
+                                "0x01": "0x0eaa62"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f904ee",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x02181f",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xcb0e9b0e9d3d37b59856a7a0f2637ffce1a1ca9fc3234fafcd36266a0b6dbd3e",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Verify the clamp when the transaction's own callee makes the ask.\n\nHere the ceiling comes from the transaction's grant, so `over_transaction`\nasks for one gas more than the whole transaction was given -- which is\nstill just an oversized ask, not an error.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py#L102",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py::test_top_frame_asks_more_gas_than_available[fork_Prague-call_opcode_STATICCALL-state_test-ask_kind_over_transaction-mem_expansion]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x5a60005260206000f3",
+                "storage": {}
+            },
+            "0x25404a0b8c6bfedd71d75370c4ec495b72e1ffff": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x6020600060ff60ff73a0fc973d080d35ec09b33f68835df662f6620c2b620f4241fa5060005160015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0f4240"
+            ],
+            "to": "0x25404a0b8c6bfedd71d75370c4ec495b72e1ffff",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xf8973737c8e82d8e5b487f33bd34ccd34e3f2075ab47055b8150a0e346e04428",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x2f8d6dd153e8c58b947ae9db506bd140cf170f633f1c7733d0e7e16b29d4a88b",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xb2e2",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182b2e2b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830f42409425404a0b8c6bfedd71d75370c4ec495b72e1ffff808026a0d35ffbb25f83ae6058643cd6aecc3b9d65f303dad9f1719c62492544c57e144ca06fe58b0d1399c5640babbb81b282807b6ca735fe3bc530c6f0d6ebc7191adb73",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xa0fc973d080d35ec09b33f68835df662f6620c2b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x5a60005260206000f3",
+                            "storage": {}
+                        },
+                        "0x25404a0b8c6bfedd71d75370c4ec495b72e1ffff": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x6020600060ff60ff73a0fc973d080d35ec09b33f68835df662f6620c2b620f4241fa5060005160015500",
+                            "storage": {
+                                "0x01": "0x0eaa35"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f9032c",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0218a6",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x427d1398f52eef4c4577c4ab7497bf85ff4b1863452a8074b8d700145cd130b0",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Verify the clamp when the transaction's own callee makes the ask.\n\nHere the ceiling comes from the transaction's grant, so `over_transaction`\nasks for one gas more than the whole transaction was given -- which is\nstill just an oversized ask, not an error.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP150Specific/test_call_asks_more_gas_than_available.py#L102",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    }
+}

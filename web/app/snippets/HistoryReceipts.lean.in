@@ -1,0 +1,66 @@
+import Tests.Gas.Transaction
+import Lean.Data.Json
+
+-- History source
+
+/-!
+# Execute the two published block history methods on a Prague snapshot
+
+The inputs are distinct test values. The height of the block is 10,000
+and the value at depth d is d. No precompile or external answer supplies
+the outcome of the nested STATICCALL.
+-/
+
+open Lean Omegyu Evm Gas Tests.Gas.Transaction
+
+namespace CheckHistory
+
+def block : Block where
+  number := 10000
+  history := (List.range 8192).map fun i => BitVec.ofNat 256 (i + 1)
+
+def executeTx (w : Evm.World) (t : Envelope) : Except String (Receipt t) := do
+  let .ok r := transact simulate t block w | throw "history transaction failed"
+  return r
+
+def measure (w : Evm.World) (target : Address) (method : Sig) (height : U256)
+    (expected : Option U256) : Except String (Evm.World × Json) := do
+  let t := tx (some target) (Omegyu.Request.method method [height]).data
+  let first ← executeTx w t
+  let again ← executeTx first.settled t
+  for r in [first, again] do
+    match r.answer.result.visible, expected with
+    | .returned data, some hash =>
+      unless data == wordBytes [hash] do throw s!"wrong block hash for height {height}"
+    | .reverted _, none => pure ()
+    | _, _ => throw s!"unexpected outcome at height {height}"
+  return (again.settled, Json.mkObj [("first", toJson first.gasUsed),
+    ("repeat", toJson again.gasUsed), ("hash", toJson (expected.map BitVec.toNat))])
+
+def calls (creation runtime : ByteArray) : Except String Json := do
+  let world := (Prague.History.world block).credit sender (10000 * 10 ^ 18)
+  let deploy ← executeTx world (tx none creation)
+  unless deploy.success && (deploy.settled.account deploy.target).code == runtime do
+    throw "unexpected history runtime"
+  let mut w := deploy.settled
+  let mut results := #[]
+  for depth in [1, 256, 257, 8191, 8192] do
+    let height := BitVec.ofNat 256 (block.number.toNat - depth)
+    let expected := BitVec.ofNat 256 depth
+    let (after, opcode) ← measure w deploy.target BlockHashes.API.recent.sig height
+      (some (if depth ≤ 256 then expected else 0))
+    let (next, contract) ← measure after deploy.target BlockHashes.API.archived.sig height
+      (if depth ≤ 8191 then some expected else none)
+    w := next
+    results := results.push (Json.mkObj [("depth", toJson depth),
+      ("recent", opcode), ("archived", contract)])
+  return Json.mkObj [("block", toJson block.number.toNat), ("creation", toJson deploy.gasUsed),
+    ("measurements", Json.arr results)]
+
+end CheckHistory
+
+def main (args : List String) : IO Unit := do
+  let [output] := args | throw (IO.userError "expected a report path")
+  let image ← IO.ofExcept (Compile.compile BlockHashes.contract)
+  let report ← IO.ofExcept (CheckHistory.calls image.creation image.runtime)
+  IO.FS.writeFile output report.compress

@@ -1,0 +1,117 @@
+{
+    "tests/ported_static/stTransactionTest/test_suicides_and_send_money_to_itself_ether_destroyed.py::test_suicides_and_send_money_to_itself_ether_destroyed[fork_Prague-state_test]": {
+        "env": {
+            "currentCoinbase": "0xeb201d2887816e041f6e807e804f64f3a7a226fe",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000020000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xb6625053fa7ec4e9e2f6e16277c98d259c4cc41a": {
+                "nonce": "0x00",
+                "balance": "0x07459280",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xeb201d2887816e041f6e807e804f64f3a7a226fe": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xae5483f54a42c08bac996078d6e81372aac5a38d": {
+                "nonce": "0x01",
+                "balance": "0x03e8",
+                "code": "0x30ff00",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x7bd4"
+            ],
+            "to": "0xae5483f54a42c08bac996078d6e81372aac5a38d",
+            "value": [
+                "0x0a"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xb6625053fa7ec4e9e2f6e16277c98d259c4cc41a",
+            "secretKey": "0x3e03775c91080b089e98b5fc4c06cd1498e1ea06156aef3323080ca674e3369d"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x1e99668979930aa9a967bfbc704ea3bfcd8fd27a4e00895db95445e3a97c96f5",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x7284cf5600720a146a7aed8456b6f078781d40c27dc83cc92392b7bacf9a1220",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x6592",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf9010801826592b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf85f800a827bd494ae5483f54a42c08bac996078d6e81372aac5a38d0a8025a0fff3010d122daf8e99369c9be488201e3ec8fb7c2b785d131879d86aa868c6d1a06cacbfd27fc63093941289ef99a5150aa0a43f1b288f58d279d65ff5f103a249",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xb6625053fa7ec4e9e2f6e16277c98d259c4cc41a": {
+                            "nonce": "0x01",
+                            "balance": "0x07419ac2",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xeb201d2887816e041f6e807e804f64f3a7a226fe": {
+                            "nonce": "0x01",
+                            "balance": "0x0130b6",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xae5483f54a42c08bac996078d6e81372aac5a38d": {
+                            "nonce": "0x01",
+                            "balance": "0x03f2",
+                            "code": "0x30ff00",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x6fc6bca9578342a2d91e480218a140887c7c52f58fea0c650e44a8fb95e3be9f",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test_suicides_and_send_money_to_itself_ether_destroyed.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stTransactionTest/test_suicides_and_send_money_to_itself_ether_destroyed.py#L24"
+        }
+    }
+}

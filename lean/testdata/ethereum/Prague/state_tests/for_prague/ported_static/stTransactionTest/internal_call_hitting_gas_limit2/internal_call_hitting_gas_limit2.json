@@ -1,0 +1,123 @@
+{
+    "tests/ported_static/stTransactionTest/test_internal_call_hitting_gas_limit2.py::test_internal_call_hitting_gas_limit2[fork_Prague-state_test]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x60478971839c84963db1986c096a4f416ff31f42": {
+                "nonce": "0x00",
+                "balance": "0x3b9aca00",
+                "code": "0x",
+                "storage": {}
+            },
+            "0x4a86bcf3aa784564be3c485f89f49c7c952d95a7": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x603760015500",
+                "storage": {}
+            },
+            "0xc5544dcb390d1ab07c7b45cfee57dd51d4f28212": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60006000600060006001734a86bcf3aa784564be3c485f89f49c7c952d95a76161a8f100",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0xba96"
+            ],
+            "to": "0xc5544dcb390d1ab07c7b45cfee57dd51d4f28212",
+            "value": [
+                "0x0a"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0x60478971839c84963db1986c096a4f416ff31f42",
+            "secretKey": "0x0780c0d9cc9aa08b530e12726c9cac8368b979e6d6ad77d3073bd4c8ac56468a"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x144c2142f9b2074af78918bf72d2b2cf6f7e3c65a895fdae9d546e2d9be2a335",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x421bfec681900bb9c64558ad7791c47902e434b6d085c23619d4cb36b0f59637",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xb9aa",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182b9aab9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf85f800a82ba9694c5544dcb390d1ab07c7b45cfee57dd51d4f282120a8025a0139978353c59c507328c810e7340335a8a8322634eb2c87b185bf6f1fd667906a05bcf2fe455523700886463deaaa5faebdbd682fe9f291a889081aaf62d633b0b",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x60478971839c84963db1986c096a4f416ff31f42": {
+                            "nonce": "0x01",
+                            "balance": "0x3b938952",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x4a86bcf3aa784564be3c485f89f49c7c952d95a7": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x603760015500",
+                            "storage": {}
+                        },
+                        "0xc5544dcb390d1ab07c7b45cfee57dd51d4f28212": {
+                            "nonce": "0x01",
+                            "balance": "0x0a",
+                            "code": "0x60006000600060006001734a86bcf3aa784564be3c485f89f49c7c952d95a76161a8f100",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x022cfe",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xe30a8b6cf8645ec13404169e102d3931941688e8ee3d3ea3b47283d445715b9d",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test_internal_call_hitting_gas_limit2.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stTransactionTest/test_internal_call_hitting_gas_limit2.py#L22"
+        }
+    }
+}

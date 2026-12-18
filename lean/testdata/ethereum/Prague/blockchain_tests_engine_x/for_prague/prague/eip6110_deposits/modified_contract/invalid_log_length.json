@@ -1,0 +1,192 @@
+{
+    "tests/prague/eip6110_deposits/test_modified_contract.py::test_invalid_log_length[fork_Prague-blockchain_test_engine_x-slice_bytes_False]": {
+        "network": "Prague",
+        "config": {
+            "network": "Prague",
+            "chainid": "0x01",
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            }
+        },
+        "lastblockhash": "0x4fd98d42e6b5723065aeab0d1504d21c29785d31534ed7c4a72bc4a7399a1dfc",
+        "preHash": "0x46be803c9bbfab87",
+        "postStateDiff": {},
+        "engineNewPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0x4fd98d42e6b5723065aeab0d1504d21c29785d31534ed7c4a72bc4a7399a1dfc",
+                        "feeRecipient": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+                        "stateRoot": "0x5f16145cb5d7940dc58fa0586766296596cb39e5adff2ad36845d2261e22e538",
+                        "receiptsRoot": "0xf8383f1c90ce0ebe497f575765988b61bf743685d9c81cad1541f27df0f3ed64",
+                        "logsBloom": "0x00000000000000000000400000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000020000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000",
+                        "blockNumber": "0x1",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x67fa",
+                        "timestamp": "0xc",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0x94d226fd51552c2245cb0324a19ae642c062f7517a0377bdb8ccfe6f1443a27e",
+                        "transactions": [
+                            "0xf860800a830186a09400000000219ab540356cbb839cbe05303d7705fa808025a03e048bf98355632e25e835e24d94949cc4a6f0d9ce70e987d50097bc22f36c4da064e1cf21f2a3bb5e643dec339817ec8a49ad997b290c5a1316811e365c176d87"
+                        ],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    []
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3",
+                "validationError": "BlockException.INVALID_DEPOSIT_EVENT_LAYOUT"
+            }
+        ],
+        "syncPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0x94d226fd51552c2245cb0324a19ae642c062f7517a0377bdb8ccfe6f1443a27e",
+                        "feeRecipient": "0x46be803c9bbfab87ea3f41bb8284dfc1eee77d7f",
+                        "stateRoot": "0x916ea100666448cba7f16104b774bcf367be26ea9fb2559a1f7b14c19f0eb3f1",
+                        "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+                        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "blockNumber": "0x2",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x0",
+                        "timestamp": "0x18",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0x12543257203f442a51d5bcf8ab6cc3fd127b896d8966783458210c5b90e4fb44",
+                        "transactions": [],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    []
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3"
+            }
+        ],
+        "_info": {
+            "hash": "0xa57b0aaa6e61251c89e5c55cecd50622f117b951c7096719f1a27d5e2bc26184",
+            "fixture-format": "blockchain_test_engine_x",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test deposit contract emitting logs with invalid log length (one byte more\nor less).",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/prague/eip6110_deposits/test_modified_contract.py#L326",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-6110.md",
+            "reference-spec-version": "cbe8bf6a28fa1d096f9756af3513675849c4158e"
+        }
+    },
+    "tests/prague/eip6110_deposits/test_modified_contract.py::test_invalid_log_length[fork_Prague-blockchain_test_engine_x-slice_bytes_True]": {
+        "network": "Prague",
+        "config": {
+            "network": "Prague",
+            "chainid": "0x01",
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            }
+        },
+        "lastblockhash": "0xe94dbf9f7da5ffa227877f0916400360da0742f3f74581876317e2ca7d41e1b0",
+        "preHash": "0x4c25a616d3f9450f",
+        "postStateDiff": {},
+        "engineNewPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0xe94dbf9f7da5ffa227877f0916400360da0742f3f74581876317e2ca7d41e1b0",
+                        "feeRecipient": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+                        "stateRoot": "0x26485dc9832a5c2894fa37424fb2378d95b3ed2ddde581368c07f7c4edc052e7",
+                        "receiptsRoot": "0x598b9b9a05951ea5916de4e7adfafbeb1d0aa25833f96592aa75d831529339b9",
+                        "logsBloom": "0x00000000000000000000400000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000020000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000",
+                        "blockNumber": "0x1",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x67de",
+                        "timestamp": "0xc",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0x0d4f93296270ee7bb196c73c067c57941ded7019c68b87d9d4e9ea168b80de52",
+                        "transactions": [
+                            "0xf860800a830186a09400000000219ab540356cbb839cbe05303d7705fa808025a03e048bf98355632e25e835e24d94949cc4a6f0d9ce70e987d50097bc22f36c4da064e1cf21f2a3bb5e643dec339817ec8a49ad997b290c5a1316811e365c176d87"
+                        ],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    []
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3",
+                "validationError": "BlockException.INVALID_DEPOSIT_EVENT_LAYOUT"
+            }
+        ],
+        "syncPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0x0d4f93296270ee7bb196c73c067c57941ded7019c68b87d9d4e9ea168b80de52",
+                        "feeRecipient": "0x4c25a616d3f9450f52c848b9cddda3cddbe6d7e6",
+                        "stateRoot": "0x1622800cbc05d88b7c933ef0c59ff7dd70fa90188caaf2f7174674780367987e",
+                        "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+                        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "blockNumber": "0x2",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x0",
+                        "timestamp": "0x18",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0x550012bfe855b99dc08f40afd0718d85fda21f95d266a04e83c8071c003aa4a1",
+                        "transactions": [],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    []
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3"
+            }
+        ],
+        "_info": {
+            "hash": "0xe62c3383ff6212cb9012cb707ccf988301ff5d233c1d33e6c5add295efbfc8ed",
+            "fixture-format": "blockchain_test_engine_x",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test deposit contract emitting logs with invalid log length (one byte more\nor less).",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/prague/eip6110_deposits/test_modified_contract.py#L326",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-6110.md",
+            "reference-spec-version": "cbe8bf6a28fa1d096f9756af3513675849c4158e"
+        }
+    }
+}

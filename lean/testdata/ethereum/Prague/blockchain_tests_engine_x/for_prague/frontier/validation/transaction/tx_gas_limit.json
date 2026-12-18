@@ -1,0 +1,95 @@
+{
+    "tests/frontier/validation/test_transaction.py::test_tx_gas_limit[fork_Prague-blockchain_test_engine_x]": {
+        "network": "Prague",
+        "config": {
+            "network": "Prague",
+            "chainid": "0x01",
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            }
+        },
+        "lastblockhash": "0x72a6b6aa367095fa74c429b5449fb2edb659a3c687dd41e3e29eb2a9215097b2",
+        "preHash": "0xb0420d6b2f4a47ef",
+        "postStateDiff": {},
+        "engineNewPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0x72a6b6aa367095fa74c429b5449fb2edb659a3c687dd41e3e29eb2a9215097b2",
+                        "feeRecipient": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+                        "stateRoot": "0x297eb9d98115f18d9ec53b2b924d80681b2917daf48a6144ce8aa29ee7eb8532",
+                        "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+                        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "blockNumber": "0x1",
+                        "gasLimit": "0x186a0",
+                        "gasUsed": "0x0",
+                        "timestamp": "0xc",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0x882d9efdb4401b139871379b44b35ce86387a6af83b28d4edcb97bff2efb5684",
+                        "transactions": [
+                            "0xf8608010830186a194ccbcccb8575994e288e5bd021cc371dd8a8ff1eb80801ba05e9bb5c49a5281482b07d9c2fb0e7f7e7e692d7b0af0777ad8473c10fef98bc4a071283121d0d66b64c839cf7806b915bcfcfae4b06035bf1ce443439b16bfb697"
+                        ],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    []
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3",
+                "validationError": "TransactionException.GAS_ALLOWANCE_EXCEEDED"
+            }
+        ],
+        "syncPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0x882d9efdb4401b139871379b44b35ce86387a6af83b28d4edcb97bff2efb5684",
+                        "feeRecipient": "0xdabaf7b520c4d5620afae3c8186f0b4b14afd1a9",
+                        "stateRoot": "0x1975143dde828e0cb10299eac5e44df6056fa8719342aca72a6fbd7804388c81",
+                        "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+                        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "blockNumber": "0x2",
+                        "gasLimit": "0x186a0",
+                        "gasUsed": "0x0",
+                        "timestamp": "0x18",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0x794128220efdaa41cd8ddd7c039de4e917087f71fd6d8ca8431cce1839a59414",
+                        "transactions": [],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    []
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3"
+            }
+        ],
+        "_info": {
+            "hash": "0x7813e0e5749c488d1ca739d834ec295b4143bd01f8d5af2db77d15473697f5d6",
+            "fixture-format": "blockchain_test_engine_x",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Tests that if a tx gas limit is higher than the block gas limit,\nan exception is raised.\n\nThe block gas limit is kept well above what an empty block's access\nlist needs under the EIP-7928 item cap (`gas_limit // 2000` items,\nagainst the system-contract reads every Amsterdam block carries), so\nthe transaction's gas allowance is the only thing wrong with the\nblock and clients do not disagree on which check to report.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/validation/test_transaction.py#L33"
+        }
+    }
+}

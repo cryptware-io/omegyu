@@ -1,0 +1,119 @@
+{
+    "tests/ported_static/stRefundTest/test_refund_get_ether_back.py::test_refund_get_ether_back[fork_Prague-state_test]": {
+        "env": {
+            "currentCoinbase": "0xeb201d2887816e041f6e807e804f64f3a7a226fe",
+            "currentGasLimit": "0x037c94",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000020000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x0a",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x557b7e94f5d5dedecd368fc57083ef90cae906eb": {
+                "nonce": "0x00",
+                "balance": "0x3cf773d0",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xeb201d2887816e041f6e807e804f64f3a7a226fe": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xde6b62a95f060a58e533a1894c702e1347036115": {
+                "nonce": "0x00",
+                "balance": "0x0de0b6b3a7640000",
+                "code": "0x600060015500",
+                "storage": {
+                    "0x01": "0x01"
+                }
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x037c94"
+            ],
+            "to": "0xde6b62a95f060a58e533a1894c702e1347036115",
+            "value": [
+                "0x0a"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0x557b7e94f5d5dedecd368fc57083ef90cae906eb",
+            "secretKey": "0xb12978d1ceeea0e314dba245643d7bcfe8499e1e477011d2de56fc85e71fd388"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xf933fc47e680a3c1d19fecd46b716107aae8304be4842e4a322ce245e5622679",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x79ddc5c22889bced2b5176def5b924715ecb9e9e6c0920c2892470769f0ed639",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x52d6",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf90108018252d6b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a83037c9494de6b62a95f060a58e533a1894c702e13470361150a8026a0d310816c0a69671012539246df210ab5637931f3a896973c3f9686322732d8d5a06605406160983fcd052b9d8212ae44ed4e19972029a5163853e5d6a07236eb43",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x557b7e94f5d5dedecd368fc57083ef90cae906eb": {
+                            "nonce": "0x01",
+                            "balance": "0x3cf4376a",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xeb201d2887816e041f6e807e804f64f3a7a226fe": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xde6b62a95f060a58e533a1894c702e1347036115": {
+                            "nonce": "0x00",
+                            "balance": "0x0de0b6b3a764000a",
+                            "code": "0x600060015500",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x2ee3f8bf7cbbb22858f8e846df45f4e0e9fd61927de27d18f3c4b1a8a5dcf79b",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test_refund_get_ether_back.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stRefundTest/test_refund_get_ether_back.py#L36"
+        }
+    }
+}

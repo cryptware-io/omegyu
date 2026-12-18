@@ -1,0 +1,62 @@
+# Documentation site and playground
+
+Start the site from the repository root. Install packages on the first
+run and after a lockfile change.
+
+```sh
+nix develop .#docs
+just docs-install
+just docs
+```
+
+Open the URL that Vite prints. The first build checks the examples and
+prepares the browser compiler. Lasm downloads its Lean libraries. On
+NixOS, enable nix-ld for the prebuilt Lasm tools. For a static preview,
+run `just site`, then `just preview` and open
+[localhost on port 4321](http://127.0.0.1:4321/).
+
+## Change a page
+
+- Register a chapter in [navigation](app/src/content/routes.ts) and
+  [the guide](app/src/content/guide.ts). Use headings that describe tasks.
+- Edit [exercise files](app/snippets) or [contracts](../lean/Examples)
+  and select excerpts by declaration. Run `npm run content` from
+  `web/app` after a Lean change.
+- Run `npm run typecheck`, `npm run lint` and `npm run format` in
+  `web/app`. Select a Vitest test with `npm test -- -t 'pattern'` or
+  a Playwright test with `npm run e2e -- -g 'pattern' --project chromium`.
+  Browser tests use the static build. Set `PLAYWRIGHT_PORT` if the preview
+  already uses port 4321.
+
+## Use the editors
+
+Press **Ctrl+K** or **Cmd+K** to search. In **Library** and **Artifacts**,
+filter the file tree by path. On a phone, select **Browse files**. Click a
+line number, then Shift-click a second number to share a range. Click the
+code or press **Escape** to clear it.
+
+Hover over a name for its type. Ctrl-click, Cmd-click or press **F12** to
+open the definition. Choose **Edit** to change a listing. **Check** checks
+the entire file. Move the cursor into a proof to inspect its goals. Choose
+**Build** to compile a contract. **Rewind** restores the published source.
+The playground saves drafts locally. Inline edits last until you leave
+the page or change files.
+
+Select **Vim** once to start editors in normal mode. Press **i** to edit,
+**Escape** to return to normal mode and **gd** to go to a definition.
+Pause on a name for its type. Moving the pointer selects the mouse hover.
+
+Lean starts loading on page entry, including on metered connections.
+The initial download is several hundred megabytes. The progress notice
+distinguishes cached files from transfers. Published hovers load separately.
+See [the site architecture](docs/ARCHITECTURE.md) for hosting requirements,
+browser limits and the sources of published results.
+
+## Publish the site
+
+The [Wrangler configuration](app/wrangler.jsonc) serves the static build.
+From `web/app` in the docs shell, use `npm run preview` for a local
+preview. For an authorized deployment, check the Cloudflare account and
+worker name, then run `npm run deploy -- --name WORKER_NAME` with the
+existing site's name. The public configuration uses `omegyu-docs` as its
+default. Keep account credentials outside the repository.

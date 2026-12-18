@@ -1,0 +1,14 @@
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# Only URLs with a content hash can skip revalidation across releases.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/sources/hover-*.json
+  Cache-Control: public, max-age=31536000, immutable
+/sources/lean-*.lean
+  Cache-Control: public, max-age=31536000, immutable
+/sources/modules-*.json
+  Cache-Control: public, max-age=31536000, immutable

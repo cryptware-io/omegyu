@@ -1,0 +1,29 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "react", "jsx-a11y", "import", "promise"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error"
+  },
+  "env": {
+    "browser": true,
+    "node": true,
+    "es2024": true
+  },
+  "ignorePatterns": ["build/**", "public/**", ".react-router/**", "src/generated/**"],
+  "rules": {
+    // Stylesheets are imported for their effect; Vite bundles them.
+    "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
+    // A callback at the end of a chain has nobody to return a value to.
+    "promise/always-return": ["error", { "ignoreLastCallback": true }],
+    // A block of code or a table that scrolls sideways is focusable, so that
+    // the keyboard can scroll it (WCAG 2.1.1, axe's scrollable-region-focusable).
+    "jsx-a11y/no-noninteractive-tabindex": [
+      "error",
+      { "tags": ["pre"], "roles": ["tabpanel", "region"], "allowExpressionValues": true }
+    ],
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "react/react-in-jsx-scope": "off"
+  }
+}

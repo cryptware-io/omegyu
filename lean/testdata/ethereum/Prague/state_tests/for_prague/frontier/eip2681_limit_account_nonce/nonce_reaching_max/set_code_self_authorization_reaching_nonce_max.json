@@ -1,0 +1,125 @@
+{
+    "tests/frontier/eip2681_limit_account_nonce/test_nonce_reaching_max.py::test_set_code_self_authorization_reaching_nonce_max[fork_Prague-state_test]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xb9570cba9cb0ef9aaa2982801d41daaf3f182fe9": {
+                "nonce": "0xfffffffffffffffd",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            },
+            "0x9ed20f9f6042b36b2c2043c946c2d5cf678d9eec": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x32600055",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0xfffffffffffffffd",
+            "maxPriorityFeePerGas": "0x00",
+            "maxFeePerGas": "0x07",
+            "gasLimit": [
+                "0x07270e00"
+            ],
+            "to": "0x9ed20f9f6042b36b2c2043c946c2d5cf678d9eec",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "accessLists": [
+                []
+            ],
+            "authorizationList": [
+                {
+                    "chainId": "0x00",
+                    "address": "0xc0f6dc9e5836f54caadbf59cc69346c508e1992b",
+                    "nonce": "0xfffffffffffffffe",
+                    "v": "0x01",
+                    "r": "0xad90a8ab58ebba71b7aab293ab13a80f3e2f30d4ff8f2e3363ed551e0b42bad9",
+                    "s": "0x68fc39a244c62f107e013a8194dafe5012f15cdaea8f473eb5425b13709be721",
+                    "signer": "0xb9570cba9cb0ef9aaa2982801d41daaf3f182fe9",
+                    "yParity": "0x01"
+                }
+            ],
+            "sender": "0xb9570cba9cb0ef9aaa2982801d41daaf3f182fe9",
+            "secretKey": "0x59782e3c242e4bae0d6b664eeef31446e6c801bef7bc9ed355cbfe78782d2db8"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xe4d1af36a16a657ddc8e86b4beddc47fcac6594b83ee7fc8f017feb7f8ea4e26",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0xf6bde4a0cb428846c32523e357f09161cbd17b4023dc1e11d63204e7477deb69",
+                        "type": "0x04",
+                        "cumulativeGasUsed": "0xd935",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0x04f901080182d935b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0x04f8d20188fffffffffffffffd80078407270e00949ed20f9f6042b36b2c2043c946c2d5cf678d9eec8080c0f864f8628094c0f6dc9e5836f54caadbf59cc69346c508e1992b88fffffffffffffffe01a0ad90a8ab58ebba71b7aab293ab13a80f3e2f30d4ff8f2e3363ed551e0b42bad9a068fc39a244c62f107e013a8194dafe5012f15cdaea8f473eb5425b13709be72180a03e810cc988b51d7c6ee2646d0c0b322c9f0e3d94b85eab161be906da293bec83a01a2b5b2151c7f46ea3665e70a400a601b7c11cd36c2d02f3ec2da136afc1cc5f",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xb9570cba9cb0ef9aaa2982801d41daaf3f182fe9": {
+                            "nonce": "0xffffffffffffffff",
+                            "balance": "0x033b2e3c9fd0803ce7fa0f8d",
+                            "code": "0xef0100c0f6dc9e5836f54caadbf59cc69346c508e1992b",
+                            "storage": {}
+                        },
+                        "0x9ed20f9f6042b36b2c2043c946c2d5cf678d9eec": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x32600055",
+                            "storage": {
+                                "0x00": "0xb9570cba9cb0ef9aaa2982801d41daaf3f182fe9"
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xac18dbfaa5f883b928bc0b24b2d540c22e8be2aad87cdd09bee1e1c2ec1ecd29",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test a self-sponsored set-code transaction whose authorization bumps the\nsender's nonce to the maximum value (`2**64 - 1`).\n\nThe sender starts at nonce `2**64 - 3`. The transaction increments it to\n`2**64 - 2`, then the self-signed authorization (nonce `2**64 - 2`)\napplies and increments it to `2**64 - 1`.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/eip2681_limit_account_nonce/test_nonce_reaching_max.py#L90",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-2681.md",
+            "reference-spec-version": "9e393a79d9937f579acbdcb234a67869259d5a96"
+        }
+    }
+}

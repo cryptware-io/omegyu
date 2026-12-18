@@ -1,0 +1,112 @@
+import Lean.Data.Json
+import Omegyu.Compile.Abi
+import Omegyu.Compile.Law.Inventory
+import Examples.Crypto.DoubleHash
+import Tests.Gas.Transaction
+
+-- Counter source
+
+/-! Generate the compiler walkthrough from the exact Counter listing. -/
+
+open Lean Omegyu Evm Evm.Gas Tests.Gas.Transaction
+
+namespace Walkthrough
+
+/-- The example exposes only count and increment, accepts no empty calls,
+and makes no external calls. -/
+theorem routes :
+    Compile.Dispatch Counter.contract [Counter.API.count.sig, Counter.API.increment.sig] ∧
+    Counter.contract.calls = [] :=
+  ⟨{ methods := rfl, receive := rfl }, by decide +kernel⟩
+
+def operation : Op -> String
+  | .push n _ => s!"PUSH{n.val}"
+  | .dup n => s!"DUP{n.val + 1}"
+  | .swap n => s!"SWAP{n.val + 1}"
+  | .log n => s!"LOG{n.val}"
+  | op => ((reprStr op).splitOn ".").getLast!.toUpper
+
+def limits (b : Budget) : Except String Json := do
+  let .total gas := b.gas | throw "expected a total for a closed calculation"
+  return Json.mkObj [("gas", toJson gas), ("memory", toJson b.memory), ("stack", toJson b.stack)]
+
+def trace (code : ByteArray) {t : Envelope} (r : Receipt t) (b : Budget) :
+    Except String Json := do
+  unless r.success && decide (b.Holds 0 r.events) do throw "unexpected counter receipt"
+  let steps := r.events.filterMap fun e => match e with
+    | .instruction _ pc stack memory cost =>
+      let op := Op.decode code pc
+      some (Json.mkObj [("pc", toJson pc), ("op", toJson (operation op)),
+        ("bytes", toJson (Hex.encode op.encode)), ("stack", toJson stack),
+        ("memory", toJson memory), ("gas", toJson cost)])
+    | _ => none
+  return Json.mkObj [("steps", toJson steps), ("used", toJson r.gasUsed),
+    ("input", toJson (Hex.encode t.data)), ("intrinsic", toJson (t.intrinsic .prague)),
+    ("gross", toJson r.events.gross), ("stack", toJson r.stack), ("memory", toJson r.memory),
+    ("bound", <- limits b)]
+
+/-- Read count from a copy of the settled world. This probe contributes
+neither state nor gas to the history. -/
+def checkpoint (address : Address) {t : Envelope} (r : Receipt t) (b : Budget)
+    (expected : U256) : Except String Json := do
+  let probe ← run r.settled (tx (some address) (Omegyu.Request.method Counter.API.count.sig []).data)
+  let .returned data := probe.answer.result.visible | throw "count failed after settlement"
+  unless data == wordBytes [expected] do throw s!"expected counter value {expected.toNat}"
+  let bound := r.ceiling b
+  unless decide (b.Holds 0 r.events) && r.gasUsed ≤ bound do
+    throw s!"counter receipt exceeds its limits (billed {r.gasUsed}, ceiling {bound})"
+  return Json.mkObj [("stored", toJson expected.toNat), ("used", toJson r.gasUsed),
+    ("bound", toJson bound), ("success", toJson r.success), ("input", toJson (Hex.encode t.data))]
+
+def inspectCounter (dir : System.FilePath) : IO Json := do
+  let c := Counter.contract
+  let release <- IO.ofExcept c.certify
+  let p := release.build.program
+  let (raw, _) <- IO.ofExcept ((Compile.runtime c).run { slots := Compile.slots c })
+  let (ir, scratch) <- IO.ofExcept (Compile.lowered (Compile.slots c) (Compile.runtime c))
+  let (assembly, cert) <- IO.ofExcept (Compile.Emit.emittedChecked ir scratch)
+  let runtime <- IO.ofExcept (Compile.assembled assembly)
+  unless runtime == p.runtime do throw (IO.userError "runtime changed")
+  IO.FS.writeFile (dir / "Counter.ir.txt") (reprStr raw)
+  IO.FS.writeFile (dir / "Counter.optimized.txt") (reprStr ir)
+  IO.FS.writeFile (dir / "Counter.assembly.txt") (reprStr assembly)
+  let deploy <- IO.ofExcept (run initial (tx none p.creation))
+  unless (deploy.settled.account deploy.target).code == runtime do
+    throw (IO.userError "installed code differs")
+  let input (sig : Sig) := tx (some deploy.target) (Omegyu.Request.method sig []).data
+  let increment := input Counter.API.increment.sig
+  let count := input Counter.API.count.sig
+  let first <- IO.ofExcept (run deploy.settled increment)
+  let unknown := tx (some deploy.target) ⟨#[0xff, 0xff, 0xff, 0xff]⟩
+  let rejected <- IO.ofExcept (run first.settled unknown)
+  let .reverted _ := rejected.answer.result.visible | throw (IO.userError "expected a revert")
+  let again <- IO.ofExcept (run rejected.settled increment)
+  let read <- IO.ofExcept (run again.settled count)
+  let .returned out := read.answer.result.visible | throw (IO.userError "count failed")
+  unless out == wordBytes [2] do throw (IO.userError "unexpected count")
+  let budget (t : Envelope) := (release.plan.ruleFor t.data).val.budget
+  let snapshots <- IO.ofExcept do
+    return Json.arr #[
+      ← checkpoint deploy.target first (budget increment) 1,
+      ← checkpoint deploy.target rejected (budget unknown) 1,
+      ← checkpoint deploy.target again (budget increment) 2,
+      ← checkpoint deploy.target read (budget count) 2]
+  let schedule <- IO.ofExcept (Contract.certifyMethod Examples.DoubleHash.contract
+    Examples.DoubleHash.IDoubleHash.hash256.sig 1024 Examples.DoubleHash.hashCost)
+  let quotes <- (List.range 1025).mapM fun n => do
+    let some b := schedule.limit n | throw (IO.userError "missing DoubleHash quote")
+    IO.ofExcept (limits b)
+  return Json.mkObj [("labelsAndInstructions", toJson assembly.size),
+    ("checkpoints", snapshots), ("heapBase", toJson cert.heapBase), ("quotes", toJson quotes),
+    ("creation", <- IO.ofExcept (trace p.creation deploy release.deployment)),
+    ("first", <- IO.ofExcept (trace runtime first (budget increment))),
+    ("again", <- IO.ofExcept (trace runtime again (budget increment))),
+    ("read", <- IO.ofExcept (trace runtime read (budget count)))]
+
+end Walkthrough
+
+def main (args : List String) : IO Unit := do
+  let dir : System.FilePath := args.headD "."
+  let json <- IO.ofExcept (Compile.artifact Counter.contract)
+  IO.FS.writeFile (dir / "Counter.json") json.compress
+  IO.FS.writeFile (dir / "Trace.json") (<- Walkthrough.inspectCounter dir).compress

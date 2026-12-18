@@ -1,0 +1,281 @@
+{
+    "tests/frontier/validation/test_transaction.py::test_unrecoverable_signature[fork_Prague-blockchain_test_engine_x_from_state_test-eip1559]": {
+        "network": "Prague",
+        "config": {
+            "network": "Prague",
+            "chainid": "0x01",
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            }
+        },
+        "lastblockhash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+        "preHash": "0x35fd9a5415125294",
+        "postStateDiff": {},
+        "engineNewPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+                        "feeRecipient": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+                        "stateRoot": "0xdab8c33ce58af1576948a164b8a8f5c3486b31ba4768726b98678a1a639703f8",
+                        "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+                        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "blockNumber": "0x1",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x0",
+                        "timestamp": "0x3e8",
+                        "extraData": "0x00",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0x8a292dbad31de348725f2d08d4cb40591f2998ff10d28352fa331ea3d851104f",
+                        "transactions": [
+                            "0x02e4018080078407270e0094f89a03b42ea1412874da2cf1ae48956f73d060390180c0800501"
+                        ],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    []
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3",
+                "validationError": "TransactionException.INVALID_SIGNATURE_VRS"
+            }
+        ],
+        "syncPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0x8a292dbad31de348725f2d08d4cb40591f2998ff10d28352fa331ea3d851104f",
+                        "feeRecipient": "0xc8779ad07ca3b35057737fa47d8a5687bd56de52",
+                        "stateRoot": "0x6f1a5caadbbd95bac2af01ee72e72f219bc1b508e19c994418ec4a52c50229d9",
+                        "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+                        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "blockNumber": "0x2",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x0",
+                        "timestamp": "0x3f4",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0x5ffcf539dfb910decd0c4dd71bc83501456a14f398cc895e1c076d4f3c4bd796",
+                        "transactions": [],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    []
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3"
+            }
+        ],
+        "_info": {
+            "hash": "0xfcb357552f8e9d068b96c1e0df6612227404305bdd1eb2c884eda044fc5954a0",
+            "fixture-format": "blockchain_test_engine_x",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "A signature whose components are each individually in range but which\nrecovers no public key must be rejected.\n\n`test_bad_v_r_s` covers the RANGE rules (`v` below 27/35, `r` or `s` at or\nabove secp256k1n, `s` above the EIP-2 halfway point). This is the distinct\nfailure that lies inside those ranges: `r` is read as the x-coordinate of\nthe ephemeral point R, and only about half of the values in [1, n) are\nx-coordinates of a curve point at all. For the other half there is no R,\nhence no public key and no sender -- with no range check violated anywhere.\n\nA client that guards recovery by range-checking alone, or that treats the\ntwo failures as different kinds of error, reaches this case through an\nunintended path.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/validation/test_transaction.py#L343"
+        }
+    },
+    "tests/frontier/validation/test_transaction.py::test_unrecoverable_signature[fork_Prague-blockchain_test_engine_x_from_state_test-eip2930]": {
+        "network": "Prague",
+        "config": {
+            "network": "Prague",
+            "chainid": "0x01",
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            }
+        },
+        "lastblockhash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+        "preHash": "0x35fd9a5415125294",
+        "postStateDiff": {},
+        "engineNewPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+                        "feeRecipient": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+                        "stateRoot": "0xdab8c33ce58af1576948a164b8a8f5c3486b31ba4768726b98678a1a639703f8",
+                        "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+                        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "blockNumber": "0x1",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x0",
+                        "timestamp": "0x3e8",
+                        "extraData": "0x00",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0xba8b226d71ec939419763030edca658406d32b70f122de82c002bbfe5e3ae48d",
+                        "transactions": [
+                            "0x01e301800a8407270e0094f89a03b42ea1412874da2cf1ae48956f73d060390180c0800501"
+                        ],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    []
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3",
+                "validationError": "TransactionException.INVALID_SIGNATURE_VRS"
+            }
+        ],
+        "syncPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0xba8b226d71ec939419763030edca658406d32b70f122de82c002bbfe5e3ae48d",
+                        "feeRecipient": "0x15cd341a98d97edbbfe8612ca19d25b39b240507",
+                        "stateRoot": "0x057ef183ab2f24a205f3c54bbb6c7208bec3f10d53e2994890649d5c1e57e2d0",
+                        "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+                        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "blockNumber": "0x2",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x0",
+                        "timestamp": "0x3f4",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0x9812e2ea8e30069d32d0c38ea61fc044519ff821d8059c8f112479d5112abe81",
+                        "transactions": [],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    []
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3"
+            }
+        ],
+        "_info": {
+            "hash": "0x64b9323da6953da65fb75881b0c6e91035d177d8188ccbd5b7c3a6a615ae0e76",
+            "fixture-format": "blockchain_test_engine_x",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "A signature whose components are each individually in range but which\nrecovers no public key must be rejected.\n\n`test_bad_v_r_s` covers the RANGE rules (`v` below 27/35, `r` or `s` at or\nabove secp256k1n, `s` above the EIP-2 halfway point). This is the distinct\nfailure that lies inside those ranges: `r` is read as the x-coordinate of\nthe ephemeral point R, and only about half of the values in [1, n) are\nx-coordinates of a curve point at all. For the other half there is no R,\nhence no public key and no sender -- with no range check violated anywhere.\n\nA client that guards recovery by range-checking alone, or that treats the\ntwo failures as different kinds of error, reaches this case through an\nunintended path.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/validation/test_transaction.py#L343"
+        }
+    },
+    "tests/frontier/validation/test_transaction.py::test_unrecoverable_signature[fork_Prague-blockchain_test_engine_x_from_state_test-legacy]": {
+        "network": "Prague",
+        "config": {
+            "network": "Prague",
+            "chainid": "0x01",
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            }
+        },
+        "lastblockhash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+        "preHash": "0x35fd9a5415125294",
+        "postStateDiff": {},
+        "engineNewPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0xebfaa6ab81f45d3c2f9c3d79bf63dc31aab774bf11159f8392d84b718fde2b3b",
+                        "feeRecipient": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+                        "stateRoot": "0xdab8c33ce58af1576948a164b8a8f5c3486b31ba4768726b98678a1a639703f8",
+                        "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+                        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "blockNumber": "0x1",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x0",
+                        "timestamp": "0x3e8",
+                        "extraData": "0x00",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0xe50e98dfa49d61f54b4d8ff9380ffa9eb1c7ee72698235d92ee80a0e092fb14d",
+                        "transactions": [
+                            "0xe1800a8407270e0094f89a03b42ea1412874da2cf1ae48956f73d0603901801b0501"
+                        ],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    []
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3",
+                "validationError": "TransactionException.INVALID_SIGNATURE_VRS"
+            }
+        ],
+        "syncPayloads": [
+            {
+                "params": [
+                    {
+                        "parentHash": "0xe50e98dfa49d61f54b4d8ff9380ffa9eb1c7ee72698235d92ee80a0e092fb14d",
+                        "feeRecipient": "0xef8cc7355ba9db82efe138bc3465fa75ccc96f57",
+                        "stateRoot": "0x20e0123c4b753b0b89106f946de64b7f2a8be4ecc363f30f73d97fcf0d6033ff",
+                        "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+                        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "blockNumber": "0x2",
+                        "gasLimit": "0x7270e00",
+                        "gasUsed": "0x0",
+                        "timestamp": "0x3f4",
+                        "extraData": "0x",
+                        "prevRandao": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "baseFeePerGas": "0x7",
+                        "blobGasUsed": "0x0",
+                        "excessBlobGas": "0x0",
+                        "blockHash": "0xc6dad25e3e5044f8a59481c5608703b02d162678560b8764ce50c23d854e87eb",
+                        "transactions": [],
+                        "withdrawals": []
+                    },
+                    [],
+                    "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    []
+                ],
+                "newPayloadVersion": "4",
+                "forkchoiceUpdatedVersion": "3"
+            }
+        ],
+        "_info": {
+            "hash": "0x645aa9983763356490881e0025dee3537661f0c755c9e72a3ed4f83577271da2",
+            "fixture-format": "blockchain_test_engine_x",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "A signature whose components are each individually in range but which\nrecovers no public key must be rejected.\n\n`test_bad_v_r_s` covers the RANGE rules (`v` below 27/35, `r` or `s` at or\nabove secp256k1n, `s` above the EIP-2 halfway point). This is the distinct\nfailure that lies inside those ranges: `r` is read as the x-coordinate of\nthe ephemeral point R, and only about half of the values in [1, n) are\nx-coordinates of a curve point at all. For the other half there is no R,\nhence no public key and no sender -- with no range check violated anywhere.\n\nA client that guards recovery by range-checking alone, or that treats the\ntwo failures as different kinds of error, reaches this case through an\nunintended path.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/validation/test_transaction.py#L343"
+        }
+    }
+}

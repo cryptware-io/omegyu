@@ -1,0 +1,105 @@
+{
+    "tests/ported_static/stInitCodeTest/test_transaction_create_random_init_code.py::test_transaction_create_random_init_code[fork_Prague-state_test]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000020000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x10f01d60936d8d7ad4c34039faf4f8827f1a197b": {
+                "nonce": "0x00",
+                "balance": "0x02540be400",
+                "code": "0x",
+                "storage": {}
+            },
+            "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0xfc57"
+            ],
+            "value": [
+                "0x01"
+            ],
+            "data": [
+                "0x600a80600c6000396000f200600160008035811a8100"
+            ],
+            "sender": "0x10f01d60936d8d7ad4c34039faf4f8827f1a197b",
+            "secretKey": "0xb6ba19a390474bf456c78361df0fab95bc273e9c3e1d1cbd26945dd808036f3b",
+            "to": ""
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xdfbcc5d7991b1093c92551d55f3ce0799105fa4815bb6f035a0d4e0bd75d6e45",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x04794054a00fadb389172cbc29624311703d7840215c683b6a58cacf965223b2",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xfc57",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf901088082fc57b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf861800a82fc57800196600a80600c6000396000f200600160008035811a810026a021b500a7a36e71658dde62a4d797f727b90b867670edc6a04ae3a5777b2bbfdaa061d8bbd7d7a8107e40f83dd3889b9df62db0c51ad038c687187816349c013e14",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x10f01d60936d8d7ad4c34039faf4f8827f1a197b": {
+                            "nonce": "0x01",
+                            "balance": "0x025402089a",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x01",
+                            "balance": "0x02f505",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x97b18e4a362a9f181bd36309ca5145d6cab004679df62885263d26229c0bb2d8",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Stack underflow in init code.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stInitCodeTest/test_transaction_create_random_init_code.py#L26"
+        }
+    }
+}

@@ -1,0 +1,113 @@
+{
+    "tests/ported_static/stSolidityTest/test_ambiguous_method.py::test_ambiguous_method[fork_Prague-state_test]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xa79fb28766891eef749645a1d115a5c23439f244": {
+                "nonce": "0x00",
+                "balance": "0x012a05f200",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xb8eaa58c8bc76731400e1283e54ce610647c3f29": {
+                "nonce": "0x01",
+                "balance": "0x0186a0",
+                "code": "0x60003560e060020a90048063c040622614601557005b601b6021565b60006000f35b61014f60008190555056",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0493e0"
+            ],
+            "to": "0xb8eaa58c8bc76731400e1283e54ce610647c3f29",
+            "value": [
+                "0x01"
+            ],
+            "data": [
+                "0xc0406226"
+            ],
+            "sender": "0xa79fb28766891eef749645a1d115a5c23439f244",
+            "secretKey": "0x7ecce517d3e8cd94500e3f977240aa197dbac6fe1e92cf3f2dbb0df1183031fd"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x2bba33d4c6fdc618e7b5599b236d8838fde8e012e07bfae3034e369b1e67d148",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0xc0999d79719c427b6614236cd8b120c11c8e976b92622f9435daf1708c9ec4ac",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xa92f",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182a92fb9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf864800a830493e094b8eaa58c8bc76731400e1283e54ce610647c3f290184c040622626a0d06ff0ba68b1e4269e546594b8d516e96414e6e0d46ab264d9512262b33ba14da058b5ae30bf2c83f9ed83d040c3e2c39b90968b8cf6d11131ce199c705830cfa3",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xa79fb28766891eef749645a1d115a5c23439f244": {
+                            "nonce": "0x01",
+                            "balance": "0x0129ff5629",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xb8eaa58c8bc76731400e1283e54ce610647c3f29": {
+                            "nonce": "0x01",
+                            "balance": "0x0186a1",
+                            "code": "0x60003560e060020a90048063c040622614601557005b601b6021565b60006000f35b61014f60008190555056",
+                            "storage": {
+                                "0x00": "0x014f"
+                            }
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x01fb8d",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x5bd3e4337a878eddc23ceaa17837d47686d973390656b6eed0d84692e02b8e63",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test_ambiguous_method.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stSolidityTest/test_ambiguous_method.py#L22"
+        }
+    }
+}

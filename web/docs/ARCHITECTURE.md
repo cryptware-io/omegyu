@@ -1,0 +1,115 @@
+# How the site checks and runs contracts
+
+## Publish the guide
+
+The [content build](../app/scripts/content.ts) checks the native Lean
+version, builds the selected modules and runs the example drivers.
+[The counter trace](../app/snippets/Trace.lean.in) records creation, two
+increments, an unknown selector and a read. [The Merkle driver](../app/snippets/Paths.lean.in)
+checks openings before and after a change. The diagrams show these
+specific computations. The [comparison driver](../app/scripts/content/benchmark.ts)
+measures matching [Solidity and Lean scenarios](../../lean/Examples/Solidity/README.md).
+The [deployment chapter](../app/src/content/deployment.tsx) reads commands
+from the [Lake guide](../../docs/getting-started.md) and
+[Foundry starter](../../foundry/README.md). The Solidity compiler checks
+the same Forge scripts that readers can open in Artifacts.
+
+The build publishes Lean modules from `Omegyu` and `Examples`, selected
+test sources, exercises and [compiler products](../app/scripts/content/files.ts).
+Keep private material out of those inputs. The file trees fetch a selected
+file by its content hash. Full-text search loads a separate corpus. The
+[hover exporter](../app/scripts/Hovers.lean) records types and declaration
+locations from Lean. The editor discards published hints after an edit.
+
+The [fixture index](../../lean/testdata/ethereum/README.md) determines the
+displayed Prague inventory. The site checks its SHA-256 digest. Only the
+[execution workflow](../../.github/workflows/prague.yml) runs the full
+corpus. The [transaction theorem](../../lean/Omegyu/Evm/Prague/Execution.lean)
+states a separate result about the model.
+
+## Check a draft
+
+[Lasm](https://github.com/Millillion/lasm) precompiles the small models and
+[preview runner](../app/snippets/Run.lean.in). The editor runs
+[Lean 4.35 for WebAssembly](https://github.com/cauli/lean4/tree/953605ff64eec6e52c4ea231908c77e12fd685eb)
+in a worker. [The library entry point](../app/snippets/Library.lean) selects
+the playground imports. [The packager](../app/scripts/content/browser.ts)
+adds the dependencies of every published file, including helpers outside
+the library index. It rebuilds the modules for the target word size and
+splits the runtime into content-addressed files.
+
+Tabs can share verified library files. Each tab has its own compiler and
+drafts. If Chromium can't read a slice of a shared file after a reload,
+the [worker](../app/scripts/worker.js) reads the original file and takes
+the same byte range. The [setup test](../app/tests/e2e/setup.spec.ts)
+checks this path with the Airdrop example.
+
+**Check** elaborates the current file and checks its proofs. Imported files
+keep their published contents. The browser doesn't send drafts to a checking
+service. It has a bounded stack and a time limit per request. Use the
+[native toolchain](../../lean-toolchain) for release checks, large contracts
+and expensive certificates. [OmegyuNative](../../lean/native/README.md)
+loads a host library for curve operations and stays outside the browser imports.
+
+**Build** checks the draft, then runs [the artifact encoder](../app/snippets/Build.lean).
+Native Lean uses the same encoder for [published builds](../app/scripts/content/contracts.ts).
+Creation code excludes constructor arguments. The runtime template reserves
+zero bytes for the immutable suffix. A deployment with immutables can
+therefore have a different hash.
+
+## Execute a build
+
+The [playground worker](../app/src/evm/worker.ts) starts a
+[Prague VM](../app/src/evm/chain.ts) using
+[revm-wasm](https://github.com/wighawag/revm-wasm). The
+[session](../app/src/evm/engine.ts) binds the ABI to a successful creation.
+Reads discard state changes. Reverts can consume gas. Leaving the playground
+or clearing the chain ends the session. This independent VM helps explore
+examples. The compiler theorems use [Omegyu's EVM](../../lean/Omegyu/Evm/README.md).
+
+## Retain the browser toolchain
+
+[The Nix package](../lean.nix) pins the two
+[upstream archives](https://github.com/cauli/lean4/actions/runs/41118199770).
+The upstream retention date is January 28, 2027. Preserve both original
+archives in a binary cache before then. To keep local copies, run these
+commands from the repository root.
+
+```sh
+mkdir -p .direnv
+nix build .#browserLean.archives.native .#browserLean.archives.wasm \
+  --out-link .direnv/lean-browser-input
+```
+
+Keep both output links. On a new host, restore the fixed-output paths
+from the cache or use a mirror with the same digests. When upgrading,
+update both hashes, check the worker entry points, and run a valid and
+an invalid proof.
+
+## Serve the static build
+
+React Router prerenders [the routes](../app/scripts/content/site.ts) and
+a 404 page. Serve only `web/app/build/client` over HTTPS or localhost.
+Use directory indexes, `application/wasm` for Wasm, and both isolation
+headers from [the headers file](../app/public/_headers). The editor needs
+shared WebAssembly memory. Cache content-addressed files across releases
+and revalidate HTML and named artifacts. The [preview server](../app/scripts/serve.ts)
+uses the same headers.
+
+## Check the guide's examples
+
+The following changes each typechecked in isolation and failed when the
+original law was restored.
+
+| Theorem | Change rejected |
+| --- | --- |
+| `Walkthrough.routes` | Add a public reset handler |
+| `Counter.count_reads` | Replace the installed getter with `pure 0` |
+| `Withdraw.conservation` | Return the original balance for a successful debit |
+| `Access.unchanged` | Write the new value for a foreign caller |
+| `Bitmap.recover` | Divide by 255 when computing the word index |
+| `Message.cap` | Settle the maximum of the two amounts |
+
+See [the handler laws](../../lean/Examples/Access/ManagedLimit/Laws.lean)
+and [the compiler guarantees](../../docs/architecture.md) for the scope
+of the proofs.

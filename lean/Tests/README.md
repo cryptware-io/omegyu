@@ -1,0 +1,21 @@
+# Regression tests
+
+Build a single module with `just build Tests.Export`. This runs its Lean
+declarations, including any examples and evaluation checks. For tests that
+use a linked executable, inspect [Main.lean](Main.lean) for registration.
+The [native import](../native/README.md) supplies the curve provider.
+
+| Area | Representative checks |
+| --- | --- |
+| Public DSL | [Derivation](Derive.lean), [storage packing](Packing.lean), [recursion](Recursive.lean) |
+| Compilation | [Lowering](Lowering.lean), [emission](EmitCheck.lean), [assembly](AssemblyCheck.lean), [artifacts](Export.lean) |
+| Contract behavior | [Wrapped](Wrapped.lean), [vault](Vault.lean), [handshakes](Handshake.lean) |
+| Execution | [Machine](Machine.lean), [precompiles](Precompile.lean), [Prague fixtures](Execution/README.md) |
+| Guarantees | [Proof dependencies](ProofBoundary.lean), [gas bounds](Gas/Bounds.lean), [end-to-end checks](EndToEnd.lean) |
+
+Keep the invalid case beside the accepted case. Assert observable behavior
+or the expected diagnostic. A passing comparison covers its inputs.
+Prove general claims in the library or in the contract's laws.
+
+`just test` runs the regression driver. The [Prague corpus](../testdata/ethereum/README.md)
+has a separate runner. Both full runs are part of [CI](../../ci/README.md).

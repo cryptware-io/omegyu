@@ -1,0 +1,267 @@
+.pg-title .evm-jump {
+  display: none;
+}
+.playground .panes > aside:has(.evm) {
+  min-height: 0;
+  overflow-y: auto;
+}
+.playground .panes:has(.evm) .diagnostics {
+  flex: none;
+  min-height: 0;
+  border-bottom: 0;
+  border-top: 1px solid var(--edge);
+  padding: 22px;
+}
+.workspace .evm {
+  container-type: inline-size;
+  order: -1;
+  background: var(--panel);
+  padding: 22px;
+  font-size: 14px;
+  line-height: 1.55;
+  scroll-margin-top: 14px;
+  overflow-wrap: anywhere;
+}
+.evm-heading {
+  min-height: 60px;
+  border-bottom: 1px solid var(--edge);
+  margin: -22px -22px 14px;
+  padding: 10px 22px;
+  background: color-mix(in srgb, var(--panel) 76%, var(--ice));
+}
+.evm h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font:
+    600 17px/1.4 'Inter Variable',
+    sans-serif;
+  letter-spacing: -0.025em;
+}
+.evm h2 svg {
+  color: var(--ocean);
+}
+.evm h2 span {
+  color: var(--ocean);
+  font: 12px var(--mono);
+}
+.evm .textlink,
+.evm .copy-action {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.evm .textlink:hover,
+.evm .copy-action:hover {
+  color: var(--red);
+}
+.evm p {
+  font-size: 14px;
+  line-height: 1.52;
+}
+.evm fieldset,
+.evm label,
+.evm form,
+.evm-fields,
+.evm-result {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 13px;
+}
+.evm fieldset {
+  padding: 0;
+  border: 0;
+  margin: 14px 0 0;
+}
+.evm label {
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.evm-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+}
+.evm-row > span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.evm .copy-icon {
+  width: 36px;
+  height: 38px;
+  border: 1px solid var(--control);
+  border-radius: 6px;
+}
+.evm .copy-icon span {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.evm .evm-sender > span {
+  width: 35px;
+}
+.evm .evm-new {
+  margin-top: 10px;
+}
+.evm .evm-sender {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+.evm select,
+.evm input,
+.evm textarea {
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 10px;
+  min-height: 40px;
+  min-width: 0;
+  font: 13px var(--mono);
+  border: 1px solid var(--control);
+  width: 100%;
+}
+.evm input::placeholder,
+.evm textarea::placeholder {
+  color: var(--muted);
+}
+.evm textarea {
+  resize: vertical;
+}
+.evm .evm-row select {
+  flex: 1;
+}
+.evm .primary {
+  flex: 1;
+  gap: 8px;
+  font-size: 14px;
+  min-height: 40px;
+  height: auto;
+  padding: 9px 12px;
+  white-space: normal;
+}
+.evm .evm-fields:empty {
+  display: none;
+}
+.evm .evm-policy {
+  margin-top: 10px;
+}
+.evm .evm-sample {
+  font-size: 13px;
+  color: var(--ocean);
+}
+.evm .evm-sample label {
+  margin-top: 10px;
+  color: var(--ink);
+}
+.evm .evm-sample small {
+  letter-spacing: normal;
+  text-transform: none;
+}
+.evm .evm-clock,
+.evm small,
+.evm label code {
+  font-size: 12px;
+  color: var(--muted);
+}
+.evm label code {
+  color: var(--ocean);
+  margin-left: 4px;
+}
+.evm summary {
+  cursor: pointer;
+}
+.evm summary:hover {
+  color: var(--ocean);
+}
+.evm .evm-clock label,
+.evm details code,
+.evm details p {
+  margin-top: 8px;
+}
+.evm-confirm,
+.evm .evm-hint,
+.evm [role='alert'],
+.evm-result {
+  margin-top: 17px;
+  border-top: 1px solid var(--edge);
+  padding-top: 15px;
+}
+.evm-confirm button {
+  text-decoration: underline;
+}
+.evm [role='alert'],
+.evm .rejected strong {
+  color: var(--failure);
+}
+.evm .passed strong {
+  color: var(--success);
+}
+.evm .evm-result {
+  gap: 8px;
+  font-size: 13px;
+}
+.evm output {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font: 16px/1.5 var(--mono);
+  padding: 9px 12px;
+  border-radius: 6px;
+  max-height: 180px;
+  overflow: auto;
+}
+.evm-result details {
+  color: var(--muted);
+  font-size: 12px;
+}
+.evm-result details code {
+  display: block;
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.evm-result .evm-raw {
+  max-height: 100px;
+  overflow: auto;
+}
+@container (max-width:302px) {
+  .evm .evm-sender {
+    flex-direction: column;
+    align-items: start;
+    gap: 4px;
+  }
+  .evm .copy-icon {
+    align-self: end;
+  }
+  .evm select {
+    font-size: 12px;
+  }
+}
+@media (max-width: 940px) {
+  .pg-title .evm-jump {
+    display: flex;
+    color: var(--ocean);
+  }
+  .playground .panes > aside:has(.evm) {
+    overflow: visible;
+  }
+  .workspace .evm {
+    padding: 17px;
+  }
+  .evm-heading {
+    margin: -17px -17px 14px;
+    padding: 10px 17px;
+    min-height: 52px;
+  }
+  .evm .primary {
+    min-height: 44px;
+  }
+}

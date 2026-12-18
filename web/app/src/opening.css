@@ -1,0 +1,122 @@
+.opening .tree {
+  display: grid;
+  position: relative;
+  isolation: isolate;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(3, 64px);
+  gap: 36px 2%;
+  background: radial-gradient(
+      color-mix(in srgb, var(--control) 45%, transparent) 1px,
+      transparent 1px
+    )
+    center/11px 11px;
+}
+.tree svg {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  z-index: -1;
+}
+.tree path {
+  fill: none;
+  stroke: var(--control);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.tree path[data-proof='true'] {
+  stroke: var(--verm);
+  stroke-dasharray: 4 3;
+}
+.tree path[data-path='true'] {
+  stroke: var(--ocean);
+  stroke-width: 3;
+}
+.opening .tree > :is(div, button) {
+  min-width: 0;
+  justify-self: center;
+  font:
+    540 14px/1.3 'Inter Variable',
+    sans-serif;
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--control);
+  border-radius: 9px;
+  box-shadow: 0 3px var(--edge);
+  text-align: center;
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  padding: 2px;
+  width: min(100%, 115px);
+}
+.tree b {
+  font: 550 16px/1.2 var(--mono);
+  color: var(--ink);
+}
+.opening .tree > .root {
+  grid-column: 1/-1;
+  width: 150px;
+}
+.opening .branch {
+  grid-column: span 2;
+}
+.opening .tree > :is([aria-pressed='true'], .branch[data-proof='false'], .root) {
+  color: var(--ocean);
+  border-color: currentColor;
+  background: var(--ice);
+}
+.opening .tree > :is(.branch, button)[data-proof='true'],
+.opening .tree .root[data-bad='true'] {
+  border-color: currentColor;
+  color: var(--verm);
+  background: var(--peach);
+}
+.opening .tree button:hover {
+  border-color: var(--ink);
+  cursor: pointer;
+}
+.opening .tree button:focus-visible {
+  outline: 3px solid var(--ocean);
+  outline-offset: 3px;
+}
+.opening label.alter {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 22px;
+  cursor: pointer;
+}
+.opening input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--ocean);
+}
+.opening .branch[data-proof='false'],
+.opening .root {
+  animation: open-path 0.35s ease-out backwards;
+}
+.opening .root {
+  animation-delay: 0.22s;
+}
+@keyframes open-path {
+  from {
+    transform: translateY(7px);
+    opacity: 0.45;
+  }
+}
+@container (max-width: 415px) {
+  .opening .tree > button {
+    font-size: 12px;
+  }
+  .tree b {
+    font-size: 14px;
+  }
+  .opening .tree > .branch {
+    width: 95px;
+  }
+  .opening label.alter {
+    font-size: 14px;
+  }
+}

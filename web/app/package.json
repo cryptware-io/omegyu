@@ -1,0 +1,56 @@
+{
+  "name": "omegyu-website",
+  "license": "GPL-3.0-only",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "content": "node scripts/content.ts",
+    "dev": "node scripts/content.ts && react-router dev",
+    "build": "node scripts/content.ts && react-router build && node scripts/postbuild.ts",
+    "serve": "node scripts/serve.ts build/client",
+    "typecheck": "react-router typegen && tsc",
+    "lint": "oxlint --deny-warnings",
+    "format": "prettier --check .",
+    "format:write": "prettier --write .",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "deploy": "npm run build && wrangler deploy",
+    "preview": "npm run build && wrangler dev"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "6.20.4",
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lint": "6.9.8",
+    "@codemirror/search": "6.7.3",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.2",
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource-variable/jetbrains-mono": "5.3.0",
+    "@fontsource-variable/space-grotesk": "5.3.1",
+    "@replit/codemirror-vim": "6.4.0",
+    "ethers": "6.17.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router": "8.5.3",
+    "revm-wasm": "0.6.0"
+  },
+  "devDependencies": {
+    "@lasm/cli": "0.11.0",
+    "@openzeppelin/contracts": "5.6.1",
+    "@playwright/test": "1.64.1",
+    "@react-router/dev": "8.5.3",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "isbot": "5.2.5",
+    "oxlint": "1.95.0",
+    "prettier": "3.10.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.0",
+    "vitest": "5.1.2",
+    "wrangler": "4.170.0"
+  }
+}

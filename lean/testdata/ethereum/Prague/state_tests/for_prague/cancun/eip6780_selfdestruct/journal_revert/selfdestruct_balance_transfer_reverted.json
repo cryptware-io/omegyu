@@ -1,0 +1,152 @@
+{
+    "tests/cancun/eip6780_selfdestruct/test_journal_revert.py::test_selfdestruct_balance_transfer_reverted[fork_Prague-state_test]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xf36afef4dcb45e52f80cb039335952f77cec8960": {
+                "nonce": "0x00",
+                "balance": "0x01",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xd7d7426daf5909df92ebea4cd70f4bd67ef02a39": {
+                "nonce": "0x01",
+                "balance": "0x01",
+                "code": "0x73f36afef4dcb45e52f80cb039335952f77cec8960ff",
+                "storage": {}
+            },
+            "0xe5f9e906a4f9877c3d095882e0e7c93e36a8c592": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x6000600060006000600073d7d7426daf5909df92ebea4cd70f4bd67ef02a395af15060006000fd",
+                "storage": {}
+            },
+            "0xc65e333d0af4377510337e7c10becdcac50eb848": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x6000600060006000600073e5f9e906a4f9877c3d095882e0e7c93e36a8c5925af15073f36afef4dcb45e52f80cb039335952f77cec89603160005573d7d7426daf5909df92ebea4cd70f4bd67ef02a393160015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x07270e00"
+            ],
+            "to": "0xc65e333d0af4377510337e7c10becdcac50eb848",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xd052d963591f91900db7b927debc828e0dba8f7d80b85b7fe41cc0203b5bf156",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x46de07e7ec7c4d0a8667b96faef07e1c7416833e71c8ecb31ffa15d78bfeb464",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x014541",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901090183014541b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf861800a8407270e0094c65e333d0af4377510337e7c10becdcac50eb848808025a03d09f3087a99defaef812e6232fc69cb857b04a1adcb014e1142179948edf21ea04cabe4ba9b4f55e6d0c3d873c47c5c85c50b6f85ae53bd803c012318dd30265d",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xf36afef4dcb45e52f80cb039335952f77cec8960": {
+                            "nonce": "0x00",
+                            "balance": "0x01",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xd7d7426daf5909df92ebea4cd70f4bd67ef02a39": {
+                            "nonce": "0x01",
+                            "balance": "0x01",
+                            "code": "0x73f36afef4dcb45e52f80cb039335952f77cec8960ff",
+                            "storage": {}
+                        },
+                        "0xe5f9e906a4f9877c3d095882e0e7c93e36a8c592": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x6000600060006000600073d7d7426daf5909df92ebea4cd70f4bd67ef02a395af15060006000fd",
+                            "storage": {}
+                        },
+                        "0xc65e333d0af4377510337e7c10becdcac50eb848": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x6000600060006000600073e5f9e906a4f9877c3d095882e0e7c93e36a8c5925af15073f36afef4dcb45e52f80cb039335952f77cec89603160005573d7d7426daf5909df92ebea4cd70f4bd67ef02a393160015500",
+                            "storage": {
+                                "0x00": "0x01",
+                                "0x01": "0x01"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f34b76",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x03cfc3",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x90a43959fa4e924f9d026e968edecd0c2af942f67b7814e47994ee429a9e8b85",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test that SELFDESTRUCT balance transfer is reverted on sub-call revert.\n\nPost-Cancun, SELFDESTRUCT does not destroy the contract but still\ntransfers balance. When the sub-call containing SELFDESTRUCT reverts,\nthe balance transfer must also be reverted.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/cancun/eip6780_selfdestruct/test_journal_revert.py#L23",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-6780.md",
+            "reference-spec-version": "1b6a0e94cc47e859b9866e570391cf37dc55059a"
+        }
+    }
+}

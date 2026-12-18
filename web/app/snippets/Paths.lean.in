@@ -1,0 +1,39 @@
+import Lean.Data.Json
+import Omegyu.Data.Hex
+
+-- Opening source
+
+/-! # Inputs and outputs for the interactive perfect tree -/
+
+open Lean
+
+def digestHex (hash : U256) : String := Hex.encode ⟨(Bytes.ofWord hash).toArray⟩
+
+def pathData : Except String Json := do
+  let some tree := Perfect.ofArray? 2 leaves | throw "expected four leaves"
+  let mut paths := #[]
+  for i in [:leaves.size] do
+    let index := BitVec.ofNat 256 i
+    let some p := tree.prove? index | throw "missing opening"
+    let [sibling, other] := p.siblings | throw "wrong path length"
+    unless some p.leaf == leaves[i]? && some sibling == leaves[i ^^^ 1]? do
+      throw "unexpected leaf order"
+    let mut cases := #[]
+    for changed in [false, true] do
+      let value := if changed then p.leaf + 1 else p.leaf
+      let parent := rebuild node index 0 value [sibling]
+      let root := rebuild node index 1 parent [other]
+      let accepted := Perfect.verify 2 index value tree.root p.siblings
+      unless accepted == !changed && accepted == (root == tree.root) do
+        throw "unexpected verification result"
+      cases := cases.push (Json.mkObj [("value", toJson value.toNat),
+        ("parent", toJson (digestHex parent)), ("root", toJson (digestHex root)),
+        ("accepted", toJson accepted)])
+    paths := paths.push (Json.mkObj [("sibling", toJson sibling.toNat),
+      ("other", toJson (digestHex other)), ("cases", Json.arr cases)])
+  return Json.mkObj [("leaves", toJson (leaves.map BitVec.toNat)),
+    ("root", toJson (digestHex tree.root)), ("paths", Json.arr paths)]
+
+def main (args : List String) : IO Unit := do
+  let [output] := args | throw (IO.userError "expected a report path")
+  IO.FS.writeFile output (← IO.ofExcept pathData).compress

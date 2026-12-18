@@ -1,0 +1,290 @@
+{
+    "tests/spurious_dragon/eip155_simple_replay_attack_protection/test_chain_id.py::test_legacy_chain_id_over_64_bits[fork_Prague-state_test-case_chain_id_plus_2_64]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xf89a03b42ea1412874da2cf1ae48956f73d06039": {
+                "nonce": "0x00",
+                "balance": "0xdeadbeee",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x5208"
+            ],
+            "to": "0xf89a03b42ea1412874da2cf1ae48956f73d06039",
+            "value": [
+                "0x01"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x94f17be47be2e27f90e110c9c2d405b7c70a9910f766f0af7c8c2ffc521c4667",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "txbytes": "0xf868800a82520894f89a03b42ea1412874da2cf1ae48956f73d06039018089020000000000000025a06b5acef453d931ad5f9c89bd042a95993b6e8b6e3b4fe9bc71f510401e6f3a61a034fb9972e4ae27354a4cd45ef3376f534a9d1e51276c9440aca362c0930a90ff",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xf89a03b42ea1412874da2cf1ae48956f73d06039": {
+                            "nonce": "0x00",
+                            "balance": "0xdeadbeee",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x00",
+                            "balance": "0x033b2e3c9fd0803ce8000000",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    },
+                    "expectException": "TransactionException.INVALID_SIGNATURE_VRS|TransactionException.INVALID_CHAINID"
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x3b038ad91377b2d71e0f8c59f76db06046c61add177c9999b4da1a4c10d72e63",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "A legacy transaction whose v encodes a chain ID too large for 64 bits may\nbe rejected as an invalid v or as a chain ID mismatch depending on client\nimplementation, while one that fits in 64 bits is a chain ID mismatch.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/spurious_dragon/eip155_simple_replay_attack_protection/test_chain_id.py#L20",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-155.md",
+            "reference-spec-version": "17024fa653e75d93f895632e96b20766569cebbd"
+        }
+    },
+    "tests/spurious_dragon/eip155_simple_replay_attack_protection/test_chain_id.py::test_legacy_chain_id_over_64_bits[fork_Prague-state_test-case_largest_64_bit_chain_id]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xf89a03b42ea1412874da2cf1ae48956f73d06039": {
+                "nonce": "0x00",
+                "balance": "0xdeadbeee",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0xffffffffffffffff",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x5208"
+            ],
+            "to": "0xf89a03b42ea1412874da2cf1ae48956f73d06039",
+            "value": [
+                "0x01"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x94f17be47be2e27f90e110c9c2d405b7c70a9910f766f0af7c8c2ffc521c4667",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "txbytes": "0xf868800a82520894f89a03b42ea1412874da2cf1ae48956f73d06039018089020000000000000021a0bf46626d1ee6c2ba51b1fdd4f7ea4a0381e5b8a0da8aa976fa1e9dc8ccad0bf8a00767f3627abd7595fc459b56f3cc749a8a67b0792837dc7ea5edd8e593eda22a",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xf89a03b42ea1412874da2cf1ae48956f73d06039": {
+                            "nonce": "0x00",
+                            "balance": "0xdeadbeee",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x00",
+                            "balance": "0x033b2e3c9fd0803ce8000000",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    },
+                    "expectException": "TransactionException.INVALID_CHAINID"
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xf9af432934a2e16cdb2f3de31bcdc91711043426a47bb8fead3c861c7ded9ce3",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "A legacy transaction whose v encodes a chain ID too large for 64 bits may\nbe rejected as an invalid v or as a chain ID mismatch depending on client\nimplementation, while one that fits in 64 bits is a chain ID mismatch.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/spurious_dragon/eip155_simple_replay_attack_protection/test_chain_id.py#L20",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-155.md",
+            "reference-spec-version": "17024fa653e75d93f895632e96b20766569cebbd"
+        }
+    },
+    "tests/spurious_dragon/eip155_simple_replay_attack_protection/test_chain_id.py::test_legacy_chain_id_over_64_bits[fork_Prague-state_test-case_smallest_65_bit_chain_id]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xf89a03b42ea1412874da2cf1ae48956f73d06039": {
+                "nonce": "0x00",
+                "balance": "0xdeadbeee",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x010000000000000000",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x5208"
+            ],
+            "to": "0xf89a03b42ea1412874da2cf1ae48956f73d06039",
+            "value": [
+                "0x01"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x94f17be47be2e27f90e110c9c2d405b7c70a9910f766f0af7c8c2ffc521c4667",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "txbytes": "0xf868800a82520894f89a03b42ea1412874da2cf1ae48956f73d06039018089020000000000000024a0bbd085efb5595e064b6e4b084005158f110e68cca3ab55089873db328578712da0148eff1d6db95384b8f0c8b9310a24ab9898ac0a5ddf9af58ec653bbd522d046",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xf89a03b42ea1412874da2cf1ae48956f73d06039": {
+                            "nonce": "0x00",
+                            "balance": "0xdeadbeee",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x00",
+                            "balance": "0x033b2e3c9fd0803ce8000000",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    },
+                    "expectException": "TransactionException.INVALID_SIGNATURE_VRS|TransactionException.INVALID_CHAINID"
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x442fa1869a5758931dee57bfab7d6f13d68c0a28417efff5ea831b2c86f91e7d",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "A legacy transaction whose v encodes a chain ID too large for 64 bits may\nbe rejected as an invalid v or as a chain ID mismatch depending on client\nimplementation, while one that fits in 64 bits is a chain ID mismatch.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/spurious_dragon/eip155_simple_replay_attack_protection/test_chain_id.py#L20",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-155.md",
+            "reference-spec-version": "17024fa653e75d93f895632e96b20766569cebbd"
+        }
+    }
+}

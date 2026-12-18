@@ -1,0 +1,260 @@
+{
+    "tests/byzantium/eip211_return_data/test_create.py::test_create_clears_return_data_on_insufficient_balance[fork_Prague-state_test-CREATE2]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xde3f4d90ac3fecb3a800496d3167c434f2feb5e5": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x631122334460005260206000f3",
+                "storage": {}
+            },
+            "0xa775133039e88e3c0a8530d710a2e417fbc8ecfe": {
+                "nonce": "0x01",
+                "balance": "0x01",
+                "code": "0x6020600060006000600073de3f4d90ac3fecb3a800496d3167c434f2feb5e55af13d6000556000600060006002f56001553d60025500",
+                "storage": {
+                    "0x00": "0xff",
+                    "0x01": "0xff",
+                    "0x02": "0xff"
+                }
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x07270e00"
+            ],
+            "to": "0xa775133039e88e3c0a8530d710a2e417fbc8ecfe",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xbf0cd1c70a6115a824fa3f58ab9bef85be7ac96fa0c8090e09ec791b4913567f",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x552f1a6631ec9689da1deea9ab6eb0243499186be423299b097905ad8c72cd82",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xee8a",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182ee8ab9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf861800a8407270e0094a775133039e88e3c0a8530d710a2e417fbc8ecfe808025a0c5b15f658680a42ce6b9cc18ee7490af6cd178e833c4192baf75849b0f07864ca00e94523ed9ade506e3f968a144df65e32f22221c04c825cd05921be06c2ac7de",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xde3f4d90ac3fecb3a800496d3167c434f2feb5e5": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x631122334460005260206000f3",
+                            "storage": {}
+                        },
+                        "0xa775133039e88e3c0a8530d710a2e417fbc8ecfe": {
+                            "nonce": "0x01",
+                            "balance": "0x01",
+                            "code": "0x6020600060006000600073de3f4d90ac3fecb3a800496d3167c434f2feb5e55af13d6000556000600060006002f56001553d60025500",
+                            "storage": {
+                                "0x00": "0x20"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f6ae9c",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x02cb9e",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x7d1cd1d278457af68217b3db36bc240f7014525105bf3174f5ca2eb389dbaa53",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test that entering CREATE/CREATE2 clears the return-data buffer even when\nthe create fails a pre-execution check (insufficient balance) and the\ninitcode never runs.\n\nExisting return-data tests for CREATE/CREATE2 always execute the initcode\n(which RETURNs or REVERTs), covering only the post-initcode path. Entering\na CREATE must reset the return-data buffer unconditionally, including the\ndepth/nonce/balance pre-checks that abort before any initcode runs. A\nclient that clears the buffer only after those pre-checks would leave stale\nreturn data from a preceding CALL via RETURNDATASIZE/RETURNDATACOPY.\n\nThe caller performs a CALL that leaves 32 bytes of return data, then a\ncreate with value exceeding its balance (failing the balance pre-check\nbefore initcode), and asserts RETURNDATASIZE is 0 afterward.\n\nStorage layout:\n  slot N = RETURNDATASIZE after the CALL    (expected 32)\n  slot N+1 = RETURNDATASIZE after the create  (expected 0)\n  slot N+2 = the create result address        (expected 0, i.e. failure)",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/byzantium/eip211_return_data/test_create.py#L19",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-211.md",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/byzantium/eip211_return_data/test_create.py::test_create_clears_return_data_on_insufficient_balance[fork_Prague-state_test-CREATE]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xde3f4d90ac3fecb3a800496d3167c434f2feb5e5": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x631122334460005260206000f3",
+                "storage": {}
+            },
+            "0xe9775a76b89ad75bc1f7de0ed3bef21ee7d2baa9": {
+                "nonce": "0x01",
+                "balance": "0x01",
+                "code": "0x6020600060006000600073de3f4d90ac3fecb3a800496d3167c434f2feb5e55af13d600055600060006002f06001553d60025500",
+                "storage": {
+                    "0x00": "0xff",
+                    "0x01": "0xff",
+                    "0x02": "0xff"
+                }
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x07270e00"
+            ],
+            "to": "0xe9775a76b89ad75bc1f7de0ed3bef21ee7d2baa9",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xb8e3f14eb0084862d018bf4d688d0085bfeca73a8dd88cbf061f73ace6c5580b",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x2995236c8601dc842c6fc742555e17ad0b4f7df067967a6ca18bf35fd5a8e47a",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0xee87",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": true,
+                        "rlp": "0xf901080182ee87b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf861800a8407270e0094e9775a76b89ad75bc1f7de0ed3bef21ee7d2baa9808026a07b104925c27bb044d644e753233783fab607717fb900addc6f31b3598faece24a0045220abf08b2472b60574d5bd4e4ea94ceae44c9f908f1537a6abd1677825a1",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xde3f4d90ac3fecb3a800496d3167c434f2feb5e5": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x631122334460005260206000f3",
+                            "storage": {}
+                        },
+                        "0xe9775a76b89ad75bc1f7de0ed3bef21ee7d2baa9": {
+                            "nonce": "0x01",
+                            "balance": "0x01",
+                            "code": "0x6020600060006000600073de3f4d90ac3fecb3a800496d3167c434f2feb5e55af13d600055600060006002f06001553d60025500",
+                            "storage": {
+                                "0x00": "0x20"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f6aeba",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x02cb95",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x8330a7c9c3ff8b4777e22f81c1ef8e7b21a55d9ec14dad8828f69f13a023be52",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Test that entering CREATE/CREATE2 clears the return-data buffer even when\nthe create fails a pre-execution check (insufficient balance) and the\ninitcode never runs.\n\nExisting return-data tests for CREATE/CREATE2 always execute the initcode\n(which RETURNs or REVERTs), covering only the post-initcode path. Entering\na CREATE must reset the return-data buffer unconditionally, including the\ndepth/nonce/balance pre-checks that abort before any initcode runs. A\nclient that clears the buffer only after those pre-checks would leave stale\nreturn data from a preceding CALL via RETURNDATASIZE/RETURNDATACOPY.\n\nThe caller performs a CALL that leaves 32 bytes of return data, then a\ncreate with value exceeding its balance (failing the balance pre-check\nbefore initcode), and asserts RETURNDATASIZE is 0 afterward.\n\nStorage layout:\n  slot N = RETURNDATASIZE after the CALL    (expected 32)\n  slot N+1 = RETURNDATASIZE after the create  (expected 0)\n  slot N+2 = the create result address        (expected 0, i.e. failure)",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/byzantium/eip211_return_data/test_create.py#L19",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-211.md",
+            "reference-spec-version": "N/A"
+        }
+    }
+}

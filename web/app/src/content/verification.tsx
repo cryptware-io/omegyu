@@ -1,0 +1,550 @@
+import { Link } from 'react-router';
+import { Code } from '../code';
+import { filePath, sourcePath } from '../catalog';
+import { Listing, topic } from './topic';
+import data from '../generated/sources.json';
+import steps from '../generated/deployment.json';
+
+import { CounterHistory, HistoryWindows } from '../lessons';
+import { ExecutionTrace } from '../instruments';
+import trace from '../generated/trace.json';
+const { artifact, fixtures } = data;
+const number = (n: number) => n.toLocaleString('en-US');
+const storageCost = (tx: typeof trace.first) => tx.steps.find((step) => step.op === 'SSTORE')!.gas;
+export const Compiler = [
+  topic(
+    'Which contracts does the proof cover?',
+    <>
+      <p>
+        The compiler theorems apply to any contract <code>C</code> that compiles successfully (
+        <code>compile C share backend = .ok out</code>). Under the{' '}
+        <a href="#what-the-caller-supplies">stated assumptions</a>, the bytecode preserves the
+        behavior of the source program. You can reuse this proof for each new contract. Write{' '}
+        <Link to="/docs/proofs/">handler laws</Link> to show that your program enforces the rules
+        you intend.
+      </p>
+    </>,
+  ),
+  topic(
+    'Lower the contract',
+    <>
+      <p>
+        Start with the <Link to="/docs/first-contract/">counter</Link>. Lean combines its interface,
+        layout, and methods into a <code>Contract</code>. The source operation <code>C.call</code>{' '}
+        takes raw calldata. It selects a method, checks the arguments, and runs the handler. The
+        source also specifies failures such as malformed calldata.
+      </p>
+      <p>
+        The compiler generates an intermediate representation (IR) for the dispatcher, ABI checks,
+        and method bodies. A storage access uses the slot and bit range from the installed layout.
+        The proof describes how EVM words represent typed Lean values and how EVM storage represents
+        the contract state.
+      </p>
+      <div className="pipeline">
+        <Link to={filePath('Counter.lean')}>01 / Source</Link>
+        <Link to={filePath('Counter.ir.txt')}>02 / Word IR</Link>
+        <Link to={filePath('Counter.optimized.txt')}>03 / Optimized IR</Link>
+        <Link to={filePath('Counter.assembly.txt')}>04 / Assembly</Link>
+        <Link to={filePath('Counter.json')}>05 / Bytecode</Link>
+        <Link to={filePath('Trace.json')}>06 / Execution</Link>
+      </div>
+      <p>
+        Open a stage to inspect the counter in the file viewer. The site build checks that the
+        assembled instructions match the certified runtime bytecode.
+      </p>
+    </>,
+  ),
+  topic(
+    'Optimize word operations',
+    <>
+      <p>
+        Constant folding and value numbering simplify expressions and reuse earlier results. The
+        compiler tracks memory reads and writes and removes computations whose results the program
+        never uses. With sharing enabled, the compiler can extract repeated code into procedures and
+        optimize again. It fuses checks last.
+      </p>
+      <Listing name="Passes" from="def improve" to="end Omegyu.Ir.Code" />
+      <p>
+        Consider a loop that sums an array. The{' '}
+        <Link to={sourcePath('Omegyu.Ir.Law.Number', 483)}>index proof</Link> shows that the loop
+        index stays below the array length on every iteration. If the loop leaves memory unchanged,
+        the <Link to={sourcePath('Omegyu.Ir.Law.Memory', 484)}>memory proof</Link> lets the compiler
+        reuse the array length. Together, these facts let the compiler remove a second bounds check
+        on each read. It must discard cached values for storage slots that a call could change.
+      </p>
+      <p>
+        The compiler estimates the cost of sharing code. The proof applies with sharing enabled or
+        disabled. The <Link to="/docs/resources/">resource checker</Link> analyzes the resulting
+        code separately.
+      </p>
+    </>,
+  ),
+  topic(
+    'Check emission and assembly',
+    <>
+      <p>
+        The compiler assigns values to the EVM stack or memory. A checker compares the resulting
+        assembly with the intermediate program. Compilation stops if the check fails. Before
+        assembly optimization, the counter has {trace.labelsAndInstructions} runtime instructions
+        and labels in total. Its certified heap starts at byte {trace.heapBase}.
+      </p>
+      <Listing name="Compiler" from="def compile (" to="end Omegyu.Compile" />
+      <p>
+        The <Link to={sourcePath('Omegyu.Compile.Assembly.Schedule')}>stack scheduler</Link> can
+        consume a value on its last use or reuse a product already on the stack. It keeps the order
+        of effects. If the assembly checker can't establish that the optimized code is equivalent,
+        the compiler uses the original instructions. A separate{' '}
+        <Link to={sourcePath('Omegyu.Compile.Assembly.Law.Sound', 161)}>size proof</Link> covers the
+        encoded byte count, including jump destinations.
+      </p>
+      <p>
+        The assembler resolves labels and encodes instructions. The interpreter fetches instructions
+        from the resulting bytes. The assembly theorem proves that the instructions and their
+        encoding agree on terminating executions, including code with an appended suffix.
+      </p>
+      <Listing name="Assembly" from="theorem assembled_iff" to=" := by" />
+    </>,
+  ),
+  topic(
+    'From creation to a call',
+    <>
+      <p>
+        <code>deploy_call_sound</code> first covers execution of the creation bytes with appended
+        constructor arguments. If creation returns runtime bytecode, the source constructor
+        succeeded. The proof connects the returned code and on-chain state to the constructor
+        result, including the immutable values that later calls read.
+      </p>
+      <Listing name="Installed" from="theorem deploy_call_sound" to=" := by" />
+      <p>
+        <code>Installed.calls</code> uses the installed code for later invocations under its state
+        and call hypotheses. <code>call_sound</code> relates execution of runtime bytes to the
+        source call on the same raw input, including failures and rollback.
+      </p>
+      <p>
+        On a matching return, the bytes equal the source output and the resulting world represents
+        the new source state. On a matching revert, the bytes equal the source failure data and the
+        frame rolls back.
+      </p>
+      <Listing name="Sound" from="theorem call_sound" to=" := by" />
+    </>,
+  ),
+  topic(
+    'Can compilation introduce a revert?',
+    <>
+      <p>
+        <strong>Every revert restores the starting world.</strong> The revert data must match a
+        failure of the source program unless the compiler proves that this invocation exceeded a
+        capacity limit. In that case the only additional revert is <code>Panic(0x41)</code>.
+      </p>
+      <p>
+        Suppose the source handler would succeed. A compiler-generated panic must identify the
+        request reached by the lowered code, using the same input, initial state, and heap base. The
+        proof must also show that the request was too large. For example, allocating 32 bytes
+        starting at 2<sup>64</sup> - 33 fits. Starting one byte later puts the next free address at
+        2<sup>64</sup>, beyond the 64-bit limit.
+      </p>
+      <Listing name="Semantics" from="def Demand.Exceeds" to="/-- How a call ends." />
+      <p>
+        The last case in <code>Demand.Exceeds</code> covers an array whose elements occupy zero
+        bytes. Appending an element still has to leave room for the count in a 256-bit word. The
+        proof tracks the actual allocation request through optimization. If the contract itself
+        calls <code>panicWith 0x41</code>, the compiler must preserve that source failure too. Both
+        produce identical bytes on chain.
+      </p>
+      <Listing name="Capacity" from="def Reached" to="/-- A request reached in the executable" />
+    </>,
+  ),
+  topic(
+    'When resources suffice',
+    <>
+      <p>
+        If execution has enough steps, memory, stack space, and allocation capacity,{' '}
+        <code>Ended.of_fits</code> gives the source result and state guarantee for a non-static call
+        or deployment. This is a partial correctness theorem. You need separate evidence for
+        termination and gas use. A static call can also refuse a forbidden effect. See{' '}
+        <Link to="/docs/resources/">Gas, memory, and stack</Link> for resource certificates.
+      </p>
+      <Listing name="Sound" from="def Ended" to="/-- A revert must match" />
+      <Listing name="Sound" from="theorem Ended.of_fits" to=" := by" />
+    </>,
+  ),
+  topic(
+    'What the caller supplies',
+    <>
+      <ul>
+        <li>
+          Supply consistent code, message data, and block context. Relate the initial EVM world to
+          the source state and respect the size bounds on calldata or creation code.
+        </li>
+        <li>
+          Assume that the hash-derived storage locations in use are distinct. Model each external
+          effect the program reaches, including child calls.
+        </li>
+        <li>
+          Assume that the chain follows the modeled EVM and transaction lifecycle. The{' '}
+          <Link to="/docs/lifetime/">transaction theorem</Link> adds metering, settlement, and a
+          sequence of later calls.
+        </li>
+      </ul>
+      <aside>
+        Compare the bytes your deployment tool sends with the compiler output. Review the
+        permissions, arithmetic, and external assumptions of each application.
+      </aside>
+    </>,
+  ),
+];
+
+export const Lifetime = [
+  topic(
+    'Fund creation',
+    <>
+      <p>
+        The <Link to="/docs/compiler/">single-frame theorem</Link> allows resource exhaustion.{' '}
+        <code>Checked.deploy_calls_sound</code> adds the conditions that let you reason about a
+        deployment and later transactions, including their gas costs. It applies to any certified
+        contract, constructor arguments, and calls that meet those conditions.
+      </p>
+      <p>
+        Start with <code>Contract.certify</code>. The resulting build binds a resource plan to the
+        compiled bytes. On success it also supplies <code>build.Creation</code> evidence for
+        constructor cost and capacity. The gas available for deployment must cover execution and
+        code deposit. The transaction must carry the compiled creation bytes followed by the
+        supplied argument bytes.
+      </p>
+      <Listing name="History" from="theorem Checked.deploy_calls_sound" to=" := by" />
+    </>,
+  ),
+  topic(
+    'Identify the installed account',
+    <>
+      <ol>
+        <li>
+          <strong>Refusal.</strong> Creation can fail before the constructor starts. This consumes
+          the execution grant.
+        </li>
+        <li>
+          <strong>Revert.</strong> Constructor execution can reject the input, including malformed
+          arguments. The revert bytes agree with the source failure.
+        </li>
+        <li>
+          <strong>Installation.</strong> A successful constructor determines the persistent store
+          and immutable values. The deployment proof relates the installed runtime and its suffix to
+          that result.
+        </li>
+      </ol>
+      <p>
+        Storage starts at zero on the new account. Each later transaction begins with fresh
+        transient storage and logs. The proof carries the installation and persistent storage
+        relation across settlement, including fee credits.
+      </p>
+    </>,
+  ),
+  topic(
+    'Follow a sequence of calls',
+    <>
+      <p>
+        Consider a sequence of transactions sent directly to the deployed contract. Each starts from
+        the state left by the previous transaction. A successful call updates storage as the source
+        program specifies. A revert leaves storage unchanged. Both outcomes incur gas charges.
+      </p>
+      <p>
+        Try the second call. The counter rejects the unknown selector <code>0xffffffff</code>.
+        Compare the count and the gas bill before and after that call. Lean generated these receipts
+        by running the deployed bytecode in the Prague EVM.
+      </p>
+      <CounterHistory />
+      <p>
+        <code>Admissible</code> lists the assumptions. Each transaction must pass admission checks
+        and have enough gas. The model must cover the external effects that occur, including child
+        calls and their gas allowances when required. <code>Agrees</code> states the guarantee. The
+        conclusion gives the source settlement, the{' '}
+        <Link to="/docs/resources/">certified limits</Link> for the route, a bound on billed gas,
+        and the next checkpoint.
+      </p>
+      <Listing name="History" from="structure Admissible" to="private theorem advance" />
+      <p>
+        <code>Lifetime.at_call</code> selects any call whose predecessors retained the account.
+        Deleting the account ends its history. A new installation starts a new history.
+      </p>
+      <Listing name="History" from="theorem at_call" to=" := by" />
+      <aside>
+        The theorem assumes separation of the hash locations in use and a destination outside the
+        precompiles. It covers consecutive transactions under the stated environment assumptions. To
+        insert arbitrary third-party transactions, you would need to show how they preserve or
+        change the relation.
+      </aside>
+    </>,
+  ),
+  topic(
+    'Prove a rule for the final state',
+    <>
+      <p>
+        Suppose the deployed contract satisfies a storage invariant. Prove that each successful
+        source call preserves it. If the account survives every transaction,{' '}
+        <code>Throughout.finish</code> gives you the invariant for the final store and relates that
+        store to the installed EVM account. Reverts keep the previous store, so they need no
+        separate preservation proof.
+      </p>
+      <p>
+        The theorem also bounds the total billed gas by the sum of the per-call limits, including
+        reverts. Each limit includes intrinsic gas and accounts for the transaction gas floor. For a{' '}
+        <code>plusCalls</code> budget, it still depends on the gas charged to child calls.
+      </p>
+      <Listing name="History" from="theorem Throughout.finish" to=" := by" />
+    </>,
+  ),
+];
+
+export const Execution = [
+  topic(
+    'Step through the counter',
+    <>
+      <p>
+        When the site builds, the Lean Prague interpreter deploys the counter and runs the{' '}
+        <Link to="/docs/lifetime/#follow-a-sequence-of-calls">four transactions</Link>. It checks
+        the runtime, resource limits, and count after each transaction. Step through creation and
+        the three successful calls below. The bars show stack height before each instruction, with a
+        baseline for the empty stack.
+      </p>
+      <ExecutionTrace />
+      <p>
+        Both increments first read a cold slot. The read warms the slot for the write within that
+        transaction. Find <code>SSTORE</code>, then switch between increments. The instruction costs{' '}
+        {number(storageCost(trace.first))} gas for the first write and{' '}
+        {number(storageCost(trace.again))} for the next. The difference comes from the original and
+        new values.
+      </p>
+      <p>
+        Click the link below the trace to open the selected instruction in <code>Trace.json</code>.
+        The running total includes instructions through that step. Code deposit happens after the
+        constructor returns. The transaction total also includes intrinsic gas. Inspect the{' '}
+        <Link to={filePath('Trace.lean')}>Lean driver</Link> or{' '}
+        <Link to={filePath('Trace.json')}>trace data</Link>.
+      </p>
+    </>,
+  ),
+  topic(
+    'Relate receipts to the rules',
+    <>
+      <p>
+        Omegyu implements the metered EVM in Lean. The fork determines the instruction set, costs,
+        and system rules. Prague is the execution layer of Pectra. The transaction theorem shows
+        that a receipt from the interpreter satisfies those rules. It accounts for either a refusal
+        to start creation or an execution tree. Each branch records a child call and the caller that
+        resumes afterward. A response supplied by an external model ends that branch.
+      </p>
+      <Listing name="Execution" from="theorem transaction" to=" := by" />
+      <p>
+        This theorem relates two definitions in Omegyu. Applying it to a live chain requires the
+        assumption that the client implements the same rules.
+      </p>
+    </>,
+  ),
+  topic(
+    'Run the interpreter locally',
+    <>
+      <p>
+        Use the native Nix template to execute a transaction without a client node. From an empty
+        directory, initialize the project and run the example. The commands use the planned first
+        release.
+      </p>
+      <Code name="Terminal" text={steps.native} />
+      <p>
+        The example sends the BN254 generator and the point at infinity to the addition precompile.
+        The interpreter must return the generator. The receipt reports the gas charged, including
+        intrinsic gas. Prague charges at least the calldata floor.
+      </p>
+      <Code name="Main.lean" text={steps.replay} />
+      <p>
+        For an existing project, follow the{' '}
+        <a href="https://github.com/cryptware-io/omegyu/tree/master/lean/native#use-your-own-flake">
+          Nix setup guide
+        </a>
+        . Lake links gnark-crypto when you import <code>OmegyuNative</code>. This example needs
+        native Lean. You can write and verify contracts in the browser.
+      </p>
+    </>,
+  ),
+  topic(
+    'Check against Ethereum fixtures',
+    <>
+      <p>
+        The repository includes all {number(fixtures.total)} cases tagged Prague in{' '}
+        <a
+          href={
+            'https://github.com/ethereum/execution-specs/releases/tag/tests%40' + fixtures.release
+          }
+        >
+          Ethereum's official execution tests {fixtures.release}
+        </a>
+        . The table counts cases by format. Several formats exercise the same transactions. Tests
+        for transitions between forks have separate labels.
+      </p>
+      <dl className="counts">
+        {Object.entries(fixtures.cases).map(([format, count]) => (
+          <div key={format}>
+            <dt>
+              <code>{format}</code>
+            </dt>
+            <dd>{number(count)}</dd>
+          </div>
+        ))}
+      </dl>
+      <p>
+        The Prague workflow runs all {number(fixtures.total)} cases on each push to{' '}
+        <code>master</code>. To repeat the run, initialize the curve library and run the same checks
+        from the repository root.
+      </p>
+      <Code
+        name="Terminal"
+        text={
+          'git submodule update --init lean/native/gnark-crypto\nnix develop .#ci -c ci/prague.sh'
+        }
+      />
+      <p>
+        Passing the tests shows that the interpreter matched the expected results for those inputs.
+        Other inputs still rely on the assumption that Omegyu's rules match Ethereum's.
+      </p>
+      <p>
+        State tests check receipts, gas, logs, and state roots. Admission tests cover rejected
+        envelopes. Block fixtures supply transaction context, including the recent parent hashes
+        used by <code>BLOCKHASH</code>. For standalone state tests, the fixture generator supplies a
+        synthetic history. Consensus and peer synchronization are outside this check.
+      </p>
+      <p>To replay one state test, filter by format and part of its name.</p>
+      <Code
+        name="Terminal"
+        text={'nix develop .#ci -c just prague state_test test_tstore_rollback_on_failed_create'}
+      />
+      <p>
+        The offline runner executes all 17 Prague precompiles without a client node. Lean handles
+        their input rules and charges. An adapter to gnark-crypto supplies curve membership,
+        addition, multiplication, pairing, field mapping, and recovery. Those primitives and the
+        native host are trusted. SHA-256, Keccak, and RIPEMD-160 run in Lean.
+      </p>
+    </>,
+  ),
+  topic(
+    'Read historical block hashes',
+    <>
+      <p>
+        At height 1,000, block 999 is the parent. The <code>BLOCKHASH</code> opcode returns the hash
+        of any block from 744 through 999. Older, current, and future heights return zero. To reach
+        further back, <a href="https://eips.ethereum.org/EIPS/eip-2935">EIP-2935</a> provides a
+        system contract with 8,191 slots. <code>History.read</code> calls that contract with the
+        requested height as a single 32-byte word.
+      </p>
+      <p>
+        Choose how many blocks to look back. The{' '}
+        <a href="/sources/HistoryReceipts.lean">Lean driver</a> deploys the two methods below at
+        block 10,000, supplies distinct test hashes for previous blocks, and checks both results at
+        each depth. At 257 blocks back, only the system contract returns the hash.
+      </p>
+      <HistoryWindows />
+      <Listing name="BlockHashes" from="structure API" to="theorem routes" />
+      <p>
+        Supply previous hashes in order, starting with the parent. Both methods use the same
+        history. These proofs show that the installed methods return the supplied hashes for blocks
+        999 and 998 and leave state unchanged. The second assumes an ordinary caller, the system
+        contract, and enough gas. The supplied hashes are inputs to the proof.
+      </p>
+      <Listing name="BlockHashes" from="variable (c" to="end BlockHashes" />
+      <p>
+        The <Link to={sourcePath('Omegyu.Std.History.Law')}>general laws</Link> cover symbolic
+        heights and histories. Use <code>History.blockHash_ancestor</code> for a known hash within
+        the last 256 blocks. Use <code>History.blockHash_zero</code> for a height outside that
+        window or a hash you left out of a partial history. For example, if you supply just the
+        parent, the model returns zero for the grandparent.
+      </p>
+      <p>
+        Set <code>activation</code> to the first block that records its parent in the system
+        contract. Earlier slots start at zero. The opcode can still return earlier hashes within its
+        own window. An out-of-range contract request reverts. The helper also reverts if a
+        successful response has the wrong size.
+      </p>
+      <p>
+        For a fresh EVM snapshot, pass the same block to
+        <Link to={sourcePath('Omegyu.Evm.Prague.History')}> Prague.History.world</Link>. When
+        processing consecutive blocks, keep the resulting world and run <code>recordParent</code>{' '}
+        once before each block's transactions. The block runner already does this. It runs the
+        deployed bytecode with a separate gas grant. Individual transactions read the resulting
+        storage.
+      </p>
+      <p>
+        From <code>lean/</code>, replay the 48 official cases in three formats. The second command
+        tests a full rotation with 8,192 synthetic parent hashes and checks every retained hash
+        against the running contract.
+      </p>
+      <Code
+        name="Terminal / lean/"
+        text={'lake exe fixtures run eip2935\nlake exe fixtures history'}
+      />
+    </>,
+  ),
+];
+
+export const Artifacts = [
+  topic(
+    'Read the counter artifact',
+    <>
+      <p>
+        This site builds the <Link to="/docs/first-contract/">counter</Link> and publishes its{' '}
+        <Link to={filePath('Counter.json')}>JSON artifact</Link>. The creation code has{' '}
+        {(artifact.bytecode.length - 2) / 2} bytes. The runtime has{' '}
+        {(artifact.deployedBytecode.length - 2) / 2} bytes.
+      </p>
+      <div className="bytecode">
+        <Code name="deployedBytecode" text={artifact.deployedBytecode} />
+      </div>
+      <details>
+        <summary>ABI</summary>
+        <Code name="abi" text={JSON.stringify(artifact.abi, null, 2)} />
+      </details>
+      <details>
+        <summary>Persistent storage</summary>
+        <Code name="storageLayout" text={JSON.stringify(artifact.storageLayout, null, 2)} />
+      </details>
+      <p>
+        Use <code>bytecode</code> for contract creation. For contracts with constructor inputs,
+        append the ABI-encoded arguments. Immutable values can add a suffix to the runtime returned
+        by creation. The counter has no such suffix.
+      </p>
+    </>,
+  ),
+  topic(
+    'Try a local deployment',
+    <>
+      <p>
+        Open <Link to={filePath('Counter.json')}>Counter.json</Link> and click{' '}
+        <strong>Download</strong>. In a separate terminal, run <code>anvil --hardfork prague</code>.
+        In the directory where you saved the file, run the following commands with Foundry,{' '}
+        <code>jq</code>, and a disposable unlocked local account.
+      </p>
+      <Code
+        name="Terminal"
+        text={`rpc=http://127.0.0.1:8545
+sender=$(timeout 15s cast rpc --rpc-url "$rpc" eth_accounts | timeout 5s jq -r '.[0]')
+sendLocal() { timeout 30s cast send --rpc-url "$rpc" --unlocked --from "$sender" "$@"; }
+address=$(sendLocal --json --create "$(timeout 5s jq -r .bytecode Counter.json)" | timeout 30s jq -r .contractAddress)
+sendLocal "$address" 'increment()'
+timeout 15s cast call --rpc-url "$rpc" "$address" 'count()(uint256)'`}
+      />
+      <p>
+        The getter should return 1. Compare <code>cast code</code> for that address with the runtime
+        above. This checks one deployment. The <Link to="/docs/compiler/">compiler theorems</Link>{' '}
+        explain how the general result applies.
+      </p>
+    </>,
+  ),
+  topic(
+    'Build the repository examples',
+    <>
+      <Code name="Terminal / lean/" text="lake exe artifacts out" />
+      <p>
+        Open a JSON file in <code>out/</code> to inspect the ABI, creation bytes, and runtime
+        bytecode. The persistent and transient storage descriptions use the Solidity layout format.
+        Omegyu also reports outbound calls and whether the contract sends ether.
+      </p>
+    </>,
+  ),
+];

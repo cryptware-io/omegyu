@@ -1,0 +1,3312 @@
+{
+    "tests/frontier/opcodes/test_dynamic_jump.py::test_dynamic_jump_invalid_destination[fork_Prague-state_test-dest_source_calldata-dest_kind_jumpdest_alias_2_64-jump]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x1768c822d9dc05d9227c8e9b0eb56fc32b177c46": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60003556600160005500615b00505b600260015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0x1768c822d9dc05d9227c8e9b0eb56fc32b177c46",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x000000000000000000000000000000000000000000000001000000000000000e"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xd205057692fac149ac079ada9cc8f747842bd588ec65927bb00322f048ea1b0a",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0xa01cb916f34a75f9d9ea3341308cb4c10cab7d8b9617ae302d66424a6803fbe3",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf880800a830186a0941768c822d9dc05d9227c8e9b0eb56fc32b177c4680a0000000000000000000000000000000000000000000000001000000000000000e25a0443dacffc9919ac434271f64bdce4fb9fd5d8d7618a3245936808c9a49379c7ca04f2432dd3b64f07d0097d138849481628bb12c9b4919aa8859020c5ffe996fe1",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x1768c822d9dc05d9227c8e9b0eb56fc32b177c46": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60003556600160005500615b00505b600260015500",
+                            "storage": {}
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f0bdc0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0493e0",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x0993878c0d8d7ae0db9b84a5f8a2f643d1ba18882413a087f3c00bb0ef08ffb2",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Jump to an invalid destination computed at run time and verify the\nexceptional halt: storage stays empty and all gas is consumed.\n\nThe destination is never a static PUSH, so implementations that\npre-analyze PUSH+JUMP pairs must still validate it at execution time.\nIt is read from calldata, read from storage, or derived from the\nblock number, and it lands inside PUSH immediate data (on a 0x5B byte\nand on a non-0x5B byte), one byte past the code, at an offset whose\ntruncation to 64 bits is a valid JUMPDEST, or at the maximum word.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_dynamic_jump.py#L42"
+        }
+    },
+    "tests/frontier/opcodes/test_dynamic_jump.py::test_dynamic_jump_invalid_destination[fork_Prague-state_test-dest_source_calldata-dest_kind_jumpdest_alias_2_64-jumpi]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x502761e64c3ca4632366a25e4b8edefe58b901c7": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x600160003557600160005500615b00505b600260015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0x502761e64c3ca4632366a25e4b8edefe58b901c7",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x0000000000000000000000000000000000000000000000010000000000000010"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x57d253c948dcf14711c48b677af35d67d8422587fd2d890f5392464d67ae49b6",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x5281b46a0a19abe2b10addefb6a01f77c87d8243f4e0000f61011d3adced8605",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf880800a830186a094502761e64c3ca4632366a25e4b8edefe58b901c780a0000000000000000000000000000000000000000000000001000000000000001026a0f712378480b247028458f2c96dd35b21606affc3e2b02bb98be71b8c6477cf70a0288b2d7b036946b63af79d3d5b0b61d933f08189ed5290b8d7685638c95fd602",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x502761e64c3ca4632366a25e4b8edefe58b901c7": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x600160003557600160005500615b00505b600260015500",
+                            "storage": {}
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f0bdc0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0493e0",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x1f8a74de16c34c5a9db1d39b79c022a58c6f2107d49d0ca804dfa0224c764a1f",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Jump to an invalid destination computed at run time and verify the\nexceptional halt: storage stays empty and all gas is consumed.\n\nThe destination is never a static PUSH, so implementations that\npre-analyze PUSH+JUMP pairs must still validate it at execution time.\nIt is read from calldata, read from storage, or derived from the\nblock number, and it lands inside PUSH immediate data (on a 0x5B byte\nand on a non-0x5B byte), one byte past the code, at an offset whose\ntruncation to 64 bits is a valid JUMPDEST, or at the maximum word.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_dynamic_jump.py#L42"
+        }
+    },
+    "tests/frontier/opcodes/test_dynamic_jump.py::test_dynamic_jump_invalid_destination[fork_Prague-state_test-dest_source_calldata-dest_kind_max_u256-jump]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x1768c822d9dc05d9227c8e9b0eb56fc32b177c46": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60003556600160005500615b00505b600260015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0x1768c822d9dc05d9227c8e9b0eb56fc32b177c46",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xd205057692fac149ac079ada9cc8f747842bd588ec65927bb00322f048ea1b0a",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x1318eef741feef6b81dc249f715c8d1af7a1c3c54719ce99b2b2ed372cd30bef",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf880800a830186a0941768c822d9dc05d9227c8e9b0eb56fc32b177c4680a0ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff26a0cb1b8656c4a879e2f923b27da04462f38a7d87b95a8224fd9af3459fce96e90da051df94c783796b24cd59485a585ef4b3e4871e55d4e1b269cbe997b0c6fae496",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x1768c822d9dc05d9227c8e9b0eb56fc32b177c46": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60003556600160005500615b00505b600260015500",
+                            "storage": {}
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f0bdc0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0493e0",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x33b782c1e34a5ac8d196e90210c8a9687a4ae77809a7bf0c7e8917d2724378cc",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Jump to an invalid destination computed at run time and verify the\nexceptional halt: storage stays empty and all gas is consumed.\n\nThe destination is never a static PUSH, so implementations that\npre-analyze PUSH+JUMP pairs must still validate it at execution time.\nIt is read from calldata, read from storage, or derived from the\nblock number, and it lands inside PUSH immediate data (on a 0x5B byte\nand on a non-0x5B byte), one byte past the code, at an offset whose\ntruncation to 64 bits is a valid JUMPDEST, or at the maximum word.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_dynamic_jump.py#L42"
+        }
+    },
+    "tests/frontier/opcodes/test_dynamic_jump.py::test_dynamic_jump_invalid_destination[fork_Prague-state_test-dest_source_calldata-dest_kind_max_u256-jumpi]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x502761e64c3ca4632366a25e4b8edefe58b901c7": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x600160003557600160005500615b00505b600260015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0x502761e64c3ca4632366a25e4b8edefe58b901c7",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x57d253c948dcf14711c48b677af35d67d8422587fd2d890f5392464d67ae49b6",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0xe12d1cd0b641a0c734fb03c6391b4a7570a66a6310d94acebaa8b509219c7f9d",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf880800a830186a094502761e64c3ca4632366a25e4b8edefe58b901c780a0ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff26a0ab40b0dde001a0d8546a7d866ba3313984335b304fd9f09cb1c457fc83f5e82fa02e33dba07ea74d745fb5af761233a50ed3974637a4d458da6b9c7d256fb48f05",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x502761e64c3ca4632366a25e4b8edefe58b901c7": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x600160003557600160005500615b00505b600260015500",
+                            "storage": {}
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f0bdc0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0493e0",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xc6c8fb226e3e741ed5fb3d1824a5f3177cfeb7657847b62a5f43639901a99da6",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Jump to an invalid destination computed at run time and verify the\nexceptional halt: storage stays empty and all gas is consumed.\n\nThe destination is never a static PUSH, so implementations that\npre-analyze PUSH+JUMP pairs must still validate it at execution time.\nIt is read from calldata, read from storage, or derived from the\nblock number, and it lands inside PUSH immediate data (on a 0x5B byte\nand on a non-0x5B byte), one byte past the code, at an offset whose\ntruncation to 64 bits is a valid JUMPDEST, or at the maximum word.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_dynamic_jump.py#L42"
+        }
+    },
+    "tests/frontier/opcodes/test_dynamic_jump.py::test_dynamic_jump_invalid_destination[fork_Prague-state_test-dest_source_calldata-dest_kind_one_past_code-jump]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x1768c822d9dc05d9227c8e9b0eb56fc32b177c46": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60003556600160005500615b00505b600260015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0x1768c822d9dc05d9227c8e9b0eb56fc32b177c46",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x0000000000000000000000000000000000000000000000000000000000000015"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xd205057692fac149ac079ada9cc8f747842bd588ec65927bb00322f048ea1b0a",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x91292ed25bab5269cd8f677791cd5bc443cac9c34b074b059ba9787cfdd383d4",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf880800a830186a0941768c822d9dc05d9227c8e9b0eb56fc32b177c4680a0000000000000000000000000000000000000000000000000000000000000001526a0acfe49a4a919080533e81c8858d95cb41f06d969bd1bbb3d41f65cbbd8d28ee3a05782936573bf64a71e339b74647bb059845fd0487f3292e0ff36dbd75a2548da",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x1768c822d9dc05d9227c8e9b0eb56fc32b177c46": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60003556600160005500615b00505b600260015500",
+                            "storage": {}
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f0bdc0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0493e0",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xb297e5bf73185679960f87b106170df29d82fab2baed1ce7915d03816b230b5a",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Jump to an invalid destination computed at run time and verify the\nexceptional halt: storage stays empty and all gas is consumed.\n\nThe destination is never a static PUSH, so implementations that\npre-analyze PUSH+JUMP pairs must still validate it at execution time.\nIt is read from calldata, read from storage, or derived from the\nblock number, and it lands inside PUSH immediate data (on a 0x5B byte\nand on a non-0x5B byte), one byte past the code, at an offset whose\ntruncation to 64 bits is a valid JUMPDEST, or at the maximum word.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_dynamic_jump.py#L42"
+        }
+    },
+    "tests/frontier/opcodes/test_dynamic_jump.py::test_dynamic_jump_invalid_destination[fork_Prague-state_test-dest_source_calldata-dest_kind_one_past_code-jumpi]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x502761e64c3ca4632366a25e4b8edefe58b901c7": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x600160003557600160005500615b00505b600260015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0x502761e64c3ca4632366a25e4b8edefe58b901c7",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x0000000000000000000000000000000000000000000000000000000000000017"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x57d253c948dcf14711c48b677af35d67d8422587fd2d890f5392464d67ae49b6",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x99d02ec219dff64be2d0004e53a66f3cd847889b29439f32ffbd984a7888a02b",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf880800a830186a094502761e64c3ca4632366a25e4b8edefe58b901c780a0000000000000000000000000000000000000000000000000000000000000001725a06cdc07bfe28190e738e223f486c9a7b7deb59f23abb227c82129c0b6e82cc1b5a01e386d988f58ddb91616191a1c2ffcf80965297d7b9cac5a8949c6bfe95f412f",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x502761e64c3ca4632366a25e4b8edefe58b901c7": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x600160003557600160005500615b00505b600260015500",
+                            "storage": {}
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f0bdc0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0493e0",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x6fcf3b81059d8356b6858f2cfb9e4b96c96c32b43239373cbbf138d1c58595d4",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Jump to an invalid destination computed at run time and verify the\nexceptional halt: storage stays empty and all gas is consumed.\n\nThe destination is never a static PUSH, so implementations that\npre-analyze PUSH+JUMP pairs must still validate it at execution time.\nIt is read from calldata, read from storage, or derived from the\nblock number, and it lands inside PUSH immediate data (on a 0x5B byte\nand on a non-0x5B byte), one byte past the code, at an offset whose\ntruncation to 64 bits is a valid JUMPDEST, or at the maximum word.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_dynamic_jump.py#L42"
+        }
+    },
+    "tests/frontier/opcodes/test_dynamic_jump.py::test_dynamic_jump_invalid_destination[fork_Prague-state_test-dest_source_calldata-dest_kind_push_data_jumpdest-jump]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x1768c822d9dc05d9227c8e9b0eb56fc32b177c46": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60003556600160005500615b00505b600260015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0x1768c822d9dc05d9227c8e9b0eb56fc32b177c46",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x000000000000000000000000000000000000000000000000000000000000000b"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xd205057692fac149ac079ada9cc8f747842bd588ec65927bb00322f048ea1b0a",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0xdb796dda2a5f24741407b1377aa49471b0d6e5be1a8a00950f92f92ce8da6edf",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf880800a830186a0941768c822d9dc05d9227c8e9b0eb56fc32b177c4680a0000000000000000000000000000000000000000000000000000000000000000b25a0406c2972ae88f409ca48d6118bb23b7b84690cb5262e341eb39043c4c3e01fc5a0339758c1b749b410a3b29e70bc26d2828668129445b78e946a4ee9594c63080e",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x1768c822d9dc05d9227c8e9b0eb56fc32b177c46": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60003556600160005500615b00505b600260015500",
+                            "storage": {}
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f0bdc0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0493e0",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x1682bee50497276bdca8c5efab425295a7ca0d6073a4e510cd59b5fa1bf9dbe4",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Jump to an invalid destination computed at run time and verify the\nexceptional halt: storage stays empty and all gas is consumed.\n\nThe destination is never a static PUSH, so implementations that\npre-analyze PUSH+JUMP pairs must still validate it at execution time.\nIt is read from calldata, read from storage, or derived from the\nblock number, and it lands inside PUSH immediate data (on a 0x5B byte\nand on a non-0x5B byte), one byte past the code, at an offset whose\ntruncation to 64 bits is a valid JUMPDEST, or at the maximum word.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_dynamic_jump.py#L42"
+        }
+    },
+    "tests/frontier/opcodes/test_dynamic_jump.py::test_dynamic_jump_invalid_destination[fork_Prague-state_test-dest_source_calldata-dest_kind_push_data_jumpdest-jumpi]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x502761e64c3ca4632366a25e4b8edefe58b901c7": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x600160003557600160005500615b00505b600260015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0x502761e64c3ca4632366a25e4b8edefe58b901c7",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x000000000000000000000000000000000000000000000000000000000000000d"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x57d253c948dcf14711c48b677af35d67d8422587fd2d890f5392464d67ae49b6",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x0d18df50bfb0d6c15e949e6a2febfcd7c7b29c8f639868c24c7b6b3e1ec64c63",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf880800a830186a094502761e64c3ca4632366a25e4b8edefe58b901c780a0000000000000000000000000000000000000000000000000000000000000000d26a0d34f52b8a67684071e4154549c91638951667236f38ee4cde5313eb766382adea0249f87432e5debf7e87703cf48e04a3672b253d2dbce59d2f5c4f1071a9f25de",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x502761e64c3ca4632366a25e4b8edefe58b901c7": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x600160003557600160005500615b00505b600260015500",
+                            "storage": {}
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f0bdc0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0493e0",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xd6ac830af23603f995970b2232f4e5445a1b37303a573b5078e156627e9a9aca",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Jump to an invalid destination computed at run time and verify the\nexceptional halt: storage stays empty and all gas is consumed.\n\nThe destination is never a static PUSH, so implementations that\npre-analyze PUSH+JUMP pairs must still validate it at execution time.\nIt is read from calldata, read from storage, or derived from the\nblock number, and it lands inside PUSH immediate data (on a 0x5B byte\nand on a non-0x5B byte), one byte past the code, at an offset whose\ntruncation to 64 bits is a valid JUMPDEST, or at the maximum word.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_dynamic_jump.py#L42"
+        }
+    },
+    "tests/frontier/opcodes/test_dynamic_jump.py::test_dynamic_jump_invalid_destination[fork_Prague-state_test-dest_source_calldata-dest_kind_push_data_non_jumpdest-jump]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x1768c822d9dc05d9227c8e9b0eb56fc32b177c46": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60003556600160005500615b00505b600260015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0x1768c822d9dc05d9227c8e9b0eb56fc32b177c46",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x000000000000000000000000000000000000000000000000000000000000000c"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xd205057692fac149ac079ada9cc8f747842bd588ec65927bb00322f048ea1b0a",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0xd938a8d434b2e60a0e3400c84bbe7782bbae2522d66aa635f87b827a2a08705c",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf880800a830186a0941768c822d9dc05d9227c8e9b0eb56fc32b177c4680a0000000000000000000000000000000000000000000000000000000000000000c26a077236c8b9d7e547fbfa602a11aee96b1a27fa353282c9c3ca7d9e5458bf8607ea00bd52689423a1a1112962ff8ef2027f61715a3010ef9054577e1e7dff728f2f2",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x1768c822d9dc05d9227c8e9b0eb56fc32b177c46": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60003556600160005500615b00505b600260015500",
+                            "storage": {}
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f0bdc0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0493e0",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xdf537d4c47b3352651be6905689a7109c33fe3057b37293f44c14d2ec25534d1",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Jump to an invalid destination computed at run time and verify the\nexceptional halt: storage stays empty and all gas is consumed.\n\nThe destination is never a static PUSH, so implementations that\npre-analyze PUSH+JUMP pairs must still validate it at execution time.\nIt is read from calldata, read from storage, or derived from the\nblock number, and it lands inside PUSH immediate data (on a 0x5B byte\nand on a non-0x5B byte), one byte past the code, at an offset whose\ntruncation to 64 bits is a valid JUMPDEST, or at the maximum word.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_dynamic_jump.py#L42"
+        }
+    },
+    "tests/frontier/opcodes/test_dynamic_jump.py::test_dynamic_jump_invalid_destination[fork_Prague-state_test-dest_source_calldata-dest_kind_push_data_non_jumpdest-jumpi]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x502761e64c3ca4632366a25e4b8edefe58b901c7": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x600160003557600160005500615b00505b600260015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0x502761e64c3ca4632366a25e4b8edefe58b901c7",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x000000000000000000000000000000000000000000000000000000000000000e"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x57d253c948dcf14711c48b677af35d67d8422587fd2d890f5392464d67ae49b6",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x17af092aac79521eb83d45899e61625bd99d8a73e6a8968b4586efb462ab5781",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf880800a830186a094502761e64c3ca4632366a25e4b8edefe58b901c780a0000000000000000000000000000000000000000000000000000000000000000e25a0de75ec7964935e55397b5c022b8432f96914d69bdf807a4078ca9e2cb231eee8a02b480e94a15b67fe1f4e2c0bf1ed3fed6fd1a5fcee50747496222147bbdac617",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x502761e64c3ca4632366a25e4b8edefe58b901c7": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x600160003557600160005500615b00505b600260015500",
+                            "storage": {}
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f0bdc0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0493e0",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xb513db81d9ae6dcf0fada9cc82d99509def01591a73646a75a5dad11d66029f3",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Jump to an invalid destination computed at run time and verify the\nexceptional halt: storage stays empty and all gas is consumed.\n\nThe destination is never a static PUSH, so implementations that\npre-analyze PUSH+JUMP pairs must still validate it at execution time.\nIt is read from calldata, read from storage, or derived from the\nblock number, and it lands inside PUSH immediate data (on a 0x5B byte\nand on a non-0x5B byte), one byte past the code, at an offset whose\ntruncation to 64 bits is a valid JUMPDEST, or at the maximum word.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_dynamic_jump.py#L42"
+        }
+    },
+    "tests/frontier/opcodes/test_dynamic_jump.py::test_dynamic_jump_invalid_destination[fork_Prague-state_test-dest_source_number-dest_kind_jumpdest_alias_2_64-jump]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xec3e56d6266c618af54916b5a2c9f1fa16b9512b": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x600035430156600160005500615b00505b600260015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xec3e56d6266c618af54916b5a2c9f1fa16b9512b",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x000000000000000000000000000000000000000000000001000000000000000f"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x13011a570b260b9d3d3638cee836bdab7b840f6d85ecb66b84feb0c12cb0710c",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x2faf1cb11ea0a955b9cd152c368c6705a11cae6f2cf90bf428c66b8dd12522ed",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf880800a830186a094ec3e56d6266c618af54916b5a2c9f1fa16b9512b80a0000000000000000000000000000000000000000000000001000000000000000f26a07ba3c06799f96a5116b248ab22a5fb03cc75df0689433438e7311afbc4957e65a02585aaa97b68e0b2bd808f370412571c99077766dd9bba3ab304384799aa61a7",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xec3e56d6266c618af54916b5a2c9f1fa16b9512b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x600035430156600160005500615b00505b600260015500",
+                            "storage": {}
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f0bdc0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0493e0",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x4936bdfb7d741f54c52b153d33ded4908317d72fb5124f051bca3d42152cd14c",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Jump to an invalid destination computed at run time and verify the\nexceptional halt: storage stays empty and all gas is consumed.\n\nThe destination is never a static PUSH, so implementations that\npre-analyze PUSH+JUMP pairs must still validate it at execution time.\nIt is read from calldata, read from storage, or derived from the\nblock number, and it lands inside PUSH immediate data (on a 0x5B byte\nand on a non-0x5B byte), one byte past the code, at an offset whose\ntruncation to 64 bits is a valid JUMPDEST, or at the maximum word.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_dynamic_jump.py#L42"
+        }
+    },
+    "tests/frontier/opcodes/test_dynamic_jump.py::test_dynamic_jump_invalid_destination[fork_Prague-state_test-dest_source_number-dest_kind_jumpdest_alias_2_64-jumpi]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xba6ed8350d55a0d77fcf4a7610971fd5e7e95839": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x6001600035430157600160005500615b00505b600260015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xba6ed8350d55a0d77fcf4a7610971fd5e7e95839",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x0000000000000000000000000000000000000000000000010000000000000011"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x390425b6f258d77c02173cbd2674ddfb59f4ba51b813c7752701e8755f7c8691",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x290a8314c2581457ee2e837a67624a84a39805623f93304da33b859067522033",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf880800a830186a094ba6ed8350d55a0d77fcf4a7610971fd5e7e9583980a0000000000000000000000000000000000000000000000001000000000000001125a023961e783d1c271ecbfaa291a92367aaae007bacb1aa37231ffc2240c2270011a0686c6e57ade6a1566fb37a826e49ae921a79fe5780b166e1c14c998c40b1872e",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xba6ed8350d55a0d77fcf4a7610971fd5e7e95839": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x6001600035430157600160005500615b00505b600260015500",
+                            "storage": {}
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f0bdc0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0493e0",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x4985a878d667a083b8ac5a350d0c569caf1fa471b4be6102919366649a89f7f2",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Jump to an invalid destination computed at run time and verify the\nexceptional halt: storage stays empty and all gas is consumed.\n\nThe destination is never a static PUSH, so implementations that\npre-analyze PUSH+JUMP pairs must still validate it at execution time.\nIt is read from calldata, read from storage, or derived from the\nblock number, and it lands inside PUSH immediate data (on a 0x5B byte\nand on a non-0x5B byte), one byte past the code, at an offset whose\ntruncation to 64 bits is a valid JUMPDEST, or at the maximum word.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_dynamic_jump.py#L42"
+        }
+    },
+    "tests/frontier/opcodes/test_dynamic_jump.py::test_dynamic_jump_invalid_destination[fork_Prague-state_test-dest_source_number-dest_kind_max_u256-jump]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xec3e56d6266c618af54916b5a2c9f1fa16b9512b": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x600035430156600160005500615b00505b600260015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xec3e56d6266c618af54916b5a2c9f1fa16b9512b",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x13011a570b260b9d3d3638cee836bdab7b840f6d85ecb66b84feb0c12cb0710c",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x886ecf4357d9acac4f1bf8ea36377cc9c469b8c38d5e0ea93232b9f34e7bdab8",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf880800a830186a094ec3e56d6266c618af54916b5a2c9f1fa16b9512b80a0fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe25a03609f498468226049ac1942c6816f44fb76c8fe07c4d7b954dfa9d37752ecb6ba03bcae634bddf3931df52424f6ce07e7029733e37da085758b303a98e313ac63f",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xec3e56d6266c618af54916b5a2c9f1fa16b9512b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x600035430156600160005500615b00505b600260015500",
+                            "storage": {}
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f0bdc0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0493e0",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x946725838743c2848241c0f3fe0e4962f4128c1f8d4454d157603eda97ecc6b1",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Jump to an invalid destination computed at run time and verify the\nexceptional halt: storage stays empty and all gas is consumed.\n\nThe destination is never a static PUSH, so implementations that\npre-analyze PUSH+JUMP pairs must still validate it at execution time.\nIt is read from calldata, read from storage, or derived from the\nblock number, and it lands inside PUSH immediate data (on a 0x5B byte\nand on a non-0x5B byte), one byte past the code, at an offset whose\ntruncation to 64 bits is a valid JUMPDEST, or at the maximum word.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_dynamic_jump.py#L42"
+        }
+    },
+    "tests/frontier/opcodes/test_dynamic_jump.py::test_dynamic_jump_invalid_destination[fork_Prague-state_test-dest_source_number-dest_kind_max_u256-jumpi]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xba6ed8350d55a0d77fcf4a7610971fd5e7e95839": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x6001600035430157600160005500615b00505b600260015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xba6ed8350d55a0d77fcf4a7610971fd5e7e95839",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x390425b6f258d77c02173cbd2674ddfb59f4ba51b813c7752701e8755f7c8691",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x91eb73bd5b0ae348de250214c3c50d3a12795962015613eba1d437b17046dc37",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf880800a830186a094ba6ed8350d55a0d77fcf4a7610971fd5e7e9583980a0fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe26a0764969aa1d22906f40d5897a876f2079936adb2ba5cf133c9d7976d9bb1a82bea041c2d2f8de237ac45cfd5a1c08cea33ad84304bdc800acf1bb095654a5523b68",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xba6ed8350d55a0d77fcf4a7610971fd5e7e95839": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x6001600035430157600160005500615b00505b600260015500",
+                            "storage": {}
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f0bdc0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0493e0",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x94c198e1ac0d794435dd78c1360eb9afb326b403ee3eef602a78930b975125d3",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Jump to an invalid destination computed at run time and verify the\nexceptional halt: storage stays empty and all gas is consumed.\n\nThe destination is never a static PUSH, so implementations that\npre-analyze PUSH+JUMP pairs must still validate it at execution time.\nIt is read from calldata, read from storage, or derived from the\nblock number, and it lands inside PUSH immediate data (on a 0x5B byte\nand on a non-0x5B byte), one byte past the code, at an offset whose\ntruncation to 64 bits is a valid JUMPDEST, or at the maximum word.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_dynamic_jump.py#L42"
+        }
+    },
+    "tests/frontier/opcodes/test_dynamic_jump.py::test_dynamic_jump_invalid_destination[fork_Prague-state_test-dest_source_number-dest_kind_one_past_code-jump]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xec3e56d6266c618af54916b5a2c9f1fa16b9512b": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x600035430156600160005500615b00505b600260015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xec3e56d6266c618af54916b5a2c9f1fa16b9512b",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x0000000000000000000000000000000000000000000000000000000000000016"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x13011a570b260b9d3d3638cee836bdab7b840f6d85ecb66b84feb0c12cb0710c",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0xb3056c281fa8c2fe659045e2d9171dcaf41956d2c36d0e7cbb44df85476030c0",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf880800a830186a094ec3e56d6266c618af54916b5a2c9f1fa16b9512b80a0000000000000000000000000000000000000000000000000000000000000001626a03c1373f1e67e641bc94a1f61b3fcb4ac98afcd6cfe36ca1dc410484f5e4b057ca05dfd9cb2af9b714bac345f76a583a35c16b4dbbdbaeb09f029d23cfd8ccba264",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xec3e56d6266c618af54916b5a2c9f1fa16b9512b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x600035430156600160005500615b00505b600260015500",
+                            "storage": {}
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f0bdc0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0493e0",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x98f4911516e3c6739b7652e26689b9c2883aa6c22e8ccf69a399528fdc8ecf30",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Jump to an invalid destination computed at run time and verify the\nexceptional halt: storage stays empty and all gas is consumed.\n\nThe destination is never a static PUSH, so implementations that\npre-analyze PUSH+JUMP pairs must still validate it at execution time.\nIt is read from calldata, read from storage, or derived from the\nblock number, and it lands inside PUSH immediate data (on a 0x5B byte\nand on a non-0x5B byte), one byte past the code, at an offset whose\ntruncation to 64 bits is a valid JUMPDEST, or at the maximum word.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_dynamic_jump.py#L42"
+        }
+    },
+    "tests/frontier/opcodes/test_dynamic_jump.py::test_dynamic_jump_invalid_destination[fork_Prague-state_test-dest_source_number-dest_kind_one_past_code-jumpi]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xba6ed8350d55a0d77fcf4a7610971fd5e7e95839": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x6001600035430157600160005500615b00505b600260015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xba6ed8350d55a0d77fcf4a7610971fd5e7e95839",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x0000000000000000000000000000000000000000000000000000000000000018"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x390425b6f258d77c02173cbd2674ddfb59f4ba51b813c7752701e8755f7c8691",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0xa0b2c676795a767badbdd5caec58530afadd982ac125e5d04f4ef93d215e53be",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf880800a830186a094ba6ed8350d55a0d77fcf4a7610971fd5e7e9583980a0000000000000000000000000000000000000000000000000000000000000001825a01a89adf81775bb5d2d4415f3e6016d1fa8dbc92e4c4adc4f66a924dac738368da055ef469fbe69884e802c54a1d78f1402265b08553e0036369d5c8133c7534e02",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xba6ed8350d55a0d77fcf4a7610971fd5e7e95839": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x6001600035430157600160005500615b00505b600260015500",
+                            "storage": {}
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f0bdc0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0493e0",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x2d2bc5833daf7c9cb6d405f56c53980ef04214c5b097b350d8a213f315833b7d",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Jump to an invalid destination computed at run time and verify the\nexceptional halt: storage stays empty and all gas is consumed.\n\nThe destination is never a static PUSH, so implementations that\npre-analyze PUSH+JUMP pairs must still validate it at execution time.\nIt is read from calldata, read from storage, or derived from the\nblock number, and it lands inside PUSH immediate data (on a 0x5B byte\nand on a non-0x5B byte), one byte past the code, at an offset whose\ntruncation to 64 bits is a valid JUMPDEST, or at the maximum word.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_dynamic_jump.py#L42"
+        }
+    },
+    "tests/frontier/opcodes/test_dynamic_jump.py::test_dynamic_jump_invalid_destination[fork_Prague-state_test-dest_source_number-dest_kind_push_data_jumpdest-jump]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xec3e56d6266c618af54916b5a2c9f1fa16b9512b": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x600035430156600160005500615b00505b600260015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xec3e56d6266c618af54916b5a2c9f1fa16b9512b",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x000000000000000000000000000000000000000000000000000000000000000c"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x13011a570b260b9d3d3638cee836bdab7b840f6d85ecb66b84feb0c12cb0710c",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x4b0dfb68b2fec9aa56b38aff749f5c600063baf8ccaeee9717fd8643e4e9a4d8",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf880800a830186a094ec3e56d6266c618af54916b5a2c9f1fa16b9512b80a0000000000000000000000000000000000000000000000000000000000000000c26a06f6b5c6ad33b23a5a6124e621d15a1b76801fca19b5398ca013a128b2d03ad7fa06d686666546e18e0ca9763457dd4c43c576bfd313971dbddd5582fe88332731b",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xec3e56d6266c618af54916b5a2c9f1fa16b9512b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x600035430156600160005500615b00505b600260015500",
+                            "storage": {}
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f0bdc0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0493e0",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x074afa71a388c72a970a8ec386f5dedbcc7e3819d9315b39ce5e7423622663d6",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Jump to an invalid destination computed at run time and verify the\nexceptional halt: storage stays empty and all gas is consumed.\n\nThe destination is never a static PUSH, so implementations that\npre-analyze PUSH+JUMP pairs must still validate it at execution time.\nIt is read from calldata, read from storage, or derived from the\nblock number, and it lands inside PUSH immediate data (on a 0x5B byte\nand on a non-0x5B byte), one byte past the code, at an offset whose\ntruncation to 64 bits is a valid JUMPDEST, or at the maximum word.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_dynamic_jump.py#L42"
+        }
+    },
+    "tests/frontier/opcodes/test_dynamic_jump.py::test_dynamic_jump_invalid_destination[fork_Prague-state_test-dest_source_number-dest_kind_push_data_jumpdest-jumpi]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xba6ed8350d55a0d77fcf4a7610971fd5e7e95839": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x6001600035430157600160005500615b00505b600260015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xba6ed8350d55a0d77fcf4a7610971fd5e7e95839",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x000000000000000000000000000000000000000000000000000000000000000e"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x390425b6f258d77c02173cbd2674ddfb59f4ba51b813c7752701e8755f7c8691",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0xc0ab4e5a5faa98d87227a2725b5c6aac65d233db29e2c0b1b6b09a703f672680",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf880800a830186a094ba6ed8350d55a0d77fcf4a7610971fd5e7e9583980a0000000000000000000000000000000000000000000000000000000000000000e26a0ae4fb38239a662e39f082de1e25f170f55d8688fa7ec81aa6044db37a00c2cbaa001d5094a10f0cc4a88d3028c62b5d6cf4699e7508e6e0dfe7742d078b518e6bb",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xba6ed8350d55a0d77fcf4a7610971fd5e7e95839": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x6001600035430157600160005500615b00505b600260015500",
+                            "storage": {}
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f0bdc0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0493e0",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x6b300f3c8a77c73fffec7158b070e5050e71a183f36be4569280de660b63e907",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Jump to an invalid destination computed at run time and verify the\nexceptional halt: storage stays empty and all gas is consumed.\n\nThe destination is never a static PUSH, so implementations that\npre-analyze PUSH+JUMP pairs must still validate it at execution time.\nIt is read from calldata, read from storage, or derived from the\nblock number, and it lands inside PUSH immediate data (on a 0x5B byte\nand on a non-0x5B byte), one byte past the code, at an offset whose\ntruncation to 64 bits is a valid JUMPDEST, or at the maximum word.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_dynamic_jump.py#L42"
+        }
+    },
+    "tests/frontier/opcodes/test_dynamic_jump.py::test_dynamic_jump_invalid_destination[fork_Prague-state_test-dest_source_number-dest_kind_push_data_non_jumpdest-jump]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xec3e56d6266c618af54916b5a2c9f1fa16b9512b": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x600035430156600160005500615b00505b600260015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xec3e56d6266c618af54916b5a2c9f1fa16b9512b",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x000000000000000000000000000000000000000000000000000000000000000d"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x13011a570b260b9d3d3638cee836bdab7b840f6d85ecb66b84feb0c12cb0710c",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x18e0c43183a575336e04f2620adb7898070dd7b11f80ef0411a4f108ac95f38b",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf880800a830186a094ec3e56d6266c618af54916b5a2c9f1fa16b9512b80a0000000000000000000000000000000000000000000000000000000000000000d26a09a4abaa65c0da29c5e5e23f524b6125597f60376c7d5e878c055ec2d97d2a0b4a02484b9a6cc3079ed83094c5732a90c295a1e1343ffd9d21ae8a093bd532a417b",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xec3e56d6266c618af54916b5a2c9f1fa16b9512b": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x600035430156600160005500615b00505b600260015500",
+                            "storage": {}
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f0bdc0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0493e0",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x853f8f97594da4321b6f39f4eb62cdc83b9ede4bf7378e053cf7eccff362675a",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Jump to an invalid destination computed at run time and verify the\nexceptional halt: storage stays empty and all gas is consumed.\n\nThe destination is never a static PUSH, so implementations that\npre-analyze PUSH+JUMP pairs must still validate it at execution time.\nIt is read from calldata, read from storage, or derived from the\nblock number, and it lands inside PUSH immediate data (on a 0x5B byte\nand on a non-0x5B byte), one byte past the code, at an offset whose\ntruncation to 64 bits is a valid JUMPDEST, or at the maximum word.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_dynamic_jump.py#L42"
+        }
+    },
+    "tests/frontier/opcodes/test_dynamic_jump.py::test_dynamic_jump_invalid_destination[fork_Prague-state_test-dest_source_number-dest_kind_push_data_non_jumpdest-jumpi]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xba6ed8350d55a0d77fcf4a7610971fd5e7e95839": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x6001600035430157600160005500615b00505b600260015500",
+                "storage": {}
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xba6ed8350d55a0d77fcf4a7610971fd5e7e95839",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x000000000000000000000000000000000000000000000000000000000000000f"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x390425b6f258d77c02173cbd2674ddfb59f4ba51b813c7752701e8755f7c8691",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x83b5576ce3853b2dc5345f528895f1733cc371f265662978d02228d8fdff7ccc",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf880800a830186a094ba6ed8350d55a0d77fcf4a7610971fd5e7e9583980a0000000000000000000000000000000000000000000000000000000000000000f25a035c3820c6fbe3007f65667f7f0df03439520a9b5887f6c712abd403d1c3b3c30a073fc0f0fcd03c018609f6be9f731007e0f63dcf651d9279cc9b4f22258d00665",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xba6ed8350d55a0d77fcf4a7610971fd5e7e95839": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x6001600035430157600160005500615b00505b600260015500",
+                            "storage": {}
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f0bdc0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0493e0",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x0261bdf60d6d9ca849a377452f9267842f9eda9b91101ff75470e82f016a0071",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Jump to an invalid destination computed at run time and verify the\nexceptional halt: storage stays empty and all gas is consumed.\n\nThe destination is never a static PUSH, so implementations that\npre-analyze PUSH+JUMP pairs must still validate it at execution time.\nIt is read from calldata, read from storage, or derived from the\nblock number, and it lands inside PUSH immediate data (on a 0x5B byte\nand on a non-0x5B byte), one byte past the code, at an offset whose\ntruncation to 64 bits is a valid JUMPDEST, or at the maximum word.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_dynamic_jump.py#L42"
+        }
+    },
+    "tests/frontier/opcodes/test_dynamic_jump.py::test_dynamic_jump_invalid_destination[fork_Prague-state_test-dest_source_storage-dest_kind_jumpdest_alias_2_64-jump]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x7bd4548edaa1937f2eb2692b1c8c58e9ed11179d": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60de5456600160005500615b00505b600260015500",
+                "storage": {
+                    "0xde": "0x01000000000000000e"
+                }
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0x7bd4548edaa1937f2eb2692b1c8c58e9ed11179d",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x65ab1e0ea82d58000da33caa34db5332b61262183381e702a0ba91a916b73b08",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x76c6137b8f35bab14d70a54aad22544c87f75cbedfe40513266244453590f0eb",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830186a0947bd4548edaa1937f2eb2692b1c8c58e9ed11179d808026a020fbbaeee91d1deefea4b3ed55d30e7ee2adf95126b5d09cbb34c409a8ce9c65a03e22f67c815788c80d32bb897e5dea4745c015e9f3a65ef5cf834fe05c61b865",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x7bd4548edaa1937f2eb2692b1c8c58e9ed11179d": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60de5456600160005500615b00505b600260015500",
+                            "storage": {
+                                "0xde": "0x01000000000000000e"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f0bdc0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0493e0",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xb7b866bcc272c08b9f85033de0860d2ccaaf7340f26414f9f73b3b0198db36ec",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Jump to an invalid destination computed at run time and verify the\nexceptional halt: storage stays empty and all gas is consumed.\n\nThe destination is never a static PUSH, so implementations that\npre-analyze PUSH+JUMP pairs must still validate it at execution time.\nIt is read from calldata, read from storage, or derived from the\nblock number, and it lands inside PUSH immediate data (on a 0x5B byte\nand on a non-0x5B byte), one byte past the code, at an offset whose\ntruncation to 64 bits is a valid JUMPDEST, or at the maximum word.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_dynamic_jump.py#L42"
+        }
+    },
+    "tests/frontier/opcodes/test_dynamic_jump.py::test_dynamic_jump_invalid_destination[fork_Prague-state_test-dest_source_storage-dest_kind_jumpdest_alias_2_64-jumpi]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x6cac546d5b5a8faefff220a46687e019782e6780": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x600160de5457600160005500615b00505b600260015500",
+                "storage": {
+                    "0xde": "0x010000000000000010"
+                }
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0x6cac546d5b5a8faefff220a46687e019782e6780",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xdd31b64e78e66b2f03b863bdbc6221d57ec93fa159bc8128c825d84f8ef69153",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x082d62fb021c1e24763c973acef44cfbe6a71f7424f30c501889315d0ba70dbb",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830186a0946cac546d5b5a8faefff220a46687e019782e6780808025a007a90a2abd09392cbdbafd76fbb44b4dc1670cdbea642a321fe0794297325457a01c689e696dedcf7db1165ebaf8f7bbdedfc96b7ca37999435195de2010e9f37b",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x6cac546d5b5a8faefff220a46687e019782e6780": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x600160de5457600160005500615b00505b600260015500",
+                            "storage": {
+                                "0xde": "0x010000000000000010"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f0bdc0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0493e0",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x7a422767b39c97b788718395581ed1caad8ea16e2aa1fdccbc9686f90a1a60d3",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Jump to an invalid destination computed at run time and verify the\nexceptional halt: storage stays empty and all gas is consumed.\n\nThe destination is never a static PUSH, so implementations that\npre-analyze PUSH+JUMP pairs must still validate it at execution time.\nIt is read from calldata, read from storage, or derived from the\nblock number, and it lands inside PUSH immediate data (on a 0x5B byte\nand on a non-0x5B byte), one byte past the code, at an offset whose\ntruncation to 64 bits is a valid JUMPDEST, or at the maximum word.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_dynamic_jump.py#L42"
+        }
+    },
+    "tests/frontier/opcodes/test_dynamic_jump.py::test_dynamic_jump_invalid_destination[fork_Prague-state_test-dest_source_storage-dest_kind_max_u256-jump]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x598b94c4ef97c6a1a773104ebe0bbcce98153f85": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60de5456600160005500615b00505b600260015500",
+                "storage": {
+                    "0xde": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+                }
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0x598b94c4ef97c6a1a773104ebe0bbcce98153f85",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x6c9dc21bb483b69591451fe744add889d5a700417e78320434185bfc2252869a",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x21c8f12ffcb612a8713c66c2e3bff861681d646e65bf199b2647c5414f501939",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830186a094598b94c4ef97c6a1a773104ebe0bbcce98153f85808025a073cd213d0839c93b02db46f08519f80f6df41214c32ef30569c7ba8985305f83a0708fd47019fe498c149e160dd27e390229d45b8747bca4bc12eecdf37377d530",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x598b94c4ef97c6a1a773104ebe0bbcce98153f85": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60de5456600160005500615b00505b600260015500",
+                            "storage": {
+                                "0xde": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f0bdc0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0493e0",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x17ef89af7a8ba2960b00cc9a5b2daee08aa898f17039763365baaed6183b0256",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Jump to an invalid destination computed at run time and verify the\nexceptional halt: storage stays empty and all gas is consumed.\n\nThe destination is never a static PUSH, so implementations that\npre-analyze PUSH+JUMP pairs must still validate it at execution time.\nIt is read from calldata, read from storage, or derived from the\nblock number, and it lands inside PUSH immediate data (on a 0x5B byte\nand on a non-0x5B byte), one byte past the code, at an offset whose\ntruncation to 64 bits is a valid JUMPDEST, or at the maximum word.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_dynamic_jump.py#L42"
+        }
+    },
+    "tests/frontier/opcodes/test_dynamic_jump.py::test_dynamic_jump_invalid_destination[fork_Prague-state_test-dest_source_storage-dest_kind_max_u256-jumpi]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xbd2e5ad7a2d87edfcdc43d8867d48fc4651abd1f": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x600160de5457600160005500615b00505b600260015500",
+                "storage": {
+                    "0xde": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+                }
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xbd2e5ad7a2d87edfcdc43d8867d48fc4651abd1f",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x3720aae393f75ca292693c73c51acc7a7b2a40a49327b0b817da65ffedd48a9f",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x697ff0440b126580c88564a57cd3aefe9793de92ef8d7a995cb7364dc7d234e9",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830186a094bd2e5ad7a2d87edfcdc43d8867d48fc4651abd1f808025a0a6ad679983c00a29b33834473f239d6f6b8ec76b7dc325d70b07a7c6a85aa05ca07d3c49090c8d29e3a2930741370f5990cf301991e83a038f93d2000a3716a8e6",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xbd2e5ad7a2d87edfcdc43d8867d48fc4651abd1f": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x600160de5457600160005500615b00505b600260015500",
+                            "storage": {
+                                "0xde": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f0bdc0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0493e0",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x6ffe42e2f4bc6ff3a381dc0c46197effa333f07927fed39cb8583a1e6d2f727e",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Jump to an invalid destination computed at run time and verify the\nexceptional halt: storage stays empty and all gas is consumed.\n\nThe destination is never a static PUSH, so implementations that\npre-analyze PUSH+JUMP pairs must still validate it at execution time.\nIt is read from calldata, read from storage, or derived from the\nblock number, and it lands inside PUSH immediate data (on a 0x5B byte\nand on a non-0x5B byte), one byte past the code, at an offset whose\ntruncation to 64 bits is a valid JUMPDEST, or at the maximum word.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_dynamic_jump.py#L42"
+        }
+    },
+    "tests/frontier/opcodes/test_dynamic_jump.py::test_dynamic_jump_invalid_destination[fork_Prague-state_test-dest_source_storage-dest_kind_one_past_code-jump]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x867a63c7f00e4fc2acc18922b1ee36a9002c1621": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60de5456600160005500615b00505b600260015500",
+                "storage": {
+                    "0xde": "0x15"
+                }
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0x867a63c7f00e4fc2acc18922b1ee36a9002c1621",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x1aec850c5d5ad433625dcb0842a0aabef4b29db5f5affe39895df581cbde9a64",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x291cd1091b575022615aeacb06edd424f47f4831dfa830c2ce6fbe732ed8a5bc",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830186a094867a63c7f00e4fc2acc18922b1ee36a9002c1621808025a06cc87bf35f8dc919b5bb4f01392c3de30fa45f58bea9003001606f8d74ae2dfaa05cd963b3b72c96160426f34d0cb4d61ba7791036cdcda0a1b9cbc741f80415d5",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x867a63c7f00e4fc2acc18922b1ee36a9002c1621": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60de5456600160005500615b00505b600260015500",
+                            "storage": {
+                                "0xde": "0x15"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f0bdc0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0493e0",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xd0c742a619c4b624a5ef44a96dce30f0bdd19629d0ab96f4d679fd2cf9654b44",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Jump to an invalid destination computed at run time and verify the\nexceptional halt: storage stays empty and all gas is consumed.\n\nThe destination is never a static PUSH, so implementations that\npre-analyze PUSH+JUMP pairs must still validate it at execution time.\nIt is read from calldata, read from storage, or derived from the\nblock number, and it lands inside PUSH immediate data (on a 0x5B byte\nand on a non-0x5B byte), one byte past the code, at an offset whose\ntruncation to 64 bits is a valid JUMPDEST, or at the maximum word.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_dynamic_jump.py#L42"
+        }
+    },
+    "tests/frontier/opcodes/test_dynamic_jump.py::test_dynamic_jump_invalid_destination[fork_Prague-state_test-dest_source_storage-dest_kind_one_past_code-jumpi]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xafd289ace0ff3378179f58d0596ba83ad40cc4d6": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x600160de5457600160005500615b00505b600260015500",
+                "storage": {
+                    "0xde": "0x17"
+                }
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0xafd289ace0ff3378179f58d0596ba83ad40cc4d6",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x4b878aaf702ba14c90e186d88c80db5596fbeade24fcab3da93f6c93ceeee704",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x065a4447bea1d9f9f9b5fc3506a6d0ee4758bebc004b38cf529929ce7e6a83fb",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830186a094afd289ace0ff3378179f58d0596ba83ad40cc4d6808025a03ab93f7488340e28972aaa46f5a080f11961e70f10d23bc1241f1a31c3aa989da0720e54428ed9950de9f5e19cfa7e473ad8794b95968e09b463a7e91653647937",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xafd289ace0ff3378179f58d0596ba83ad40cc4d6": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x600160de5457600160005500615b00505b600260015500",
+                            "storage": {
+                                "0xde": "0x17"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f0bdc0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0493e0",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x03cd8c5cc0488fef80108f59d56c246f055d5f34c86716a0c3c9445afac20f9c",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Jump to an invalid destination computed at run time and verify the\nexceptional halt: storage stays empty and all gas is consumed.\n\nThe destination is never a static PUSH, so implementations that\npre-analyze PUSH+JUMP pairs must still validate it at execution time.\nIt is read from calldata, read from storage, or derived from the\nblock number, and it lands inside PUSH immediate data (on a 0x5B byte\nand on a non-0x5B byte), one byte past the code, at an offset whose\ntruncation to 64 bits is a valid JUMPDEST, or at the maximum word.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_dynamic_jump.py#L42"
+        }
+    },
+    "tests/frontier/opcodes/test_dynamic_jump.py::test_dynamic_jump_invalid_destination[fork_Prague-state_test-dest_source_storage-dest_kind_push_data_jumpdest-jump]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x79830de1189d63373b198b94528b7b1e5125e9a8": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60de5456600160005500615b00505b600260015500",
+                "storage": {
+                    "0xde": "0x0b"
+                }
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0x79830de1189d63373b198b94528b7b1e5125e9a8",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x4fe190897fa2d11b1525a58a05bc352226e444e01cdd7e73f9c5efe504f98d0d",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0xa11e29d092e921054593e7ae2272de5c6f43f6f7160ef8ed07a84ea13630954a",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830186a09479830de1189d63373b198b94528b7b1e5125e9a8808025a097175a45cb746951b4b0b267aaeabdde37e60276f59d9da82e714cd70aaa90cca04fc55555714d41e2aa1d1dd389b15cab04cade0152d9f3de5de49dfe79fa6af7",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x79830de1189d63373b198b94528b7b1e5125e9a8": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60de5456600160005500615b00505b600260015500",
+                            "storage": {
+                                "0xde": "0x0b"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f0bdc0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0493e0",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x0226752a2f3423a64d372644df1db1f08d484a29822e5f10511548c312b1d445",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Jump to an invalid destination computed at run time and verify the\nexceptional halt: storage stays empty and all gas is consumed.\n\nThe destination is never a static PUSH, so implementations that\npre-analyze PUSH+JUMP pairs must still validate it at execution time.\nIt is read from calldata, read from storage, or derived from the\nblock number, and it lands inside PUSH immediate data (on a 0x5B byte\nand on a non-0x5B byte), one byte past the code, at an offset whose\ntruncation to 64 bits is a valid JUMPDEST, or at the maximum word.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_dynamic_jump.py#L42"
+        }
+    },
+    "tests/frontier/opcodes/test_dynamic_jump.py::test_dynamic_jump_invalid_destination[fork_Prague-state_test-dest_source_storage-dest_kind_push_data_jumpdest-jumpi]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x901409fb457ac293749c8ec2876c920f0cd0d7c0": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x600160de5457600160005500615b00505b600260015500",
+                "storage": {
+                    "0xde": "0x0d"
+                }
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0x901409fb457ac293749c8ec2876c920f0cd0d7c0",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xc7953772748c42a001dc71263ce19719b981f19066bd391c2a2b0c32069e9b92",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x2317596c7c24b9ebb8d070dd604bb7daa6aa6a7708ab5bb61c972467ab909060",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830186a094901409fb457ac293749c8ec2876c920f0cd0d7c0808026a0e9de8d3f4d8fa50ae49fab6b6d50f3e66dd9447b59c9a4df33e90c47b535fe17a042d9ba77e536a660b0e15840f49ae252ba80c309bcf7307a8f48c52a5c7c33b6",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x901409fb457ac293749c8ec2876c920f0cd0d7c0": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x600160de5457600160005500615b00505b600260015500",
+                            "storage": {
+                                "0xde": "0x0d"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f0bdc0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0493e0",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xde783aaccfce5ebea4dd50454140225174aa36776e979a0f99aaf3ebc7fe2016",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Jump to an invalid destination computed at run time and verify the\nexceptional halt: storage stays empty and all gas is consumed.\n\nThe destination is never a static PUSH, so implementations that\npre-analyze PUSH+JUMP pairs must still validate it at execution time.\nIt is read from calldata, read from storage, or derived from the\nblock number, and it lands inside PUSH immediate data (on a 0x5B byte\nand on a non-0x5B byte), one byte past the code, at an offset whose\ntruncation to 64 bits is a valid JUMPDEST, or at the maximum word.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_dynamic_jump.py#L42"
+        }
+    },
+    "tests/frontier/opcodes/test_dynamic_jump.py::test_dynamic_jump_invalid_destination[fork_Prague-state_test-dest_source_storage-dest_kind_push_data_non_jumpdest-jump]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x21bdf423ba18e99a68958243eccf840a060eb605": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x60de5456600160005500615b00505b600260015500",
+                "storage": {
+                    "0xde": "0x0c"
+                }
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0x21bdf423ba18e99a68958243eccf840a060eb605",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xf3646df0282030850f5c3779818e0b96c96eb773cb909c0d780651bca61d22a6",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x03d1a57b54ce40f8e71c94a605794014ef37e38744ac2c79028c7501764efa87",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830186a09421bdf423ba18e99a68958243eccf840a060eb605808025a07524a5d8f055714bfed7acb8d13c6f026f45eb95b4dc2e15ef905f8bb3c0fe30a04f730f78ca6aeffdb71088505c7ead820fe32894ec4f44ac79dcc258a81f1d28",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x21bdf423ba18e99a68958243eccf840a060eb605": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x60de5456600160005500615b00505b600260015500",
+                            "storage": {
+                                "0xde": "0x0c"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f0bdc0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0493e0",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xb12807087a30e2fc047803cd34738cae3b1690c7a290b4b402b4eea46ed18624",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Jump to an invalid destination computed at run time and verify the\nexceptional halt: storage stays empty and all gas is consumed.\n\nThe destination is never a static PUSH, so implementations that\npre-analyze PUSH+JUMP pairs must still validate it at execution time.\nIt is read from calldata, read from storage, or derived from the\nblock number, and it lands inside PUSH immediate data (on a 0x5B byte\nand on a non-0x5B byte), one byte past the code, at an offset whose\ntruncation to 64 bits is a valid JUMPDEST, or at the maximum word.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_dynamic_jump.py#L42"
+        }
+    },
+    "tests/frontier/opcodes/test_dynamic_jump.py::test_dynamic_jump_invalid_destination[fork_Prague-state_test-dest_source_storage-dest_kind_push_data_non_jumpdest-jumpi]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x9a62ad267c1b88d03b7199545d582e317bda9924": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x600160de5457600160005500615b00505b600260015500",
+                "storage": {
+                    "0xde": "0x0e"
+                }
+            },
+            "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                "nonce": "0x00",
+                "balance": "0x033b2e3c9fd0803ce8000000",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x0186a0"
+            ],
+            "to": "0x9a62ad267c1b88d03b7199545d582e317bda9924",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff",
+            "secretKey": "0x1ad604b3d94e06ec50b27732ec677f3d857c4d588f082f0016317697dd3a2d92"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0xd7e6366a8d771e6bfce24fbef8569ae10d510013dd4364b0339ac2af831d1b20",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0xae42b1102e3b19ffbaf6aac4343d096d9f82d4f5d7f4d1cf45009001f4f74268",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x0186a0",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980830186a0b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a830186a0949a62ad267c1b88d03b7199545d582e317bda9924808026a02085519bc6ea3e9dd57a650588b13be724bace3dc3f4d34c7bac358a46ce510ea07021a1da016efae8c468d44a399911b70fa6a6fc76403592d380014f04db5469",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x9a62ad267c1b88d03b7199545d582e317bda9924": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x600160de5457600160005500615b00505b600260015500",
+                            "storage": {
+                                "0xde": "0x0e"
+                            }
+                        },
+                        "0xf6c3a9edc1afa0ad5b720e4d42e1437c43d3b3ff": {
+                            "nonce": "0x01",
+                            "balance": "0x033b2e3c9fd0803ce7f0bdc0",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x0493e0",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x9ec3be148d929225ea3123280716cec2a615bae955c8f600a2e8ff237a64d8b4",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Jump to an invalid destination computed at run time and verify the\nexceptional halt: storage stays empty and all gas is consumed.\n\nThe destination is never a static PUSH, so implementations that\npre-analyze PUSH+JUMP pairs must still validate it at execution time.\nIt is read from calldata, read from storage, or derived from the\nblock number, and it lands inside PUSH immediate data (on a 0x5B byte\nand on a non-0x5B byte), one byte past the code, at an offset whose\ntruncation to 64 bits is a valid JUMPDEST, or at the maximum word.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/frontier/opcodes/test_dynamic_jump.py#L42"
+        }
+    }
+}

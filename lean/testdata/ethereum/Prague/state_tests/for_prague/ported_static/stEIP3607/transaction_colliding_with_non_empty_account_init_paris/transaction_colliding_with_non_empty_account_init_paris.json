@@ -1,0 +1,486 @@
+{
+    "tests/ported_static/stEIP3607/test_transaction_colliding_with_non_empty_account_init_paris.py::test_transaction_colliding_with_non_empty_account_init_paris[fork_Prague-state_test-d0]": {
+        "env": {
+            "currentCoinbase": "0xeb201d2887816e041f6e807e804f64f3a7a226fe",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000020000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xeb201d2887816e041f6e807e804f64f3a7a226fe": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x",
+                "storage": {}
+            },
+            "0x82cce6dee8c9ab02cccc177041f8f8c3a79725c2": {
+                "nonce": "0x00",
+                "balance": "0x0de0b6b3a7640000",
+                "code": "0x00",
+                "storage": {}
+            },
+            "0x76fae819612a29489a1a43208613d8f8557b8898": {
+                "nonce": "0x00",
+                "balance": "0x0a",
+                "code": "0x",
+                "storage": {}
+            },
+            "0x86d3f210368431c452605dbc71f4674043a9ad39": {
+                "nonce": "0x01",
+                "balance": "0x0a",
+                "code": "0x00",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x061a80"
+            ],
+            "value": [
+                "0x0186a0"
+            ],
+            "data": [
+                "0x00"
+            ],
+            "sender": "0x82cce6dee8c9ab02cccc177041f8f8c3a79725c2",
+            "secretKey": "0x3696bfbdbc65b14f4dc76d7762e0567e1dd55f053314276e47969d22e70a554e",
+            "to": ""
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x43fdc0e6198f92d1ec0d35542e0be56000418726f98b7d6806123334042932a5",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "txbytes": "0xf84f800a83061a8080830186a00025a01580b5a4294a1729ffc7bc3c79a72ca63523533757766dcfd096f750c8cf74eba053311c1feba059b6ac4ba9f2bdda87e13b1f11c561318aebe31fabc6aa85e731",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xeb201d2887816e041f6e807e804f64f3a7a226fe": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x82cce6dee8c9ab02cccc177041f8f8c3a79725c2": {
+                            "nonce": "0x00",
+                            "balance": "0x0de0b6b3a7640000",
+                            "code": "0x00",
+                            "storage": {}
+                        },
+                        "0x76fae819612a29489a1a43208613d8f8557b8898": {
+                            "nonce": "0x00",
+                            "balance": "0x0a",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x86d3f210368431c452605dbc71f4674043a9ad39": {
+                            "nonce": "0x01",
+                            "balance": "0x0a",
+                            "code": "0x00",
+                            "storage": {}
+                        }
+                    },
+                    "expectException": "TransactionException.SENDER_NOT_EOA"
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0xcb142c099aa3ecb89f3939b686b85ecf83fe7c75e9b28db0246418ebbe9422e0",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Account with non-empty code attempts to send tx to create a contract.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP3607/test_transaction_colliding_with_non_empty_account_init_paris.py#L30",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP3607/test_transaction_colliding_with_non_empty_account_init_paris.py::test_transaction_colliding_with_non_empty_account_init_paris[fork_Prague-state_test-d1]": {
+        "env": {
+            "currentCoinbase": "0xeb201d2887816e041f6e807e804f64f3a7a226fe",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000020000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xeb201d2887816e041f6e807e804f64f3a7a226fe": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x",
+                "storage": {}
+            },
+            "0x82cce6dee8c9ab02cccc177041f8f8c3a79725c2": {
+                "nonce": "0x00",
+                "balance": "0x0de0b6b3a7640000",
+                "code": "0x00",
+                "storage": {}
+            },
+            "0x76fae819612a29489a1a43208613d8f8557b8898": {
+                "nonce": "0x00",
+                "balance": "0x0a",
+                "code": "0x",
+                "storage": {}
+            },
+            "0x86d3f210368431c452605dbc71f4674043a9ad39": {
+                "nonce": "0x01",
+                "balance": "0x0a",
+                "code": "0x00",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x061a80"
+            ],
+            "value": [
+                "0x0186a0"
+            ],
+            "data": [
+                "0x60206000f3"
+            ],
+            "sender": "0x82cce6dee8c9ab02cccc177041f8f8c3a79725c2",
+            "secretKey": "0x3696bfbdbc65b14f4dc76d7762e0567e1dd55f053314276e47969d22e70a554e",
+            "to": ""
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x43fdc0e6198f92d1ec0d35542e0be56000418726f98b7d6806123334042932a5",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "txbytes": "0xf854800a83061a8080830186a08560206000f325a066ffc557ec9f6bb3b00dcc843905bc8f09cdde9d82004c1fe1dde186fbdbc61ea03a9827d2b3ffa69e58c63538f4e2f7c53ead8d84385e2571c4d677fd70465f6b",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xeb201d2887816e041f6e807e804f64f3a7a226fe": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x82cce6dee8c9ab02cccc177041f8f8c3a79725c2": {
+                            "nonce": "0x00",
+                            "balance": "0x0de0b6b3a7640000",
+                            "code": "0x00",
+                            "storage": {}
+                        },
+                        "0x76fae819612a29489a1a43208613d8f8557b8898": {
+                            "nonce": "0x00",
+                            "balance": "0x0a",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x86d3f210368431c452605dbc71f4674043a9ad39": {
+                            "nonce": "0x01",
+                            "balance": "0x0a",
+                            "code": "0x00",
+                            "storage": {}
+                        }
+                    },
+                    "expectException": "TransactionException.SENDER_NOT_EOA"
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x9d3c22cb8f531d7fa5dfb5c761d878eb3706c03a17c1ead48d555eabed3a705b",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Account with non-empty code attempts to send tx to create a contract.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP3607/test_transaction_colliding_with_non_empty_account_init_paris.py#L30",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP3607/test_transaction_colliding_with_non_empty_account_init_paris.py::test_transaction_colliding_with_non_empty_account_init_paris[fork_Prague-state_test-d2]": {
+        "env": {
+            "currentCoinbase": "0xeb201d2887816e041f6e807e804f64f3a7a226fe",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000020000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xeb201d2887816e041f6e807e804f64f3a7a226fe": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x",
+                "storage": {}
+            },
+            "0x82cce6dee8c9ab02cccc177041f8f8c3a79725c2": {
+                "nonce": "0x00",
+                "balance": "0x0de0b6b3a7640000",
+                "code": "0x00",
+                "storage": {}
+            },
+            "0x76fae819612a29489a1a43208613d8f8557b8898": {
+                "nonce": "0x00",
+                "balance": "0x0a",
+                "code": "0x",
+                "storage": {}
+            },
+            "0x86d3f210368431c452605dbc71f4674043a9ad39": {
+                "nonce": "0x01",
+                "balance": "0x0a",
+                "code": "0x00",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x061a80"
+            ],
+            "value": [
+                "0x0186a0"
+            ],
+            "data": [
+                "0x60008080806127107386d3f210368431c452605dbc71f4674043a9ad395af100"
+            ],
+            "sender": "0x82cce6dee8c9ab02cccc177041f8f8c3a79725c2",
+            "secretKey": "0x3696bfbdbc65b14f4dc76d7762e0567e1dd55f053314276e47969d22e70a554e",
+            "to": ""
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x43fdc0e6198f92d1ec0d35542e0be56000418726f98b7d6806123334042932a5",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "txbytes": "0xf86f800a83061a8080830186a0a060008080806127107386d3f210368431c452605dbc71f4674043a9ad395af10025a0f0ef70ad7422c8e16cd65a727d65b6bf743d0ba273794019ee3b83584bee2a58a0644dcb39ba539b0d57514f25b92fc25513561d560d01111d5e30671577ee55cc",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xeb201d2887816e041f6e807e804f64f3a7a226fe": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x82cce6dee8c9ab02cccc177041f8f8c3a79725c2": {
+                            "nonce": "0x00",
+                            "balance": "0x0de0b6b3a7640000",
+                            "code": "0x00",
+                            "storage": {}
+                        },
+                        "0x76fae819612a29489a1a43208613d8f8557b8898": {
+                            "nonce": "0x00",
+                            "balance": "0x0a",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x86d3f210368431c452605dbc71f4674043a9ad39": {
+                            "nonce": "0x01",
+                            "balance": "0x0a",
+                            "code": "0x00",
+                            "storage": {}
+                        }
+                    },
+                    "expectException": "TransactionException.SENDER_NOT_EOA"
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x7cb846e16836a3f7385b6d900dfb6ccd569e7fb0b0e18baea4ccc5d617e0211a",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Account with non-empty code attempts to send tx to create a contract.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP3607/test_transaction_colliding_with_non_empty_account_init_paris.py#L30",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    },
+    "tests/ported_static/stEIP3607/test_transaction_colliding_with_non_empty_account_init_paris.py::test_transaction_colliding_with_non_empty_account_init_paris[fork_Prague-state_test-d3]": {
+        "env": {
+            "currentCoinbase": "0xeb201d2887816e041f6e807e804f64f3a7a226fe",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000020000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xeb201d2887816e041f6e807e804f64f3a7a226fe": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0x",
+                "storage": {}
+            },
+            "0x82cce6dee8c9ab02cccc177041f8f8c3a79725c2": {
+                "nonce": "0x00",
+                "balance": "0x0de0b6b3a7640000",
+                "code": "0x00",
+                "storage": {}
+            },
+            "0x76fae819612a29489a1a43208613d8f8557b8898": {
+                "nonce": "0x00",
+                "balance": "0x0a",
+                "code": "0x",
+                "storage": {}
+            },
+            "0x86d3f210368431c452605dbc71f4674043a9ad39": {
+                "nonce": "0x01",
+                "balance": "0x0a",
+                "code": "0x00",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x061a80"
+            ],
+            "value": [
+                "0x0186a0"
+            ],
+            "data": [
+                "0x60008080807386d3f210368431c452605dbc71f4674043a9ad395af400"
+            ],
+            "sender": "0x82cce6dee8c9ab02cccc177041f8f8c3a79725c2",
+            "secretKey": "0x3696bfbdbc65b14f4dc76d7762e0567e1dd55f053314276e47969d22e70a554e",
+            "to": ""
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x43fdc0e6198f92d1ec0d35542e0be56000418726f98b7d6806123334042932a5",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "txbytes": "0xf86b800a83061a8080830186a09d60008080807386d3f210368431c452605dbc71f4674043a9ad395af40026a0b84a696143abda29444f46f669500606068a85bc5259f76a1ba009367eea21f09f75d9fce6d2238391f1f88a430a48ae14d641c6eb8ba744884772dbc25de014",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xeb201d2887816e041f6e807e804f64f3a7a226fe": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x82cce6dee8c9ab02cccc177041f8f8c3a79725c2": {
+                            "nonce": "0x00",
+                            "balance": "0x0de0b6b3a7640000",
+                            "code": "0x00",
+                            "storage": {}
+                        },
+                        "0x76fae819612a29489a1a43208613d8f8557b8898": {
+                            "nonce": "0x00",
+                            "balance": "0x0a",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0x86d3f210368431c452605dbc71f4674043a9ad39": {
+                            "nonce": "0x01",
+                            "balance": "0x0a",
+                            "code": "0x00",
+                            "storage": {}
+                        }
+                    },
+                    "expectException": "TransactionException.SENDER_NOT_EOA"
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x0bc4919b5f76d66f3def5f44c7789441ca43a0f714e66f140e769d247dec6dad",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Account with non-empty code attempts to send tx to create a contract.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP3607/test_transaction_colliding_with_non_empty_account_init_paris.py#L30",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    }
+}

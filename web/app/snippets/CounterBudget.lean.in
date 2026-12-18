@@ -1,0 +1,10 @@
+import Omegyu.Dsl.Budgets
+-- Counter source
+
+namespace Counter
+
+/-- Keep increment within the execution budget for one call. -/
+def certified := certify_contract contract [
+  .method API.increment.sig (.total 22_227) ]
+
+end Counter

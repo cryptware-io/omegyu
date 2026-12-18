@@ -1,0 +1,24 @@
+-- Browser entry point. The site build inserts the checked examples here.
+import Lasm.UI.Mount
+
+open Lasm.UI.Mount
+
+def answer (exampleName : String) (n : Nat) : String :=
+  match exampleName with
+  | "Withdraw" =>
+    match Withdraw.debit 100 n with
+    | none => "Rejected / insufficient balance"
+    | some left => s!"Paid {n} / balance {left}"
+  | "Bitmap" =>
+    let (slot, bit) := Bitmap.position n
+    s!"Slot {slot} / bit {bit}"
+  | "Access" => s!"Stored value {Access.update 7 n 10 50}"
+  | _ => s!"Settled {Message.settle 100 n}"
+
+def main : IO Unit := do
+  let results <- port "result"
+  onMessage fun raw => do
+    let request <- Lasm.JS.decodeAs String "example" raw
+    match request.splitOn "/" with
+    | [name, amount] => results.send (answer name (amount.toNat?.getD 0))
+    | _ => results.send "Invalid input"

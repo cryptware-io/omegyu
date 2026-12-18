@@ -1,0 +1,111 @@
+{
+    "tests/ported_static/stRevertTest/test_revert_on_empty_stack.py::test_revert_on_empty_stack[fork_Prague-state_test]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x07",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0x4cc525271527fd5fdc39b618a6fae7b781c5b4b6": {
+                "nonce": "0x00",
+                "balance": "0x5af3107a4000",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xb245e740e5f8a2127fa8499f0ce9ed2fa01d6bfc": {
+                "nonce": "0x01",
+                "balance": "0x00",
+                "code": "0xfd",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x00",
+            "gasPrice": "0x0a",
+            "gasLimit": [
+                "0x1e8480"
+            ],
+            "to": "0xb245e740e5f8a2127fa8499f0ce9ed2fa01d6bfc",
+            "value": [
+                "0x00"
+            ],
+            "data": [
+                "0x"
+            ],
+            "sender": "0x4cc525271527fd5fdc39b618a6fae7b781c5b4b6",
+            "secretKey": "0x325f40a98ab603a489d3ae5309b0450b5ce58637f7eef2f79efc047e524c4188"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x6df46c63c59e9d07335956305a27fb9fca54b13599aa8aa6af0635e62f1996cc",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "receipt": {
+                        "transactionHash": "0x9e0fbeb225517c6fde0df65edde99492611d518b4b2b50a0742800e317ebae3d",
+                        "type": "0x00",
+                        "cumulativeGasUsed": "0x1e8480",
+                        "bloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                        "logs": [],
+                        "status": false,
+                        "rlp": "0xf9010980831e8480b9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0"
+                    },
+                    "txbytes": "0xf860800a831e848094b245e740e5f8a2127fa8499f0ce9ed2fa01d6bfc808026a0c8e064242313bf1b95258475bc8bb840b2b23ecd84ef2f7d286dfbab05112472a06586a2ed423f07eb35cc93e78cfc70aee8ae8e0b53ddbae8794e30f90085bce5",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0x4cc525271527fd5fdc39b618a6fae7b781c5b4b6": {
+                            "nonce": "0x01",
+                            "balance": "0x5af30f491300",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xb245e740e5f8a2127fa8499f0ce9ed2fa01d6bfc": {
+                            "nonce": "0x01",
+                            "balance": "0x00",
+                            "code": "0xfd",
+                            "storage": {}
+                        },
+                        "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba": {
+                            "nonce": "0x00",
+                            "balance": "0x5b8d80",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    }
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x4d4034ff5863c9e035f0f630eb03bc4248edfa8a7a032023b456f9f971250c02",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Calling a runtime code that contains only a single `REVERT` should...",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stRevertTest/test_revert_on_empty_stack.py#L22"
+        }
+    }
+}

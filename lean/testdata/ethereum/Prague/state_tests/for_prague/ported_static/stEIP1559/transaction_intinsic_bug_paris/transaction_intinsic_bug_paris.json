@@ -1,0 +1,103 @@
+{
+    "tests/ported_static/stEIP1559/test_transaction_intinsic_bug_paris.py::test_transaction_intinsic_bug_paris[fork_Prague-state_test]": {
+        "env": {
+            "currentCoinbase": "0x2adc25665018aa1fe0e6bc666dac8fc2697ff9ba",
+            "currentGasLimit": "0x07270e00",
+            "currentNumber": "0x01",
+            "currentTimestamp": "0x03e8",
+            "currentRandom": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "currentDifficulty": "0x00",
+            "currentBaseFee": "0x14",
+            "currentExcessBlobGas": "0x00"
+        },
+        "pre": {
+            "0xd91ba784417383e2bd6abf1f5b56c50a6bd9edf5": {
+                "nonce": "0x01",
+                "balance": "0x02faf094",
+                "code": "0x",
+                "storage": {}
+            },
+            "0xd17feeb0d691f6df47893bc7b92ea5dbfece9856": {
+                "nonce": "0x00",
+                "balance": "0x0a",
+                "code": "0x",
+                "storage": {}
+            }
+        },
+        "transaction": {
+            "chainId": "0x01",
+            "nonce": "0x01",
+            "maxPriorityFeePerGas": "0x14",
+            "maxFeePerGas": "0x03e8",
+            "gasLimit": [
+                "0xc350"
+            ],
+            "to": "0xd17feeb0d691f6df47893bc7b92ea5dbfece9856",
+            "value": [
+                "0x02dc6c14"
+            ],
+            "data": [
+                "0x00"
+            ],
+            "accessLists": [
+                []
+            ],
+            "sender": "0xd91ba784417383e2bd6abf1f5b56c50a6bd9edf5",
+            "secretKey": "0xcb4c0e8bfc4b440a4d430e6b645a6518a3085d84a1828454e1dc68d4817f86c5"
+        },
+        "post": {
+            "Prague": [
+                {
+                    "hash": "0x3a43b94956255c0c013fa32a44e6cecb55635fbdf587d37292f94a78f6db2da6",
+                    "logs": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+                    "txbytes": "0x02f8680101148203e882c35094d17feeb0d691f6df47893bc7b92ea5dbfece98568402dc6c1400c001a013b58a95b2c5902fdad0ce28acfc4c7fb8a9f7680e4de56784a39a57081ce43ba07800306d00c25f42409dd7b4987a20f9353010264934a9c0dc53be2ad0408981",
+                    "indexes": {
+                        "data": 0,
+                        "gas": 0,
+                        "value": 0
+                    },
+                    "state": {
+                        "0xd91ba784417383e2bd6abf1f5b56c50a6bd9edf5": {
+                            "nonce": "0x01",
+                            "balance": "0x02faf094",
+                            "code": "0x",
+                            "storage": {}
+                        },
+                        "0xd17feeb0d691f6df47893bc7b92ea5dbfece9856": {
+                            "nonce": "0x00",
+                            "balance": "0x0a",
+                            "code": "0x",
+                            "storage": {}
+                        }
+                    },
+                    "expectException": "TransactionException.INSUFFICIENT_ACCOUNT_FUNDS"
+                }
+            ]
+        },
+        "config": {
+            "blobSchedule": {
+                "Cancun": {
+                    "target": "0x03",
+                    "max": "0x06",
+                    "baseFeeUpdateFraction": "0x32f0ed"
+                },
+                "Prague": {
+                    "target": "0x06",
+                    "max": "0x09",
+                    "baseFeeUpdateFraction": "0x4c6964"
+                }
+            },
+            "chainid": "0x01"
+        },
+        "_info": {
+            "hash": "0x08581d82bc9fd4cc30fd96973b6c7133f43d4539a5815421176ad8138a68de43",
+            "fixture-format": "state_test",
+            "comment": "`execution-specs` generated test",
+            "filling-transition-tool": "2.19.0",
+            "description": "Bug discovered on ropsten https://github.",
+            "url": "https://github.com/ethereum/execution-specs/blob/391d8a05d5cb182542ac7e7330c858b6ee03f990/tests/ported_static/stEIP1559/test_transaction_intinsic_bug_paris.py#L23",
+            "reference-spec": "https://github.com/ethereum/EIPs/blob/master/N/A",
+            "reference-spec-version": "N/A"
+        }
+    }
+}

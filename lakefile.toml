@@ -1,0 +1,20 @@
+name = "omegyu"
+version = "0.1.0"
+description = "Write and verify EVM contracts in Lean."
+license = "GPL-3.0-only"
+defaultTargets = ["Omegyu"]
+preferReleaseBuild = true
+releaseRepo = "https://github.com/cryptware-io/omegyu"
+
+[[require]]
+name = "omegyu-ffi"
+path = "lean/native"
+
+[[lean_lib]]
+name = "Omegyu"
+srcDir = "lean"
+globs = ["Omegyu", "Omegyu.+"]
+
+[[lean_lib]]
+name = "OmegyuNative"
+srcDir = "lean"

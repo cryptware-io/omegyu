@@ -1,0 +1,18 @@
+[extend]
+useDefault = true
+
+# A Lean variable named token or key can bind an unquoted Lean identifier.
+# Limit the exception to the complete match and the rule that reports it.
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "Lean type annotations and constructors for ERC-20 handles and storage slots"
+condition = "AND"
+paths = ['''^lean/.*\.lean$''']
+regexTarget = "match"
+regexes = [
+  '''^token : IERC20\.Handle[[:space:]]?$''',
+  '''^token := IERC20\.Handle\.mk[[:space:]]?$''',
+  '''^key := U256\.ofBytes[[:space:]]?$''',
+]
