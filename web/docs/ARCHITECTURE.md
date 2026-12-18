@@ -30,7 +30,10 @@ states a separate result about the model.
 ## Check a draft
 
 [Lasm](https://github.com/Millillion/lasm) precompiles the small models and
-[preview runner](../app/snippets/Run.lean.in). The editor runs
+[preview runner](../app/snippets/Run.lean.in). The content build writes a
+`lean-toolchain` file next to the generated runner so Lasm uses the
+[browser version](../app/scripts/content/browser.ts) independently of the
+repository's native toolchain. The editor runs
 [Lean 4.35 for WebAssembly](https://github.com/cauli/lean4/tree/953605ff64eec6e52c4ea231908c77e12fd685eb)
 in a worker. [The library entry point](../app/snippets/Library.lean) selects
 the playground imports. [The packager](../app/scripts/content/browser.ts)

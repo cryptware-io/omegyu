@@ -127,6 +127,8 @@ const program = runner.replace(
   'open Lasm.UI.Mount',
   checked.map((x) => snippets[x]).join('\n') + '\nopen Lasm.UI.Mount',
 );
+// Keep Lasm's standalone project on the browser toolchain when the native pin changes.
+writeFileSync(join(lasm, 'lean-toolchain'), `leanprover/lean4:v${browserVersion}\n`);
 writeFileSync(join(lasm, 'Main.lean'), program);
 run(
   lasm,

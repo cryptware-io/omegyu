@@ -51,6 +51,11 @@ test('the guide and interface use ASCII outside published source files', () => {
   }
 });
 
+test('Lasm and the browser checker use the same Lean version', () => {
+  const pin = readFileSync('src/generated/lasm/lean-toolchain', 'utf8').trim();
+  expect(pin).toBe(`leanprover/lean4:v${manifest.version}`);
+});
+
 test('published examples match both the checked files and the Lasm input', () => {
   const program = readFileSync('src/generated/lasm/Main.lean', 'utf8');
   for (const { id } of examples) {
