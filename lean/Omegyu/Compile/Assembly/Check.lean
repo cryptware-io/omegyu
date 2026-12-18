@@ -23,9 +23,10 @@ The original runs beside it through the same effects in the same order,
 following its own jumps whose targets are labels and its conditional jumps
 on literals, to the point that ends as the optimised code does:
 
-* for a jump to a label, the first point with the optimised code's stack,
-  which the pair at the target relates. If the original stays at its
-  starting point the rank must decrease, ruling out infinite stuttering.
+* for a jump to a label, the first point with the optimised code's stack
+  outside a pending jump to a label. The pair at the target relates
+  those stacks. If the original stays at its starting point the rank
+  must decrease, ruling out infinite stuttering.
 * for a jump to a value of the stack, a jump to the same value;
 * for a jump to a word, such as a return label kept in memory, which the
   meaning gets stuck on, a jump to the same word: an original that never
@@ -139,16 +140,25 @@ def Ctrl.literalBranch : Ctrl → Bool
   | .branch _ (.word _) => true
   | _ => false
 
+/-- A jump consumes its destination. Pairing that label with a call's
+return address would compare the destination with the continuation. -/
+def Code.consumesLabel (c : Code) (s : Side) : Bool :=
+  match s.top, c.atoms[s.pc]? with
+  | .label _ :: _, some (.op .jump)
+  | .label _ :: _, some (.op .jumpi) => true
+  | _, _ => false
+
 /-- Runs the original from a pair beside the optimised code's stretch,
 through the same effects, following its jumps to labels and its
-conditional jumps on literals, to the first point with the optimised
-code's stack when that stretch ends in a jump to a label (`none`), or else
-to the end of its own stretch. -/
+conditional jumps on literals. For a jump to a label, stop at the first
+matching stack without a pending jump destination (`none`). Otherwise,
+walk to the end of the original's stretch. -/
 def follow (c : Code) (opt : Side) (goal : Ctrl) : Nat → Side →
     Except String (Side × Option Ctrl)
   | 0, _ => throw "the original does not reach the optimised code's end"
   | fuel + 1, s => do
-    if goal.toLabel && s.effects.size == opt.effects.size && (related s opt).isSome then
+    if goal.toLabel && s.effects.size == opt.effects.size && (related s opt).isSome &&
+        !c.consumesLabel s then
       return (s, none)
     match step c.atoms s with
     | .fail why => throw s!"original: {why}"

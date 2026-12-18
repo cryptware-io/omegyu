@@ -137,8 +137,8 @@ private def guards : Except String Unit := do
   let insufficient := Ir.Expr.bin .lt (.env .calldatasize) (.lit 64)
   let reject := Ir.Code.revert (.lit 0) (.lit 0)
   let check := fun w rest => Ir.Code.branch w reject rest
-  let raw := check (high x) <| check (high y) <| check insufficient .stop
-  let .branch result _ .stop := raw.fuse | throw "ABI guards did not fuse"
+  let guarded := fun body => check (high x) <| check (high y) <| check insufficient body
+  let .branch result _ .stop := (guarded .stop).fuse | throw "ABI guards did not fuse"
   unless result == .bin .or (high (.bin .or x y)) insufficient do
     throw "ABI projections did not share their shift"
   let test := Ir.Expr.bin .lt (.lit 0) x
@@ -155,17 +155,32 @@ private def guards : Except String Unit := do
     unless e.fold == result do throw "value fold did not fire"
   let emit (c : Ir.Code) := do
     Compile.assembled (← Compile.Emit.emittedChecked c 0).1
-  let slow ← emit raw
-  let fast ← emit raw.fuse
-  unless fast.size < slow.size do throw "no byte saving after validation"
-  for (xs, success) in [([(1 : U256), 2], true), ([1 <<< 160, 2], false),
-      ([1, 1 <<< 160], false), ([0], false)] do
-    let t := tx (some target) (wordBytes xs)
-    let before ← Transaction.run (initial.installCode target slow) t
-    let after ← Transaction.run (initial.installCode target fast) t
-    expect "original acceptance" before.success success
-    expect "fused acceptance" after.success success
-    if success && after.gasUsed ≥ before.gasUsed then throw "no gas saving on valid ABI input"
+  -- Prague's calldata floor hides the saving for bare guards. A storage
+  -- write takes both versions above the floor, so the caller pays less too.
+  for writes in [false, true] do
+    let raw := guarded (if writes then .sstore .persistent (.lit 0) x .stop else .stop)
+    let slow ← emit raw
+    let fast ← emit raw.fuse
+    unless fast.size < slow.size do throw "no byte saving after validation"
+    for (xs, success) in [([(1 : U256), 2], true), ([1 <<< 160, 2], false),
+        ([1, 1 <<< 160], false), ([0], false)] do
+      let t := tx (some target) (wordBytes xs)
+      let before ← Transaction.run (initial.installCode target slow) t
+      let after ← Transaction.run (initial.installCode target fast) t
+      expect "original acceptance" before.success success
+      expect "fused acceptance" after.success success
+      let stored : U256 := if writes && success then xs.headD 0 else 0
+      expect "original storage" (before.settled.sload target 0) stored
+      expect "fused storage" (after.settled.sload target 0) stored
+      if success then
+        unless after.events.gross < before.events.gross do throw "no saving in ABI execution gas"
+        let floor := Fork.prague.fees.floor t
+        if writes then
+          unless floor < after.gasUsed && after.gasUsed < before.gasUsed do
+            throw "no saving in the above-floor transaction charge"
+        else
+          expect "bare guards settle at the calldata floor" (before.gasUsed, after.gasUsed)
+            (floor, floor)
 
 /-- Generate valid depths and repeated subexpressions. Check the exact
 proposed block so a rejected proposal cannot pass via the fallback. -/

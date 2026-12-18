@@ -147,6 +147,20 @@ def dropping (body : Array Instr) : Array Instr :=
 /-- Two words of the call data, `a` on top of `b`. -/
 def operands : Array Instr := #[lit 32, .op .calldataload, p0, .op .calldataload]
 
+/-- A jump to a call site and the call itself both push a label. Only the
+call leaves a return address on the stack when control transfers. -/
+def callTests : List Test :=
+  let call (offset : Nat) (resume : Op) : Array Instr :=
+    #[.call 2 3 0 0, .label 3, .op resume, .label 2, lit offset, .op .mload, .op .pop, .leave]
+  let direct := call 160 .stop
+  let viaJump := #[.pushLabel 1, .op .jump, .label 1] ++ direct
+  let viaBranch := #[lit 1, .pushLabel 1, .op .jumpi, .op .invalid, .label 1, lit 1] ++ direct
+  [ accepts "a jump to a call site is related to itself" viaJump viaJump,
+    accepts "remove a jump to a call site" viaJump direct,
+    accepts "fold a branch to a call site" viaBranch (#[lit 1] ++ direct),
+    refuses "a changed load in the callee" "effect" viaJump (call 192 .stop),
+    refuses "a changed halt after the call" "halts differ" viaJump (call 160 .invalid) ]
+
 def handTests : List Test :=
   [ refuses "a self-loop cannot replace STOP" "without progress"
       #[.op .stop] #[.label 0, .pushLabel 0, .op .jump],
@@ -282,6 +296,6 @@ def exampleTests : List Test :=
           unless optimiseChecked code == optimise code do
             throw s!"{part}: optimiseChecked differs from optimise" }
 
-def tests : List Test := nearbyTests ++ optimiserTests ++ handTests ++ exampleTests
+def tests : List Test := nearbyTests ++ optimiserTests ++ callTests ++ handTests ++ exampleTests
 
 end Tests.AssemblyCheck

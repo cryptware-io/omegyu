@@ -17,7 +17,7 @@ Mutations, each made, seen to be rejected here and undone on 2026-12-13:
 
 | Mutation | Rejected at |
 |---|---|
-| `follow` does not compare the first effect | `follow_trail` |
+| `follow` skips the first effect comparison when the effect list is empty | `follow_trail` (rechecked 2026-12-18) |
 | `explore` does not compare the number of effects | `explore_ok` |
 | `explore` does not compare the depth of the last effect | `explore_ok` |
 | `explore` accepts reading one value deeper at the end | `explore_ok` |
@@ -135,7 +135,8 @@ theorem follow_trail {c : Code} {o : Side} {oc : Ctrl} {fuel : Nat} {s r : Side}
     · next stop =>
       cases h
       simp only [Bool.and_eq_true, beq_iff_eq] at stop
-      exact ⟨_, .refl _, rfl, stop.1.1, stop.1.2, stop.2⟩
+      obtain ⟨⟨⟨jump, size⟩, stacks⟩, _⟩ := stop
+      exact ⟨_, .refl _, rfl, jump, size, stacks⟩
     · split at h
       · cases h
       · next s' hs =>
