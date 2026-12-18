@@ -49,27 +49,27 @@ def stopLeaves : Use := fun _ => pure .stop
 def largest : Nat := 2 ^ 256 - 1
 def wrapped : Nat := 2 ^ 256
 
-def wrapping : List Ty := [.vector .bool (2 ^ 251)]
+def wrapping : Ty := .vector .bool (2 ^ 251)
 def ending : List Ty := [.vector Ty.u256 (2 ^ 59)]
 def fitting : List Ty := [.vector .bool (2 ^ 59 - 1)]
 
 def tests : List Test :=
   [ ⟨"addressable: a head whose end wraps is not decoded from call data",
-      refused (Codec.decode Codec.calldata wrapping (lit 4) stop)⟩,
+      refused (Codec.decode Codec.calldata [wrapping] (lit 4) stop)⟩,
     ⟨"addressable: words ending at 2 ^ 64 bytes are not decoded",
       refused (Codec.decode Codec.calldata ending (lit 4) stop)⟩,
     ⟨"addressable: a head whose end wraps is not decoded from memory",
-      refused (Codec.decode (Codec.memory (lit 0) (lit 32)) wrapping (lit 0) stop)⟩,
+      refused (Codec.decode (Codec.memory (lit 0) (lit 32)) [wrapping] (lit 0) stop)⟩,
     ⟨"addressable: a head whose end wraps is not encoded",
-      refused (Codec.encode [(wrapping.head!, [lit 0])] (lit 0) fun _ => pure .stop)⟩,
+      refused (Codec.encode [wrapping] [lit 0] (lit 0) fun _ => pure .stop)⟩,
     ⟨"addressable: a static result whose end wraps is not returned",
-      refused (encoded wrapping [[lit 0]] fun _ _ => pure .stop)⟩,
+      refused (returned wrapping [lit 0])⟩,
     ⟨"addressable: static error or call arguments whose end wraps are not encoded",
-      refused (message 0 wrapping [[lit 0]] fun _ _ => pure .stop)⟩,
+      refused (encoded (some 0) [wrapping] [lit 0] fun _ _ => pure .stop)⟩,
     ⟨"addressable: an indexed event argument whose end wraps is not hashed",
-      refused (topics [(true, wrapping.head!, [lit 0])] fun _ _ => pure .stop)⟩,
+      refused (topics [(true, wrapping, [lit 0])] fun _ _ => pure .stop)⟩,
     ⟨"addressable: a static result of one word is returned",
-      compiled (encoded [Ty.u256] [[lit 0]] fun _ _ => pure .stop)⟩,
+      compiled (returned Ty.u256 [lit 0])⟩,
     ⟨"addressable: the largest head is taken",
       compiled (Codec.addressable fitting 0 *> pure .stop)⟩,
     ⟨"addressable: ordinary parameters are decoded",

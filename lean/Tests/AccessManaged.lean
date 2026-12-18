@@ -58,6 +58,7 @@ open Examples.ManagedLimit.Requests
 /-- A policy must classify each installed write on one side.
 An accidental view, a missing handler and a foreign signature all fail. -/
 example : True := by
+  let app := Examples.ManagedLimit.impl.module ++ Requests.impl.module
   let set := ILimit.setLimit.sig
   let ask := IRequests.requestLimit.sig
   have : Std.AccessManaged.Writes app := { restricted := [set], publicWrites := [ask] }
