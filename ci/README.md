@@ -10,6 +10,11 @@ branch. Updating a pull request cancels its previous verification run.
 Verification and Prague use separate concurrency groups. Manual runs and
 release checks use their run IDs so a push can't cancel them.
 
+The [shared Nix setup](../.github/actions/nix/action.yml) checks out the
+[pinned submodules](submodules.py) before Nix reads the flake. Each attempt
+has a two-minute limit. A failed checkout retries after 5 seconds, then
+after 15 seconds. A third failure stops the job.
+
 | Check | What fails the job |
 | --- | --- |
 | [Repository](repository.sh) | A workflow, shell, Nix, Python, documentation or secret check fails |

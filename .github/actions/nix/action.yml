@@ -1,8 +1,13 @@
 name: Configure Nix
-description: Use the locked toolchain and bound parallel builds on hosted runners.
+description: Fetch the flake's submodules and configure Nix on hosted runners.
 runs:
   using: composite
   steps:
+    - name: Check out pinned submodules
+      shell: bash
+      env:
+        GIT_TERMINAL_PROMPT: "0"
+      run: python3 ci/submodules.py
     - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
       with:
         extra_nix_config: |
