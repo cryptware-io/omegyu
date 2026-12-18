@@ -27,6 +27,12 @@ and reads types and declaration locations from Lean's information trees.
 [The publisher](../app/scripts/content/hovers.ts) shares that data between
 a module and its listings. The editor discards published hints after an edit.
 
+On reload, the [editor](../app/src/hints.ts) first checks which token the
+pointer covers. If the browser clears that information, the editor can
+restore a visible hint from the tab's session storage. It checks the
+published file and character position at the saved coordinates. It saves
+no source text and skips edited drafts.
+
 ### Rebuild after a change
 
 Run `npm run content` in `web/app` in the docs shell. The build reports

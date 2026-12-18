@@ -125,7 +125,29 @@ const card = StateField.define<Tooltip | null>({
   provide: (field) => showTooltip.from(field),
 });
 
-function underPointer(view: EditorView, event: MouseEvent) {
+type Pointer = Pick<MouseEvent, 'clientX' | 'clientY'>;
+const pointerKey = 'omegyu-hover';
+
+// Some browsers clear :hover without sending a pointer event on reload.
+// Consume the last position once, within this tab. Never store draft text.
+function takePointer() {
+  if (typeof window === 'undefined') return;
+  try {
+    const raw = sessionStorage.getItem(pointerKey);
+    if (!raw) return;
+    sessionStorage.removeItem(pointerKey);
+    const [navigation] = performance.getEntriesByType('navigation');
+    if ((navigation as PerformanceNavigationTiming | undefined)?.type !== 'reload') return;
+    const saved = JSON.parse(raw) as Pointer & { path: string; pos: number };
+    if (Number.isFinite(saved.clientX) && Number.isFinite(saved.clientY)) return saved;
+  } catch {
+    // The browser can disable session storage.
+  }
+}
+
+let restored = takePointer();
+
+function underPointer(view: EditorView, event: Pointer) {
   const pos = view.posAtCoords({ x: event.clientX, y: event.clientY });
   if (pos === null) return null;
   const rect = view.coordsAtPos(pos);
@@ -188,6 +210,7 @@ export function hints(
     let timer: ReturnType<typeof setTimeout>;
     let pending = false;
     let byMouse = true;
+    let mouse: Pointer | undefined;
     function cancel() {
       ticket++;
       clearTimeout(timer);
@@ -223,6 +246,8 @@ export function hints(
       if (view.state.field(card)) view.dispatch({ effects: show.of(null) });
     }
     function pointer(event: PointerEvent) {
+      restored = undefined;
+      mouse = undefined;
       if (event.pointerType === 'touch' || !(event.target instanceof Element)) return;
       const inside = view.dom.contains(event.target);
       // Keep the current card reachable while crossing other names. In
@@ -232,15 +257,37 @@ export function hints(
       if (inside) byMouse = true;
       if (inside && event.target.closest('.lean-note')) return cancel();
       const overCode = view.contentDOM.contains(event.target);
+      if (overCode) mouse = { clientX: event.clientX, clientY: event.clientY };
       const openCard = view.state.field(card);
       if (overCode || openCard || pending)
         schedule(() => (overCode ? underPointer(view, event) : null), openCard ? 370 : 140);
     }
+    function remember() {
+      const visible = view.state.field(card);
+      if (!byMouse || !mouse || !visible || !path || changed(view.state.doc)) return;
+      const pos = underPointer(view, mouse);
+      if (pos === null || pos < visible.pos || pos >= (visible.end ?? visible.pos)) return;
+      try {
+        sessionStorage.setItem(pointerKey, JSON.stringify({ ...mouse, path, pos }));
+      } catch {
+        // Hover still works without storage.
+      }
+    }
     window.addEventListener('pointermove', pointer, { passive: true });
-    // No mousemove is sent after a reload under a stationary pointer.
+    window.addEventListener('pagehide', remember);
     schedule(() => {
       const token = view.contentDOM.querySelector('.cm-line span[class*="lean-"]:hover');
-      return token ? view.posAtDOM(token) : null;
+      if (token) return view.posAtDOM(token);
+      if (!restored || restored.path !== path || document.documentElement.matches(':hover'))
+        return null;
+      const target = document.elementFromPoint(restored.clientX, restored.clientY);
+      if (!view.contentDOM.contains(target) || changed(view.state.doc)) return null;
+      const saved = restored;
+      restored = undefined;
+      const pos = underPointer(view, saved);
+      if (pos !== saved.pos) return null;
+      mouse = saved;
+      return pos;
     }, 180);
     return {
       update(change: ViewUpdate) {
@@ -265,6 +312,7 @@ export function hints(
         stopWatching?.();
         cancel();
         window.removeEventListener('pointermove', pointer);
+        window.removeEventListener('pagehide', remember);
       },
     };
   });

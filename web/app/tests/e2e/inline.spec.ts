@@ -4,6 +4,18 @@ import catalog from '../../src/generated/contracts.json' with { type: 'json' };
 
 const { snippets, artifact } = sources;
 
+// Locate the symbol in the published source independently of Lean's hover data.
+function counterPosition(text: string) {
+  const lines = snippets.Counter.split('\n');
+  const row = lines.findIndex((line) => line.includes(text));
+  if (row < 0) throw new Error(`Missing ${text} in Counter.lean`);
+  const line = row + 1;
+  const column = lines[row]!.indexOf(text) + 1;
+  return { line, vim: `${line}G${column}|` };
+}
+
+const apiDefinition = new RegExp(`#L${counterPosition('structure API').line}$`);
+
 test('check and build the inline Counter, query Lean, and reuse its imports', async ({
   page,
   browserName,
@@ -169,7 +181,7 @@ test('Vim keys persist across editors, start in normal mode and follow definitio
   await panel.getByRole('button', { name: 'Rewind' }).click();
   await page.mouse.move(1, 1);
   await editor.focus();
-  await page.keyboard.type('17G12|');
+  await page.keyboard.type(counterPosition('API.Impl').vim);
   await expect(page.locator('.lean-note')).toContainText('Counter.API.Impl');
   await editor.getByText('View', { exact: true }).first().hover();
   await expect(page.locator('.lean-note')).toContainText('Omegyu.View');
@@ -183,7 +195,7 @@ test('Vim keys persist across editors, start in normal mode and follow definitio
   await editor.press('g');
   await editor.press('d');
   await expect(panel.locator('.cm-activeLine')).toContainText('structure API');
-  await page.keyboard.type('9G11|');
+  await page.keyboard.type(counterPosition('View U256').vim);
   await expect(page.locator('.lean-note')).toContainText('Omegyu.View');
   const destination = page.context().waitForEvent('page', { timeout: 6000 });
   await editor.press('g');
@@ -212,7 +224,7 @@ test('Vim keeps a definition card clickable after keyboard and mouse movement', 
   const editor = page.locator('.reader').getByRole('textbox', { name: 'Program' });
   await page.mouse.move(1, 1);
   await editor.focus();
-  await page.keyboard.type('17G12|');
+  await page.keyboard.type(counterPosition('API.Impl').vim);
   const hint = page.locator('.lean-note');
   await expect(hint).toContainText('Counter.API.Impl');
   const button = hint.getByRole('button', { name: 'Go to definition' });
@@ -220,7 +232,7 @@ test('Vim keeps a definition card clickable after keyboard and mouse movement', 
   // Travel from outside the editor to a keyboard-triggered card.
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 18 });
   await button.click({ timeout: 5000 });
-  await expect(page).toHaveURL(/#L8$/);
+  await expect(page).toHaveURL(apiDefinition);
   await expect(page.locator('.selected-line')).toContainText('structure API');
   await editor.getByText('View', { exact: true }).first().hover();
   await expect(hint).toContainText('Omegyu.View');
@@ -252,7 +264,7 @@ test('the library checks and builds editable source with precomputed local navig
   await usage.hover();
   await expect(page.locator('.lean-note')).toContainText('Counter.API.Impl');
   await page.locator('.lean-note button').click({ timeout: 6000 });
-  await expect(page).toHaveURL(/#L8$/);
+  await expect(page).toHaveURL(apiDefinition);
   await expect(view.locator('.selected-line')).toContainText('structure API');
   const result = view.locator('.diagnostics h2');
   await view.getByRole('button', { name: 'Check' }).click();

@@ -1,6 +1,13 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import catalog from '../../src/generated/index.json' with { type: 'json' };
 import modules from '../../src/generated/modules.json' with { type: 'json' };
+
+async function jumpToSection(page: Page, label: string) {
+  const jump = page.getByLabel('Jump to section');
+  const line = await jump.locator('option').filter({ hasText: label }).getAttribute('value');
+  if (!line) throw new Error(`Missing line for ${label}`);
+  await jump.selectOption(line);
+}
 
 test('the Library fetches one file until a full-text search needs all sources', async ({
   page,
@@ -46,12 +53,7 @@ test('artifact browser follows Counter, preserves links and searches trace instr
   await view.locator('.selected-line').first().click();
   await expect(view.locator('.selected-line')).toHaveCount(0);
   await page.getByRole('link', { name: /Execution trace/ }).click();
-  const jump = page.getByLabel('Jump to section');
-  const line = await jump
-    .locator('option')
-    .filter({ hasText: 'First increment' })
-    .getAttribute('value');
-  await jump.selectOption(line!);
+  await jumpToSection(page, 'First increment');
   await expect(page.locator('.selected-line')).toContainText('"first"');
   await page.getByRole('button', { name: 'Find', exact: true }).click();
   await page.locator('.cm-search input[name=search]').pressSequentially('SSTORE');
@@ -82,7 +84,10 @@ test('artifact browser navigates Solidity source, imports and builds on a phone'
   await page.keyboard.press('Enter');
   await expect(page.getByRole('textbox', { name: 'Vault.sol.json' })).toContainText('"abi"');
   await nav.getByText('Lean build').click();
-  await expect(page.getByRole('textbox', { name: 'Vault.json' })).toContainText('"Vault"');
+  const vault = page.getByRole('textbox', { name: 'Vault.json', exact: true });
+  await expect(vault).toBeVisible();
+  await jumpToSection(page, 'contractName');
+  await expect(vault.locator('.selected-line')).toContainText('"contractName": "Vault"');
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320);
   await page.goto('/artifacts/?file=unknown');
   await expect(page.locator('h1')).toHaveText('File not found');

@@ -205,7 +205,8 @@ test('chapter controls show overlapping bit ranges and who can settle at expiry'
   await expect(slot.locator('output')).toContainText('32 bits overlap');
   await slot.getByRole('button', { name: '64', exact: true }).click();
   await expect(slot.locator('output')).toContainText('No overlap');
-  await slot.getByRole('slider').press('ArrowRight');
+  // Horizontal arrow keys vary across browsers on a right-to-left slider.
+  await slot.getByRole('slider').press('ArrowDown');
   await expect(slot.locator('output')).toContainText('1 bit overlaps');
   await page.setViewportSize({ width: 320, height: 720 });
   await page
