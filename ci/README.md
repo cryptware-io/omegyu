@@ -5,6 +5,11 @@ pushes to `master`. [Prague execution tests](../.github/workflows/prague.yml)
 runs on pushes to `master` and on demand. Both workflows can run from the
 Actions tab. Pin every third-party action to a reviewed commit.
 
+Each push to `master` cancels earlier queued or running checks for that
+branch. Updating a pull request cancels its previous verification run.
+Verification and Prague use separate concurrency groups. Manual runs and
+release checks use their run IDs so a push can't cancel them.
+
 | Check | What fails the job |
 | --- | --- |
 | [Repository](repository.sh) | A workflow, shell, Nix, Python, documentation or secret check fails |
