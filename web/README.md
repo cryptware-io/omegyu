@@ -4,6 +4,7 @@ Start the site from the repository root. Install packages on the first
 run and after a lockfile change.
 
 ```sh
+git submodule update --init lean/native/gnark-crypto
 nix develop .#docs
 just docs-install
 just docs

@@ -1,8 +1,9 @@
 # Build with Nix
 
 Use Nix 2.27 or later with flakes and `nix-command`. Initialize the
-[gnark-crypto submodule](../lean/native/README.md) before using the
-development or CI shell. Run commands from the repository root.
+[gnark-crypto submodule](../lean/native/README.md) before running Nix
+from a Git checkout. Nix loads the submodule before selecting a shell,
+including `docs`. Run commands from the repository root.
 
 | Command | Result |
 | --- | --- |
