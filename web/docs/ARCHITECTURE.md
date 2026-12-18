@@ -2,10 +2,12 @@
 
 ## Publish the guide
 
-The [content build](../app/scripts/content.ts) checks the native Lean
-version and builds the selected modules. For each snippet and driver,
-[`lake lean`](../app/scripts/content/imports.ts) builds the file's imports
-before Lean checks or runs it.
+The [content build](../app/scripts/content.ts) starts the native build,
+the browser library and Lasm together. They share a [worker limit](../app/scripts/content/work.ts)
+based on the available CPU cores and memory. [Lake builds the imports](../app/scripts/content/native.ts)
+once. Native Lean then checks each standalone snippet in a fresh process
+and treats warnings as errors.
+
 [The counter trace](../app/snippets/Trace.lean.in) records creation, two
 increments, an unknown selector and a read. [The Merkle driver](../app/snippets/Paths.lean.in)
 checks openings before and after a change. The diagrams show these
@@ -20,8 +22,26 @@ The build publishes Lean modules from `Omegyu` and `Examples`, selected
 test sources, exercises and [compiler products](../app/scripts/content/files.ts).
 Keep private material out of those inputs. The file trees fetch a selected
 file by its content hash. Full-text search loads a separate corpus. The
-[hover exporter](../app/scripts/Hovers.lean) records types and declaration
-locations from Lean. The editor discards published hints after an edit.
+[native Lean executable](../app/scripts/Hovers.lean) elaborates each file
+and reads types and declaration locations from Lean's information trees.
+[The publisher](../app/scripts/content/hovers.ts) shares that data between
+a module and its listings. The editor discards published hints after an edit.
+
+### Rebuild after a change
+
+Run `npm run content` in `web/app` in the docs shell. The build reports
+how many files it compiled or reused. The [import graph](../app/scripts/content/imports.ts)
+tracks the source and transitive project imports of each file. Keep each
+project import on a separate line. The host and browser compilers use
+separate caches because they target different word sizes.
+
+The [cache](../app/scripts/content/cache.ts) checks the input key and
+the SHA-256 digest of each output. An incomplete build leaves no valid
+stamp for the failed task. Cache a report only if its driver and imports
+determine every output. The transaction comparison always runs against
+fresh Solidity builds. Lean also reports the browser import list on
+every build. See [the CI guide](../../ci/README.md) for the files that
+persist between jobs.
 
 The [fixture index](../../lean/testdata/ethereum/README.md) determines the
 displayed Prague inventory. The site checks its SHA-256 digest. Only the
@@ -40,8 +60,12 @@ repository's native toolchain. The editor runs
 in a worker. [The library entry point](../app/snippets/Library.lean) selects
 the playground imports. [The packager](../app/scripts/content/browser.ts)
 adds the dependencies of every published file, including helpers outside
-the library index. It rebuilds the modules for the target word size and
-splits the runtime into content-addressed files.
+the library index. Lean stores objects in `.olean` files using the target
+word size. The browser needs 32-bit modules. On x86-64 Linux,
+[Nix supplies a native 32-bit compiler](../lean.nix) from the same
+revision as the WebAssembly compiler. Other hosts use the
+[WebAssembly driver](../app/scripts/wasm.cjs) to build those modules.
+The packager splits the runtime into content-addressed files.
 
 Tabs can share verified library files. Each tab has its own compiler and
 drafts. If Chromium can't read a slice of a shared file after a reload,
@@ -58,6 +82,9 @@ loads a host library for curve operations and stays outside the browser imports.
 
 **Build** checks the draft, then runs [the artifact encoder](../app/snippets/Build.lean).
 Native Lean uses the same encoder for [published builds](../app/scripts/content/contracts.ts).
+Each listing has a separate export so edits to one contract can reuse
+unrelated builds. The [example arguments](../app/snippets/Samples.lean.in)
+use the ABI types of the Quorum and Verifier contracts.
 Creation code excludes constructor arguments. The runtime template reserves
 zero bytes for the immutable suffix. A deployment with immutables can
 therefore have a different hash.

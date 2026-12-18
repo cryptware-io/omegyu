@@ -22,7 +22,8 @@ run `just site`, then `just preview` and open
   [the guide](app/src/content/guide.ts). Use headings that describe tasks.
 - Edit [exercise files](app/snippets) or [contracts](../lean/Examples)
   and select excerpts by declaration. Run `npm run content` from
-  `web/app` after a Lean change.
+  `web/app` after a Lean change. The [incremental build](docs/ARCHITECTURE.md#rebuild-after-a-change)
+  reports how many files it reused.
 - Run `npm run typecheck`, `npm run lint` and `npm run format` in
   `web/app`. Select a Vitest test with `npm test -- -t 'pattern'` or
   a Playwright test with `npm run e2e -- -g 'pattern' --project chromium`.

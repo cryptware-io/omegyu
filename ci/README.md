@@ -30,6 +30,21 @@ The deployment job uses a disposable Anvil instance. The Prague job reads
 the checked-in fixtures with the Lean runner and the pinned curve library.
 The site job never deploys the website.
 
+## Check the documentation
+
+Run `nix develop .#docs -c ci/site.sh` from the repository root. The
+workflow runs `ci/site.sh build` and `ci/site.sh test` on one runner.
+Each check reads the same static build. The script waits for all checks
+and fails if any command fails.
+
+After the build, the workflow saves Lake outputs, browser modules,
+editor data and native reports. A separate cache holds npm downloads
+for the current lockfile. Both caches exclude the
+published site, browser profiles and test results. A change to the pinned
+toolchain starts a new cache. A source change can restore a compatible
+cache and [rebuild affected modules](../web/docs/ARCHITECTURE.md#rebuild-after-a-change).
+The site checks and browser tests run even on an exact cache hit.
+
 ## Publish a release
 
 1. Bump `version` in [lakefile.toml](../lakefile.toml) using

@@ -4,7 +4,7 @@ import { actions, users } from '../../src/evm/model.ts';
 import { join } from 'node:path';
 import { compileSolidity } from './solidity.ts';
 import { compare } from './benchmark.ts';
-import { lakeLeanArgs } from './imports.ts';
+import type { NativeLean } from './native.ts';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 // Name the deployed values explicitly. A module can define several contracts.
@@ -74,57 +74,53 @@ export function examples(builds: string, published: Record<string, Build>) {
   return samples;
 }
 
-export function publishContracts(
+async function publishContracts(
   app: string,
   listings: Record<string, string>,
   counter: string,
-  lake: (...args: string[]) => void,
+  lean: NativeLean,
 ) {
   const generated = join(app, 'src/generated');
-  const driver = join(generated, 'Contracts.lean');
+  const drivers = join(app, '.artifacts/drivers');
   const builds = join(generated, 'builds');
   rmSync(builds, { recursive: true, force: true });
+  mkdirSync(drivers, { recursive: true });
   mkdirSync(builds);
   const builder = read(join(app, 'snippets/Build.lean'));
   const imports = builder.match(/^import .*$/gm)!.join('\n');
   const body = builder.replace(/^import .*$/gm, '');
-  const commands = [
-    ...Object.keys(entries)
-      .filter((id) => id !== 'Counter')
-      .map((id) => 'import ' + listings[id]),
-    'import ' + listings.QuorumLaws,
-    'import ' + listings.VerifierVectors,
-    imports,
-    counter,
-    body,
-    `open Omegyu Examples.Verifier
-
-def writeVerifier (dir : System.FilePath) : IO Unit := do
-  let key := Values.encode contract.ctorParams (toVal Vectors.key, ())
-  let sig := IVerifier.verifyProof.sig
-  let args := Values.encode sig.params (toVal Vectors.proof, toVal #v[(15 : U256), 5], ())
-  let call := (Request.method sig args).data
-  IO.FS.writeFile (dir / "Verifier.input") ("0x" ++ Hex.encode (wordBytes key))
-  IO.FS.writeFile (dir / "Verifier.call") ("0x" ++ Hex.encode call)`,
-    'def main (args : List String) : IO Unit := do',
-    '  let dir : System.FilePath := args.headD "."',
-    '  writeVerifier dir',
-    '  let policy := Examples.Quorum.treasury ' + users.map((u) => u.address).join(' '),
-    '  let args := Omegyu.Values.encode [Omegyu.Ty.of Examples.Quorum.Council] (Omegyu.toVal policy, ())',
-    '  IO.FS.writeFile (dir / "Quorum.input") ("0x" ++ Omegyu.Hex.encode (Omegyu.wordBytes args))',
-    ...Object.values(entries)
-      .flat()
-      .map(
-        (name) =>
-          '  IO.FS.writeFile (dir / "' +
-          name +
-          '.json") (<- IO.ofExcept (Omegyu.Site.build ' +
-          name +
-          '))',
-      ),
-  ];
-  writeFileSync(driver, commands.join('\n') + '\n');
-  lake(...lakeLeanArgs(driver, [builds]));
+  const inputs = join(drivers, 'Samples.lean');
+  writeFileSync(
+    inputs,
+    read(join(app, 'snippets/Samples.lean.in')).replace(
+      '-- Playground addresses',
+      users.map((u) => u.address).join(' '),
+    ),
+  );
+  // Keep each listing's imports and artifacts together. An edit should
+  // rebuild only contracts that depend on it.
+  await Promise.all([
+    lean.report(inputs, builds, ['Quorum.input', 'Verifier.input', 'Verifier.call']),
+    ...Object.entries(entries).map(async ([id, names]) => {
+      const file = join(drivers, 'Export' + id + '.lean');
+      const commands = [
+        imports,
+        id === 'Counter' ? counter : 'import ' + listings[id],
+        body,
+        'def main (args : List String) : IO Unit := do',
+        '  let dir : System.FilePath := args.headD "."',
+        ...names.map(
+          (name) =>
+            `  IO.FS.writeFile (dir / "${name}.json") (← IO.ofExcept (Omegyu.Site.build ${name}))`,
+        ),
+      ];
+      writeFileSync(file, commands.join('\n') + '\n');
+      await lean.report(file, builds, [
+        names[0] + '.json',
+        ...names.slice(1).map((name) => name + '.json'),
+      ]);
+    }),
+  ]);
   const published = Object.fromEntries(
     Object.values(entries)
       .flat()
@@ -157,11 +153,18 @@ export async function contracts(
   app: string,
   listings: Record<string, string>,
   counter: string,
-  lake: (...args: string[]) => void,
+  lean: NativeLean,
 ) {
-  const published = publishContracts(app, listings, counter, lake);
-  const sol = compileSolidity(app);
-  const benchmark = await compare(app, (key) => published[entries[key][0]!].artifact, sol);
+  const [sol, published] = await Promise.all([
+    lean.workers.run(() => compileSolidity(app)),
+    publishContracts(app, listings, counter, lean),
+  ]);
+  const benchmark = await compare(
+    app,
+    (key) => published[entries[key][0]!].artifact,
+    sol,
+    lean.check,
+  );
   writeFileSync(join(app, 'src/generated/benchmark.json'), JSON.stringify(benchmark));
   return sol;
 }

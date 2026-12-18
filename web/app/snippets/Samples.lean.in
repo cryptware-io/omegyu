@@ -1,0 +1,19 @@
+import Examples.Access.Quorum.Laws
+import Examples.Crypto.Verifier.Vectors
+import Omegyu.Compile.Abi
+
+/-! Encode the playground's example arguments with the contracts' ABI types. -/
+open Omegyu Examples.Verifier
+
+def main (args : List String) : IO Unit := do
+  let [path] := args | throw (IO.userError "Expected an output directory")
+  let dir : System.FilePath := path
+  let key := Values.encode contract.ctorParams (toVal Vectors.key, ())
+  let sig := IVerifier.verifyProof.sig
+  let values := Values.encode sig.params (toVal Vectors.proof, toVal #v[(15 : U256), 5], ())
+  let call := (Request.method sig values).data
+  IO.FS.writeFile (dir / "Verifier.input") ("0x" ++ Hex.encode (wordBytes key))
+  IO.FS.writeFile (dir / "Verifier.call") ("0x" ++ Hex.encode call)
+  let policy := Examples.Quorum.treasury -- Playground addresses
+  let input := Values.encode [Ty.of Examples.Quorum.Council] (toVal policy, ())
+  IO.FS.writeFile (dir / "Quorum.input") ("0x" ++ Hex.encode (wordBytes input))

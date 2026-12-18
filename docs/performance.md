@@ -52,6 +52,13 @@ receipt is evidence about that input. Link a universal claim to the
 
 ## Website
 
+Time `npm run content` in `web/app` separately from prerendering and the
+browser tests. Record the worker count, stage timings and cache hits.
+Stages overlap, so measure total elapsed time independently. Compare a
+cold build, an unchanged rebuild and an edit to a shared import. Check
+the published hover data, contract artifacts, transaction traces and
+browser import list on each run. See [the build cache](../web/docs/ARCHITECTURE.md#rebuild-after-a-change).
+
 Measure first navigation, cache reuse, compiler startup, first and repeat
 checks, normalization, and rendering independently. Report transferred and
 unpacked bytes separately. Use the same browser, viewport and published

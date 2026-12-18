@@ -37,6 +37,7 @@ private def hints (map : FileMap) (env : Environment) (file : String) (tree : In
 
 def main (args : List String) : IO Unit := do
   let [file, name, out] := args | throw (IO.userError "Expected source, module and output paths")
+  initSearchPath (← findSysroot)
   let ctx := Parser.mkInputContext (<- IO.FS.readFile file) file
   let (header, parser, msgs) <- Parser.parseHeader ctx
   let opts := ({} : Options).setBool `Elab.async false

@@ -3,13 +3,15 @@ import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync, rmSy
 import { resolve, join } from 'node:path';
 import { browser, browserVersion } from './content/browser.ts';
 import { hovers } from './content/hovers.ts';
-import { lakeLeanArgs, projectImports } from './content/imports.ts';
+import { projectImports, projectModules } from './content/imports.ts';
 import { publishFiles } from './content/files.ts';
 import { contracts } from './content/contracts.ts';
-import { createHash } from 'node:crypto';
+import { nativeLean } from './content/native.ts';
+import { timed, Workers } from './content/work.ts';
+import { digest } from './content/cache.ts';
 
-if (!process.env.OMEGYU_BROWSER_LEAN)
-  throw new Error('Use nix develop .#docs to load the browser toolchain.');
+const browserRoot = process.env.OMEGYU_BROWSER_LEAN;
+if (!browserRoot) throw new Error('Use nix develop .#docs to load the browser toolchain.');
 const app = resolve(import.meta.dirname, '..');
 const lean = resolve(app, '../../lean');
 const generated = join(app, 'src/generated');
@@ -62,10 +64,8 @@ const listings = {
   Installed: 'Omegyu.Compile.Law.Sound.Installed',
   Assembly: 'Omegyu.Compile.Assembly.Law.Chain',
 };
-function run(cwd: string, bin: string, args: string[], timeout = 120000) {
-  execFileSync(bin, args, { cwd, timeout, stdio: 'inherit' });
-}
-const lake = (...args: string[]) => run(lean, 'lake', args, 900000);
+const workers = new Workers();
+console.log('Using', workers.limit, 'workers for documentation.');
 const read = (file: string) => readFileSync(file, 'utf8');
 const snippets: Record<string, string> = {};
 mkdirSync(lasm, { recursive: true });
@@ -78,7 +78,6 @@ const version = execFileSync('lake', ['env', 'lean', '--version'], {
 const toolchain = /version ([^, ]+)/.exec(version)?.[1];
 if (toolchain !== pinned && toolchain !== browserVersion)
   throw new Error(`Use Lean ${pinned} or ${browserVersion} for the documentation.`);
-lake('--wfail', 'build', ...Object.values(listings));
 for (const [name, mod] of Object.entries(listings)) {
   snippets[name] = read(join(lean, mod.replaceAll('.', '/') + '.lean'));
 }
@@ -86,7 +85,6 @@ for (const [name, mod] of Object.entries(listings)) {
 const examples = [...checked, 'Counter', 'Openings', 'Linked', 'BlockHashes'];
 for (const name of examples) {
   const file = join(app, 'snippets', name + '.lean');
-  lake(...lakeLeanArgs(file));
   snippets[name] = read(file);
 }
 // Publish the input bounds that the native test module checks.
@@ -119,9 +117,7 @@ const generatedExamples = ['Many', 'CounterBudget'];
 for (const name of generatedExamples) {
   const path = join(generated, name + '.lean');
   writeFileSync(path, snippets[name]!);
-  lake(...lakeLeanArgs(path));
 }
-const sol = await contracts(app, listings, snippets.Counter!, lake);
 const runner = read(join(app, 'snippets/Run.lean.in'));
 const program = runner.replace(
   'open Lasm.UI.Mount',
@@ -130,12 +126,6 @@ const program = runner.replace(
 // Keep Lasm's standalone project on the browser toolchain when the native pin changes.
 writeFileSync(join(lasm, 'lean-toolchain'), `leanprover/lean4:v${browserVersion}\n`);
 writeFileSync(join(lasm, 'Main.lean'), program);
-run(
-  lasm,
-  join(app, 'node_modules/.bin/lasm'),
-  ['build', 'Main.lean', '--target', 'browser'],
-  600000,
-);
 // Run the actual compiler and the Prague model on the published counter.
 const compile = join(generated, 'Trace.lean');
 snippets.Trace = read(join(app, 'snippets/Trace.lean.in')).replace(
@@ -145,32 +135,119 @@ snippets.Trace = read(join(app, 'snippets/Trace.lean.in')).replace(
 writeFileSync(compile, snippets.Trace);
 rmSync(sources, { recursive: true, force: true });
 mkdirSync(sources, { recursive: true });
-lake(...lakeLeanArgs(compile, [sources]));
-lake(...lakeLeanArgs(join(app, 'scripts/Vault.lean'), [join(generated, 'vault.json')]));
+rmSync(runtime, { recursive: true, force: true });
+mkdirSync(runtime, { recursive: true });
 const reports = [
   ['HistoryReceipts', 'BlockHashes', '-- History source', 'history'],
   ['Paths', 'Openings', '-- Opening source', 'paths'],
 ] as const;
-for (const [name, source, marker, report] of reports) {
+for (const [name, source, marker] of reports) {
   const file = join(generated, name + '.lean');
   snippets[name] = read(join(app, 'snippets', name + '.lean.in')).replace(
     marker,
     () => snippets[source]!,
   );
   writeFileSync(file, snippets[name]);
-  lake(...lakeLeanArgs(file, [join(generated, report + '.json')]));
 }
-publishFiles(app, sol);
 for (const [name, source] of Object.entries(snippets))
   writeFileSync(join(sources, name + '.lean'), source);
+// Keep the module index out of the initial page load. Include only public Lean sources.
+const modules: Record<string, string> = { Omegyu: read(join(lean, 'Omegyu.lean')) };
+for (const base of ['Omegyu', 'Examples']) {
+  const files = readdirSync(join(lean, base), { recursive: true, encoding: 'utf8' });
+  for (const file of files.filter((x) => x.endsWith('.lean')).toSorted()) {
+    const name = base + '.' + file.slice(0, -5).replace(/[/\\]/g, '.');
+    modules[name] = read(join(lean, base, file));
+  }
+}
+for (const [label, name] of Object.entries(listings)) modules[name] = snippets[label]!;
+for (const name of [
+  ...examples,
+  'Trace',
+  ...reports.map(([report]) => report),
+  ...generatedExamples,
+])
+  modules[name] = snippets[name]!;
+// The explorer reads one immutable file. Only full-text search needs the
+// combined source corpus.
+const addresses: Record<string, string> = {};
+for (const [name, source] of Object.entries(modules)) {
+  const path = 'lean-' + digest(source).slice(0, 24) + '.lean';
+  writeFileSync(join(sources, path), source);
+  addresses[name] = '/sources/' + path;
+}
+writeFileSync(join(generated, 'modules.json'), JSON.stringify(addresses));
+const catalog = JSON.stringify(modules);
+const index = 'sources/modules-' + digest(catalog).slice(0, 16) + '.json';
+writeFileSync(join(app, 'public', index), catalog);
+writeFileSync(
+  join(generated, 'index.json'),
+  JSON.stringify({ index: '/' + index, modules: Object.keys(modules).length, toolchain }),
+);
+// Construct the entire input graph before starting either compiler. Lake
+// materializes shared imports once before independent readers run in parallel.
+const graph = projectModules(
+  (name) => modules[name] ?? read(join(lean, name.replaceAll('.', '/') + '.lean')),
+);
+const imports = new Set(
+  Object.keys(modules).flatMap((name) => graph.get(name).imports.map((dep) => dep.name)),
+);
+const vault = join(app, 'scripts/Vault.lean');
+const dependencies = new Set([
+  ...Object.values(listings),
+  ...imports,
+  ...[
+    vault,
+    join(app, 'snippets/Build.lean'),
+    join(app, 'snippets/Samples.lean.in'),
+    join(lean, 'scripts/Compare.lean'),
+  ].flatMap((file) => projectImports(read(file))),
+]);
+
+async function native() {
+  const host = await nativeLean(app, dependencies, graph, version, workers);
+  const [sol] = await Promise.all([
+    timed('Contracts and benchmarks', () => contracts(app, listings, snippets.Counter!, host)),
+    host.report(compile, sources, [
+      'Counter.json',
+      'Counter.ir.txt',
+      'Counter.optimized.txt',
+      'Counter.assembly.txt',
+      'Trace.json',
+    ]),
+    host.report(vault, join(generated, 'vault.json')),
+    ...reports.map(([name, , , report]) =>
+      host.report(join(generated, name + '.lean'), join(generated, report + '.json')),
+    ),
+    ...examples.map((name) => host.check(join(app, 'snippets', name + '.lean'))),
+    ...generatedExamples.map((name) => host.check(join(generated, name + '.lean'))),
+    timed('Editor data', () => hovers(app, modules, addresses, listings, host)),
+  ]);
+  publishFiles(app, sol);
+}
+
+await Promise.all([
+  native(),
+  timed('Lasm', () =>
+    workers.command(
+      lasm,
+      join(app, 'node_modules/.bin/lasm'),
+      ['build', 'Main.lean', '--target', 'browser'],
+      600000,
+    ),
+  ),
+  browser(browserRoot, runtime, generated, imports, graph, workers),
+]);
+for (const file of readdirSync(join(lasm, 'dist'))) {
+  if (file.endsWith('.wasm') || file.endsWith('.js') || file.endsWith('.txt'))
+    copyFileSync(join(lasm, 'dist', file), join(runtime, file));
+}
+
 const artifact = JSON.parse(read(join(sources, 'Counter.json')));
 const trace = JSON.parse(read(join(sources, 'Trace.json')));
 // Pin the inventory independently of execution results.
 const fixtureIndex = read(join(lean, 'testdata/ethereum/Prague/index.jsonl'));
-if (
-  createHash('sha256').update(fixtureIndex).digest('hex') !==
-  'c58d21edf27a0e439f72452a109a1c14819f2912752dceb820a8d1fd89035504'
-)
+if (digest(fixtureIndex) !== 'c58d21edf27a0e439f72452a109a1c14819f2912752dceb820a8d1fd89035504')
   throw new Error('Prague fixture index changed. Check the pinned release and case inventory.');
 const entries = fixtureIndex.trim().split('\n');
 const cases: Record<string, number> = {};
@@ -203,52 +280,4 @@ writeFileSync(
   }),
 );
 writeFileSync(join(generated, 'trace.json'), JSON.stringify(trace));
-
-// Keep the module index out of the initial page load. Include only public Lean sources.
-const modules: Record<string, string> = { Omegyu: read(join(lean, 'Omegyu.lean')) };
-for (const base of ['Omegyu', 'Examples']) {
-  const files = readdirSync(join(lean, base), { recursive: true, encoding: 'utf8' });
-  for (const file of files.filter((x) => x.endsWith('.lean')).toSorted()) {
-    const name = base + '.' + file.slice(0, -5).replace(/[/\\]/g, '.');
-    modules[name] = read(join(lean, base, file));
-  }
-}
-for (const [label, name] of Object.entries(listings)) modules[name] = snippets[label]!;
-for (const name of [
-  ...examples,
-  'Trace',
-  ...reports.map(([report]) => report),
-  ...generatedExamples,
-])
-  modules[name] = snippets[name]!;
-// The explorer reads one immutable file. Only full-text search needs the
-// combined source corpus.
-const addresses: Record<string, string> = {};
-for (const [name, source] of Object.entries(modules)) {
-  const path = 'lean-' + createHash('sha256').update(source).digest('hex').slice(0, 24) + '.lean';
-  writeFileSync(join(sources, path), source);
-  addresses[name] = '/sources/' + path;
-}
-writeFileSync(join(generated, 'modules.json'), JSON.stringify(addresses));
-const catalog = JSON.stringify(modules);
-const index =
-  'sources/modules-' + createHash('sha256').update(catalog).digest('hex').slice(0, 16) + '.json';
-writeFileSync(join(app, 'public', index), catalog);
-writeFileSync(
-  join(generated, 'index.json'),
-  JSON.stringify({ index: '/' + index, modules: Object.keys(modules).length, toolchain }),
-);
-// Ensure cold checkouts have the dependencies for every library file.
-const imports = new Set(Object.values(modules).flatMap(projectImports));
-lake('--wfail', 'build', ...imports);
-await hovers(app, version, catalog, snippets, listings);
-rmSync(runtime, { recursive: true, force: true });
-mkdirSync(runtime, { recursive: true });
-for (const file of readdirSync(join(lasm, 'dist'))) {
-  if (file.endsWith('.wasm') || file.endsWith('.js') || file.endsWith('.txt'))
-    copyFileSync(join(lasm, 'dist', file), join(runtime, file));
-}
-await browser(runtime, generated, imports);
-console.log(
-  'Checked ' + Object.keys(snippets).length + ' Lean listings and built the browser examples.',
-);
+console.log('Checked', Object.keys(snippets).length, 'Lean listings.');

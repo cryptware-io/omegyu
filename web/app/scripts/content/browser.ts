@@ -1,83 +1,67 @@
-import { createHash } from 'node:crypto';
-import { execFile } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
-import { gzipSync } from 'node:zlib';
-import { projectImports } from './imports.ts';
+import { gzip } from 'node:zlib';
+import { digest, materialize } from './cache.ts';
+import { projectImports, type Module, type Project } from './imports.ts';
+import { capture, timed, type Workers } from './work.ts';
 
 export const browserVersion = '4.35.0';
-const run = promisify(execFile);
+const compress = promisify(gzip);
 const app = resolve(import.meta.dirname, '../..');
 const project = resolve(app, '../../lean');
 const library = join(app, 'snippets/Library.lean');
-const digest = (data: string | Buffer) => createHash('sha256').update(data).digest('hex');
 
-// Rebuild project dependencies at the target word size. Only the compiler's
-// reported import closure goes into the published library.
-async function compile(root: string, required: ReadonlySet<string>) {
+// Each module waits for its imports. Reserve a worker only while Lean runs.
+async function compile(
+  root: string,
+  machine: Buffer,
+  required: ReadonlySet<string>,
+  sources: Project,
+  workers: Workers,
+) {
   const native = join(root, 'native/bin/lean');
   const hasNative = existsSync(native);
-  const output = join(
-    app,
-    '.artifacts',
-    digest(readFileSync(join(root, 'wasm/bin/lean.wasm'))).slice(0, 16),
-  );
-  const files = new Map<string, Promise<string>>();
-  const waiters: (() => void)[] = [];
-  let active = 0;
-  async function check(input: string, out?: string) {
-    if (active >= (hasNative ? 6 : 2)) await new Promise<void>((ok) => waiters.push(ok));
-    active++;
-    try {
-      const params = ['-j1', '-R', project, ...(out ? ['-o', out] : []), input];
-      const { stdout } = await run(
-        hasNative ? native : process.execPath,
-        hasNative ? params : [join(app, 'scripts/wasm.cjs'), ...params],
-        {
-          cwd: project,
-          timeout: 420000,
-          env: { ...process.env, LEAN_PATH: output },
-          maxBuffer: 4 * 1024 * 1024,
-        },
-      );
-      return stdout;
-    } catch (error) {
-      if (error && typeof error === 'object' && 'stdout' in error) console.error(error.stdout);
-      throw error;
-    } finally {
-      active--;
-      waiters.shift()?.();
-    }
-  }
-  function dependencies(names: string[]) {
-    return Promise.all(
-      names.map((mod) => {
-        if (!files.has(mod)) files.set(mod, build(mod));
-        return files.get(mod)!;
-      }),
+  const output = join(app, '.artifacts', 'browser', digest(root + digest(machine)).slice(0, 16));
+  const files = new Map<string, Promise<void>>();
+  const slots = hasNative ? 1 : Math.ceil(workers.limit / 2);
+  let built = 0;
+  function check(input: string, out?: string) {
+    const params = ['-j1', '-R', project, ...(out ? ['-o', out] : []), input];
+    return workers.run(
+      () =>
+        capture(
+          hasNative ? native : process.execPath,
+          hasNative ? params : [join(app, 'scripts/wasm.cjs'), ...params],
+          project,
+          { ...process.env, LEAN_PATH: output },
+          420000,
+        ),
+      slots,
     );
   }
-  async function build(mod: string): Promise<string> {
-    const key = mod.replaceAll('.', '/');
-    const input = join(project, key + '.lean');
-    const data = readFileSync(input, 'utf8');
-    const hash = digest(JSON.stringify([data, ...(await dependencies(projectImports(data)))]));
-    const out = join(output, key + '.olean');
-    const stamp = out + '.ok';
-    if (!existsSync(out) || !existsSync(stamp) || readFileSync(stamp, 'utf8') !== hash) {
-      mkdirSync(dirname(out), { recursive: true });
-      await check(input, out);
-      writeFileSync(stamp, hash);
-    }
-    return hash;
+  function schedule(mod: Module): Promise<void> {
+    if (!files.has(mod.name)) files.set(mod.name, build(mod));
+    return files.get(mod.name)!;
   }
-  // The playground has a fixed library. A published file can also import
-  // helpers outside that library, even if readers never open the helper.
+  async function build(mod: Module) {
+    await Promise.all(mod.imports.map(schedule));
+    const key = mod.name.replaceAll('.', '/');
+    const input = join(project, key + '.lean');
+    const out = join(output, key + '.olean');
+    const result = await materialize(mod.key, [out], async () => {
+      await check(input, out);
+    });
+    if (result === 'built' && ++built % 50 === 0)
+      console.log('Compiled', built, 'browser modules.');
+  }
   const base = readFileSync(library, 'utf8');
-  await dependencies(projectImports(base));
+  const pending = projectImports(base).map((name) => schedule(sources.get(name)));
+  // Include helpers imported only by published files. Always ask Lean for the
+  // final import closure, even when all of the module files came from a cache.
   const extra = [...required].filter((name) => !files.has(name)).toSorted();
-  await dependencies(extra);
+  await Promise.all([...pending, ...extra.map((name) => schedule(sources.get(name)))]);
+  console.log(`Browser modules: ${built} built, ${files.size - built} reused.`);
   const entry = join(output, 'Library.lean');
   writeFileSync(entry, [...extra.map((name) => 'import ' + name), base].join('\n'));
   const report = await check(entry);
@@ -86,11 +70,14 @@ async function compile(root: string, required: ReadonlySet<string>) {
   return { modules, output };
 }
 
-export async function browser(runtime: string, generated: string, required: ReadonlySet<string>) {
-  const root = process.env.OMEGYU_BROWSER_LEAN;
-  if (!root)
-    throw new Error('Run the site build in nix develop .#docs to load the browser toolchain.');
-  const { modules, output } = await compile(root, required);
+export async function browser(
+  root: string,
+  runtime: string,
+  generated: string,
+  required: ReadonlySet<string>,
+  sources: Project,
+  workers: Workers,
+) {
   const wasm = join(root, 'wasm');
   const save = (data: Buffer, ext: string) => {
     const file = digest(data).slice(0, 24) + '.' + ext;
@@ -100,51 +87,82 @@ export async function browser(runtime: string, generated: string, required: Read
   const glue = save(readFileSync(join(wasm, 'bin/lean.js')), 'js');
   const machine = readFileSync(join(wasm, 'bin/lean.wasm'));
   const chunk = 12 * 1024 * 1024;
-  let bytes = 0;
-  const sizes: Record<string, number> = {};
-  function pack(data: Buffer) {
-    const compressed = gzipSync(data, { level: 4 });
+  let packed = 0;
+  async function pack(data: Buffer, path: string) {
+    const level = 4;
+    const key = [process.versions.zlib, level, digest(data)].join(':');
+    const result = await materialize(key, [path], async () => {
+      writeFileSync(path, await compress(data, { level }));
+    });
+    if (result === 'built') packed++;
+    const compressed = readFileSync(path);
     if (compressed.length >= 25 * 1024 * 1024)
       throw new Error('WebAssembly asset exceeds the file size limit');
-    bytes += compressed.length;
-    const path = save(compressed, 'bin');
-    sizes[path] = compressed.length;
-    return path;
+    return { path: save(compressed, 'bin'), size: compressed.length };
   }
-  const binary: string[] = [];
-  for (let i = 0; i < machine.length; i += chunk) binary.push(pack(machine.subarray(i, i + chunk)));
-
-  const groups = { core: [] as string[], library: [] as string[] };
-  let coreBytes = 0;
-  for (const key of ['core', 'library'] as const) {
+  function archive(name: string, chunks: Iterable<Buffer>) {
+    return workers.map(chunks, (data, index) =>
+      pack(data, join(app, '.artifacts/packed', name + '-' + index)),
+    );
+  }
+  // The machine code is independent of the project's module graph.
+  const [{ modules, output }, machineFiles] = await Promise.all([
+    timed('Browser compilation', () => compile(root, machine, required, sources, workers)),
+    archive(
+      'binary',
+      Array.from({ length: Math.ceil(machine.length / chunk) }, (_, i) =>
+        machine.subarray(i * chunk, (i + 1) * chunk),
+      ),
+    ),
+  ]);
+  const started = performance.now();
+  function* moduleChunks(core: boolean) {
     let rows: [string, number][] = [];
     let buffers: Buffer[] = [];
     let size = 0;
     function flush() {
-      if (!rows.length) return;
       const header = Buffer.from(JSON.stringify(rows) + '\n');
-      groups[key].push(pack(Buffer.concat([header, ...buffers])));
+      const buffer = Buffer.concat([header, ...buffers]);
       buffers = [];
       rows = [];
       size = 0;
+      return buffer;
     }
     for (const name of modules) {
-      if ((name === 'Init' || name.startsWith('Init.')) !== (key === 'core')) continue;
+      if ((name === 'Init' || name.startsWith('Init.')) !== core) continue;
       const path = name.replaceAll('.', '/');
       const base = /^(Omegyu|Examples|Tests)(?:\.|$)/.test(name) ? output : join(wasm, 'lib/lean');
       for (const ext of ['.olean', '.olean.server', '.olean.private', '.ir', '.ir.sig']) {
         const f = join(base, path + ext);
         if (ext !== '.olean' && !existsSync(f)) continue;
         const data = readFileSync(f);
-        if (size + data.length > chunk) flush();
+        if (rows.length && size + data.length > chunk) yield flush();
         rows.push([path + ext, data.length]);
         buffers.push(data);
         size += data.length;
       }
     }
-    flush();
-    if (key === 'core') coreBytes = bytes;
+    if (rows.length) yield flush();
   }
+  const [coreFiles, libraryFiles] = await Promise.all([
+    archive('core', moduleChunks(true)),
+    archive('library', moduleChunks(false)),
+  ]);
+  // Count the boot files in manifest order, independently of which
+  // compression worker finishes first.
+  let bytes = 0;
+  const sizes: Record<string, number> = {};
+  const record = ({ path, size }: { path: string; size: number }) => {
+    bytes += size;
+    sizes[path] = size;
+    return path;
+  };
+  const binary = machineFiles.map(record);
+  const core = coreFiles.map(record);
+  const coreBytes = bytes;
+  const groups = { core, library: libraryFiles.map(record) };
+  const total = binary.length + core.length + groups.library.length;
+  console.log(`Browser chunks: ${packed} compressed, ${total - packed} reused.`);
   const license = readFileSync(join(wasm, 'LICENSE'));
   writeFileSync(join(runtime, 'Lean-LICENSE.txt'), license);
   const worker = save(readFileSync(join(app, 'scripts/worker.js')), 'js');
@@ -165,5 +183,11 @@ export async function browser(runtime: string, generated: string, required: Read
     modules: modules.length,
   };
   writeFileSync(join(generated, 'checker.json'), JSON.stringify(manifest));
-  console.log('Packaged', modules.length, 'Lean modules for browser checks.');
+  console.log(
+    'Packaged',
+    modules.length,
+    'Lean modules in',
+    ((performance.now() - started) / 1000).toFixed(1),
+    'seconds.',
+  );
 }

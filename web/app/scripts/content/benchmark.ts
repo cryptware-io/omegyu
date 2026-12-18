@@ -1,12 +1,10 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { AbiCoder, Interface, concat, getAddress, hexlify, keccak256, toBeHex } from 'ethers';
 import { wasmUrl } from 'revm-wasm/wasm-url';
 import { openChain, type Chain } from '../../src/evm/chain.ts';
-import { lakeLeanArgs } from './imports.ts';
-import { type Artifact, type Name, names, compileSolidity } from './solidity.ts';
+import { type Artifact, type Name, names, type Solidity } from './solidity.ts';
 
 const owner = getAddress('0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266');
 const other = getAddress(toBeHex(0xa11ce, 20));
@@ -237,7 +235,8 @@ function exercise(chain: Chain, name: Name, image: Artifact, token: Artifact) {
 export async function compare(
   app: string,
   artifact: (name: Name | 'Token') => Artifact,
-  sol = compileSolidity(app),
+  sol: Solidity,
+  check: (file: string, trace: string) => Promise<void>,
 ) {
   const token = artifact('Token');
   const wasm = await WebAssembly.compile(Uint8Array.from(readFileSync(wasmUrl)));
@@ -262,10 +261,6 @@ export async function compare(
   mkdirSync(scratch, { recursive: true });
   const trace = join(scratch, 'comparison.json');
   writeFileSync(trace, JSON.stringify(cases));
-  execFileSync('lake', lakeLeanArgs('scripts/Compare.lean', [trace]), {
-    cwd: join(app, '../../lean'),
-    timeout: 180000,
-    stdio: 'inherit',
-  });
+  await check('scripts/Compare.lean', trace);
   return { version, revision, solc: sol.version, runs: sol.settings.optimizer.runs, results };
 }

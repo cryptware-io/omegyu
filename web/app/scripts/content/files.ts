@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, basename, posix } from 'node:path';
 import { deepStrictEqual } from 'node:assert';
-import { names, type compileSolidity } from './solidity.ts';
+import { names, type Solidity } from './solidity.ts';
 
 const read = (path: string) => readFileSync(path, 'utf8');
 
@@ -37,7 +37,7 @@ function deployment(app: string) {
 
 // Index only products of this build. The same directory holds internal
 // data for the Lean worker and the hover cache.
-export function publishFiles(app: string, sol: ReturnType<typeof compileSolidity>) {
+export function publishFiles(app: string, sol: Solidity) {
   const out = join(app, 'public/sources');
   const generated = join(app, 'src/generated');
   writeFileSync(join(generated, 'deployment.json'), JSON.stringify(deployment(app)));

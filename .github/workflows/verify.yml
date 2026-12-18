@@ -99,6 +99,8 @@ jobs:
     name: Build and test the documentation
     runs-on: ubuntu-24.04
     timeout-minutes: 180
+    env:
+      NPM_CONFIG_CACHE: ${{ github.workspace }}/web/app/.artifacts/npm
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -108,4 +110,41 @@ jobs:
             !/lean/testdata/ethereum/Prague/*/
           sparse-checkout-cone-mode: false
       - uses: ./.github/actions/nix
-      - run: nix develop .#docs --no-write-lock-file -c ci/site.sh
+      - name: Reuse npm downloads for the pinned site dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: web/app/.artifacts/npm/_cacache
+          key: docs-npm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('web/app/package-lock.json') }}
+      - name: Identify compatible documentation builds
+        id: toolchain
+        env:
+          PINS: >-
+            ${{ hashFiles('flake.nix', 'flake.lock', 'web/lean.nix', 'lean-toolchain',
+                'lakefile.toml', 'lake-manifest.json', 'lean/lakefile.toml',
+                'lean/lake-manifest.json', 'lean/native/lakefile.lean',
+                'lean/native/lake-manifest.json', 'web/app/scripts/content/cache.ts') }}
+        run: echo "prefix=docs-v1-${{ runner.os }}-${{ runner.arch }}-$PINS-" >> "$GITHUB_OUTPUT"
+      - name: Restore Lake modules, browser modules and editor data
+        id: docs
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: &docs-cache |
+            .lake/build/lib
+            .lake/build/ir
+            lean/.lake/build/lib
+            lean/.lake/build/ir
+            web/app/.artifacts/browser
+            web/app/.artifacts/hovers
+            web/app/.artifacts/reports
+          key: ${{ steps.toolchain.outputs.prefix }}${{ hashFiles('lean/**/*.lean', 'web/app/snippets/**', 'web/app/scripts/**', 'web/app/package-lock.json', 'web/app/src/evm/model.ts') }}
+          restore-keys: ${{ steps.toolchain.outputs.prefix }}
+      - name: Build the documentation and browser compiler
+        run: nix develop .#docs --no-write-lock-file -c ci/site.sh build
+      - name: Save the checked modules before running browser tests
+        if: steps.docs.outputs.cache-hit != 'true' && steps.docs.outputs.cache-primary-key != ''
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: *docs-cache
+          key: ${{ steps.docs.outputs.cache-primary-key }}
+      - name: Check the static site and run the browser tests
+        run: nix develop .#docs --no-write-lock-file -c ci/site.sh test
