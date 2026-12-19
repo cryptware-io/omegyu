@@ -33,6 +33,24 @@ once and gives each module its own. The
 [composition laws](../lean/Omegyu/Logic/Parts.lean) state that each method
 answers as it did alone and that the constructors run in order.
 
+## Choose what proxies share
+
+An ERC-1967 proxy runs the implementation's code with the proxy's storage.
+A constructor result embedded in the implementation's bytecode is shared by
+every proxy that points to it. Changing implementations can change that
+value. The proxy's forwarding code contains no copy of it.
+
+For values that vary per proxy, apply [`part.kept "namespace"`](../lean/Omegyu/Std/Security/Initializable.lean)
+before `.proxied`. This converts the constructor result to a storage field.
+The initializer writes it in the proxy's account, and getters read it from
+that account. The [ownership check](../lean/Omegyu/Std/Security/Initializable/KeptLaw.lean)
+allows only one direct write to that root across all parts of the initializer.
+An upgrade still needs to preserve the storage layout and access rules.
+
+[Tests.Parts](../lean/Tests/Parts.lean) deploys two proxies that share the
+same escrow terms in the implementation's code and set different fees in
+their own storage.
+
 ## Read the main theorems
 
 [Compile.deploy_sound and Compile.call_sound](../lean/Omegyu/Compile/Law/Sound.lean)

@@ -629,6 +629,8 @@ an unchanged copy as the control. The law modules keep the same records.
 | Accept any two cells under one root in a copy of `Part.Cell.Distinct` | `Initializable.separate` |
 | Read zero in place of the stored value in a kept method | `Kept.call` |
 | Store nothing in a kept constructor | `Kept.setup` |
+| Let a second store consume a write permission that was already used | `Kept.write_effect` |
+| Permit any initializer body to write the kept root | `Kept.exclusive` |
 | Drop the claim on the stored value or keep no method | `Kept.reserved`, `Kept.inventory` |
 | Run `initialize` without the proxy check | `UUPS.launched` |
 | Put the part's methods before `initialize` | `UUPS.launches` |

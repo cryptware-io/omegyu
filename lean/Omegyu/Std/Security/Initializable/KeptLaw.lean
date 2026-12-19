@@ -24,11 +24,67 @@ initializer after the part's methods, broke `inventory`. Skipping the test
 for code broke `init_frame`. `initialized` rests on
 `Initializable.initialized` and `setup`, and `frame` on `call` and
 `Restricted.frame`, whose rejected changes are recorded with them.
+
+Allowing a store without an available write broke `write_effect`. Giving
+`Kept.first` permission for any initializer body broke `exclusive`. The
+unchanged module passed before and after both checks.
 -/
 
 namespace Omegyu.Std.Initializable.Kept
 
 variable {ι κ : Operand} {params : List Operand}
+
+/-- A checked statement either leaves its permission intact and only reads
+the reserved root, or consumes an available write. Both cases must satisfy
+the continuation, including all possible results of a bind. -/
+theorem write_effect (reserved : FieldDecl) {τ : Ty} (st : Stmt Ty.denote κ τ)
+    {available : Bool} {next : Bool → Prop} (ok : checkWrite reserved st available next) :
+    (Stmt.Protected reserved Read st ∧ next available) ∨ (available = true ∧ next false) := by
+  induction st generalizing available next with
+  | bind x k left right =>
+    rw [checkWrite] at ok
+    rcases left ok with ⟨safe, rest⟩ | ⟨fresh, rest⟩
+    · by_cases used : available = true ∧ next false
+      · exact .inr used
+      have quiet := fun v => (right v (rest v)).resolve_right used
+      exact .inl ⟨.bind safe (fun v => (quiet v).1), (quiet default).2⟩
+    · exact .inr ⟨fresh, ((right default (rest default)).resolve_right (by simp)).2⟩
+  | store r v =>
+    rw [checkWrite] at ok
+    split at ok
+    · exact .inl ⟨.store r v (decide_eq_true ‹_›), ok⟩
+    · exact .inr ok
+  | load r => exact .inl ⟨.permit (.load r), ok⟩
+  | ite _ _ _ yes no =>
+    rw [checkWrite] at ok
+    exact .inl ⟨.ite ((yes ok.1).resolve_right (by simp)).1
+      ((no ok.2.1).resolve_right (by simp)).1, ok.2.2⟩
+  | loop _ _ _ body =>
+    rw [checkWrite] at ok
+    exact .inl ⟨.loop (fun i v => ((body i v (ok.1 i v)).resolve_right (by simp)).1), ok.2⟩
+  | _ => exact .inl ok
+
+/-- Of two constructors in sequence, at least one can only read the kept
+root. This concerns the constructors' own operations. Calls into other
+contracts still require the external behavior assumptions. -/
+theorem exclusive (store : Root (.value ι.ty)) {α : Ty}
+    (first : Stmt Ty.denote κ α) (second : Stmt Ty.denote κ .unit)
+    (allowed : Kept store (start (.bind first fun _ => second)).toUnit) :
+    Stmt.Protected store.decl Read first ∨ Stmt.Protected store.decl Read second := by
+  generalize eq : (start (.bind first fun _ => second)).toUnit = st at allowed
+  cases allowed with
+  | use =>
+    have impossible : true = false := congrArg
+      (fun st => match st with | .bind (.load _) _ => false | _ => true) eq
+    contradiction
+  | first body ok =>
+    simp only [start, step, hasCode, evm_simp, Stmt.bind.injEq, Stmt.ite.injEq,
+      heq_eq_eq, funext_iff, true_and, and_true, forall_const] at eq
+    subst body
+    rw [checkWrite] at ok
+    rcases write_effect store.decl first ok with ⟨safe, _⟩ | ⟨_, rest⟩
+    · exact .inl safe
+    · exact .inr ((write_effect store.decl second (rest default)).resolve_right (by simp)).1
 
 /-- The context of a kept method's source: the stored value installed. -/
 def context (store : Root (.value ι.ty)) (c : Context) (s : State) : Context :=

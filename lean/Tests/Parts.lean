@@ -1,6 +1,7 @@
 import Omegyu
 import Omegyu.Check
 import Omegyu.Logic.Parts
+import Tests.Gas.Transaction
 import Tests.Unit
 
 /-!
@@ -133,6 +134,47 @@ example : shared.immutables.ty = Ty.of Installed := rfl
 
 example : shared.immutables.ty.size = 3 := rfl
 
+/-! ## Only parts marked `kept` move their configuration into storage -/
+
+private def initialCount : Part [U256] Unit :=
+  ((∅ : Module U256).behind (show Constructor [U256] U256 from fun n => pure n)).kept count.name
+
+-- The counter claims no cell explicitly. Its constructor still writes the
+-- reserved root, in either order, even after routing a shared argument.
+/--
+error: This code writes the storage root `Tests.Parts.count`, which another part of the
+contract reserves. Only the operations of that part may read or write it. Use those operations,
+or keep this data under another root.
+-/
+#guard_msgs (whitespace := lax) in
+example : Contract := (initialCount ++ counter).proxied "Overwrite"
+
+/--
+error: This code writes the storage root `Tests.Parts.count`, which another part of the
+contract reserves. Only the operations of that part may read or write it. Use those operations,
+or keep this data under another root.
+-/
+#guard_msgs (whitespace := lax) in
+example : Contract := ((counter ++ initialCount).on [U256] fun n => (n, n)).proxied "Overwrite"
+
+-- Another part may read the configuration and use it to initialize a
+-- different root. A transient root with the same name is independent.
+private def copyCount : Constructor [] Unit := do
+  let scratch : Root (.value .u256) := { name := count.name, region := .transient }
+  scratch.ref ≔ (← count.ref.load)
+
+example : Contract :=
+  (initialCount ++ (∅ : Module .unit).behind copyCount).proxied "Copy"
+
+example : Contract :=
+  (escrow.kept "Tests.Parts.terms" ++ counter ++ fees.kept "Tests.Parts.fees").proxied "Three"
+
+-- Every proxy shares the escrow's terms in the implementation bytecode.
+-- Each proxy initializes its own fee schedule through the same code.
+private def implementation : Contract :=
+  (escrow ++ Std.Initializable.hosted (fees.kept "Tests.Parts.fees")).deployed
+    "SharedTerms" (layout := .proxy)
+
 /-! ## Each module reads its own value alone -/
 
 -- Modules of different values do not append as they are.
@@ -209,6 +251,49 @@ def alice : Address := 0xa11ce
 def home : Address := 0xc0
 def asset : Address := 0x70
 def vendor : Address := 0x5e
+
+open Gas.Transaction (initial tx)
+
+private def initializeFees (rate : U256) : ByteArray :=
+  (Request.method (Std.Initializable.sig [U256]) [rate]).data
+
+private def deployProxy (world : Evm.World) (logic : Address) (proxy : Compile.Compiled)
+    (rate : U256) : Except String (Address × Evm.World) := do
+  let args := Values.encode Std.ERC1967Proxy.bootstrap.ctorParams
+    (logic, (initializeFees rate).data.toList, ())
+  let receipt ← Gas.Transaction.run world (tx none (proxy.creation ++ wordBytes args))
+  unless receipt.success && (receipt.settled.account receipt.target).code == proxy.runtime do
+    throw "proxy deployment failed"
+  return (receipt.target, receipt.settled)
+
+def proxies : Test :=
+  { name := "Two ERC-1967 proxies share code immutables and keep separate fees"
+    check := do
+      let logic ← Compile.compile implementation
+      let args := wordBytes [asset.toWord, vendor.toWord]
+      let deploy := { tx none (logic.creation ++ args) with gas := 8_000_000 }
+      let deployment ← Gas.Transaction.run initial deploy
+      let target := deployment.target
+      unless deployment.success && (deployment.settled.account target).code == logic.runtime ++ args do
+        throw "the implementation did not install the escrow terms"
+      let proxy ← Std.ERC1967Proxy.compile
+      let (a, world) ← deployProxy deployment.settled target proxy 30
+      let (b, world) ← deployProxy world target proxy 80
+      let slot := BitVec.ofNat 256 (Layout.namespaceSlot "Tests.Parts.fees")
+      expect "implementation storage" (world.sload target slot) 0
+      for (address, rate) in [(a, 30), (b, 80)] do
+        expect "proxy storage" (world.sload address slot) rate
+        let repeatInit ← Gas.Transaction.run world (tx (some address) (initializeFees 999))
+        let .reverted reason := repeatInit.answer.result.visible | throw "reinitialization accepted"
+        let invalid := Std.Initializable.Error.InvalidInitialization.decl
+        unless reason == (Failure.error invalid []).data do throw "unexpected initializer error"
+        let getters := [(IEscrow.token.sig, asset.toWord), (IEscrow.seller.sig, vendor.toWord),
+          (IFees.rate.sig, rate)]
+        for (sig, expected) in getters do
+          let call := tx (some address) (Request.method sig []).data
+          let reply ← Gas.Transaction.run repeatInit.settled call
+          let .returned data := reply.answer.result.visible | throw s!"{sig.name} failed"
+          unless data == wordBytes [expected] do throw s!"unexpected {sig.name}" }
 
 def composition : Test :=
   { name := "Parts side by side install one value, and each module reads its own"

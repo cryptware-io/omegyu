@@ -27,8 +27,10 @@ assumptions. Remove comments that repeat the next line.
 6. Compose contracts from parts. A part is a module behind its constructor:
    `impl.module.behind setup`. `a ++ b` takes the arguments of both, runs
    each constructor and gives each module its own value. Deploy a part with
-   `.deployed "Name"`, or behind proxies with `.proxied "Name"`. See
-   [ManagedToken](../lean/Examples/Access/ManagedToken.lean).
+   `.deployed "Name"`, or behind proxies with `.proxied "Name"`. Use
+   `.kept "namespace"` for a constructor result that belongs in per-proxy
+   storage. See [ManagedToken](../lean/Examples/Access/ManagedToken.lean)
+   and [how to share immutables](architecture.md#choose-what-proxies-share).
 7. Put `certified` next to the contract. Specify the [domain and units](resources.md)
    of any nonconstant gas bound. Keep comparison-only deployments in tests.
 

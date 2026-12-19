@@ -99,6 +99,7 @@ run_cmd do
       ``Std.Initializable.initialized,
       ``Std.Initializable.inventory,
       ``Std.Initializable.separate,
+      ``Std.Initializable.Kept.exclusive,
       ``Std.Initializable.Kept.call,
       ``Std.Initializable.Kept.setup,
       ``Std.Initializable.Kept.initialized,
