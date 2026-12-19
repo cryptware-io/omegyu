@@ -38,8 +38,8 @@ def contract : Contract :=
     |>.deployed "Both" setup
 ```
 
-A read copies the installed value whole from the code, which was measured
-at about 6 gas for each word. The laws are in `Omegyu/Logic/Parts.lean`.
+Each read copies the whole installed value from the code before selecting
+the requested fields. See the laws in `Omegyu/Logic/Parts.lean`.
 -/
 
 namespace Omegyu

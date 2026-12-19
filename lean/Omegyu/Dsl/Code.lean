@@ -6,13 +6,11 @@ import Omegyu.Lang.Storable
 /-!
 # Writing statements with `do`
 
-`Code V α` is a statement under construction that hands a Lean value `α` to
-what follows it.  It is a monad, so contract logic is written in Lean's `do`
-notation: `let x ← …` runs a statement and names its value, and everything
-else in the block is ordinary Lean, evaluated when the contract is built.
-With `open Omegyu.Dsl`, an `if` on a Lean
-condition selects code at build time. An `if` on a contract value
-branches when the contract runs.
+`Code V ι α` passes a Lean value of type `α` to the next statement.
+`ι` identifies the value the constructor installs. In a `do` block,
+`let x ← …` runs a statement and names its result. With `open Omegyu.Dsl`,
+an `if` on a Lean condition selects code at build time. An `if` on a contract
+value branches when the contract runs.
 -/
 
 namespace Omegyu
@@ -821,9 +819,9 @@ Cells under one root at different paths need the evidence written out. -/
 macro "distinct_proof" : tactic =>
   `(tactic| derived first
     | exact Omegyu.Part.Cell.distinct_of_apart (Eq.refl true)
-    | refuse "Two parts of this contract are set up at the same storage cell, so the second \
-        would set up again what the first did. Give one of them storage of its own, or pass \
-        `distinct :=` when the cells are under one root at different paths.")
+    | refuse "Lean couldn't establish that the parts initialize separate storage cells. \
+        Give each part its own root, or pass `distinct :=` to prove that their paths \
+        under a shared root are distinct.")
 
 /-- A module with the constructor that installs what its methods read: the
 unit that contracts are made of. One part deploys as a contract, and so do

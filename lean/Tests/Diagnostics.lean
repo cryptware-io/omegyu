@@ -234,12 +234,19 @@ example : Contract := stray.module.deployed "Stray" (layout := .use Counter.layo
 
 example : Contract := stray.module.deployed "Stray" (layout := .extend Counter.layout)
 
+-- A failed deriving handler can leave declarations containing synthetic
+-- proofs. Keep the messages but discard the entire invalid declaration.
+open Lean Elab Command in
+local elab "#isolated " cmd:command : command =>
+  withoutModifyingEnv (elabCommand cmd)
+
 /--
 error: The storage roots `Tests.Diagnostics.Clash.low` and `Tests.Diagnostics.Clash.high`
 overlap: `Tests.Diagnostics.Clash.low` takes slot 3 and `Tests.Diagnostics.Clash.high` takes
 slot 3. Place them apart.
 -/
 #guard_msgs in
+#isolated
 structure Clash where
   low : AtSlot 3 U256
   high : AtSlot 3 U256
@@ -251,6 +258,7 @@ overlap: `Tests.Diagnostics.Wide.pair` takes slots 3 to 4 and `Tests.Diagnostics
 takes slot 4. Place them apart.
 -/
 #guard_msgs in
+#isolated
 structure Wide where
   pair : AtSlot 3 (U256 × U256)
   next : AtSlot 4 U256
@@ -330,12 +338,30 @@ example : Contract := impl.module.deployed "Pinned" (declared := .of Event Error
 /-! ## Parts -/
 
 /--
-error: Two parts of this contract are set up at the same storage cell, so the second would set
-up again what the first did. Give one of them storage of its own, or pass `distinct :=` when
-the cells are under one root at different paths.
+error: Lean couldn't establish that the parts initialize separate storage cells.
+Give each part its own root, or pass `distinct :=` to prove that their paths under a shared
+root are distinct.
 -/
-#guard_msgs in
+#guard_msgs (whitespace := lax) in
 example : Contract := (ERC20.issued {} ++ ERC20.issued {}).deployed "Twice"
+
+-- Sharing a root alone doesn't imply that two paths overlap.
+private def pair : Root (.prod (.value .u256) (.value .u256)) :=
+  { name := "Tests.Diagnostics.pair" }
+
+private def siblings : Part [] Unit :=
+  (∅ : Module .unit).behind.once pair.ref.fst ++ (∅ : Module .unit).behind.once pair.ref.snd
+
+example : Contract := siblings.deployed "Siblings" (distinct := by
+  refine .cons ?_ (.cons (fun _ h => nomatch h) .nil)
+  intro b mem
+  change b ∈ [⟨pair.ref.snd⟩] at mem
+  obtain rfl := List.mem_singleton.mp mem
+  refine .inr (.inr ?_)
+  intro c path left right
+  have eq := left.trans right.symm
+  change (Except.ok [Step.fst] : Except Failure (List Step)) = .ok [.snd] at eq
+  contradiction)
 
 /--
 error: This part keeps its value in storage, as code behind a proxy does, so it has no

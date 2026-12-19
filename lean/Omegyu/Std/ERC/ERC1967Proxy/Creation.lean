@@ -27,10 +27,10 @@ def linked : Except String Image :=
       exact ⟨runtime, link⟩
     .ok ⟨⟨code, .inr ok⟩, built⟩
 
-/-- Create a proxy of an implementation at a salted address and set it up:
-the arguments are those of the constructor of the part behind it. -/
-def Image.create3 {V : Ty → Type} {κ ι : Operand} {params : List Operand} (image : Image)
-    (_part : Part params ι) (salt : Expr V .u256) (implementation : Expr V .address) :
+/-- Deploy a proxy at a salted address. Pass the part used to build its
+initializer. Shared implementation immutables take no proxy arguments. -/
+def Image.create3 {V : Ty → Type} {κ : Operand} {params : List Operand} (image : Image)
+    (_part : Part params .unit) (salt : Expr V .u256) (implementation : Expr V .address) :
     Handler V κ (Expr V .address) (params.map Operand.ty) :=
   Handler.ofArgs fun args =>
     image.blueprint.create3 salt implementation ((Initializable.sig params).calldata args)

@@ -17,6 +17,7 @@ import Tests.Immutables
 import Tests.Parts
 import Tests.Deep
 import Tests.Derive
+import Tests.Diagnostics
 import Tests.Flow
 import Tests.Foundations
 import Tests.ProofBoundary

@@ -14,6 +14,19 @@ example (image : ERC1967Proxy.Image) : Action [U256, Address, Address] Address :
   fun salt implementation asset =>
     image.create3 (Vault.contract.part.kept name) salt implementation asset
 
+-- An implementation constructor that embeds a value in code cannot serve
+-- as the proxy's initializer, even when the arguments match.
+/--
+error: Application type mismatch: The argument
+  Vault.contract.part
+has type
+  Part (List.map Operand.of Vault.contract.ctorParams) Vault.contract.immutables
+-/
+#guard_msgs (substring := true) in
+example (image : ERC1967Proxy.Image) : Action [U256, Address, Address] Address :=
+  fun salt implementation asset =>
+    image.create3 Vault.contract.part salt implementation asset
+
 -- The proxy keeps the configuration under a wire-level root.
 private def root := Initializable.root Vault.contract.immutables name
 
