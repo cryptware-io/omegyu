@@ -3,6 +3,8 @@ import Omegyu.Compile.Resources.Frozen
 import Omegyu.Compile.Resources.Symbolic
 import Omegyu.Compile.Law.Sound.Linked
 import Omegyu.Compile.Law.Sound.Packed
+import Omegyu.Compile.Law.Sound.Invariant
+import Examples.Assets.Wrapped.Laws
 import Omegyu.Compile.Law.Sound.Reservation
 import Omegyu.Evm.Prague.Execution
 import Omegyu.Logic.Arguments
@@ -66,6 +68,11 @@ run_cmd do
       ``Compile.deploy_call_sound,
       ``Compile.Checked.call_sound,
       ``Compile.Checked.deploy_calls_sound,
+      ``Compile.Checked.deploy_invariant,
+      ``Compile.Lifetime.Maintained.finish,
+      ``Invariant.respond,
+      ``Examples.Wrapped.solvency,
+      ``Examples.Wrapped.Callbacks.in_world,
       ``Compile.Lifetime.at_call,
       ``Compile.Lifetime.Throughout.finish,
       ``Compile.Network.Closed.history,
@@ -95,6 +102,7 @@ run_cmd do
       ``Contract.handler_mem,
       ``Contract.route_handler,
       ``Contract.receiver_installed,
+      ``Contract.receiver_mem,
       ``Std.Initializable.installed,
       ``Std.Initializable.initialized,
       ``Std.Initializable.inventory,

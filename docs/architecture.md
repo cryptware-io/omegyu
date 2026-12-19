@@ -72,8 +72,49 @@ funding and allocation requirements.
 connects funded creation to consecutive admissible calls on the installed
 account. Each call starts from the previous settlement. A reverted call
 keeps the prior application storage. `Lifetime.Throughout.finish` carries
-a source invariant to the final surviving account. To cover intervening
-transactions, establish their effects or reestablish the starting relation.
+a storage property to the last surviving account and sums the gas bounds.
+
+## Prove an invariant across transactions
+
+Use [`Invariant`](../lean/Omegyu/Logic/Invariant.lean) to prove a property
+once for the assembled contract. Write the predicate over persistent
+fields, installed immutable words and ether balance. The snapshot sets
+other fields to their defaults. It makes no claim about other accounts,
+the nonce or an intermediate state inside a call.
+
+1. Prove that a successful constructor establishes the invariant from
+   empty storage. The deployment address can already hold ether.
+2. Show that extra ether alone preserves it. Someone can credit the
+   account without calling a handler.
+3. Use `invariant_entries` to check every installed method and the receiver.
+   It discharges views by their effect law. For each remaining entry,
+   prove preservation on success. The handler sees the incoming value
+   already credited. The induction hypothesis uses the earlier balance.
+
+[Wrapped's solvency proof](../lean/Examples/Assets/Wrapped/Laws.lean)
+bounds the sum of claims for every list of distinct holders by the
+contract's ether. [`Covers.update`](../lean/Omegyu/Std/Finance/Covers.lean)
+handles a single changed claim without storing a holder list. The
+withdrawal proof accounts for the debit before the recipient runs.
+While the lock is held, the external model must preserve storage and
+cannot spend any more of Wrapped's ether. In a DSL world with Wrapped
+installed, [the lock law](../lean/Omegyu/Std/Security/Lock/Law.lean)
+establishes storage isolation at any callback depth. The balance
+condition remains an assumption.
+
+[`Checked.deploy_invariant`](../lean/Omegyu/Compile/Law/Sound/Invariant.lean)
+connects this certificate to successful Prague deployment and every
+surviving settlement of an admissible finite history. It uses the
+settled EVM balance and the source fields related to the covered slots.
+In addition to the compiler premises below, the sender of a call must
+differ from the contract. Incoming value and settlement credits must fit
+in 256 bits. A revert rolls back the value transfer before refunds and
+tips. Intervening activity may change other accounts if it preserves
+this account's code and storage and never reduces its balance.
+Deletion ends the guarantee for this installation.
+
+See [the Wrapped history proof](../lean/Tests/Invariant.lean) for the
+final balance inequality and two examples that cannot satisfy it.
 
 ## Check the premises for your contract
 

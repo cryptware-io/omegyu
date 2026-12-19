@@ -1,4 +1,5 @@
-import Omegyu.Logic.Handler
+import Omegyu.Logic.Invariant
+import Omegyu.Std.Finance.Covers
 import Examples.Assets.Wrapped
 import Omegyu.Logic.Derive
 import Omegyu.Logic.CallGas
@@ -8,8 +9,9 @@ import Omegyu.Std.Security.Lock.Law
 # Wrapped ether
 
 Both deposit routes credit the sender. A withdrawal debits the sender
-before paying them under the lock. The recipient can call back. These
-laws do not establish global solvency.
+before paying them under the lock. The recipient can call back.
+`solvency` proves that ether covers every holder's credit together after
+each transaction, subject to the callback conditions in `Callbacks`.
 
 Mutation checks with passing controls:
 * Paying early, twice, to self, without checking funds or for an extra
@@ -17,6 +19,11 @@ Mutation checks with passing controls:
 * Replacing the balance or bypassing the receiver credit broke `deposit_credits`.
 * Weakening the lock broke the route inventory and callback isolation.
 * Requesting 20,000 before the stipend broke `withdraw_request`.
+* Zeroing other holders' credits broke `withdraw_pays`. Dropping the
+  balance assumption broke `Callbacks.in_world`.
+* Overcrediting a deposit by one wei broke `deposit_solvent`. Letting
+  a callback spend one extra wei broke `withdraw_solvent`. Omitting
+  the receiver proof left an unsolved goal in `solvency`.
 -/
 
 namespace Examples.Wrapped
@@ -85,7 +92,9 @@ theorem withdraw_pays (c : Context) (s s' : Omegyu.State) (amount : U256)
     amount ≤ owed s c.caller ∧ amount ≤ s.balance ∧ s'.get Lock.default.place = false ∧
     ∃ asked out after,
       owed asked c.caller = owed s c.caller - amount ∧
+      (∀ holder, holder ≠ c.caller → owed asked holder = owed s holder) ∧
       (c.caller ≠ c.self → asked.balance = s.balance - amount) ∧
+      (c.caller = c.self → asked.balance = s.balance) ∧
       asked.get Lock.default.place = true ∧
       c.oracle.respond ⟨c.toEnv, .withStipend 20_000⟩ ⟨c.caller, amount, .ether⟩ asked =
         .ok (out, after) ∧
@@ -102,12 +111,20 @@ theorem withdraw_pays (c : Context) (s s' : Omegyu.State) (amount : U256)
   obtain ⟨asked, paid, answered⟩ := (Except.bind_eq_ok ..).mp receipt
   cases ok
   obtain ⟨enough, _, _, _, _⟩ := State.pay_keeps paid
-  refine ⟨covered, ?_, unlocked, asked, out, after, ?_, ?_, ?_, answered, rfl⟩
+  refine ⟨covered, ?_, unlocked, asked, out, after, ?_, ?_, ?_, ?_, ?_, answered, rfl⟩
   · simpa [State.balance_write, State.balance_record] using enough
   · rw [State.read_pay paid]
     simp [evm_simp]
+  · intro holder other
+    simp [State.read_pay paid, evm_simp, other]
   · intro other
     simpa [State.balance_write, State.balance_record] using State.balance_pay paid other
+  · intro same
+    simp only [Omegyu.State.pay, same, ↓reduceIte] at paid
+    split at paid
+    · cases paid; rfl
+    · split at paid <;> cases paid
+      rfl
   · rw [State.read_pay paid]
     simp [evm_simp]
 
@@ -169,5 +186,72 @@ theorem isolated_in_world (w : World) (contracts : w.Contracts) (c : Context)
           = m.call args (c.within (w.oracle depth)) s :=
   isolated c (Lock.world_keeps Lock.default w contracts installed
     (Lock.contract_all_keeps Lock.default _ _ _ _ _) depth) agree
+
+/-- Sum the credits in natural numbers so a total can never wrap.
+Extra ether can arrive without minting a matching credit. -/
+def Solvent (s : Omegyu.State) : Prop :=
+  Covers s.balance.toNat (fun holder => (owed s holder).toNat)
+
+/-- While the lock is held, external frames leave storage alone and
+cannot spend Wrapped's ether. The payment has already been deducted
+when the recipient gets control. -/
+structure Callbacks (addr : Address) (o : Oracle) : Prop where
+  frozen : Lock.Frozen Lock.default addr o
+  funds : Lock.NoDebit Lock.default addr o
+
+/-- In a DSL world the lock proves storage isolation at any depth.
+The remaining external assumption concerns only ether movement. -/
+theorem Callbacks.in_world (w : World) (contracts : w.Contracts) {addr : Address}
+    (installed : w.code addr = some contract.respond) (depth : Nat)
+    (funds : Lock.NoDebit Lock.default addr (w.oracle depth)) :
+    Callbacks addr (w.oracle depth) :=
+  ⟨Lock.world_frozen Lock.default w contracts installed refused_while_held depth, funds⟩
+
+private theorem deposit_solvent :
+    Invariant.Preserves Solvent Callbacks (contract.handler IWrapped.deposit.sig) := by
+  intro args ctx s v post prior _ _ paid before ok
+  obtain ⟨change, _⟩ := deposit_credits ctx s post (.inl ok)
+  change Covers post.balance.toNat (fun a => (owed post a).toNat)
+  change Covers prior.toNat (fun a => (owed s a).toNat) at before
+  apply before.update ctx.caller
+  · rw [change.credited, change.ether]
+    omega
+  · intro a other
+    rw [change.others a other]
+
+private theorem withdraw_solvent :
+    Invariant.Preserves Solvent Callbacks (contract.handler IWrapped.withdraw.sig) := by
+  intro args ctx s v post prior callbacks _ paid before ok
+  obtain ⟨(amount : U256), _⟩ := args
+  obtain ⟨enough, funded, _, asked, out, after, debit, others, sent, self, held, reply, rfl⟩ :=
+    withdraw_pays ctx s post amount ok
+  have storage := callbacks.frozen _ _ _ _ _ rfl held reply
+  have funds := callbacks.funds _ _ _ _ _ rfl held reply
+  change Covers after.balance.toNat
+    (fun a => (owed (.snapshot after.storage ctx.immutables after.balance) a).toNat)
+  rw [storage]
+  change Covers after.balance.toNat (fun a => (owed asked a).toNat)
+  change Covers prior.toNat (fun a => (owed s a).toNat) at before
+  apply before.update ctx.caller
+  · rw [debit, BitVec.toNat_sub_of_le enough]
+    have := BitVec.le_def.mp enough
+    by_cases same : ctx.caller = ctx.self
+    · rw [self same] at funds
+      omega
+    · rw [sent same, BitVec.toNat_sub_of_le funded] at funds
+      omega
+  · intro a other
+    rw [others a other]
+
+/-- Deployment starts with no liabilities. Every entry preserves coverage,
+including payments with empty calldata. -/
+theorem solvency : Invariant contract Solvent Callbacks where
+  initial := .empty fun _ _ => Covers.empty fun _ => rfl
+  credit := fun _ _ _ _ more before => Covers.credit before more
+  entries := by
+    invariant_entries
+    · exact deposit_solvent
+    · exact withdraw_solvent
+    · exact deposit_solvent
 
 end Examples.Wrapped

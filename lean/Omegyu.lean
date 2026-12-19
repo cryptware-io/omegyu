@@ -135,6 +135,7 @@ import Omegyu.Logic.Wire
 import Omegyu.Logic.AbiEncode
 import Omegyu.Logic.Arguments
 import Omegyu.Logic.World
+import Omegyu.Logic.Invariant
 import Omegyu.Logic.Creation
 import Omegyu.Logic.Create3World
 import Omegyu.Logic.Relay
@@ -151,6 +152,7 @@ import Omegyu.Compile.Law.Codec
 import Omegyu.Compile.Law.Inventory
 import Omegyu.Compile.Law.Sound
 import Omegyu.Compile.Law.Sound.Installed
+import Omegyu.Compile.Law.Sound.Invariant
 import Omegyu.Compile.Law.Sound.Scope
 import Omegyu.Compile.Law.Sound.Native
 import Omegyu.Compile.Law.Sound.Composition
@@ -202,6 +204,7 @@ import Omegyu.Std.Finance.Lending.Law
 import Omegyu.Std.Finance.Lending.Proxy
 import Omegyu.Std.Finance.Settlement
 import Omegyu.Std.Finance.Settlement.Law
+import Omegyu.Std.Finance.Covers
 import Omegyu.Std.Finance.Shares
 import Omegyu.Std.Finance.Shares.Exchange
 import Omegyu.Std.Finance.Shares.Exchange.Law

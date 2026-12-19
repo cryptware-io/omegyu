@@ -5,6 +5,9 @@ import Omegyu.Evm.Gas.Transaction
 
 The intrinsic charge uses the full calldata or init-code payload.
 Access list multiplicities affect the price but not membership.
+
+With a passing control, claiming that a payer keeps its full balance
+through gas reservation broke `protected_account`.
 -/
 
 namespace Omegyu.Evm.Gas
@@ -29,7 +32,8 @@ theorem protected_account (t : Envelope) (b : Block) (w : World) (addr : Address
     (fork : Fork) (present : (w.account addr).code.size ≠ 0)
     (ordinary : (w.account addr).code.data[0]? ≠ some 0xef) :
     ((t.reserved b w fork).account addr).code = (w.account addr).code ∧
-    ((t.reserved b w fork).account addr).storage = (w.account addr).storage := by
+    ((t.reserved b w fork).account addr).storage = (w.account addr).storage ∧
+    (t.sender ≠ addr → ((t.reserved b w fork).account addr).balance = (w.account addr).balance) := by
   have kept : ((t.debited b w fork).account addr).code = (w.account addr).code ∧
       ((t.debited b w fork).account addr).storage = (w.account addr).storage := by
     by_cases h : t.sender = addr <;> simp [debited, prepaid, World.account,
@@ -39,7 +43,9 @@ theorem protected_account (t : Envelope) (b : Block) (w : World) (addr : Address
       { accounts := (t.debited b w fork).accounts } addr
       (by change ((t.debited b w fork).account addr).code.size ≠ 0; rwa [kept.1])
       (by change ((t.debited b w fork).account addr).code.data[0]? ≠ some 0xef; rwa [kept.1])
-  rwa [unchanged]
+  rw [unchanged]
+  refine ⟨kept.1, kept.2, fun other => ?_⟩
+  simp [debited, prepaid, World.account, Std.TreeMap.getD_insert, other]
 
 theorem payload (t : Envelope) (addr : Address) (code : ByteArray) :
     let msg := t.message addr code

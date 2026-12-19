@@ -88,6 +88,13 @@ conclusions in its signature. For an installed method use
 `contract.receiver`. Pin the intended mutability and inventory through
 `Compile.Dispatch`. State the protected effect and when it must be refused.
 
+For a [transaction invariant](architecture.md#prove-an-invariant-across-transactions),
+name the property once. Put its constructor, credit and entry proofs in
+an `Invariant` certificate. Use `.empty` for a constructor that leaves the
+state unchanged. Use `invariant_entries` for the assembled contract so
+new write methods introduce proof obligations. Keep external assumptions
+separate, as in [Wrapped](../lean/Examples/Assets/Wrapped/Laws.lean).
+
 A method of a contract has the type `Method contract.immutables`, because
 its code reads what that contract's constructor installed. Write that type
 for a method variable. Write the installed type itself, such as

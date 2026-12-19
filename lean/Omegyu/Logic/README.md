@@ -8,6 +8,11 @@ connect logical fields to storage operations. [Given](Given.lean) says
 what code does where another value is installed, and [Parts](Parts.lean)
 what the constructor and the methods of several parts do side by side.
 
+Use [Invariant](Invariant.lean) to check the constructor and every
+installed entry against a property of persistent fields, immutable words
+and ether. [Deployment and history](../Compile/Law/Sound/Invariant.lean)
+carry that property across settled transactions.
+
 State the intended effect independently of the implementation. For a
 rejection, identify the failed condition and which effects couldn't have
 occurred before it. See [the escrow laws](../../Examples/Assets/Escrow/Laws.lean).

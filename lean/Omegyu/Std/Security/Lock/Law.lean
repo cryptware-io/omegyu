@@ -37,6 +37,8 @@ Mutations the proofs reject, each tried as a well-typed change:
   `Module.interface_around` fail.
 * `world_keeps` asking its premise of `C.methods` only, leaving out ether
   sent alone: it fails, the receiver being free to release the lock.
+* Omitting the receiver from the refusal hypothesis broke `world_frozen`.
+  The unchanged control passed.
 -/
 
 namespace Omegyu.Std.Lock
@@ -261,5 +263,32 @@ theorem world_keeps (w : World) (contracts : w.Contracts) {a : Address} {C : Con
     (depth : Nat) : (w.oracle depth).Keeps a (Held lock) :=
   World.oracle_keeps w contracts installed (Q := fun account => Held lock { toAccount := account })
     (fun _ _ held => held) entries depth
+
+/-- Calls made under the lock preserve the caller's persistent storage.
+A callback into any entry must fail while the lock is held. -/
+def Frozen (a : Address) (o : Oracle) : Prop :=
+  ∀ (env : Dispatch) asked out (s post : State), env.self = a → Held lock s →
+    o.respond env asked s = .ok (out, post) → post.storage = s.storage
+
+/-- An external frame cannot spend the caller's remaining ether while
+the lock is held. The incoming state already reflects the call's value.
+This is a separate assumption from storage isolation. -/
+def NoDebit (a : Address) (o : Oracle) : Prop :=
+  ∀ (env : Dispatch) asked out (s post : State), env.self = a → Held lock s →
+    o.respond env asked s = .ok (out, post) → s.balance.toNat ≤ post.balance.toNat
+
+/-- Derive storage isolation for every callback depth in a DSL world.
+Foreign frames can still credit ether to the account. -/
+theorem world_frozen (w : World) (contracts : w.Contracts) {a : Address} {C : Contract}
+    (installed : w.code a = some C.respond) (entries : C.All (Refused lock))
+    (depth : Nat) : Frozen lock a (w.oracle depth) := by
+  intro env asked out s post here held ok
+  let Q (acc : Account) := Held lock { toAccount := acc } ∧ acc.storage = s.storage
+  have kept := World.oracle_keeps w contracts installed (Q := Q) (fun _ _ h => h)
+    (by
+      intro m mem args ctx before v after _ h run
+      rw [entries m mem args ctx before h.1] at run
+      contradiction) depth
+  exact (kept env asked out s post here ⟨held, rfl⟩ ok).2
 
 end Omegyu.Std.Lock

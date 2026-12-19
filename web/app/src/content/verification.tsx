@@ -293,6 +293,40 @@ export const Lifetime = [
       <Listing name="History" from="theorem Throughout.finish" to=" := by" />
     </>,
   ),
+  topic(
+    'Prove an invariant across transactions',
+    <>
+      <p>
+        Wrapped must hold enough ether to pay all holders together. Checking each balance alone
+        would miss a shortfall. Two holders might each have a claim for 3 ETH when the contract
+        holds only 5 ETH. The{' '}
+        <Link to={sourcePath('Examples.Assets.Wrapped.Laws', 192)}>solvency condition</Link> adds
+        the claims of any group of distinct holders using natural numbers.
+      </p>
+      <p>
+        Write the condition once, then prove an{' '}
+        <Link to={sourcePath('Omegyu.Logic.Invariant', 88)}>Invariant</Link> for the assembled
+        contract. Show that deployment establishes it and that extra ether alone preserves it. Use{' '}
+        <code>invariant_entries</code> to check the dispatch table. Lean handles views and asks for
+        a proof for each remaining method and the receiver.
+      </p>
+      <p>
+        In <Link to={sourcePath('Examples.Assets.Wrapped.Laws', 248)}>Wrapped's proof</Link>, a
+        deposit increases the caller's credit by the ether already received. A withdrawal debits the
+        caller before making the payment. While the lock is held, callbacks must preserve storage
+        and leave at least the remaining ether in the contract. The lock proves the storage
+        condition in a world of DSL contracts.
+      </p>
+      <p>
+        <Link to={sourcePath('Omegyu.Compile.Law.Sound.Invariant', 201)}>
+          Checked.deploy_invariant
+        </Link>{' '}
+        carries the property through every admissible settlement while the installation survives.
+        Calls require a distinct sender. Incoming value and fee credits must fit in 256 bits.
+        Between calls, other transactions can add ether if they leave the code and storage intact.
+      </p>
+    </>,
+  ),
 ];
 
 export const Execution = [

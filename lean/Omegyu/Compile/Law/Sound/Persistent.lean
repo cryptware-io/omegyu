@@ -7,6 +7,12 @@ The only carried source data are the immutable words and the persistent
 storage function. At each entry the EVM supplies balances and the nonce,
 the external model supplies other accounts, and both logs and transient
 storage start empty.
+
+With passing controls, keeping a gas payer's balance broke `reserved`.
+Adding a wei broke `credit_account`. Dropping the tip broke
+`finalized_account`. Keeping the entire account unchanged broke `finalize`.
+Ignoring call value broke `payment`. Requiring fresh transient storage
+before reservation broke `enter`.
 -/
 
 namespace Omegyu.Compile
@@ -168,14 +174,15 @@ private theorem update (a : Address) (account : Evm.Account)
   all_goals first | rfl | subst a; assumption
 
 theorem reserved (t : Envelope) (b : Evm.Block) (installed : Installed c p addr words w) :
-    Preserved addr w (t.reserved b w) := by
+    Preserved addr w (t.reserved b w) ∧
+    (t.sender ≠ addr → ((t.reserved b w).account addr).balance = (w.account addr).balance) := by
   have nonempty : (w.account addr).code.size ≠ 0 := by
     rw [installed.account.code, ByteArray.size_append]
     have := p.nonempty
     omega
   have ok := t.protected_account b w addr .prague nonempty
     (by rw [installed.account.code]; exact p.ordinary _)
-  exact ⟨ok.1, ok.2⟩
+  exact ⟨⟨ok.1, ok.2.1⟩, ok.2.2⟩
 
 private theorem transfer {a target : Address} {v : U256}
     (moved : w.transfer a target v = some next) : Preserved addr w next := by
@@ -197,51 +204,75 @@ private theorem deletions (xs : List Address) (m : Std.TreeMap Address Evm.Accou
     · subst a; simp
     · simp [same, Ne.symm same]
 
-theorem finalize (r : Receipt t) (w : Evm.World) (addr : Address) :
-    if addr ∈ (r.answer.result.journal {}).deletions then (r.finalize w).account addr = {}
-    else Preserved addr w (r.finalize w) := by
+/-- Refunds go to the payer and tips to the block beneficiary. An account
+can receive both. Count the credits in wei before conversion to words. -/
+def credits (r : Receipt t) (addr : Address) : Nat :=
+  (if t.sender = addr then (t.gas - r.gasUsed) * t.tx.gasPrice.toNat else 0) +
+  (if r.block.coinbase = addr then
+    r.gasUsed * (t.tx.gasPrice.toNat - r.block.basefee.toNat) else 0)
+
+private theorem credit_account (w : Evm.World) (a addr : Address) (n : Nat) :
+    (w.credit a (BitVec.ofNat 256 n)).account addr =
+      { w.account addr with
+        balance := (w.account addr).balance + BitVec.ofNat 256 (if a = addr then n else 0) } := by
+  by_cases eq : a = addr <;> simp [Evm.World.credit, Evm.World.account_insert, eq]
+
+/-- Settlement deletes the account or adds exactly the applicable credits
+modulo the EVM word size. -/
+theorem finalized_account (r : Receipt t) (w : Evm.World) (addr : Address) :
+    (r.finalize w).account addr =
+      if addr ∈ (r.answer.result.journal {}).deletions then {} else
+      { w.account addr with
+        balance := (w.account addr).balance + BitVec.ofNat 256 (credits r addr) } := by
   let payer := w.credit t.sender (BitVec.ofNat 256 ((t.gas - r.gasUsed) * t.tx.gasPrice.toNat))
   let paid := payer.credit r.block.coinbase
     (BitVec.ofNat 256 (r.gasUsed * (t.tx.gasPrice.toNat - r.block.basefee.toNat)))
-  have unchanged : Preserved addr w paid := by
-    have first : Preserved addr w payer := update t.sender _ rfl rfl
-    exact first.trans (update r.block.coinbase _ rfl rfl)
   have eq : (r.finalize w).account addr =
       if addr ∈ (r.answer.result.journal {}).deletions then {} else paid.account addr :=
     deletions _ _
+  rw [eq]
+  simp only [paid, payer, credit_account, credits, BitVec.ofNat_add, BitVec.add_assoc]
+
+theorem finalize (r : Receipt t) (w : Evm.World) (addr : Address) :
+    if addr ∈ (r.answer.result.journal {}).deletions then (r.finalize w).account addr = {}
+    else Preserved addr w (r.finalize w) := by
+  have eq := finalized_account r w addr
   split <;> rename_i h <;> simp only [h, ↓reduceIte] at eq
   · exact eq
   · constructor <;> rw [eq]
-    · exact unchanged.code
-    · exact unchanged.slots
 
 end Preserved
+
+/-- The transaction checkpoint precedes the payment, even on revert. -/
+theorem payment {oracle : Evm.Gas.Oracle .prague}
+    (sent : t.to = some addr) (billed : transact oracle t b w = .ok r) :
+    r.rollback = t.reserved b w ∧
+    r.rollback.transfer t.sender addr t.value = some r.entered := by
+  have tx := Evm.Fork.conformance billed
+  rcases tx.origin with ⟨none, _⟩ | ⟨req, init, _⟩
+  · rw [sent] at none; contradiction
+  have call : t.to.isNone = false := by simp [sent]
+  have moved := init.payment call
+  have target : t.target w = addr := by simp [Envelope.target, sent]
+  rw [target] at moved
+  refine ⟨init.reservation call, ?_⟩
+  simp only [Receipt.entered, tx.target, target, moved, Option.getD_some]
 
 theorem enter {oracle : Evm.Gas.Oracle .prague} (h : Resident c p used addr words storage w)
     (sent : t.to = some addr) (billed : transact oracle t b w = .ok r) :
     Resident c p used addr words storage r.rollback ∧
     Resident c p used addr words storage r.entered ∧ Fresh r.entered addr := by
-  have tx := Evm.Fork.conformance billed
-  rcases tx.origin with ⟨none, _⟩ | ⟨req, init, _⟩
-  · rw [sent] at none; contradiction
-  have call : t.to.isNone = false := by simp [sent]
-  have checkpoint := init.reservation call
+  obtain ⟨checkpoint, moved⟩ := payment sent billed
   have back : Resident c p used addr words storage r.rollback := by
     rw [checkpoint]
-    exact h.move (.reserved t b h.installed)
-  have payment := init.payment call
-  have target : t.target w = addr := by simp [Envelope.target, sent]
-  rw [target] at payment
-  have entered : r.entered = req.world := by
-    simp only [Receipt.entered, tx.target, target, payment, Option.getD_some]
-  rw [entered]
-  refine ⟨back, back.move (.transfer payment), ?_⟩
-  rw [checkpoint] at payment
-  generalize req.world = u at payment ⊢
-  simp only [Evm.World.transfer] at payment
-  split at payment
+    exact h.move (Preserved.reserved t b h.installed).1
+  refine ⟨back, back.move (.transfer moved), ?_⟩
+  generalize r.entered = u at moved ⊢
+  rw [checkpoint] at moved
+  simp only [Evm.World.transfer] at moved
+  split at moved
   · contradiction
-  cases payment
+  cases moved
   exact ⟨by simp, rfl, rfl⟩
 
 end Resident

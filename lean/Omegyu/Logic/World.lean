@@ -54,6 +54,8 @@ Mutations the proofs reject, each tried as a well-typed change:
   `oracle_keepsAccount`.
 * Substituting an arbitrary rejecting behaviour for the registered
   runtime broke `Contracts.lookup`. All four controls passed.
+* Allowing one wei instead of zero broke `accepts_value`. Excluding
+  the receiver broke `respond_ok`. Both controls passed.
 -/
 
 namespace Omegyu
@@ -328,10 +330,17 @@ def Behaviour.KeepsAccount (b : Behaviour) (self a : Address) (Q : Account → P
 
 namespace Contract
 
+private theorem accepts_value {ι : Operand} {m : Method ι} {value : U256}
+    (paid : ¬(!m.payable && value ≠ 0) = true) : m.payable = true ∨ value = 0 := by
+  by_cases h : m.payable = true
+  · exact .inl h
+  · exact .inr (by simpa [Bool.eq_false_iff.mpr h] using paid)
+
 private theorem accept_entry {C : Contract} {c : Context} {s s' : State}
     {out : List U256} (ok : (C.accept c s).map (fun s' => ([], s')) = .ok (out, s')) :
-    ∃ m ∈ C.entries, ∃ (args : Values m.params) (v : m.result.denote),
-      m.call args {c with input := .empty} s = .ok (v, s') := by
+    ∃ m ∈ C.entries, (m.payable = true ∨ c.callvalue = 0) ∧
+      ∃ (args : Values m.params) (v : m.result.denote),
+        m.call args {c with input := .empty} s = .ok (v, s') := by
   simp only [accept] at ok
   split at ok
   · cases ok
@@ -341,13 +350,14 @@ private theorem accept_entry {C : Contract} {c : Context} {s s' : State}
   | ok result =>
     simp only [called, Except.map, Except.ok.injEq, Prod.mk.injEq] at ok
     obtain ⟨_, rfl⟩ := ok
-    exact ⟨r.method, by simp [entries, entered, has], (), result.1, called⟩
+    exact ⟨r.method, by simp [entries, entered, has], .inl rfl, (), result.1, called⟩
 
 /-- What a contract answers is what one of the ways into it did. -/
 theorem respond_ok {C : Contract} {request : Request} {c : Context} {s s' : State}
     {out : List U256} (ok : C.respond request c s = .ok (out, s')) :
-    ∃ m ∈ C.entries, ∃ (args : Values m.params) (v : m.result.denote),
-      m.call args {c with input := request.data} s = .ok (v, s') := by
+    ∃ m ∈ C.entries, (m.payable = true ∨ c.callvalue = 0) ∧
+      ∃ (args : Values m.params) (v : m.result.denote),
+        m.call args {c with input := request.data} s = .ok (v, s') := by
   cases request with
   | method sig words =>
     simp only [respond, answer] at ok
@@ -356,6 +366,7 @@ theorem respond_ok {C : Contract} {request : Request} {c : Context} {s s' : Stat
     rename_i m found
     split at ok
     · cases ok
+    rename_i paid
     split at ok
     · cases ok
     split at ok
@@ -364,7 +375,8 @@ theorem respond_ok {C : Contract} {request : Request} {c : Context} {s s' : Stat
     split at ok
     · rename_i v _ called
       cases ok
-      exact ⟨m, List.mem_append_left _ (List.mem_of_find?_eq_some found), values, v, called⟩
+      exact ⟨m, List.mem_append_left _ (List.mem_of_find?_eq_some found),
+        accepts_value paid, values, v, called⟩
     · cases ok
   | ether =>
     exact accept_entry (by simpa only [respond] using ok)
@@ -385,12 +397,14 @@ theorem respond_ok {C : Contract} {request : Request} {c : Context} {s s' : Stat
     rename_i m found
     split at ok
     · cases ok
+    rename_i paid
     split at ok
     case h_2 => cases ok
     rename_i args _
     obtain ⟨⟨v, after⟩, called, ok⟩ := bind_ok ok
     cases ok
-    exact ⟨m, List.mem_append_left _ (List.mem_of_find?_eq_some found), args, v, called⟩
+    exact ⟨m, List.mem_append_left _ (List.mem_of_find?_eq_some found),
+      accepts_value paid, args, v, called⟩
 
 /-- A contract keeps a property of an account when every way into it does,
 as a property of the state of its frame. -/
@@ -398,7 +412,7 @@ theorem respond_keeps (C : Contract) {self a : Address} {Q : Account → Prop}
     (entries : C.All fun m => m.Keeps fun s => Q (s.account self a)) :
     Behaviour.KeepsAccount C.respond self a Q := by
   intro request c s out s' at_ world holds ok
-  obtain ⟨m, entry, args, v, called⟩ := respond_ok ok
+  obtain ⟨m, entry, _, args, v, called⟩ := respond_ok ok
   subst at_
   exact entries m entry args {c with input := request.data} s v s' (world.keeps c.self) holds called
 
@@ -409,7 +423,7 @@ theorem respond_keeps_other (C : Contract) {self a : Address} (other : self ≠ 
     (ether : ∀ (acc : Account) (b : U256), Q acc → Q { acc with balance := b }) :
     Behaviour.KeepsAccount C.respond self a Q := by
   intro request c s out s' at_ world holds ok
-  obtain ⟨m, _, args, v, called⟩ := respond_ok ok
+  obtain ⟨m, _, _, args, v, called⟩ := respond_ok ok
   subst self
   exact Stmt.keeps_stable (c := {c with input := request.data}) (Stable.other other ether)
     (world.keeps c.self)

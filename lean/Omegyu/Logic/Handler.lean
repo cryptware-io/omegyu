@@ -14,6 +14,9 @@ Changing the receiver broke `receiver_installed`. Substituting the default
 for a parameter broke `Fn.apply_mapResult`. Setting the caller to zero
 broke `Method.run_eq`. Clearing the installed name broke `handler_mem`
 and `route_handler`.
+
+Restricting membership to ABI methods broke `receiver_mem` with a
+passing control.
 -/
 
 namespace Omegyu
@@ -79,6 +82,11 @@ def receiver (present : c.receive.isSome := by rfl) : Method c.immutables :=
 theorem receiver_installed (present : c.receive.isSome) :
     c.receive.map Receiver.method = some (c.receiver present) := by
   exact (congrArg (Option.map Receiver.method) (Option.some_get present)).symm
+
+/-- Entry-wide proofs cover the installed receiver as well. -/
+theorem receiver_mem (present : c.receive.isSome := by rfl) :
+    c.receiver present ∈ c.entries := by
+  simp [entries, entered, c.receiver_installed present]
 
 end Contract
 

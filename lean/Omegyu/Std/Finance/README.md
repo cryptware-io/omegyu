@@ -1,5 +1,8 @@
 # Finance components
 
+[Covers](Covers.lean) bounds the sum of all claims by the available
+reserve. Use `Covers.update` when one holder deposits or withdraws.
+
 [Shares](Shares.lean) defines conversion and rounding. [Interest](Interest.lean)
 provides rate models including [a utilization kink](Interest/Kink.lean).
 [Lending](Lending.lean) and [Settlement](Settlement.lean) describe loan

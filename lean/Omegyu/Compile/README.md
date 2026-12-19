@@ -13,6 +13,7 @@ the corresponding JSON formats.
 | Generate instructions and resolve program layout | [Emit](Emit.lean) and [Assembly](Assembly.lean) |
 | Derive execution bounds | [Resources](Resources/README.md) |
 | Relate emitted code to source behavior | [Soundness](Law/Sound.lean) and [history](Law/Sound/History.lean) |
+| Prove a property after every settlement | [Account invariants](Law/Sound/Invariant.lean) |
 
 Review the [compiler guarantees](../../../docs/architecture.md) before
 changing a stage. Keep the corresponding simulation, resource analysis

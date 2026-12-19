@@ -12,6 +12,7 @@ selects deployments to serialize.
 | Restrict methods and manage roles | [Managed limit](Access/ManagedLimit.lean) and [laws](Access/ManagedLimit/Laws.lean) |
 | Fold over recursive data | [Quorum](Access/Quorum.lean) |
 | Limit the gas sent with ether | [Wrapped asset](Assets/Wrapped.lean) |
+| Prove that ether covers all holders' claims | [Wrapped solvency](Assets/Wrapped/Laws.lean) and [transaction history](../Tests/Invariant.lean) |
 | Constrain calls to another token | [Escrow](Assets/Escrow.lean) and [laws](Assets/Escrow/Laws.lean) |
 | Verify a Merkle claim | [Airdrop](Assets/Airdrop.lean) |
 | Configure an immutable verification key | [Groth16 verifier](Crypto/Verifier.lean) and [vectors](Crypto/Verifier/Vectors.lean) |
