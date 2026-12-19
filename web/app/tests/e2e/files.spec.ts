@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './ui';
 import catalog from '../../src/generated/index.json' with { type: 'json' };
 import modules from '../../src/generated/modules.json' with { type: 'json' };
 
@@ -12,7 +12,6 @@ async function jumpToSection(page: Page, label: string) {
 test('the Library fetches one file until a full-text search needs all sources', async ({
   page,
 }) => {
-  await page.route('**/runtime/*.bin', (r) => r.abort());
   const paths: string[] = [];
   page.on('request', (request) => paths.push(new URL(request.url()).pathname));
   await page.goto('/source/');
@@ -36,7 +35,6 @@ test('the Library fetches one file until a full-text search needs all sources', 
 test('artifact browser follows Counter, preserves links and searches trace instructions', async ({
   page,
 }) => {
-  await page.route('**/runtime/*.bin', (r) => r.abort());
   await page.goto('/');
   await page.locator('.tour-example').nth(2).click();
   const view = page.getByRole('textbox', { name: 'Counter.optimized.txt' });
@@ -65,7 +63,6 @@ test('artifact browser follows Counter, preserves links and searches trace instr
 test('artifact browser navigates Solidity source, imports and builds on a phone', async ({
   page,
 }) => {
-  await page.route('**/runtime/*.bin', (r) => r.abort());
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/docs/solidity/');
   await page.getByRole('link', { name: 'Escrow.sol', exact: true }).click();
@@ -96,7 +93,6 @@ test('artifact browser navigates Solidity source, imports and builds on a phone'
 test('shared file tree opens folders, filters paths, and follows links between source and builds', async ({
   page,
 }) => {
-  await page.route('**/runtime/*.bin', (r) => r.abort());
   await page.setViewportSize({ width: 1024, height: 844 });
   await page.goto('/source/?folder=Omegyu.Compile.Law.Sound');
   const tree = page.getByRole('navigation', { name: 'File explorer' });

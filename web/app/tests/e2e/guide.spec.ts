@@ -1,11 +1,9 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './ui';
 import trace from '../../src/generated/trace.json' with { type: 'json' };
-import sources from '../../src/generated/sources.json' with { type: 'json' };
 
 test('the native setup fits a phone and keeps the executable outside the browser editor', async ({
   page,
 }) => {
-  await page.route('**/runtime/*.bin', (r) => r.abort());
   await page.goto('/docs/execution/#run-the-interpreter-locally');
   const article = page.locator('article');
   const example = article.locator('figure.code').filter({ hasText: 'import OmegyuNative' });
@@ -22,7 +20,6 @@ test('the native setup fits a phone and keeps the executable outside the browser
 test('the Foundry guide fits a phone and opens the script that upgrades the proxy', async ({
   page,
 }) => {
-  await page.route('**/runtime/*.bin', (r) => r.abort());
   await page.goto('/docs/deployment/');
   const article = page.locator('article');
   await expect(article).toContainText('constructor(uint256)');
@@ -39,7 +36,6 @@ test('the Foundry guide fits a phone and opens the script that upgrades the prox
 });
 
 test('the Solidity guide links the measured builds and fits a phone', async ({ page, request }) => {
-  await page.route('**/runtime/*.bin', (r) => r.abort());
   await page.goto('/');
   await page.getByRole('link', { name: /From Solidity/ }).click();
   await expect(page).toHaveURL(/docs\/from-solidity\/$/);
@@ -96,7 +92,6 @@ test('search opens checked sections and source lines from the editor', async ({ 
 test('the diagram, price controls and trace use the published counter and quote data', async ({
   page,
 }) => {
-  await page.route('**/runtime/*.bin', (r) => r.abort());
   await page.goto('/');
   await page.getByRole('button', { name: 'Follow the proof' }).click();
   await page.locator('.stack-map button').last().click();
@@ -123,33 +118,6 @@ test('the diagram, price controls and trace use the published counter and quote 
   await expect(page.locator('.selected-line')).toContainText('"gas": 2900');
 });
 
-test('the browser checks an installed getter and rejects a different handler', async ({
-  page,
-  browserName,
-}) => {
-  test.skip(browserName !== 'chromium', 'Requires shared WebAssembly memory.');
-  test.setTimeout(340000);
-  await page.goto('/playground/?example=Counter');
-  const editor = page.getByRole('textbox', { name: 'Program' });
-  const check = page.getByRole('button', { name: /Check/ });
-  const verdict = page.locator('.diagnostics h2');
-  await expect(editor).toContainText('count_reads');
-  await check.click();
-  await expect(verdict).toHaveText('File accepted', { timeout: 255000 });
-  await editor.click();
-  await page.keyboard.press('Control+a');
-  await page.keyboard.insertText(
-    sources.snippets.Counter.replace('State.store.value.load', 'pure 0'),
-  );
-  await editor.press('Control+Enter');
-  await expect(verdict).toHaveText('Check failed', { timeout: 60000 });
-  await expect(page.locator('.diagnostics pre')).toContainText('contract.handler API.count.sig');
-  await page.getByRole('button', { name: 'Reset' }).click();
-  await page.getByRole('button', { name: 'Discard' }).click();
-  await check.click();
-  await expect(verdict).toHaveText('File accepted', { timeout: 60000 });
-});
-
 test('library directories and line ranges preserve the code viewport', async ({ page }) => {
   await page.goto('/source/');
   const files = page.getByRole('navigation', { name: 'File explorer' });
@@ -158,21 +126,27 @@ test('library directories and line ranges preserve the code viewport', async ({ 
     await files.locator('summary:visible').getByText(dir, { exact: true }).click();
   }
   await page.getByRole('link', { name: /Handlers.lean/ }).click();
+  await expect(page.getByRole('heading', { name: 'Handlers.lean' })).toBeVisible();
   const view = page.locator('.source-view');
   const scroller = view.locator('.cm-scroller');
   const gutter = view.locator('.cm-lineNumbers .cm-gutterElement');
+  const start = gutter.filter({ hasText: /^40$/ }).first();
+  const end = gutter.filter({ hasText: /^35$/ }).first();
   await expect(view.locator('.lean-kw').first()).toBeVisible();
   await scroller.evaluate((x) => {
     x.scrollTop = 740;
   });
+  // CodeMirror adjusts the scroll offset as it measures the lines. Let
+  // Playwright bring both targets into view before recording the baseline.
+  await start.click({ trial: true });
+  await end.click({ trial: true });
   const pos = () => scroller.evaluate((x) => x.scrollTop);
   const y = await pos();
-  await gutter.filter({ hasText: /^40$/ }).first().click();
+  await start.click();
   await expect(page).toHaveURL(/#L40$/);
-  await gutter
-    .filter({ hasText: /^35$/ })
-    .first()
-    .click({ modifiers: ['Shift'] });
+  await expect(view.locator('.selected-line')).toHaveCount(1);
+  expect(await pos()).toEqual(y);
+  await end.click({ modifiers: ['Shift'] });
   await expect(page).toHaveURL(/#L35-L40$/);
   await expect(view.locator('.selected-line')).toHaveCount(6);
   expect(await pos()).toEqual(y);
@@ -192,7 +166,6 @@ test('library directories and line ranges preserve the code viewport', async ({ 
 test('chapter controls show overlapping bit ranges and who can settle at expiry', async ({
   page,
 }) => {
-  await page.route('**/runtime/*.bin', (r) => r.abort());
   await page.setViewportSize({ width: 1360, height: 860 });
   await page.goto('/docs/storage/');
   const link = page
@@ -230,7 +203,6 @@ test('chapter controls show overlapping bit ranges and who can settle at expiry'
 });
 
 test('chapter inline types use the same readable code style as declarations', async ({ page }) => {
-  await page.route('**/runtime/*.bin', (r) => r.abort());
   await page.goto('/docs/data-types/');
   await page.evaluate(() => document.fonts.ready);
   for (const width of [320, 1360]) {

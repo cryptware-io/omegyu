@@ -1,7 +1,6 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './ui';
 
 test.beforeEach(async ({ page }) => {
-  await page.route('**/runtime/*.bin', (route) => route.abort());
   await page.setViewportSize({ width: 320, height: 750 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
 });

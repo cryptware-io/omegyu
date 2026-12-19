@@ -25,11 +25,26 @@ run `just site`, then `just preview` and open
   `web/app` after a Lean change. The [incremental build](docs/ARCHITECTURE.md#rebuild-after-a-change)
   reports how many files it reused.
 - Run `npm run typecheck`, `npm run lint` and `npm run format` in
-  `web/app`. Select a Vitest test with `npm test -- -t 'pattern'` or
-  a Playwright test with `npm run e2e -- -g 'pattern' --project chromium`.
-  Browser tests use the static build. Set `PLAYWRIGHT_PORT` if the preview
-  already uses port 4321. On Linux the docs shell supplies Mesa to headless
-  WebKit so the tests can run without a desktop graphics driver.
+  `web/app`. Select a Vitest test with `npm test -- -t 'pattern'`.
+
+## Test a browser change
+
+Run Playwright from `web/app` against the latest static build. Set
+`PLAYWRIGHT_PORT` if the preview already uses port 4321. The Linux docs
+shell supplies Mesa so headless WebKit can run without a desktop driver.
+
+| To check | Run |
+| --- | --- |
+| A page in all three browsers | `npm run e2e -- -g 'dark is the default'` |
+| Navigation in Firefox | `npm run e2e -- --project firefox -g 'dark is the default'` |
+| A real Lean build in Chromium | `npm run e2e -- --project chromium-lean -g 'DoubleHash certificate'` |
+
+Use the [UI fixture](app/tests/e2e/ui.ts) for tests that work with
+published data. Put tests that load the compiler in
+[the Lean test directory](app/tests/e2e/lean). Use the
+[`.chromium.spec.ts` suffix](app/tests/e2e/notice.chromium.spec.ts)
+for Chromium features that don't need a full compiler. See
+[how the tests share resources](docs/ARCHITECTURE.md#run-browser-tests).
 
 ## Use the editors
 

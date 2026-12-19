@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './ui';
 
 test('the guide links to the bytes for the published counter', async ({ page, request }) => {
   await page.goto('/');
@@ -50,25 +50,4 @@ test('Lasm runs the published functions and preserves separate Lean drafts', asy
   await page.getByRole('button', { name: 'Reset' }).click();
   await page.getByRole('button', { name: 'Discard' }).click();
   await expect(editor).not.toContainText('my draft');
-});
-
-test('Lean checks the draft and rejects an invalid proof', async ({ page, browserName }) => {
-  test.skip(
-    browserName !== 'chromium',
-    'The compiler requires a shared-memory WebAssembly browser.',
-  );
-  test.setTimeout(540_000);
-  await page.goto('/playground/?example=Withdraw');
-  await expect(page.getByRole('textbox', { name: 'Program' })).toBeVisible();
-  expect(await page.evaluate(() => crossOriginIsolated)).toBe(true);
-  const run = page.getByRole('button', { name: /Check/ });
-  await run.click();
-  await expect(page.locator('.diagnostics h2')).toHaveText('File accepted', { timeout: 260_000 });
-  await page.getByRole('textbox', { name: 'Program' }).click();
-  await page.keyboard.press('Control+End');
-  await page.keyboard.insertText('\ntheorem bad : 1 = 2 := rfl\n');
-  await page.keyboard.press('Control+Enter');
-  await expect(page.locator('.diagnostics h2')).toHaveText('Check failed', { timeout: 260_000 });
-  await expect(page.locator('.diagnostics pre')).toContainText('Line ');
-  await expect(page.locator('.diagnostics pre')).not.toContainText('DEBUG');
 });

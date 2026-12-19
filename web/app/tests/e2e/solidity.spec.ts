@@ -1,39 +1,9 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './ui';
 import trace from '../../src/generated/trace.json' with { type: 'json' };
-
-test('the inline counter budget and block history laws run in browser Lean', async ({
-  page,
-  browserName,
-}) => {
-  test.skip(browserName !== 'chromium', 'Requires shared WebAssembly memory.');
-  test.setTimeout(370_000);
-  await page.goto('/docs/gas-budgets/');
-  const budget = page.locator('.inline-editor').filter({ hasText: 'CounterBudget.lean' });
-  const editor = budget.getByRole('textbox');
-  const verdict = budget.locator('.diagnostics h2');
-  await expect(editor).toContainText('certify_contract');
-  await budget.getByRole('button', { name: 'Check', exact: true }).click();
-  await expect(verdict).toHaveText(/File accepted|Check failed/, { timeout: 220_000 });
-  expect(await budget.locator('.diagnostics').innerText()).toContain('File accepted');
-  await budget.getByRole('button', { name: 'Edit' }).click();
-  const before = await editor.innerText();
-  await editor.press('Control+a');
-  await page.keyboard.insertText(before.replace('22_227', '22_226'));
-  await editor.press('Control+Enter');
-  await expect(verdict).toHaveText('Check failed', { timeout: 65_000 });
-  await expect(budget.locator('.diagnostics')).toContainText('declared: gas 22226');
-  await expect(budget.locator('.diagnostics')).toContainText('inferred: gas 22227');
-
-  await page.getByRole('link', { name: 'Pectra execution', exact: true }).click();
-  const archive = page.locator('.inline-editor').filter({ hasText: 'archived_grandparent' });
-  await archive.getByRole('button', { name: 'Check', exact: true }).click();
-  await expect(archive.locator('.diagnostics h2')).toHaveText('File accepted', { timeout: 65_000 });
-});
 
 test('the Solidity lessons explain dispatch, expiry, sum types, reentry, counterexamples and budgets', async ({
   page,
 }) => {
-  await page.route('**/runtime/*.bin', (r) => r.abort());
   await page.setViewportSize({ width: 320, height: 730 });
   const lesson = page.locator('.lesson');
   const outcome = lesson.locator('output');

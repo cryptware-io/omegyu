@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './ui';
 
 for (const width of [390, 1280])
   test('the editor and proof controls fit at ' + width, async ({ page }) => {

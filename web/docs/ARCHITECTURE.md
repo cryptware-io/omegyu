@@ -76,7 +76,7 @@ The packager splits the runtime into content-addressed files.
 Tabs can share verified library files. Each tab has its own compiler and
 drafts. If Chromium can't read a slice of a shared file after a reload,
 the [worker](../app/scripts/worker.js) reads the original file and takes
-the same byte range. The [setup test](../app/tests/e2e/setup.spec.ts)
+the same byte range. The [setup test](../app/tests/e2e/lean/setup.spec.ts)
 checks this path with the Airdrop example.
 
 **Check** elaborates the current file and checks its proofs. Imported files
@@ -94,6 +94,29 @@ use the ABI types of the Quorum and Verifier contracts.
 Creation code excludes constructor arguments. The runtime template reserves
 zero bytes for the immutable suffix. A deployment with immutables can
 therefore have a different hash.
+
+## Run browser tests
+
+[Playwright](../app/playwright.config.ts) shares one static server and
+a CPU and memory budget across all browsers. Chromium, Firefox and WebKit
+each run up to three UI workers. Their [fixture](../app/tests/e2e/ui.ts)
+blocks compiler archives in all tabs. Published hovers, Lasm and the local
+EVM still run in the browser. [Startup notice tests](../app/tests/e2e/notice.chromium.spec.ts)
+control downloads themselves and run with other Chromium UI tests.
+
+The `chromium-lean` project runs alongside the UI tests. Each compiler
+worker needs room for the library, a WebAssembly heap and extra tabs.
+On a four-core runner with 16 GiB of memory, one compiler worker runs
+alongside up to three UI workers. CI reports failures in the job log.
+Local runs keep traces on failure. Compiler traces include screenshots
+and actions and omit the download bodies.
+
+The [playground tests](../app/tests/e2e/lean/builds.spec.ts) reuse a
+compiler within each worker. Between examples they leave the playground
+to discard the EVM and editor, then clear saved drafts. Each build
+checks the source again and compares the new artifact with the published
+one. The [startup tests](../app/tests/e2e/lean/setup.spec.ts) use fresh
+browser contexts to exercise downloads, cache repair and tab sharing.
 
 ## Execute a build
 

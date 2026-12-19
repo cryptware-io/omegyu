@@ -59,6 +59,12 @@ cold build, an unchanged rebuild and an edit to a shared import. Check
 the published hover data, contract artifacts, transaction traces and
 browser import list on each run. See [the build cache](../web/docs/ARCHITECTURE.md#rebuild-after-a-change).
 
+For [browser tests](../web/docs/ARCHITECTURE.md#run-browser-tests),
+compare the same test names and engines. Measure elapsed time and peak
+memory with the runner's CPU and memory limits. Use `--workers 1` to
+isolate compiler reuse, then check concurrent UI and compiler work with
+the default limits. Keep cold startup tests in fresh browser contexts.
+
 Measure first navigation, cache reuse, compiler startup, first and repeat
 checks, normalization, and rendering independently. Report transferred and
 unpacked bytes separately. Use the same browser, viewport and published

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './ui';
 import catalog from '../../src/generated/index.json' with { type: 'json' };
 import sources from '../../src/generated/sources.json' with { type: 'json' };
 import trace from '../../src/generated/trace.json' with { type: 'json' };
@@ -6,16 +6,13 @@ import trace from '../../src/generated/trace.json' with { type: 'json' };
 test('the CPU seats each wafer in order and yields to scrolling during assembly', async ({
   page,
 }) => {
-  await page.route('**/runtime/*.bin', (r) => r.abort());
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  // Freeze the compositor timeline before hydration to sample identical
-  // frames even when the machine takes over a second to load the editor.
+  // The server renders the stack. Its shortest animation can finish before
+  // DOMContentLoaded, so pause the timeline before the browser parses it.
   await page.addInitScript(() => {
-    document.addEventListener('DOMContentLoaded', () => {
-      const style = document.createElement('style');
-      style.textContent = '.proof-stack * { animation-play-state: paused !important }';
-      document.head.append(style);
-    });
+    const pause = new CSSStyleSheet();
+    pause.replaceSync('.proof-stack * { animation-play-state: paused !important }');
+    document.adoptedStyleSheets.push(pause);
   });
   await page.goto('/');
   await page.locator('.cm-content').first().waitFor({ state: 'attached' });
@@ -70,7 +67,6 @@ for (const width of [1440, 390]) {
   test('each closed CPU edge scrolls to its own proof section at ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.emulateMedia({ reducedMotion: width === 390 ? 'reduce' : 'no-preference' });
-    await page.route('**/runtime/*.bin', (r) => r.abort());
     await page.goto('/');
     await page.locator('.cm-content').first().waitFor({ state: 'attached' });
     await page.evaluate(() => document.fonts.ready);
@@ -145,7 +141,6 @@ for (const width of [1440, 390]) {
     async ({ page, request }) => {
       await page.setViewportSize({ width, height: 844 });
       await page.emulateMedia({ reducedMotion: width === 390 ? 'reduce' : 'no-preference' });
-      await page.route('**/runtime/*.bin', (r) => r.abort());
       await page.goto('/');
       await expect(page.locator('.hero h1')).toContainText('and gas bounds.');
       const names = Object.keys(await (await request.get(catalog.index)).json());
@@ -181,7 +176,6 @@ test('the proof stages use the published counter and link each compiler output',
   page,
   request,
 }) => {
-  await page.route('**/runtime/*.bin', (r) => r.abort());
   await page.goto('/');
   const example = page.locator('.tour-example');
   const files = [
@@ -213,7 +207,6 @@ test('the proof stages use the published counter and link each compiler output',
 });
 
 test('the EVM proof and the official Prague fixtures have separate links', async ({ page }) => {
-  await page.route('**/runtime/*.bin', (r) => r.abort());
   await page.goto('/');
   const execution = page.getByRole('region', { name: 'Execution', exact: true });
   const result = execution.getByRole('link', { name: /Ethereum execution tests/ });
@@ -252,7 +245,6 @@ test('the EVM proof and the official Prague fixtures have separate links', async
 test('the homepage keeps both actions together and jumps to the editable counter', async ({
   page,
 }) => {
-  await page.route('**/runtime/*.bin', (r) => r.abort());
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
   for (const width of [1440, 1024, 760, 390, 320]) {
@@ -274,7 +266,6 @@ test('the homepage keeps both actions together and jumps to the editable counter
 });
 
 test('dark is the default and the light theme survives navigation and reload', async ({ page }) => {
-  await page.route('**/runtime/*.bin', (r) => r.abort());
   await page.goto('/');
   const root = page.locator('html');
   await expect(root).toHaveCSS('color-scheme', 'dark');
@@ -293,7 +284,13 @@ test('dark is the default and the light theme survives navigation and reload', a
   await page.getByRole('button', { name: 'Switch color theme' }).click();
   await expect(root).toHaveCSS('color-scheme', 'light');
   await page.getByRole('link', { name: 'Playground', exact: true }).click();
+  await expect(page).toHaveURL('/playground/');
+  const program = page.getByRole('textbox', { name: 'Program' });
+  await expect(program).toBeVisible();
+  await expect(root).toHaveCSS('color-scheme', 'light');
   await page.reload();
+  await expect(page).toHaveURL('/playground/');
+  await expect(program).toBeVisible();
   await expect(root).toHaveCSS('color-scheme', 'light');
   await expect(github).toBeVisible();
   await page.getByRole('button', { name: 'Switch color theme' }).click();

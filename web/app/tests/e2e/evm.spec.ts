@@ -1,37 +1,10 @@
-import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
-import catalog from '../../src/generated/contracts.json' with { type: 'json' };
-import sources from '../../src/generated/sources.json' with { type: 'json' };
+import { expect, test } from './ui';
+import { sandbox } from './sandbox';
 import { users } from '../../src/evm/model';
-
-function sandbox(page: Page) {
-  const panel = page.getByRole('region', { name: 'Local EVM' });
-  const button = (name: string) => panel.getByRole('button', { name, exact: true });
-  const result = panel.locator('.evm-result');
-  const output = result.locator('output');
-  const instance = panel.getByLabel('Contract instance');
-  const method = panel.getByLabel('Method', { exact: true });
-  const choose = async (name: string) => {
-    const option = method.locator('option').filter({ hasText: new RegExp('^' + name + '\\(') });
-    await method.selectOption((await option.getAttribute('value'))!);
-  };
-  const deploy = async (name: string) => {
-    await button('Deploy ' + name).click();
-    await expect(result).toContainText('Deploy ' + name + ' / Success');
-    return instance.inputValue();
-  };
-  const action = async (name: string, read = false, status = 'Success') => {
-    await (read ? button('Read') : button('Send')).click();
-    await expect(result).toContainText(name + ' / ' + status);
-  };
-  return { panel, button, result, output, instance, choose, deploy, action };
-}
 
 for (const width of [1280, 390])
   test('local EVM can deploy and call without waiting for Lean at ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
-    await page.route('**/runtime/*.bin', (r) => r.abort());
     await page.goto('/playground/');
     const { panel, button, output, choose, deploy, action } = sandbox(page);
     if (width < 940) await page.getByRole('link', { name: 'Deploy & interact' }).click();
@@ -55,7 +28,6 @@ for (const width of [1280, 390])
   });
 
 test('resource guide opens the kernel proofs for the quoted bounds', async ({ page }) => {
-  await page.route('**/runtime/*.bin', (r) => r.abort());
   for (const [label, theorem] of [
     ['Compile.gas_equation', 'gas_equation'],
     ['instruction lookup proof', 'image_eq'],
@@ -73,26 +45,7 @@ test('resource guide opens the kernel proofs for the quoted bounds', async ({ pa
   }
 });
 
-test('the browser kernel checks the standalone Wrapped resource proof', async ({
-  page,
-  browserName,
-}) => {
-  test.skip(browserName !== 'chromium', 'Requires shared WebAssembly memory.');
-  test.setTimeout(355_000);
-  await page.goto('/playground/?example=Wrapped');
-  const editor = page.getByRole('textbox', { name: 'Program' });
-  await editor.click();
-  await editor.press('Control+a');
-  await page.keyboard.insertText(readFileSync('../../lean/Tests/Gas/WrappedImage.lean', 'utf8'));
-  await editor.press('Control+Enter');
-  const diagnostics = page.locator('.diagnostics');
-  const verdict = diagnostics.locator('h2');
-  await expect(verdict).toHaveText(/^(File accepted|Check failed)$/, { timeout: 300_000 });
-  expect(await verdict.innerText(), await diagnostics.innerText()).toBe('File accepted');
-});
-
 test('Escrow certificate prices replies and keeps child execution separate', async ({ page }) => {
-  await page.route('**/runtime/*.bin', (r) => r.abort());
   await page.goto('/playground/?example=Escrow');
   await expect(page.locator('.build-result > summary')).toContainText('Escrow');
   await page.locator('.build-result > summary').click();
@@ -127,77 +80,9 @@ test('Escrow certificate prices replies and keeps child execution separate', asy
   await expect(input).toHaveCount(0);
 });
 
-for (const name of [
-  'Airdrop',
-  'ManagedLimit',
-  'Escrow',
-  'TokenReader',
-  'Quorum',
-  'DoubleHash',
-  'Many',
-  'Verifier',
-] as const) {
-  test(
-    name + ' certificate and bytecode match a fresh browser build',
-    async ({ page, browserName }) => {
-      test.skip(browserName !== 'chromium', 'Requires shared WebAssembly memory.');
-      test.setTimeout(355000);
-      await page.goto('/playground/?example=' + name);
-      const label = page.locator('.build-result > summary');
-      await expect(label).toContainText(name);
-      const key =
-        name === 'Many' ? 'Tests.Gas.Loops.Multi.contract' : (`Examples.${name}.contract` as const);
-      const published = catalog.published[key].artifact;
-      await page.getByRole('button', { name: 'Build', exact: true }).click();
-      const diagnostics = page.locator('.diagnostics');
-      const verdict = diagnostics.locator('h2');
-      await expect(verdict).toHaveText(/^(Build complete|Check failed)$/, { timeout: 300000 });
-      expect(await verdict.innerText(), await diagnostics.innerText()).toBe('Build complete');
-      await expect(label).toContainText('Draft build');
-      const uri = await page
-        .locator(`.build-result a[download="${name}.json"]`)
-        .getAttribute('href');
-      const draft = JSON.parse(decodeURIComponent(uri!.split(',')[1]!));
-      expect(draft).toEqual(published);
-
-      if (name === 'TokenReader') {
-        const editor = page.getByRole('textbox', { name: 'Program' });
-        await editor.click();
-        await page.keyboard.press('Control+a');
-        await page.keyboard.insertText(
-          sources.snippets.TokenReader.replace('fun _ token _ _', 'fun _ _ token _'),
-        );
-        await editor.press('Control+Enter');
-        await expect(verdict).toHaveText('Check failed', { timeout: 60_000 });
-        await expect(diagnostics).toContainText(
-          'Could not prove that `spendable` may call `balanceOf`',
-        );
-      }
-
-      if (name === 'Verifier') {
-        const { deploy, action, output } = sandbox(page);
-        await deploy(name);
-        await action('verifyProof', true);
-        await expect(output).toHaveText('true');
-      }
-
-      if (name === 'DoubleHash') {
-        const { panel, deploy, action, output } = sandbox(page);
-        await deploy(name);
-        const bytes = Buffer.from('abc');
-        await panel.getByLabel(/message bytes/).fill('0x' + bytes.toString('hex'));
-        await action('hash256', true);
-        const first = createHash('sha256').update(bytes).digest();
-        await expect(output).toHaveText('0x' + createHash('sha256').update(first).digest('hex'));
-      }
-    },
-  );
-}
-
 test('local EVM keeps addresses, events, accounts and reverted state across examples', async ({
   page,
 }) => {
-  await page.route('**/runtime/*.bin', (r) => r.abort());
   await page.goto('/playground/?example=Token');
   const { panel, output, result, instance, choose, deploy, action } = sandbox(page);
   const { address: bob } = users[1];
@@ -244,7 +129,6 @@ test('local EVM keeps addresses, events, accounts and reverted state across exam
 });
 
 test('the Prague verifier checks all three published BLS12-381 vectors', async ({ page }) => {
-  await page.route('**/runtime/*.bin', (r) => r.abort());
   await page.goto('/docs/groth16/');
   await page.getByRole('link', { name: 'Deploy the verifier', exact: true }).click();
   const { panel, deploy, action, output, result } = sandbox(page);
@@ -278,7 +162,6 @@ test('the Prague verifier checks all three published BLS12-381 vectors', async (
 });
 
 test('local EVM deploys the Lean treasury sample and checks a committee vote', async ({ page }) => {
-  await page.route('**/runtime/*.bin', (r) => r.abort());
   await page.goto('/playground/?example=Quorum');
   const { panel, deploy, choose, action, output } = sandbox(page);
   const digest = '0x' + '00'.repeat(31) + '7b';
@@ -305,26 +188,4 @@ test('local EVM deploys the Lean treasury sample and checks a committee vote', a
     await action('isValidSignature', true);
     await expect(output).toHaveText(i === 1 ? '0xffffffff' : '0x1626ba7e');
   }
-});
-
-test('local EVM deploys the exact modified browser build', async ({ page, browserName }) => {
-  test.skip(browserName !== 'chromium', 'Requires shared WebAssembly memory.');
-  test.setTimeout(355000);
-  await page.goto('/playground/');
-  const { panel, button, output, choose, deploy, action } = sandbox(page);
-  const editor = page.getByRole('textbox', { name: 'Program' });
-  await expect(editor).toContainText('value += 1');
-  await editor.click();
-  await editor.press('Control+a');
-  await page.keyboard.insertText(sources.snippets.Counter.replace('value += 1', 'value += 2'));
-  await expect(button('Deploy Counter')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Build', exact: true }).click();
-  await expect(page.locator('.diagnostics h2')).toHaveText('Build complete', { timeout: 300000 });
-  await expect(panel).toContainText('Draft build');
-  await deploy('Counter');
-  await choose('increment');
-  await action('increment');
-  await choose('count');
-  await action('count', true);
-  await expect(output).toHaveText('2');
 });
