@@ -220,18 +220,18 @@ theorem contents_write {i : Nat} (hi : i < 2 ^ 256) (x : t.denote) :
     contents l.toLane p (write l p s i x) = (contents l.toLane p s).set i x := by
   rw [(frame_write l p s i x).contents_set hi, value_write _ _ _ hi hi, ite_eq_left rfl]
 
-variable {p s l} {c : Context} {a : Sequence Ty.denote l} {ρ σ : Ty}
+variable {p s l} {c : Context} {a : Sequence Ty.denote l} {ι : Operand} {ρ σ : Ty}
     {i : Expr Ty.denote .u256} {j : U256} {e : Expr Ty.denote t} {x : t.denote}
 
 theorem load_run (base : a.base.eval c = .ok p) (idx : i.eval c = .ok j)
-    (k : Expr Ty.denote t → Stmt Ty.denote ρ) :
+    (k : Expr Ty.denote t → Stmt Ty.denote ι ρ) :
     ((a.item i).load ρ k).run c s = (k (.var (value l.toLane p s j.toNat))).run c s := by
   obtain ⟨path, resolved, rfl⟩ := Ref.eval_ok base
   have read (word : U256) := l.extract_eval (w := .var word) (word := word) idx rfl
   simp only [Element.load, item, value, bucket, evm_simp, resolved, l.index_eval idx, read]
 
 theorem set_run (base : a.base.eval c = .ok p) (idx : i.eval c = .ok j)
-    (arg : e.eval c = .ok x) (k : Unit → Stmt Ty.denote ρ) :
+    (arg : e.eval c = .ok x) (k : Unit → Stmt Ty.denote ι ρ) :
     ((a.item i).set e ρ k).run c s = (k ()).run c (write l p s j.toNat x) := by
   obtain ⟨path, resolved, rfl⟩ := Ref.eval_ok base
   have put (word : U256) := l.replace_eval (w := .var word) (word := word) idx rfl
@@ -239,7 +239,7 @@ theorem set_run (base : a.base.eval c = .ok p) (idx : i.eval c = .ok j)
   simp only [Element.set, item, write, bucket, evm_simp, resolved, l.index_eval idx, arg, put]
 
 theorem at_run (base : a.base.eval c = .ok p) (idx : i.eval c = .ok j)
-    (below : j.toNat < (contents l.toLane p s).length) (k : Element Ty.denote l → Stmt Ty.denote ρ) :
+    (below : j.toNat < (contents l.toLane p s).length) (k : Element Ty.denote l → Stmt Ty.denote ι ρ) :
     (a.at i ρ k).run c s = (k (a.item (.var j))).run c s := by
   have lt : j < s.get p.count := by rw [BitVec.lt_def, ← length_contents l.toLane]; exact below
   obtain ⟨path, resolved, rfl⟩ := Ref.eval_ok base
@@ -247,7 +247,7 @@ theorem at_run (base : a.base.eval c = .ok p) (idx : i.eval c = .ok j)
   simp only [Sequence.at, length, Ref.length, evm_simp, resolved, idx, lt, decide_true, ite_true]
 
 theorem at_outOfRange (base : a.base.eval c = .ok p) (idx : i.eval c = .ok j)
-    (above : (contents l.toLane p s).length ≤ j.toNat) (k : Element Ty.denote l → Stmt Ty.denote ρ) :
+    (above : (contents l.toLane p s).length ≤ j.toNat) (k : Element Ty.denote l → Stmt Ty.denote ι ρ) :
     (a.at i ρ k).run c s = .error (.panic 0x32) := by
   rw [length_contents] at above
   have ge : ¬j < s.get p.count := BitVec.not_lt.mpr (BitVec.le_def.mpr above)
@@ -258,7 +258,7 @@ theorem at_outOfRange (base : a.base.eval c = .ok p) (idx : i.eval c = .ok j)
   rfl
 
 theorem getAt_run (base : a.base.eval c = .ok p) (idx : i.eval c = .ok j)
-    (below : j.toNat < (contents l.toLane p s).length) (k : Expr Ty.denote t → Stmt Ty.denote ρ) :
+    (below : j.toNat < (contents l.toLane p s).length) (k : Expr Ty.denote t → Stmt Ty.denote ι ρ) :
     (a.getAt i ρ k).run c s = (k (.var (contents l.toLane p s)[j.toNat])).run c s := by
   simp only [getAt, evm_simp]
   rw [at_run base idx below, get_contents]
@@ -266,7 +266,7 @@ theorem getAt_run (base : a.base.eval c = .ok p) (idx : i.eval c = .ok j)
 
 theorem setAt_run (base : a.base.eval c = .ok p) (idx : i.eval c = .ok j)
     (arg : e.eval c = .ok x) (below : j.toNat < (contents l.toLane p s).length)
-    (k : Unit → Stmt Ty.denote ρ) :
+    (k : Unit → Stmt Ty.denote ι ρ) :
     ∃ s', (a.setAt i e ρ k).run c s = (k ()).run c s' ∧
       contents l.toLane p s' = (contents l.toLane p s).set j.toNat x ∧ State.Kept p s s' := by
   refine ⟨_, ?_, contents_write l p s j.isLt x, kept _ _ _ _ _⟩
@@ -275,7 +275,7 @@ theorem setAt_run (base : a.base.eval c = .ok p) (idx : i.eval c = .ok j)
   exact set_run base rfl arg _
 
 theorem grow_run (base : a.base.eval c = .ok p)
-    (room : (s.get p.count).toNat + 1 < 2 ^ 256) (k : Element Ty.denote l → Stmt Ty.denote ρ) :
+    (room : (s.get p.count).toNat + 1 < 2 ^ 256) (k : Element Ty.denote l → Stmt Ty.denote ι ρ) :
     (a.grow ρ k).run c s =
       (k (a.item (.var (s.get p.count)))).run c (s.set p.count (s.get p.count + 1)) := by
   obtain ⟨path, resolved, rfl⟩ := Ref.eval_ok base
@@ -285,7 +285,7 @@ theorem grow_run (base : a.base.eval c = .ok p)
   rfl
 
 theorem grow_full (base : a.base.eval c = .ok p) (full : (s.get p.count).toNat + 1 = 2 ^ 256)
-    (k : Element Ty.denote l → Stmt Ty.denote ρ) :
+    (k : Element Ty.denote l → Stmt Ty.denote ι ρ) :
     (a.grow ρ k).run c s = .error (.panic 0x11) := by
   obtain ⟨path, resolved, rfl⟩ := Ref.eval_ok base
   have one : (1#256).toNat = 1 := rfl
@@ -293,7 +293,7 @@ theorem grow_full (base : a.base.eval c = .ok p) (full : (s.get p.count).toNat +
   simp only [grow, length, Ref.length, evm_simp, resolved, one, full, Nat.lt_irrefl, ite_false]
 
 theorem push_run (base : a.base.eval c = .ok p) (arg : e.eval c = .ok x)
-    (room : (contents l.toLane p s).length + 1 < 2 ^ 256) (k : Unit → Stmt Ty.denote ρ) :
+    (room : (contents l.toLane p s).length + 1 < 2 ^ 256) (k : Unit → Stmt Ty.denote ι ρ) :
     ∃ s', (a.push e ρ k).run c s = (k ()).run c s' ∧
       contents l.toLane p s' = contents l.toLane p s ++ [x] ∧ State.Kept p s s' := by
   rw [length_contents] at room
@@ -316,11 +316,11 @@ theorem push_run (base : a.base.eval c = .ok p) (arg : e.eval c = .ok x)
 
 theorem fold_run (base : a.base.eval c = .ok p) {init : Expr Ty.denote σ} {v : σ.denote}
     (hinit : init.eval c = .ok v)
-    {body : Element Ty.denote l → Expr Ty.denote σ → Code Ty.denote (Expr Ty.denote σ)}
+    {body : Element Ty.denote l → Expr Ty.denote σ → Code Ty.denote ι (Expr Ty.denote σ)}
     (f : σ.denote → Nat → σ.denote)
     (step : ∀ (i : Nat) (acc : σ.denote), i < (s.get p.count).toNat →
       (body (a.item (.var (BitVec.ofNat 256 i))) (.var acc)).toStmt.run c s = .ok (f acc i, s))
-    (k : Expr Ty.denote σ → Stmt Ty.denote ρ) :
+    (k : Expr Ty.denote σ → Stmt Ty.denote ι ρ) :
     (a.fold init body ρ k).run c s =
       (k (.var ((List.range (s.get p.count).toNat).foldl f v))).run c s := by
   obtain ⟨path, resolved, rfl⟩ := Ref.eval_ok base
@@ -329,7 +329,7 @@ theorem fold_run (base : a.base.eval c = .ok p) {init : Expr Ty.denote σ} {v : 
   rw [iterate_fold step _ 0 v (by omega)]
   simp only [Except.ok_bind, List.range_eq_range']
 
-theorem toArray_run (base : a.base.eval c = .ok p) (k : Expr Ty.denote (.array t) → Stmt Ty.denote ρ) :
+theorem toArray_run (base : a.base.eval c = .ok p) (k : Expr Ty.denote (.array t) → Stmt Ty.denote ι ρ) :
     (a.toArray ρ k).run c s = (k (.var (contents l.toLane p s))).run c s := by
   rw [toArray, fold_run base rfl (fun acc i => acc ++ [value l.toLane p s i])]
   · rw [foldl_snoc, List.nil_append]
@@ -341,41 +341,41 @@ theorem toArray_run (base : a.base.eval c = .ok p) (k : Expr Ty.denote (.array t
     rfl
 
 
-theorem length_run (base : a.base.eval c = .ok p) (k : Expr Ty.denote .u256 → Stmt Ty.denote ρ) :
+theorem length_run (base : a.base.eval c = .ok p) (k : Expr Ty.denote .u256 → Stmt Ty.denote ι ρ) :
     (a.length ρ k).run c s = (k (.var (BitVec.ofNat 256 (contents l.toLane p s).length))).run c s := by
   rw [length, Std.List.length_run base, length_contents]
   simp only [Std.List.contents, List.length_map, List.length_range]
 
 theorem getAt_outOfRange (base : a.base.eval c = .ok p) (idx : i.eval c = .ok j)
-    (above : (contents l.toLane p s).length ≤ j.toNat) (k : Expr Ty.denote t → Stmt Ty.denote ρ) :
+    (above : (contents l.toLane p s).length ≤ j.toNat) (k : Expr Ty.denote t → Stmt Ty.denote ι ρ) :
     (a.getAt i ρ k).run c s = .error (.panic 0x32) := by
   simp only [getAt, evm_simp]
   exact at_outOfRange base idx above _
 
 theorem setAt_outOfRange (base : a.base.eval c = .ok p) (idx : i.eval c = .ok j)
-    (above : (contents l.toLane p s).length ≤ j.toNat) (k : Unit → Stmt Ty.denote ρ) :
+    (above : (contents l.toLane p s).length ≤ j.toNat) (k : Unit → Stmt Ty.denote ι ρ) :
     (a.setAt i e ρ k).run c s = .error (.panic 0x32) := by
   simp only [setAt, evm_simp]
   exact at_outOfRange base idx above _
 
 theorem push_full (base : a.base.eval c = .ok p) (full : (contents l.toLane p s).length + 1 = 2 ^ 256)
-    (k : Unit → Stmt Ty.denote ρ) :
+    (k : Unit → Stmt Ty.denote ι ρ) :
     (a.push e ρ k).run c s = .error (.panic 0x11) := by
   rw [length_contents] at full
   simp only [push, evm_simp]
   exact grow_full base full _
 
 theorem shrink_run (base : a.base.eval c = .ok p) (nonempty : s.get p.count ≠ 0)
-    (k : Unit → Stmt Ty.denote ρ) :
+    (k : Unit → Stmt Ty.denote ι ρ) :
     (a.shrink ρ k).run c s = (k ()).run c (s.set p.count (s.get p.count - 1)) :=
   Std.List.shrink_run base nonempty _
 
 theorem shrink_empty (base : a.base.eval c = .ok p) (empty : s.get p.count = 0)
-    (k : Unit → Stmt Ty.denote ρ) : (a.shrink ρ k).run c s = .error (.panic 0x31) :=
+    (k : Unit → Stmt Ty.denote ι ρ) : (a.shrink ρ k).run c s = .error (.panic 0x31) :=
   Std.List.shrink_empty base empty _
 
 theorem pop_empty (base : a.base.eval c = .ok p) (empty : contents l.toLane p s = [])
-    (k : Expr Ty.denote t → Stmt Ty.denote ρ) :
+    (k : Expr Ty.denote t → Stmt Ty.denote ι ρ) :
     (a.pop ρ k).run c s = .error (.panic 0x31) := by
   obtain ⟨path, resolved, rfl⟩ := Ref.eval_ok base
   have zero : s.read a.base.region a.base.name path .u256 = 0#256 := by
@@ -406,7 +406,7 @@ theorem contents_eraseLast (positive : 0 < (s.get p.count).toNat) :
 
 /-- The removed lane is cleared, even when its word is still shared. -/
 theorem pop_run (base : a.base.eval c = .ok p) (nonempty : contents l.toLane p s ≠ [])
-    (k : Expr Ty.denote t → Stmt Ty.denote ρ) :
+    (k : Expr Ty.denote t → Stmt Ty.denote ι ρ) :
     (a.pop ρ k).run c s =
       (k (.var ((contents l.toLane p s).getLast nonempty))).run c (eraseLast l p s) ∧
     contents l.toLane p (eraseLast l p s) = (contents l.toLane p s).dropLast ∧
@@ -456,7 +456,8 @@ end Omegyu.Std.Packing.Sequence
 namespace Omegyu.Listing
 
 variable {σ : Shape} {S : (Ty → Type) → Type}
-  {l : Listing σ S Ty.denote} {p : Place (.list σ)} {s : State} {c : Context} {ρ : Ty}
+  {l : Listing σ S Ty.denote} {p : Place (.list σ)} {s : State} {c : Context} {ι : Operand}
+  {ρ : Ty}
 
 theorem direct_item {α : Type} [Storable α σ S] {V : Ty → Type}
     (r : Ref V (.list σ)) (i : Expr V .u256) :
@@ -466,7 +467,7 @@ theorem direct_item {α : Type} [Storable α σ S] {V : Ty → Type}
 /-- At an outer level the continuation receives the element's own
 storage handle, including its layout for the next index. -/
 theorem at_run (base : l.toRef.eval c = .ok p) {i : Expr Ty.denote .u256} {j : U256}
-    (idx : i.eval c = .ok j) (below : j < s.get p.count) (k : S Ty.denote → Stmt Ty.denote ρ) :
+    (idx : i.eval c = .ok j) (below : j < s.get p.count) (k : S Ty.denote → Stmt Ty.denote ι ρ) :
     (l.at i ρ k).run c s =
       (k (l.item (.var j))).run c s := by
   simp only [Listing.at, evm_simp]
@@ -474,7 +475,7 @@ theorem at_run (base : l.toRef.eval c = .ok p) {i : Expr Ty.denote .u256} {j : U
   rfl
 
 theorem grow_run (base : l.toRef.eval c = .ok p)
-    (room : (s.get p.count).toNat + 1 < 2 ^ 256) (k : S Ty.denote → Stmt Ty.denote ρ) :
+    (room : (s.get p.count).toNat + 1 < 2 ^ 256) (k : S Ty.denote → Stmt Ty.denote ι ρ) :
     (l.grow ρ k).run c s =
       (k (l.item (.var (s.get p.count)))).run c
         (s.set p.count (s.get p.count + 1)) := by
@@ -484,11 +485,11 @@ theorem grow_run (base : l.toRef.eval c = .ok p)
 
 theorem fold_run (base : l.toRef.eval c = .ok p) {τ : Ty} {init : Expr Ty.denote τ} {v : τ.denote}
     (hinit : init.eval c = .ok v)
-    {body : S Ty.denote → Expr Ty.denote τ → Code Ty.denote (Expr Ty.denote τ)}
+    {body : S Ty.denote → Expr Ty.denote τ → Code Ty.denote ι (Expr Ty.denote τ)}
     (f : τ.denote → Nat → τ.denote)
     (step : ∀ (i : Nat) (acc : τ.denote), i < (s.get p.count).toNat →
       (body (l.item (.var (BitVec.ofNat 256 i))) (.var acc)).toStmt.run c s = .ok (f acc i, s))
-    (k : Expr Ty.denote τ → Stmt Ty.denote ρ) :
+    (k : Expr Ty.denote τ → Stmt Ty.denote ι ρ) :
     (l.fold init body ρ k).run c s =
       (k (.var ((List.range (s.get p.count).toNat).foldl f v))).run c s :=
   Std.List.fold_run base hinit (body := fun r => body (l.child r)) f step k

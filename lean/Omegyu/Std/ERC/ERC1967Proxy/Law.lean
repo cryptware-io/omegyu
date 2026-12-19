@@ -157,7 +157,7 @@ def migrated (c : Context) (s : State) (target : Address) (data : Bytes) :
     Except Failure State :=
   c.oracle.delegate c.toEnv target data ((upgraded s target).record (.delegate target data))
 
-variable (c : Context) (s : State) (target : Address) (data : Bytes)
+variable {ι : Operand} (c : Context) (s : State) (target : Address) (data : Bytes)
 
 theorem position : bootstrap.layout.base? Slots.Roots.implementation.decl = some slot ∧
     (BitVec.ofNat 256 slot : U256) =
@@ -171,7 +171,7 @@ theorem empty_init :
   simp [init, Expr.length, evm_simp]; rfl
 
 theorem installed (post : State) (small : data.length < 2 ^ 256)
-    (ok : (install (.var target) (.var data)).toUnit.run c s = .ok ((), post)) :
+    (ok : (install (ι := ι) (.var target) (.var data)).toUnit.run c s = .ok ((), post)) :
     c.oracle.hasCode target (s.account c.self target) ∧ active post = target ∧
     ((data = [] ∧ c.callvalue = 0 ∧ post = upgraded s target) ∨
       (data ≠ [] ∧ migrated c s target data = .ok post)) := by

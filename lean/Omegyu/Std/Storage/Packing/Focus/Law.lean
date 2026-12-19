@@ -40,7 +40,7 @@ theorem direct_models (r : Ref Ty.denote (.value t)) (fixed : t.dynamic = false)
 
 theorem part_models {g : Group} (q : Part.Total g t) (r : Ref Ty.denote (.value g.block.ty)) :
     Models (part q r) c q.read q.put
-      (fun w w' => ∀ {σ} (k : Part g σ), q.index ≠ k.index → k.read w' = k.read w) where
+      (fun w w' => ∀ {σ} (k : Std.Packing.Part g σ), q.index ≠ k.index → k.read w' = k.read w) where
   fixed := block_static g.count
   get h := q.extract_eval h
   set hw hx := q.replace_eval hw hx (q.total _)
@@ -83,7 +83,7 @@ def whole (fixed : t.dynamic = false) : Lens t t :=
 
 def shared {g : Group} (q : Part.Total g t) : Lens g.block.ty t :=
   ⟨q.extract, q.replace, none, q.read, q.put,
-    fun w w' => ∀ {σ} (k : Part g σ), q.index ≠ k.index → k.read w' = k.read w,
+    fun w w' => ∀ {σ} (k : Std.Packing.Part g σ), q.index ≠ k.index → k.read w' = k.read w,
     part_models q⟩
 
 end Lens

@@ -611,7 +611,7 @@ def checkStatus (ok : Ir.Var) (rest : Ir.Code) : CallStatus → Ir.Code
 
 /-- The code of a statement, given what uses its value.  `tail` says that
 the use ends the method at once. -/
-def stmt : Stmt Words τ → Use → (tail : Bool) → LowerM Ir.Code
+def stmt {ι : Operand} : Stmt Words ι τ → Use → (tail : Bool) → LowerM Ir.Code
   | .ret e, use, tail => expr e use tail
   | .bind s k, use, tail =>
     stmt s (fun ws => namedAll ws fun ws => stmt (k ws) use tail) false
@@ -620,10 +620,10 @@ def stmt : Stmt Words τ → Use → (tail : Bool) → LowerM Ir.Code
       let condition ← oneWord "a condition" cs
       merge τ.size use tail fun use tail =>
         return .branch condition (← stmt t use tail) (← stmt e use tail)
-  | .immutable result, use, _ => withStorageTags result do
-      let size := 32 * result.size
+  | .immutable, use, _ => withStorageTags ι.ty do
+      let size := 32 * ι.ty.size
       reserve size
-      let body ← loadAt (lit 0) result.size use
+      let body ← loadAt (lit 0) ι.ty.size use
       return .codecopy (lit 0) (.env .codeEnd) (lit size) body
   | .load (τ := τ) r, use, _ => withStorageTags τ do
     let root ← rootSlot r.region r.name

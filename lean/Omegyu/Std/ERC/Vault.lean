@@ -57,23 +57,23 @@ def cap : U256 := BitVec.ofNat 256 ((2 ^ 256 - 1) / virtual.shares.toNat - 1)
 
 def state : StoreOf State := Store.root _
 
-def init : Action [Address] Config := fun asset => do
+def init : Constructor [Address] Config := fun asset => do
   let decimals ← (IERC20Metadata.Handle.mk asset).decimals
   return .mk asset (decimals + 6)
 
-def asset : Action [] Address := do
-  let c ← immutable Config
+def asset : Action.Given Config [] Address := do
+  let c ← immutable
   return c.asset
 
-def metadata : IERC20Metadata.Impl where
+def metadata : IERC20Metadata.Impl.Given Config where
   name := pure (text "Vault Share")
   symbol := pure (text "vAST")
   decimals := do
-    let c ← immutable Config
+    let c ← immutable
     return c.decimals
 
 /-- Issue shares only against a successful payment by the caller. -/
-def enter : Action [U256, U256, Address] Unit := fun assets shares receiver => do
+def enter : Action.Given Config [U256, U256, Address] Unit := fun assets shares receiver => do
   require assets == 0 || 0 < shares else Error.revert .ZeroShares
   let next ← (← state.totalAssets.load) + assets
   require next ≤ cap else Error.revert .CapacityExceeded
@@ -83,7 +83,8 @@ def enter : Action [U256, U256, Address] Unit := fun assets shares receiver => d
   IERC4626.Event.emit (.Deposit caller receiver assets shares)
 
 /-- Charge the owner in shares, paying the designated receiver in assets. -/
-def exit : Action [U256, U256, Address, Address] Unit := fun assets shares receiver owner => do
+def exit : Action.Given Config [U256, U256, Address, Address] Unit :=
+    fun assets shares receiver owner => do
   if caller != owner then ERC20.spend state.token owner caller shares
   ERC20.burn state.token owner shares
   state.totalAssets -= assets
@@ -91,7 +92,7 @@ def exit : Action [U256, U256, Address, Address] Unit := fun assets shares recei
   IERC4626.Event.emit (.Withdraw caller receiver owner assets shares)
 
 /-- An explicit contribution to existing holders, without share issuance. -/
-def donate : IDonation.donate.Handler := fun assets => do
+def donate : IDonation.donate.Handler.Given Config := fun assets => do
   let next ← (← state.totalAssets.load) + assets
   require next ≤ cap else Error.revert .CapacityExceeded
   state.totalAssets ≔ next
@@ -104,23 +105,25 @@ abbrev Conversion := Formula [U256, U256, U256] U256
 def quote (convert : Conversion) : Action [U256] U256 := fun amount => do
   convert amount (← state.totalAssets.load) (← state.token.totalSupply.load)
 
-def deposit (v : Shares.Virtual) : IERC4626.deposit.Handler := fun assets receiver => do
+def deposit (v : Shares.Virtual) : IERC4626.deposit.Handler.Given Config :=
+    fun assets receiver => do
   let shares ← quote (Shares.toSharesDown v) assets
   enter assets shares receiver
   return shares
 
-def mint (v : Shares.Virtual) : IERC4626.mint.Handler := fun shares receiver => do
+def mint (v : Shares.Virtual) : IERC4626.mint.Handler.Given Config := fun shares receiver => do
   let assets ← quote (Shares.toAssetsUp v) shares
   enter assets shares receiver
   return assets
 
-def withdraw (v : Shares.Virtual) : IERC4626.withdraw.Handler :=
+def withdraw (v : Shares.Virtual) : IERC4626.withdraw.Handler.Given Config :=
     fun assets receiver owner => do
   let shares ← quote (Shares.toSharesUp v) assets
   exit assets shares receiver owner
   return shares
 
-def redeem (v : Shares.Virtual) : IERC4626.redeem.Handler := fun shares receiver owner => do
+def redeem (v : Shares.Virtual) : IERC4626.redeem.Handler.Given Config :=
+    fun shares receiver owner => do
   let assets ← quote (Shares.toAssetsDown v) shares
   exit assets shares receiver owner
   return assets
@@ -131,7 +134,7 @@ def capacity (v : Shares.Virtual) (inShares : Bool) : Action [Address] U256 := f
   let shares ← Shares.toSharesDown v room total (← state.token.totalSupply.load)
   return if receiver == 0 || shares == 0 then 0 else if inShares then shares else room
 
-def impl (v : Shares.Virtual) : IERC4626.Impl where
+def impl (v : Shares.Virtual) : IERC4626.Impl.Given Config where
   asset := asset
   totalAssets := state.totalAssets.load
   convertToAssets := quote (Shares.toAssetsDown v)
@@ -149,16 +152,15 @@ def impl (v : Shares.Virtual) : IERC4626.Impl where
   withdraw := withdraw v
   redeem := redeem v
 
-def shares : Module := ERC20.module state.token ++ metadata.module
+def shares : Module Config := ERC20.module state.token ++ metadata.module
 
-def module (v : Shares.Virtual) : Module :=
-  shares ++ (impl v).module ++ IDonation.Impl.module { donate }
+def module (v : Shares.Virtual) : Module Config :=
+  shares ++ (impl v).module ++ IDonation.Impl.Given.module { donate }
 
-set_option maxHeartbeats 2500000 in
 def contract : RestrictedContract :=
   (module virtual).deployed "Vault" init
     |>.around Lock.mutations
-    |>.restrict (fun (cfg : Config) => .methods cfg.asset [IERC20.transferFrom.sig, IERC20.transfer.sig])
+    |>.restrict (fun cfg => .methods cfg.asset [IERC20.transferFrom.sig, IERC20.transfer.sig])
       (init := fun (asset, _) _ => .methods asset [IERC20Metadata.decimals.sig])
 
 open Compile Evm.Gas

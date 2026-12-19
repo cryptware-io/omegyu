@@ -12,14 +12,14 @@ structure IChild where
   configuration : View (Address × U256 × Bytes32)
   deriving Interface
 
-def childImpl : IChild.Impl where
-  configuration := immutable (Ty.of (Address × U256 × Bytes32))
+def childImpl : IChild.Impl.Given (Ty.of (Address × U256 × Bytes32)) where
+  configuration := immutable
 
-def init : Action [Address, Bytes] (Ty.of (Address × U256 × Bytes32)) := fun owner data => do
+def init : Constructor [Address, Bytes] (Ty.of (Address × U256 × Bytes32)) := fun owner data => do
   requireElse (owner != 0) (panicWith 1)
   return .cons caller (.cons (.cons callvalue (.cons data.keccak (.const ()))) (.const ()))
 
-def child := childImpl.module.deployed "Child" init true
+def child := childImpl.module.deployed "Child" init (ctorPayable := true)
 
 structure IFactory where
   predict (salt : U256) : View Address

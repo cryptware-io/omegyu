@@ -195,11 +195,11 @@ def mirror (events : Bool) (info : Info) (subs : Array (Option Name)) :
   let cases ← if arms.isEmpty then `(nomatch $e) else `(match $e:ident with $arms:matchAlt*)
   let op := info.within (operation events)
   let def_ ← if events then
-      `(command| @[evm_simp] def $op {$V : Omegyu.Ty → Type} :
-          $ty $V → Omegyu.Code $V Unit := fun $e => $cases)
+      `(command| @[evm_simp] def $op {$V : Omegyu.Ty → Type} {ι : Omegyu.Operand} :
+          $ty $V → Omegyu.Code $V ι Unit := fun $e => $cases)
     else
-      `(command| @[evm_simp] def $op {$V : Omegyu.Ty → Type} {α : Type} :
-          $ty $V → Omegyu.Code $V α := fun $e => $cases)
+      `(command| @[evm_simp] def $op {$V : Omegyu.Ty → Type} {ι : Omegyu.Operand} {α : Type} :
+          $ty $V → Omegyu.Code $V ι α := fun $e => $cases)
   return #[← `(command| inductive $ty ($V : Omegyu.Ty → Type) : Type where $ctors:ctor*), def_]
 
 /-- What `deriving Events` or `deriving Errors` writes, at the author's

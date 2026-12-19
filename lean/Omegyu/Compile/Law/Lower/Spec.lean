@@ -307,10 +307,10 @@ def Interacts (W : State → Ir.Machine → Prop) (ctx : Context) (children : Ir
 
 /-- Coverage follows successful evaluations to the exact storage
 locations and requests they reach, including the state at each call. -/
-def _root_.Omegyu.Stmt.Covered
+def _root_.Omegyu.Stmt.Covered {ι : Operand}
     (H : Region → String → List Step → (τ : Ty) → τ.denote → Prop)
     (A : CallRecord → State → Prop) :
-    {τ : Ty} → Stmt Ty.denote τ → Context → State → Prop
+    {τ : Ty} → Stmt Ty.denote ι τ → Context → State → Prop
   | _, .ret _, _, _ => True
   | _, .bind x k, c, s =>
     x.Covered H A c s ∧ ∀ v s', x.run c s = .ok (v, s') → (k v).Covered H A c s'
@@ -389,6 +389,13 @@ def Constants (ctx : Context) (c : Ir.Context) (result : Ty) : Prop :=
   result.dynamic = false ∧ c.codeEnd < 2 ^ 256 ∧
     ∃ (v : result.denote) (pre : ByteArray), ctx.immutables = result.encode v ∧
       c.code = pre ++ wordBytes ctx.immutables ∧ c.codeEnd = pre.size
+
+/-- The code holds the words of the value this frame reads as installed,
+at the end of its executable instructions. -/
+def ReadsInstalled (ctx : Context) (c : Ir.Context) (ι : Operand) : Prop :=
+  ι.ty.dynamic = false ∧ c.codeEnd < 2 ^ 256 ∧
+    ∃ (v : ι.ty.denote) (pre post : ByteArray), ι.ty.decode ctx.immutables = v ∧
+      c.code = pre ++ wordBytes (ι.ty.encode v) ++ post ∧ c.codeEnd = pre.size
 
 /-- The runtime code of a contract does with the bytes of a call what the
 contract does. -/

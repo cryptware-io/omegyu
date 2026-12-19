@@ -19,7 +19,8 @@ theorem routes : burnable.methods.map Method.sig = IERC20.interface ++ IBurn.int
     burnable.receive = none := ⟨rfl, rfl⟩
 
 theorem burned (amount : U256) (c : Context) (s post : State)
-    (ok : (IBurn.burn.sig.implement (ERC20.burnOwn token .anyone)).call (amount, ()) c s =
+    (ok : (IBurn.burn.sig.implement (ι := .unit) (ERC20.burnOwn token .anyone)).call
+      (amount, ()) c s =
       .ok ((), post)) :
     ERC20.Burned s post (Root.of ERC20.State).place c.caller amount :=
   (ERC20.burnOwn_ok token .anyone c s post amount rfl ok).2

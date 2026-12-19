@@ -91,9 +91,9 @@ def validate : Action [Curve] Unit := fun p => do
 
 end Curve
 
-def checkSize (side : Side) : Action [U256] Unit := fun amount => do
+def checkSize (side : Side) : Action.Given Pair [U256] Unit := fun amount => do
   require amount ≤ cap else Error.revert .ReserveLimit
-  let p ← immutable Pair
+  let p ← immutable
   require p.curve.amplification == 0 || amount * side.scale p.curve ≤ stableCap else
     Error.revert .ReserveLimit
 
@@ -102,9 +102,9 @@ def productQuote : Action [U256, U256, U256] U256 := fun input x y => do
   let denominator ← x * 1000 + adjusted
   return Math.mulDiv adjusted y denominator
 
-def quote (side : Side) : Action [U256, U256, U256, Certificate] U256 :=
+def quote (side : Side) : Action.Given Pair [U256, U256, U256, Certificate] U256 :=
     fun input x y proof => do
-  let p ← immutable Pair
+  let p ← immutable
   let amp ← p.curve.amplification
   if amp == 0 then
     require proof.depth == 0 && proof.output == 0 else Error.revert .InvalidCertificate

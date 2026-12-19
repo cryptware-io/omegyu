@@ -25,10 +25,10 @@ namespace Focus
 
 variable {V : Ty → Type} {t : Ty}
 
-def load (p : Focus V t) : Code V (Expr V t) := do
+def load (p : Focus V t) : Code V ι (Expr V t) := do
   val (p.extract (← p.ref.load))
 
-def set (p : Focus V t) (x : Expr V t) : Code V Unit :=
+def set (p : Focus V t) (x : Expr V t) : Code V ι Unit :=
   match p.overwrite with
   | some make => p.ref.set (make x)
   | none => do
@@ -61,14 +61,15 @@ abbrev Law (α : Type) (S : (Ty → Type) → Type) :=
   Context → S Ty.denote → (State → α) → (State → State → Prop) → Prop
 
 /-- A load observes one field. A successful write replaces the
-decoded parent with the specified update of its previous value. -/
+decoded parent with the specified update of its previous value. Both
+hold in a contract with any installed value. -/
 def updates (t : Ty) (decode : t.denote → β) (project : α → β)
     (handle : ∀ V, S V → Focus V t) (put : α → β → α) : Law α S :=
-  fun c h get keep => ∀ (s : State) (ρ : Ty),
-    (∃ x, decode x = project (get s) ∧ ∀ k : Expr Ty.denote t → Stmt Ty.denote ρ,
+  fun c h get keep => ∀ (ι : Operand) (s : State) (ρ : Ty),
+    (∃ x, decode x = project (get s) ∧ ∀ k : Expr Ty.denote t → Stmt Ty.denote ι ρ,
       ((handle _ h).load ρ k).run c s = (k (.var x)).run c s) ∧
     ∀ (e : Expr Ty.denote t) (x : t.denote), e.eval c = .ok x →
-      ∀ k : Unit → Stmt Ty.denote ρ, ∃ post,
+      ∀ k : Unit → Stmt Ty.denote ι ρ, ∃ post,
         ((handle _ h).set e ρ k).run c s = (k ()).run c post ∧
         get post = put (get s) (decode x) ∧ keep s post
 

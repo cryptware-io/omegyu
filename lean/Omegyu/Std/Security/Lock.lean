@@ -31,15 +31,15 @@ inductive Error where
 storage. -/
 def default : Root (.value .bool) := { name := "Omegyu.Std.Lock.entered", region := .transient }
 
-variable {V : Ty → Type}
+variable {ι : Operand} {V : Ty → Type}
 
 /-- Goes on only while the lock is free. -/
-def whenFree (lock : Root (.value .bool)) : Code V Unit := do
+def whenFree (lock : Root (.value .bool)) : Code V ι Unit := do
   let held ← lock.ref.load
   require !held else Error.revert .Reentered
 
 /-- Runs the code with the lock held, and releases it after. -/
-def holding (lock : Root (.value .bool)) (body : Code V α) : Code V α := do
+def holding (lock : Root (.value .bool)) (body : Code V ι α) : Code V ι α := do
   whenFree lock
   lock.ref ≔ true
   let result ← body
@@ -47,23 +47,23 @@ def holding (lock : Root (.value .bool)) (body : Code V α) : Code V α := do
   return result
 
 /-- Runs the code only while the lock is free. -/
-def unheld (lock : Root (.value .bool)) (body : Code V α) : Code V α := do
+def unheld (lock : Root (.value .bool)) (body : Code V ι α) : Code V ι α := do
   whenFree lock
   body
 
 /-- A protected lock can only be touched by its complete operations.
 The body inside the lock cannot read, overwrite or delegate the flag. -/
 inductive Access (lock : Root (.value .bool)) : Permission where
-  | write {τ} (st : Stmt Ty.denote τ) : Stmt.Private lock.decl st →
+  | write {ι τ} (st : Stmt Ty.denote ι τ) : Stmt.Private lock.decl st →
       Access lock ((Wrap.ofCode (holding lock)).apply st)
-  | view {τ} (st : Stmt Ty.denote τ) : Stmt.Private lock.decl st →
+  | view {ι τ} (st : Stmt Ty.denote ι τ) : Stmt.Private lock.decl st →
       Access lock ((Wrap.ofCode (unheld lock)).apply st)
 
 def reservation (lock : Root (.value .bool)) : Reservation :=
   { root := lock.decl, entry := Stmt.Protected lock.decl (Access lock), single := false }
 
 /-- Every method that may write holds the lock; views run freely. -/
-def mutations (lock : Root (.value .bool) := default) : Policy where
+def mutations (lock : Root (.value .bool) := default) : Policy ι where
   fields := [lock.decl]
   claims := [reservation lock]
   errors := Errors.decls Error
@@ -71,7 +71,7 @@ def mutations (lock : Root (.value .bool) := default) : Policy where
 
 /-- Every method that may write holds the lock, and no view runs while it
 is held. -/
-def all (lock : Root (.value .bool) := default) : Policy where
+def all (lock : Root (.value .bool) := default) : Policy ι where
   fields := [lock.decl]
   claims := [reservation lock]
   errors := Errors.decls Error

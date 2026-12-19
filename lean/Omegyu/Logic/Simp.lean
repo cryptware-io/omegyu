@@ -1,6 +1,7 @@
 import Lean.Meta.Tactic.Simp
 import Omegyu.Attr
 import Omegyu.Dsl.Notation
+import Omegyu.Dsl.Parts
 import Omegyu.Logic.Result
 import Omegyu.Logic.Storage
 
@@ -18,14 +19,14 @@ semantics and the laws of storage.  They assume nothing.
 
 namespace Omegyu
 
-variable {V : Ty → Type}
+variable {V : Ty → Type} {ι : Operand}
 
 attribute [evm_simp] Code.pure_apply Code.bind_apply
 
-@[evm_simp] theorem Code.block_expr (m : Code V (Expr V τ)) :
+@[evm_simp] theorem Code.block_expr (m : Code V ι (Expr V τ)) :
     m.block = Code.stmt m.toStmt := rfl
 
-@[evm_simp] theorem Code.block_unit (m : Code V Unit) :
+@[evm_simp] theorem Code.block_unit (m : Code V ι Unit) :
     m.block = Code.exec m.toUnit := rfl
 
 namespace Expr
@@ -121,13 +122,39 @@ simproc [evm_simp] encodedStatic (Args.encoded _ _) := fun e => do
     expr := mkApp3 (mkConst ``Args.eval) τs xs c
     proof? := some (mkApp4 (mkConst ``Args.encoded_static) τs xs c static) }
 
+open Lean Meta in
+/-- A function of the language at parameters that compute to a list: the
+application `e` of `arity` arguments, of which the one at `index` is the
+parameters.  A procedure and not a lemma, because a part names its
+constructor's parameters as operands, `[Address, U256].map Operand.ty`,
+which the equations of `Fn.apply`, `Fn.map` and `Fn.invoke` would not look
+through.  It replaces the list by its head and tail, which are the same
+list by computation. -/
+def Fn.computed (arity index : Nat) (e : Lean.Expr) : MetaM Simp.DStep := do
+  let args := e.getAppArgs
+  unless args.size == arity do return .continue
+  let params := args[index]!
+  if params.isAppOf ``List.cons || params.isAppOf ``List.nil then return .continue
+  let computed ← whnfD params
+  unless computed.isAppOf ``List.cons || computed.isAppOf ``List.nil do return .continue
+  return .visit (mkAppN e.getAppFn (args.set! index computed))
+
+dsimproc [evm_simp] applyComputed (Fn.apply _ _) := fun e => Fn.computed 5 2 e
+dsimproc [evm_simp] mapComputed (Fn.map _ _) := fun e => Fn.computed 8 6 e
+dsimproc [evm_simp] invokeComputed (Fn.invoke _ _) := fun e => Fn.computed 6 3 e
+
+/-- Two parts side by side, as the part they make. -/
+@[evm_simp] theorem Part.append_def {ι κ both : Operand} {as bs out : List Operand}
+    [Operand.Beside ι κ both] [Part.Chain as bs out] (a : Part as ι) (b : Part bs κ) :
+    a ++ b = Part.append a b := rfl
+
 namespace Std.Packing
 
 @[evm_simp] theorem Cell.load_raw {t : Ty} (r : Cell V (.raw t)) :
-    r.load = Ref.load (τ := t) r := rfl
+    r.load (ι := ι) = Ref.load (τ := t) r := rfl
 
 @[evm_simp] theorem Cell.set_raw {t : Ty} (r : Cell V (.raw t)) (e : Expr V t) :
-    r.set e = Ref.set r e := rfl
+    r.set (ι := ι) e = Ref.set r e := rfl
 
 end Std.Packing
 
@@ -135,6 +162,7 @@ attribute [evm_simp]
   -- The notation.
   Code.toStmt Code.toUnit Code.stmt Code.exec val Ref.load Ref.set revertWith requireElse
   panicWith immutable Std.Packing.StoredCell.load ReadAs.load AsExpr.exact Expression.exact
+  Operand.Named.named Operand.NamedAt.named
   emitEvent branch whenever forRange Ref.get Ref.root Ref.fst Ref.snd Ref.count Ref.item
   Ref.tag Ref.alt Expr.cases Arms.dispatch Arms.run Arms.get
   -- The stores of Lean types, each the reference it is.
@@ -145,6 +173,10 @@ attribute [evm_simp]
   Storable.array Store.root Store.named Root.of Root.named Named.name Ref.as
   Ty.of Ref.toPlace
   Handler.toFn Handler.toUnitFn
+  -- A part's constructor, as the code its author wrote: alone, with its
+  -- arguments from others and beside another part.
+  Action.Signed.fn Module.behind Part.once Part.on Part.append Fn.invoke Fn.map
+  Operand.Arrows.fn Operand.Inputs.args Part.Chain.chain Operand.Beside.join
   Method.returning Method.procedure Method.view
   Sig.invoke Sig.exec Sig.paying Sig.withGas Sig.Options.invoke Sig.Options.exec
   rawCall staticCall delegateCall
@@ -166,5 +198,13 @@ attribute [evm_simp]
   Root.place
   -- The lists of keys and arguments.
   bind_assoc List.nil_append List.cons_append List.append_nil List.append_assoc
+
+/-- A sealed action succeeds as the action does. -/
+theorem Code.block_ok {m : Code Ty.denote ι Unit} {c : Context} {s post : State}
+    (ok : m.block.toUnit.run c s = .ok ((), post)) : m.toUnit.run c s = .ok ((), post) := by
+  simp only [evm_simp] at ok
+  obtain ⟨⟨⟨⟩, final⟩, done, same⟩ := ok
+  cases same
+  exact done
 
 end Omegyu

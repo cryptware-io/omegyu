@@ -125,7 +125,7 @@ end Emitted
 namespace Contract
 
 /-- The method a selector names. -/
-def route (c : Contract) (sel : U256) : Option Method :=
+def route (c : Contract) (sel : U256) : Option (Method c.immutables) :=
   c.methods.find? (·.selector == sel)
 
 /-- What ether sent alone does: the receiver runs, or the contract refuses

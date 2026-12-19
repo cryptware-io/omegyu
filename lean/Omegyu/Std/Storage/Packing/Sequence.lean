@@ -22,7 +22,7 @@ end Omegyu
 
 namespace Omegyu.Std.Packing
 
-variable {t : Ty} {V : Ty → Type}
+variable {t : Ty} {V : Ty → Type} {ι : Operand}
 
 /-- A list or array with a compact data area. -/
 structure Sequence (V : Ty → Type) (_lane : Lane.Total t) where
@@ -40,10 +40,10 @@ structure Element (V : Ty → Type) (_lane : Lane.Total t) where
 
 variable {lane : Lane.Total t}
 
-def Element.load (s : Element V lane) : Code V (Expr V t) := do
+def Element.load (s : Element V lane) : Code V ι (Expr V t) := do
   val (lane.extract s.index (← s.word.load))
 
-def Element.set (s : Element V lane) (x : Expr V t) : Code V Unit := do
+def Element.set (s : Element V lane) (x : Expr V t) : Code V ι Unit := do
   let x ← val x
   s.word.set (lane.replace s.index (← s.word.load) x)
 

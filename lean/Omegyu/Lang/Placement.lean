@@ -27,7 +27,7 @@ def recordFrom (start : Nat) : List Placed → Shape
 
 /-- A record inherits its region from the place holding it. -/
 def record (l : Layout)
-    (_ordered : l.placed.Pairwise (fun a b => a.stop ≤ b.base) := by decide) : Shape :=
+    (_ordered : l.placed.Pairwise (fun a b => a.stop ≤ b.base) := by derived decide) : Shape :=
   recordFrom 0 l.placed
 
 end Layout

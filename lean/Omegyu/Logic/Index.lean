@@ -12,7 +12,7 @@ installed statement has the same value and effects as its original body.
 
 namespace Omegyu
 
-variable {top shape : Shape} {τ : Ty} {c : Context} {s : State}
+variable {ι : Operand} {top shape : Shape} {τ : Ty} {c : Context} {s : State}
 
 def Path.Live (r : Region) (name : String) (c : Context) (s : State) :
     {σ : Shape} → Path Ty.denote top σ → Prop
@@ -23,7 +23,7 @@ def Path.Live (r : Region) (name : String) (c : Context) (s : State) :
   | _, .tag p | _, .alt p _ => p.Live r name c s
 
 theorem Path.protect_ok (r : Region) (name : String) (info : StorageInfo top)
-    (p : Path Ty.denote top shape) (k : Stmt Ty.denote τ) (out : τ.denote × State) :
+    (p : Path Ty.denote top shape) (k : Stmt Ty.denote ι τ) (out : τ.denote × State) :
     (p.protect r name info k).run c s = .ok out ↔ p.Live r name c s ∧ k.run c s = .ok out := by
   induction p generalizing k with
   | here => simp [protect, Live]
@@ -37,7 +37,7 @@ theorem Path.protect_ok (r : Region) (name : String) (info : StorageInfo top)
       simp [Stmt.run, Path.eval, hp, Expr.eval, hi, BinOp.eval, evm_simp]
 
 theorem Path.Live.run {r : Region} {name : String} {p : Path Ty.denote top shape}
-    (live : p.Live r name c s) (info : StorageInfo top) (k : Stmt Ty.denote τ) :
+    (live : p.Live r name c s) (info : StorageInfo top) (k : Stmt Ty.denote ι τ) :
     (p.protect r name info k).run c s = k.run c s := by
   induction p generalizing k with
   | here => rfl
@@ -48,7 +48,7 @@ theorem Path.Live.run {r : Region} {name : String} {p : Path Ty.denote top shape
     simp [Stmt.run, Path.eval, hp, Expr.eval, hi, BinOp.eval, evm_simp, lt]
 
 theorem Path.expired {r : Region} {name : String} {p : Path Ty.denote top (.list shape)}
-    (live : p.Live r name c s) (info : StorageInfo top) (k : Stmt Ty.denote τ)
+    (live : p.Live r name c s) (info : StorageInfo top) (k : Stmt Ty.denote ι τ)
     {path : List Step} {i : Expr Ty.denote .u256} {j : U256}
     (head : p.eval c = .ok path) (index : i.eval c = .ok j)
     (past : s.read r name path .u256 ≤ j) :
@@ -105,7 +105,7 @@ private theorem iterate_success {α : Type} {f g : Nat → α → Except Failure
       rw [each i a v first, Except.ok_bind]
       exact iterate_success each n (i + 1) v b ok
 
-theorem Stmt.indexed_ok (x : Stmt Ty.denote τ) {out : τ.denote × State}
+theorem Stmt.indexed_ok (x : Stmt Ty.denote ι τ) {out : τ.denote × State}
     (ok : x.indexed.run c s = .ok out) : x.run c s = .ok out := by
   induction x generalizing s with
   | load r | store r _ => exact ((r.path.protect_ok _ _ _ _ _).mp ok).2
@@ -136,11 +136,11 @@ theorem Stmt.indexed_ok (x : Stmt Ty.denote τ) {out : τ.denote × State}
   | _ => exact ok
 
 
-theorem Method.call_ok {m : Method} {args : Values m.params} {out : m.result.denote × State}
+theorem Method.call_ok {m : Method ι} {args : Values m.params} {out : m.result.denote × State}
     (ok : m.call args c s = .ok out) : (Fn.apply m.body args).run c s = .ok out :=
   Stmt.indexed_ok _ ok
 
-theorem Stmt.Avoids.indexed {r : Region} {name : String} {x : Stmt Ty.denote τ}
+theorem Stmt.Avoids.indexed {r : Region} {name : String} {x : Stmt Ty.denote ι τ}
     (h : Stmt.Avoids r name x) : Stmt.Avoids r name x.indexed := by
   induction h with
   | bind _ _ a b => exact .bind a b

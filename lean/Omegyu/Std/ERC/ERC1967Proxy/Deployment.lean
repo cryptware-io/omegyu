@@ -13,15 +13,18 @@ broke `delegated` with a passing control.
 
 namespace Omegyu.Std.ERC1967Proxy
 
-def input (m : Method) (args : Values m.params) :=
+def input {ι : Operand} (m : Method ι) (args : Values m.params) :=
   (Request.method m.sig (Values.encode m.params args)).data
 
 def entry (s : State) (target : Address) (data : ByteArray) :=
   (upgraded s target).record (.delegate target data.data.toList)
 
-def Routed (impl : Contract) (m : Method) : Prop :=
-  impl.methods.find? m.sig.reaches = some m ∧
-    ∀ method ∈ impl.methods, method.selector = m.selector → m.sig.reaches method
+/-- The contract installs what the method reads, and routes the method's
+signature to it alone. -/
+def Routed (impl : Contract) {ι : Operand} (m : Method ι) : Prop :=
+  ∃ same : impl.immutables = ι,
+    impl.methods.find? m.sig.reaches = some (same ▸ m : Method impl.immutables) ∧
+      ∀ method ∈ impl.methods, method.selector = m.selector → m.sig.reaches method
 
 private theorem called {impl : Contract} {ctx : Context} {data : ByteArray} {st post : State}
     (ran : (impl.dispatch ctx data st).map Prod.snd = .ok post) :
@@ -51,7 +54,7 @@ theorem delegated (c : Context) (s post : State) (target : Address)
   obtain ⟨out, call⟩ := called ran
   exact ⟨same, ctx, out, rfl, rfl, call⟩
 
-private theorem executed (impl : Contract) (m : Method) (args : Values m.params)
+private theorem executed (impl : Contract) {ι : Operand} (m : Method ι) (args : Values m.params)
     (ctx : Context) (st : State) {out : ByteArray} {post : State}
     (routes : Routed impl m) (sized : Values.sized m.params = true)
     (bound : 32 * (Values.encode m.params args).length < 2 ^ 256)
@@ -59,7 +62,9 @@ private theorem executed (impl : Contract) (m : Method) (args : Values m.params)
     ∃ (frame : Context) (result : m.result.denote),
       frame.self = ctx.self ∧ frame.caller = ctx.caller ∧
       m.call args frame st = .ok (result, post) := by
-  have dispatched := impl.call_method m routes.1 routes.2 args sized bound ctx st
+  obtain ⟨same, found, alone⟩ := routes
+  subst same
+  have dispatched := impl.call_method m found alone args sized bound ctx st
   change impl.call ctx (selectorBytes m.name m.params ++
     wordBytes (Values.encode m.params args)) st = _ at call
   rw [dispatched] at call
@@ -74,7 +79,8 @@ private theorem executed (impl : Contract) (m : Method) (args : Values m.params)
     exact ⟨frame, r.1, rfl, rfl, h⟩
 
 theorem invoked (c : Context) (s post : State) (target : Address)
-    (impl : Contract) (m : Method) (args : Values m.params) (w : World) (depth : Nat)
+    (impl : Contract) {ι : Operand} (m : Method ι) (args : Values m.params) (w : World)
+    (depth : Nat)
     (oracle : c.oracle = w.oracle (depth + 1))
     (installed : w.lookup target ((entry s target (input m args)).account c.self target) =
       some impl.respond)

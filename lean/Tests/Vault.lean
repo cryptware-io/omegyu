@@ -24,13 +24,15 @@ set_option maxHeartbeats 2000000
 open Omegyu Omegyu.Dsl Omegyu.Std Omegyu.Check
 
 /-- Even the right signature cannot go to an arbitrary caller-selected destination. -/
-example (c : Context) (gas : CallGas) (dest : Address) (amount : U256) :
+example {ι : Operand} (c : Context) (gas : CallGas) (dest : Address) (amount : U256) :
     Stmt.Limited c (Vault.contract.runtime.forCall IERC4626.withdraw.sig (amount, dest, dest, ()) c)
-      (.call (.var (Vault.underlying c)) IERC20.transfer.sig .none (.var dest, .var amount, ()) gas) := by
+      (.call (ι := ι) (.var (Vault.underlying c)) IERC20.transfer.sig .none
+        (.var dest, .var amount, ()) gas) := by
   let allowed := Vault.contract.runtime.forCall IERC4626.withdraw.sig (amount, dest, dest, ()) c
   fail_if_success
     have : Stmt.Limited c allowed
-        (.call (.var dest) IERC20.transfer.sig .none (.var dest, .var amount, ()) gas) := by
+        (.call (ι := ι) (.var dest) IERC20.transfer.sig .none (.var dest, .var amount, ())
+          gas) := by
       restrict_calls
   restrict_calls
 
@@ -78,7 +80,7 @@ namespace Careless
 
 open Omegyu.Std.Vault (state) in
 /-- The vault's withdrawal with the payment moved before the debit. -/
-def withdraw : IERC4626.withdraw.Handler := fun assets receiver owner => do
+def withdraw : IERC4626.withdraw.Handler.Given Vault.Config := fun assets receiver owner => do
   require owner == caller else Settlement.Error.revert .TransferFailed
   let total ← state.totalAssets.load
   let supply ← state.token.totalSupply.load

@@ -116,7 +116,7 @@ theorem read_branch (l r : U64) :
   rw [← branch_bits]
   exact Tree.nodeFormat.decode_encode (branch_fits l r)
 
-variable {c : Context} {st : Omegyu.State} {ρ : Ty}
+variable {c : Context} {st : Omegyu.State} {ι : Operand} {ρ : Ty}
 
 theorem unpack_leaf (v : U128) :
     (Tree.nodeFormat.unpack (.var (leafWord v))).eval c = .ok (toVal (Tree.Node.leaf v)) := by
@@ -129,13 +129,13 @@ theorem unpack_branch (l r : U64) :
   rw [← branch_bits]
   exact Tree.nodeFormat.unpack_encode (branch_fits l r)
 
-theorem pack_leaf (v : U128) (k : Expr Ty.denote .u256 → Stmt Ty.denote ρ) :
+theorem pack_leaf (v : U128) (k : Expr Ty.denote .u256 → Stmt Ty.denote ι ρ) :
     (Tree.nodeFormat.pack (.var (toVal (Tree.Node.leaf v))) ρ k).run c st =
       (k (.var (leafWord v))).run c st := by
   rw [← leaf_bits]
   exact Tree.nodeFormat.pack_run (leaf_fits v) rfl k
 
-theorem pack_branch (l r : U64) (k : Expr Ty.denote .u256 → Stmt Ty.denote ρ) :
+theorem pack_branch (l r : U64) (k : Expr Ty.denote .u256 → Stmt Ty.denote ι ρ) :
     (Tree.nodeFormat.pack (.var (toVal (Tree.Node.branch (l.setWidth 256) (r.setWidth 256))))
       ρ k).run c st =
       (k (.var (branchWord l r))).run c st := by
@@ -143,7 +143,7 @@ theorem pack_branch (l r : U64) (k : Expr Ty.denote .u256 → Stmt Ty.denote ρ)
   exact Tree.nodeFormat.pack_run (branch_fits l r) rfl k
 
 theorem refuses_large_child (l r : U256) (large : 2 ^ 64 ≤ l.toNat ∨ 2 ^ 64 ≤ r.toNat)
-    (k : Expr Ty.denote .u256 → Stmt Ty.denote ρ) :
+    (k : Expr Ty.denote .u256 → Stmt Ty.denote ι ρ) :
     (Tree.nodeFormat.pack (.var (toVal (Tree.Node.branch l r))) ρ k).run c st =
       .error (.panic 0x11) := by
   apply Tree.nodeFormat.pack_refused _ (x := toVal (Tree.Node.branch l r)) rfl

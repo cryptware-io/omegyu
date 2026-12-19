@@ -19,7 +19,7 @@ def state : StoreOf ERC20.State := Store.root _
 def init : Action.On ERC20.State [U256] Unit := fun t amount => ERC20.mint t caller amount
 
 def fixed (info : ERC20.Metadata) : Contract :=
-  ((ERC20.module state { metadata := some info }).deployed "Token" (init state)
+  ((ERC20.module (ι := .unit) state { metadata := some info }).deployed "Token" (init state)
     (layout := .namespaced [(Root.of ERC20.State).decl])).restrict
 
 def contract : Contract := fixed ⟨"Token", "TKN", 18⟩

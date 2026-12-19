@@ -78,72 +78,74 @@ def order (owner : Nat) (amount : Nat) (note : String) : (Ty.of Order).denote :=
 
 namespace Method
 
-def place : Method :=
+def place : Method .unit :=
   .returning "place" [Order, Marks] .u8 fun (o : Order.Expr _) xs => do
     state.orders[o.amount] ≔ o
     Event.emit (.Placed o.owner o)
     return xs.index 0 + xs.index 1 + xs.index 2
 
-def get : Method := .view "order" [.u256] Order fun k => state.orders[k].load
+def get : Method .unit := .view "order" [.u256] Order fun k => state.orders[k].load
 
 /-- One field of a struct in storage. -/
-def ownerOf : Method := .view "ownerOf" [.u256] .address fun k => do
+def ownerOf : Method .unit := .view "ownerOf" [.u256] .address fun k => do
   let o ← state.orders[k].load
   return o.owner
 
-def setNote : Method := .procedure "setNote" [.u256, .string] fun k note => do
+def setNote : Method .unit := .procedure "setNote" [.u256, .string] fun k note => do
   let o ← state.orders[k].load
   state.orders[k] ≔ o.withNote note
 
-def first : Method := .returning "first" [Head, Rows] Head fun x _ => pure x
-def second : Method := .returning "second" [Head, Rows] Rows fun _ y => pure y
+def first : Method .unit := .returning "first" [Head, Rows] Head fun x _ => pure x
+def second : Method .unit := .returning "second" [Head, Rows] Rows fun _ y => pure y
 
-def index : Method := .returning "index" [Marks, .u256] .u8 fun xs i => pure (xs.index i)
-def put : Method :=
+def index : Method .unit := .returning "index" [Marks, .u256] .u8 fun xs i => pure (xs.index i)
+def put : Method .unit :=
   .returning "put" [Marks, .u256, .u8] Marks fun xs i x => pure (xs.update i x)
 /-- Indices known when the contract is compiled. -/
-def swap : Method :=
+def swap : Method .unit :=
   .returning "swap" [Marks] Marks fun xs => pure (Expr.vector [xs.index 2, xs.index 1, xs.index 0])
-def bump : Method :=
+def bump : Method .unit :=
   .returning "bump" [Marks] Marks fun xs => pure (xs.update 1 (xs.index 1 + 1))
-def toList : Method := .returning "toList" [Marks] (.array .u8) fun xs => pure xs.toArray
-def ofList : Method := .returning "ofList" [.array .u8] Marks fun xs => pure (Expr.toVector 3 xs)
-def pick : Method :=
+def toList : Method .unit := .returning "toList" [Marks] (.array .u8) fun xs => pure xs.toArray
+def ofList : Method .unit :=
+  .returning "ofList" [.array .u8] Marks fun xs => pure (Expr.toVector 3 xs)
+def pick : Method .unit :=
   .returning "pick" [.vector .string 2, .u256] .string fun xs i => pure (xs.index i)
-def flip : Method :=
+def flip : Method .unit :=
   .returning "flip" [.vector .string 2] (.vector .string 2) fun xs =>
     pure (Expr.vector [xs.index 1, xs.index 0])
 
-def same : Method := .returning "same" [Order, Order] .bool fun x y => pure (Expr.eq x y)
-def spotAt : Method :=
+def same : Method .unit := .returning "same" [Order, Order] .bool fun x y => pure (Expr.eq x y)
+def spotAt : Method .unit :=
   .returning "spotAt" [.array Spot, .u256] Spot fun xs i => pure (xs.item i)
-def fixed : Method :=
+def fixed : Method .unit :=
   .returning "fixed" [] Order (pure (Order.Expr.mk 0xa11ce 5 (text "c")))
-def refuse : Method := .procedure "refuse" [Order] fun o => Error.revert (.Bad o)
-def move : Method := .procedure "move" [Spot, .vector .u8 2] fun s m => Event.emit (.Moved s m)
+def refuse : Method .unit := .procedure "refuse" [Order] fun o => Error.revert (.Bad o)
+def move : Method .unit :=
+  .procedure "move" [Spot, .vector .u8 2] fun s m => Event.emit (.Moved s m)
 
-def keep : Method := .procedure "keep" [Spot] fun s => do state.spot ≔ s
-def kept : Method := .view "kept" [] Spot state.spot.load
-def size : Method := .view "size" [] .u64 do
+def keep : Method .unit := .procedure "keep" [Spot] fun s => do state.spot ≔ s
+def kept : Method .unit := .view "kept" [] Spot state.spot.load
+def size : Method .unit := .view "size" [] .u64 do
   let s ← state.spot.load
   return s.size
 
-def setGrid : Method := .procedure "setGrid" [.vector .u16 3] fun xs => do state.grid ≔ xs
-def gridAt : Method := .view "gridAt" [.u256] .u16 fun i => do
+def setGrid : Method .unit := .procedure "setGrid" [.vector .u16 3] fun xs => do state.grid ≔ xs
+def gridAt : Method .unit := .view "gridAt" [.u256] .u16 fun i => do
   let xs ← state.grid.load
   return xs.index i
 
 /-- A struct within a struct, and a fixed array within it. -/
-def owner : Method :=
+def owner : Method .unit :=
   .returning "owner" [Book] .address fun (b : Book.Expr _) => pure b.first.owner
-def mark : Method :=
+def mark : Method .unit :=
   .returning "mark" [Book] .u8 fun (b : Book.Expr _) => pure (b.marks.index 1)
-def reopen : Method :=
+def reopen : Method .unit :=
   .returning "reopen" [Book] Book fun (b : Book.Expr _) => pure (b.withShut (.const false))
 
-def relay : Method :=
+def relay : Method .unit :=
   .returning "relay" [.address, Order] Order fun target o => (IMirror.Handle.mk target).mirror o
-def relaySpot : Method :=
+def relaySpot : Method .unit :=
   .returning "relaySpot" [.address, Spot] Spot fun target s =>
     (IMirror.Handle.mk target).mirrorSpot s
 
@@ -160,7 +162,8 @@ def orders' : Contract :=
 
 /-- Answers a struct with one more as its amount, and a static one as it is. -/
 def honest : Contract :=
-  IMirror.Impl.module { mirror o := pure (o.withAmount (o.amount + 1)), mirrorSpot := pure }
+  IMirror.Impl.Given.module (ι := .unit)
+      { mirror o := pure (o.withAmount (o.amount + 1)), mirrorSpot := pure }
     |>.deployed "Mirror"
 
 /-- Answers the same selectors with words that are no encoding of what the

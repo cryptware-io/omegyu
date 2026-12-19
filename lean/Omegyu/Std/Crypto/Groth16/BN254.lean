@@ -9,7 +9,7 @@ open Omegyu.Dsl Precompile.BN254
 
 namespace BN254
 
-variable {V : Ty → Type}
+variable {ι : Operand} {V : Ty → Type}
 
 def modulus : U256 := BitVec.ofNat 256 Omegyu.BN254.prime
 
@@ -24,14 +24,14 @@ def twist (q : Precompile.Point.Expr Extension V) : G2 V :=
   let pair (z : Extension.Expr V) : Fp2 V := ⟨z.real, z.imaginary⟩
   ⟨pair q.x, pair q.y⟩
 
-def validate (p : Precompile.Point.Expr U256 V) : Code V Unit := do
+def validate (p : Precompile.Point.Expr U256 V) : Code V ι Unit := do
   require (base p).y < modulus else Error.revert .InvalidCoordinate
 
 def negate : Formula [U256] U256 := fun y => if y == 0 then 0 else modulus - y
 
 /-- EIP-196 has no batch operation. Keep intermediate sums in coordinates. -/
 def accumulate (acc : G1 V) :
-    List (Precompile.Point.Expr U256 V × Expr V .u256) → Code V (Precompile.Point.Expr U256 V)
+    List (Precompile.Point.Expr U256 V × Expr V .u256) → Code V ι (Precompile.Point.Expr U256 V)
   | [] => pure (Precompile.Point.Expr.mk acc.x acc.y)
   | (p, x) :: rest => do
     let term ← mul (base p) x

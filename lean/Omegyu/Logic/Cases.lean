@@ -49,14 +49,15 @@ end Member
 
 attribute [evm_simp] Member.index_inj Member.get_spread_inj
 
-variable {τs : List Ty} {ns : List String} {l : String} {ρ σ : Ty} {c : Context} {s : State}
+variable {ι : Operand} {τs : List Ty} {ns : List String} {l : String} {ρ σ : Ty} {c : Context}
+  {s : State}
 
 /-- The comparisons from `rest` on, which `place` finds `k` alternatives
 into the sum, run the arm of the alternative the sum holds. -/
 private theorem dispatch_run (k : Nat) :
     {rest : List Ty} → (place : ∀ {a : Ty}, Member rest a → Member τs a) →
       (∀ {a : Ty} (m : Member rest a), (place m).index = m.index + k) →
-      (fs : Arms Ty.denote ρ rest) → {τ : Ty} → (m : Member rest τ) → (v : τ.denote) →
+      (fs : Arms Ty.denote ι ρ rest) → {τ : Ty} → (m : Member rest τ) → (v : τ.denote) →
       (Arms.dispatch (ns := ns) (l := l) (.var ((place m).inj v)) rest place fs).run c s
         = (fs.get m (.var v)).toStmt.run c s
   | [_], place, _, (f, ()), _, .here, v => by
@@ -81,9 +82,9 @@ private theorem dispatch_run (k : Nat) :
 /-- A case analysis of a sum that holds an alternative runs that
 alternative's arm on the value it holds, and what follows on what the arm
 computes. -/
-theorem cases_run {e : Expr Ty.denote (.sum τs ns l)} {arms : Arms Ty.denote ρ τs} {τ : Ty}
+theorem cases_run {e : Expr Ty.denote (.sum τs ns l)} {arms : Arms Ty.denote ι ρ τs} {τ : Ty}
     (m : Member τs τ) (v : τ.denote) (holds : e.eval c = .ok (m.inj v))
-    (k : Expr Ty.denote ρ → Stmt Ty.denote σ) :
+    (k : Expr Ty.denote ρ → Stmt Ty.denote ι σ) :
     (e.cases arms σ k).run c s = (Code.stmt (arms.get m (.var v)).toStmt σ k).run c s := by
   simp only [Expr.cases, Code.stmt, evm_simp, holds]
   rw [dispatch_run 0 (fun m => m) (fun _ => rfl) arms m v]
@@ -97,7 +98,7 @@ variable {region : Region} {name : String}
 
 private theorem dispatch_avoids {x : Expr Ty.denote (.sum τs ns l)} :
     (rest : List Ty) → (place : ∀ {a : Ty}, Member rest a → Member τs a) →
-      (fs : Arms Ty.denote ρ rest) →
+      (fs : Arms Ty.denote ι ρ rest) →
       (∀ {a : Ty} (m : Member rest a) v, (fs.get m (.var v)).toStmt.Avoids region name) →
       (Arms.dispatch x rest place fs).Avoids region name
   | [], _, (), _ => .panic _
@@ -108,15 +109,15 @@ private theorem dispatch_avoids {x : Expr Ty.denote (.sum τs ns l)} :
 
 /-- A case analysis writes no place of a root that no arm writes and that
 what follows does not write. -/
-theorem cases_avoids (e : Expr Ty.denote (.sum τs ns l)) {arms : Arms Ty.denote ρ τs}
+theorem cases_avoids (e : Expr Ty.denote (.sum τs ns l)) {arms : Arms Ty.denote ι ρ τs}
     (each : ∀ {a : Ty} (m : Member τs a) v, (arms.get m (.var v)).toStmt.Avoids region name)
-    {k : Expr Ty.denote ρ → Stmt Ty.denote σ} (rest : ∀ x, (k x).Avoids region name) :
+    {k : Expr Ty.denote ρ → Stmt Ty.denote ι σ} (rest : ∀ x, (k x).Avoids region name) :
     (e.cases arms σ k).Avoids region name :=
   .bind (.ret _) fun _ => .bind (dispatch_avoids τs _ arms each) fun _ => rest _
 
 private theorem dispatch_readOnly {x : Expr Ty.denote (.sum τs ns l)} :
     (rest : List Ty) → (place : ∀ {a : Ty}, Member rest a → Member τs a) →
-      (fs : Arms Ty.denote ρ rest) →
+      (fs : Arms Ty.denote ι ρ rest) →
       (∀ {a : Ty} (m : Member rest a) v, (fs.get m (.var v)).toStmt.ReadOnly) →
       (Arms.dispatch x rest place fs).ReadOnly
   | [], _, (), _ => .panic _
@@ -126,9 +127,9 @@ private theorem dispatch_readOnly {x : Expr Ty.denote (.sum τs ns l)} :
       (dispatch_readOnly (_ :: as) (fun m => place (.there m)) fs fun m v => each (.there m) v)
 
 /-- A case analysis whose arms and continuation are read-only is. -/
-theorem cases_readOnly (e : Expr Ty.denote (.sum τs ns l)) {arms : Arms Ty.denote ρ τs}
+theorem cases_readOnly (e : Expr Ty.denote (.sum τs ns l)) {arms : Arms Ty.denote ι ρ τs}
     (each : ∀ {a : Ty} (m : Member τs a) v, (arms.get m (.var v)).toStmt.ReadOnly)
-    {k : Expr Ty.denote ρ → Stmt Ty.denote σ} (rest : ∀ x, (k x).ReadOnly) :
+    {k : Expr Ty.denote ρ → Stmt Ty.denote ι σ} (rest : ∀ x, (k x).ReadOnly) :
     (e.cases arms σ k).ReadOnly :=
   .bind (.ret _) fun _ => .bind (dispatch_readOnly τs _ arms each) fun _ => rest _
 

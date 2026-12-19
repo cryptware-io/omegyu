@@ -227,7 +227,7 @@ account first moves the ether it carries, which fails when the contract
 holds less, then asks the context's oracle; a call of a view keeps the
 state, as a static call does.  The expressions of a statement are computed
 in the order it lists them. -/
-def run : Stmt Ty.denote τ → Context → State → Except Failure (τ.denote × State)
+def run : Stmt Ty.denote ι τ → Context → State → Except Failure (τ.denote × State)
   | ret e, c, s => do return (← e.eval c, s)
   | bind x k, c, s => do
     let (v, s) ← x.run c s
@@ -279,7 +279,7 @@ def run : Stmt Ty.denote τ → Context → State → Except Failure (τ.denote 
     let sent ← amount.eval c
     let i : Interaction := ⟨to, sent, .ether⟩
     status.finish s (s.calling false c.self i gas >>= c.oracle.respond ⟨c.toEnv, gas⟩ i)
-  | immutable result, c, s => .ok (result.decode c.immutables, s)
+  | immutable, c, s => .ok (ι.ty.decode c.immutables, s)
   | calldata, c, s => .ok (c.input.data.toList, s)
   | hasCode account, c, s => do
     let a ← account.eval c

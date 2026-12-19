@@ -20,20 +20,22 @@ Mutations the proofs reject, each tried on `Omegyu/Dsl/Code.lean`
 
 namespace Omegyu.Code
 
+variable {ι : Operand}
+
 /-- Code that only checks: from any state it fails, or goes on from that
 state. -/
-def IsCheck (g : Code Ty.denote Unit) : Prop :=
-  ∀ (ρ : Ty) (k : Unit → Stmt Ty.denote ρ) (c : Context) (s : State),
+def IsCheck (g : Code Ty.denote ι Unit) : Prop :=
+  ∀ (ρ : Ty) (k : Unit → Stmt Ty.denote ι ρ) (c : Context) (s : State),
     (∃ failure, (g ρ k).run c s = .error failure) ∨ (g ρ k).run c s = (k ()).run c s
 
 /-- Code that fails from any state, whatever would follow it. -/
-def Fails (g : Code Ty.denote α) : Prop :=
-  ∀ (ρ : Ty) (k : α → Stmt Ty.denote ρ) (c : Context) (s : State),
+def Fails (g : Code Ty.denote ι α) : Prop :=
+  ∀ (ρ : Ty) (k : α → Stmt Ty.denote ι ρ) (c : Context) (s : State),
     ∃ failure, (g ρ k).run c s = .error failure
 
 /-- A revert fails. -/
 theorem Fails.revertWith (e : ErrorDecl) (args : Args Ty.denote e.params) :
-    (Omegyu.revertWith (α := α) e args).Fails := by
+    (Omegyu.revertWith (ι := ι) (α := α) e args).Fails := by
   intro ρ k c s
   simp only [Omegyu.revertWith, Stmt.run]
   cases args.encoded c with
@@ -41,16 +43,17 @@ theorem Fails.revertWith (e : ErrorDecl) (args : Args Ty.denote e.params) :
   | ok ws => exact ⟨.error e ws, rfl⟩
 
 /-- A panic fails. -/
-theorem Fails.panicWith (code : Nat) : (Omegyu.panicWith (V := Ty.denote) (α := α) code).Fails :=
+theorem Fails.panicWith (code : Nat) :
+    (Omegyu.panicWith (V := Ty.denote) (ι := ι) (α := α) code).Fails :=
   fun _ _ _ _ => ⟨_, rfl⟩
 
 namespace IsCheck
 
-variable {g h : Code Ty.denote Unit}
+variable {g h : Code Ty.denote ι Unit}
 
 /-- When a check and what follows it succeed, what follows it succeeded
 from the state the check started in. -/
-theorem of_ok (check : g.IsCheck) {ρ : Ty} {k : Unit → Stmt Ty.denote ρ} {c : Context}
+theorem of_ok (check : g.IsCheck) {ρ : Ty} {k : Unit → Stmt Ty.denote ι ρ} {c : Context}
     {s : State} {r : ρ.denote × State} (ok : (g ρ k).run c s = .ok r) :
     (k ()).run c s = .ok r := by
   rcases check ρ k c s with ⟨failure, failed⟩ | same
@@ -60,7 +63,7 @@ theorem of_ok (check : g.IsCheck) {ρ : Ty} {k : Unit → Stmt Ty.denote ρ} {c 
     exact ok
 
 /-- Doing nothing is a check. -/
-theorem pure : (Pure.pure () : Code Ty.denote Unit).IsCheck :=
+theorem pure : (Pure.pure () : Code Ty.denote ι Unit).IsCheck :=
   fun _ _ _ _ => .inr rfl
 
 /-- Two checks in a row are a check. -/
@@ -73,7 +76,7 @@ theorem seq (first : g.IsCheck) (second : h.IsCheck) : (g >>= fun _ => h).IsChec
     · exact .inr (same.trans same')
 
 /-- A requirement is a check when what runs if it does not hold fails. -/
-theorem requireElse (condition : Expr Ty.denote .bool) {otherwise : Code Ty.denote Empty}
+theorem requireElse (condition : Expr Ty.denote .bool) {otherwise : Code Ty.denote ι Empty}
     (fails : otherwise.Fails) : (Omegyu.requireElse condition otherwise).IsCheck := by
   intro ρ k c s
   simp only [Omegyu.requireElse, Stmt.run]
@@ -88,7 +91,7 @@ theorem requireElse (condition : Expr Ty.denote .bool) {otherwise : Code Ty.deno
 it does not hold fails. -/
 theorem load_requireElse (r : Ref Ty.denote (.value τ))
     (condition : Expr Ty.denote τ → Expr Ty.denote .bool)
-    {otherwise : Expr Ty.denote τ → Code Ty.denote Empty} (fails : ∀ x, (otherwise x).Fails) :
+    {otherwise : Expr Ty.denote τ → Code Ty.denote ι Empty} (fails : ∀ x, (otherwise x).Fails) :
     (r.load >>= fun x => Omegyu.requireElse (condition x) (otherwise x)).IsCheck := by
   intro ρ k c s
   simp only [bind_apply, Ref.load, Code.stmt, Stmt.run]

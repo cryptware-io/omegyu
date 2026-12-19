@@ -1,6 +1,8 @@
 import Lean.Elab.Tactic.Basic
+import Lean.Meta.AbstractNestedProofs
 import Lean.Meta.Tactic.Constructor
 import Lean.Meta.Tactic.Intro
+import Omegyu.Lang.Derived
 import Omegyu.Lang.Stmt
 
 /-!
@@ -26,16 +28,16 @@ a `do` block, a loop of Lean or a combinator, is unfolded first.
 namespace Omegyu
 
 /-- A function of the language: a statement under its parameters. -/
-def Fn (V : Ty → Type) : List Ty → Ty → Type
-  | [], result => Stmt V result
-  | p :: ps, result => V p → Fn V ps result
+def Fn (V : Ty → Type) (ι : Operand) : List Ty → Ty → Type
+  | [], result => Stmt V ι result
+  | p :: ps, result => V p → Fn V ι ps result
 
 /-- Variables of two readings bound together, the latest first. -/
 abbrev Pairs (V₁ V₂ : Ty → Type) := List ((τ : Ty) × V₁ τ × V₂ τ)
 
 section
 
-variable {V₁ V₂ : Ty → Type}
+variable {V₁ V₂ : Ty → Type} {ι : Operand}
 
 /-- Two readings of an expression. -/
 inductive Expr.Related (Γ : Pairs V₁ V₂) : {τ : Ty} → Expr V₁ τ → Expr V₂ τ → Prop
@@ -115,15 +117,15 @@ inductive Ether.Related (Γ : Pairs V₁ V₂) {m : Mutability} : Ether V₁ m �
     Expr.Related Γ a₁ a₂ → Ether.Related Γ (.some a₁ payable) (.some a₂ payable)
 
 /-- Two readings of a statement. -/
-inductive Stmt.Related : Pairs V₁ V₂ → {τ : Ty} → Stmt V₁ τ → Stmt V₂ τ → Prop
+inductive Stmt.Related : Pairs V₁ V₂ → {τ : Ty} → Stmt V₁ ι τ → Stmt V₂ ι τ → Prop
   | ret {Γ : Pairs V₁ V₂} {τ : Ty} {e₁ : Expr V₁ τ} {e₂ : Expr V₂ τ} : Expr.Related Γ e₁ e₂ →
     Stmt.Related Γ (.ret e₁) (.ret e₂)
-  | bind {Γ : Pairs V₁ V₂} {σ τ : Ty} {s₁ : Stmt V₁ σ} {s₂ : Stmt V₂ σ}
-    {k₁ : V₁ σ → Stmt V₁ τ} {k₂ : V₂ σ → Stmt V₂ τ} :
+  | bind {Γ : Pairs V₁ V₂} {σ τ : Ty} {s₁ : Stmt V₁ ι σ} {s₂ : Stmt V₂ ι σ}
+    {k₁ : V₁ σ → Stmt V₁ ι τ} {k₂ : V₂ σ → Stmt V₂ ι τ} :
     Stmt.Related Γ s₁ s₂ → (∀ x y, Stmt.Related (⟨σ, x, y⟩ :: Γ) (k₁ x) (k₂ y)) →
       Stmt.Related Γ (.bind s₁ k₁) (.bind s₂ k₂)
   | ite {Γ : Pairs V₁ V₂} {τ : Ty} {c₁ : Expr V₁ .bool} {c₂ : Expr V₂ .bool}
-    {t₁ e₁ : Stmt V₁ τ} {t₂ e₂ : Stmt V₂ τ} : Expr.Related Γ c₁ c₂ →
+    {t₁ e₁ : Stmt V₁ ι τ} {t₂ e₂ : Stmt V₂ ι τ} : Expr.Related Γ c₁ c₂ →
     Stmt.Related Γ t₁ t₂ → Stmt.Related Γ e₁ e₂ → Stmt.Related Γ (.ite c₁ t₁ e₁) (.ite c₂ t₂ e₂)
   | load {Γ : Pairs V₁ V₂} {τ : Ty} {r₁ : Ref V₁ (.value τ)} {r₂ : Ref V₂ (.value τ)} :
     Ref.Related Γ r₁ r₂ → Stmt.Related Γ (.load r₁) (.load r₂)
@@ -138,8 +140,8 @@ inductive Stmt.Related : Pairs V₁ V₂ → {τ : Ty} → Stmt V₁ τ → Stmt
   | emit {Γ : Pairs V₁ V₂} (e : EventDecl) {xs₁ : Args V₁ e.params} {xs₂ : Args V₂ e.params} :
     Args.Related Γ xs₁ xs₂ → Stmt.Related Γ (.emit e xs₁) (.emit e xs₂)
   | loop {Γ : Pairs V₁ V₂} {σ : Ty} {n₁ : Expr V₁ .u256} {n₂ : Expr V₂ .u256}
-    {init₁ : Expr V₁ σ} {init₂ : Expr V₂ σ} {body₁ : V₁ .u256 → V₁ σ → Stmt V₁ σ}
-    {body₂ : V₂ .u256 → V₂ σ → Stmt V₂ σ} : Expr.Related Γ n₁ n₂ → Expr.Related Γ init₁ init₂ →
+    {init₁ : Expr V₁ σ} {init₂ : Expr V₂ σ} {body₁ : V₁ .u256 → V₁ σ → Stmt V₁ ι σ}
+    {body₂ : V₂ .u256 → V₂ σ → Stmt V₂ ι σ} : Expr.Related Γ n₁ n₂ → Expr.Related Γ init₁ init₂ →
     (∀ i₁ i₂ a₁ a₂,
       Stmt.Related (⟨σ, a₁, a₂⟩ :: ⟨.u256, i₁, i₂⟩ :: Γ) (body₁ i₁ a₁) (body₂ i₂ a₂)) →
       Stmt.Related Γ (.loop n₁ init₁ body₁) (.loop n₂ init₂ body₂)
@@ -165,8 +167,7 @@ inductive Stmt.Related : Pairs V₁ V₂ → {τ : Ty} → Stmt V₁ τ → Stmt
   | transfer {gas : CallGas} {status : CallStatus} {Γ : Pairs V₁ V₂} {t₁ : Expr V₁ .address} {t₂ : Expr V₂ .address}
     {a₁ : Expr V₁ .u256} {a₂ : Expr V₂ .u256} : Expr.Related Γ t₁ t₂ → Expr.Related Γ a₁ a₂ →
     Stmt.Related Γ (.transfer t₁ a₁ gas status) (.transfer t₂ a₂ gas status)
-  | immutable {Γ : Pairs V₁ V₂} (result : Ty) :
-    Stmt.Related Γ (.immutable result) (.immutable result)
+  | immutable {Γ : Pairs V₁ V₂} : Stmt.Related Γ .immutable .immutable
   | calldata {Γ : Pairs V₁ V₂} : Stmt.Related Γ .calldata .calldata
   | hasCode {Γ : Pairs V₁ V₂} {a₁ : Expr V₁ .address} {a₂ : Expr V₂ .address} :
     Expr.Related Γ a₁ a₂ → Stmt.Related Γ (.hasCode a₁) (.hasCode a₂)
@@ -176,7 +177,7 @@ inductive Stmt.Related : Pairs V₁ V₂ → {τ : Ty} → Stmt V₁ τ → Stmt
 /-- Two readings of a function: of its statement under every pair of
 arguments. -/
 def Fn.Related {result : Ty} (Γ : Pairs V₁ V₂) :
-    {params : List Ty} → Fn V₁ params result → Fn V₂ params result → Prop
+    {params : List Ty} → Fn V₁ ι params result → Fn V₂ ι params result → Prop
   | [], f₁, f₂ => Stmt.Related Γ f₁ f₂
   | p :: _, f₁, f₂ => ∀ x y, Fn.Related (⟨p, x, y⟩ :: Γ) (f₁ x) (f₂ y)
 
@@ -184,8 +185,8 @@ end
 
 /-- A function written for every type of variables is the same code at
 every two of them. -/
-def Fn.Uniform {params : List Ty} {result : Ty} (f : {V : Ty → Type} → Fn V params result) :
-    Prop :=
+def Fn.Uniform {ι : Operand} {params : List Ty} {result : Ty}
+    (f : {V : Ty → Type} → Fn V ι params result) : Prop :=
   ∀ (V₁ V₂ : Ty → Type), Fn.Related [] (f (V := V₁)) (f (V := V₂))
 
 open Lean Meta in
@@ -219,6 +220,47 @@ def Structural.apply (goal : MVarId) (target : Lean.Expr) (ctor : Name)
   let goals := xs.toList.map (·.mvarId!)
   goals.filterM fun g => return !(← g.isAssigned)
 
+open Lean Meta in
+/-- State the goal over named proofs. A contract written in place carries
+the evidence of its earlier steps as proof terms, and that evidence
+repeats the contract. Reduction walks the arguments of an applied
+recursive function as a tree, so it would visit each such proof at every
+occurrence. A definition names its nested proofs for the same reason. -/
+def Structural.stated (goal : MVarId) : MetaM MVarId := goal.withContext do
+  let target ← instantiateMVars (← goal.getType)
+  let target ← if target.hasMVar then pure target else abstractNestedProofs target
+  return (← mkFreshExprSyntheticOpaqueMVar target (← goal.getTag)).mvarId!
+
+open Lean Meta in
+/-- Close the goal with the name of its completed evidence. A later step
+of the same contract then holds that name in place of the derivation.
+Where the kernel decides whether the derivation holds, `decides` has it
+check here, so a speculative proof can still try another way.
+
+The derivation reads the values of the `let`s around the contract, such as
+a method bound before it is installed. The named statement therefore
+holds those values in place of the variables. Stated over the variables
+alone it would claim the evidence for every value. -/
+def Structural.conclude (goal evidence : MVarId) (rejected : MessageData)
+    (decides : Bool := false) : MetaM Unit :=
+  goal.withContext do
+    let proof ← instantiateMVars (mkMVar evidence)
+    if proof.hasMVar then throwError rejected
+    let name := mkAuxTheorem (← evidence.getType) proof (zetaDelta := true)
+    let named ←
+      if decides then
+        try withOptions (Elab.async.set · false) name catch _ => throwError rejected
+      else name
+    goal.assign named
+
+open Lean Meta in
+/-- Derive evidence for the goal over named proofs, then name it. -/
+def Structural.derive (goal : MVarId) (prove : MVarId → MetaM Unit) (rejected : MessageData)
+    (decides : Bool := false) : MetaM Unit := do
+  let evidence ← Structural.stated goal
+  prove evidence
+  Structural.conclude goal evidence rejected decides
+
 -- Only the constructor determined by the two readings can apply.
 open Lean Meta Elab Tactic in
 private partial def proveUniform (goal : MVarId) : MetaM Unit := goal.withContext do
@@ -236,6 +278,8 @@ private partial def proveUniform (goal : MVarId) : MetaM Unit := goal.withContex
         let left ← whnf type.getAppArgs[type.getAppNumArgs - 2]!
         let some kind := left.getAppFn.constName?
           | throwError "cannot derive uniformity here, supply the uniformity proof explicitly"
+        if kind == ``sorryAx then
+          throwError "this code uses a definition that has an error: correct that definition first"
         let ctor := Name.str relation kind.getString!
         Structural.apply goal type ctor #[left, ← whnf type.getAppArgs.back!]
       else goal.constructor
@@ -245,20 +289,13 @@ private partial def proveUniform (goal : MVarId) : MetaM Unit := goal.withContex
 
 open Lean Elab Tactic in
 /-- Derive uniformity by reducing the handlers and pairing their binders. -/
-elab "uniform_proof" : tactic => do
+elab "uniform_proof" : tactic => Derived.guard do
   -- A shared argument can occur in both readings. Filling it once does
-  -- not check the other occurrence. Check the completed term before the
-  -- tactic can report success, including inside a speculative proof.
-  liftMetaTactic fun g => g.withContext do
-    let target ← instantiateMVars (← g.getType)
-    proveUniform g
-    let proof ← instantiateMVars (mkMVar g)
-    let env ← getEnv
-    let ctx ← getLCtx
-    let .ok result := Kernel.check env ctx proof
-      | throwError "invalid uniformity proof"
-    let .ok true := Kernel.isDefEq env ctx result target
-      | throwError "handler readings do not agree"
+  -- not check the other occurrence. Naming the completed term checks it
+  -- before the tactic can report success, including inside a speculative
+  -- proof.
+  liftMetaTactic fun g => do
+    Structural.derive g proveUniform "handler readings do not agree" (decides := true)
     return []
 
 end Omegyu

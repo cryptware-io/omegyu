@@ -54,8 +54,8 @@ end Create3
 
 /-- Revert the entire operation on failure, including the relay
 creation. A successful result always has nonempty runtime code. -/
-def create3 {V} (init : Expr V .bytes) (salt : Expr V .u256) (value : Expr V .u256 := .const 0) :
-    Code V (Expr V .address) := do
+def create3 {V} {ι : Operand} (init : Expr V .bytes) (salt : Expr V .u256)
+    (value : Expr V .u256 := .const 0) : Code V ι (Expr V .address) := do
   let relay ← create2 (raw Create3.relay) salt
   require relay != 0 else Create3.Error.revert .RelayUnavailable
   let target ← val (Create3.target relay)
@@ -85,14 +85,14 @@ def Contract.linked (c : Contract) (runtime : ByteArray)
 
 namespace Blueprint
 
-variable {V : Ty → Type} {c : Contract} {target : Compile.Target}
+variable {V : Ty → Type} {ι : Operand} {c : Contract} {target : Compile.Target}
 
 def initCode (b : Blueprint c target) (args : Args V c.ctorParams) : Expr V .bytes :=
   raw b.code.creation.data.toList ++ abiEncode args
 
 /-- Curried constructor arguments are inferred from the linked contract. -/
 def create3 (b : Blueprint c target) (salt : Expr V .u256) :
-    Handler V (Expr V .address) c.ctorParams :=
+    Handler V ι (Expr V .address) c.ctorParams :=
   Handler.ofArgs fun args => Omegyu.create3 (b.initCode args) salt
 
 /-- Only a payable constructor accepts an endowment. -/
@@ -102,10 +102,15 @@ structure Paying (V : Ty → Type) (c : Contract) (target : Compile.Target := .p
   payable : c.ctorPayable = true
 
 def paying (b : Blueprint c target) (value : Expr V .u256)
-    (allowed : c.ctorPayable = true := by decide) : Paying V c target := ⟨b, value, allowed⟩
+    (allowed : c.ctorPayable = true := by
+      derived first
+        | decide
+        | refuse "This contract's constructor takes no ether. Create the contract without \
+            ether, or deploy it with `(ctorPayable := true)`.") : Paying V c target :=
+  ⟨b, value, allowed⟩
 
 def Paying.create3 (b : Paying V c target) (salt : Expr V .u256) :
-    Handler V (Expr V .address) c.ctorParams :=
+    Handler V ι (Expr V .address) c.ctorParams :=
   Handler.ofArgs fun args => Omegyu.create3 (b.blueprint.initCode args) salt b.value
 
 end Blueprint

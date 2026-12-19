@@ -144,7 +144,7 @@ theorem keeps_stable {I : State → Prop} (stable : Stable I) {c : Context}
     (delegates : ∀ gas target data s after, I s →
       c.oracle.delegate ⟨c.toEnv, gas⟩ target data s = .ok after → I after)
     (creates : ∀ req s, I s → I (c.oracle.create c.toEnv req s).2)
-    {τ : Ty} (st : Stmt Ty.denote τ) :
+    {ι : Operand} {τ : Ty} (st : Stmt Ty.denote ι τ) :
     ∀ (s : State) (v : τ.denote) (s' : State), I s → st.run c s = .ok (v, s') → I s' := by
   induction st with
   | ret e =>
@@ -250,7 +250,7 @@ theorem keeps_stable {I : State → Prop} (stable : Stable I) {c : Context}
     obtain ⟨made, paid, answered⟩ := bind_ok answer
     exact keeps ⟨c.toEnv, gas⟩ _ out made _ rfl
       ((stable.framed .persistent "").calling paid holds) answered
-  | immutable _ | calldata =>
+  | immutable | calldata =>
     intro s v s' holds ok
     simp only [run, Except.ok.injEq, Prod.mk.injEq] at ok
     exact ok.2 ▸ holds
@@ -264,14 +264,16 @@ end Stmt
 
 namespace Method
 
+variable {ι : Operand}
+
 /-- The method keeps a property of the state in every world that keeps it
 for the calls the method makes. -/
-def Keeps (m : Method) (I : State → Prop) : Prop :=
+def Keeps (m : Method ι) (I : State → Prop) : Prop :=
   ∀ (args : Values m.params) (c : Context) (s : State) (v : m.result.denote) (s' : State),
     c.oracle.Keeps c.self I → I s → m.call args c s = .ok (v, s') → I s'
 
 /-- A view keeps every property: it ends in the state it started from. -/
-theorem keeps_view {I : State → Prop} (m : Method) (view : m.mutability = .view) :
+theorem keeps_view {I : State → Prop} (m : Method ι) (view : m.mutability = .view) :
     m.Keeps I := by
   intro _ _ _ _ _ _ holds ok
   rw [m.view_state view ok]
@@ -280,7 +282,7 @@ theorem keeps_view {I : State → Prop} (m : Method) (view : m.mutability = .vie
 /-- A method that writes no place of a root keeps a property framed by
 that root. -/
 theorem keeps_avoids {region : Region} {name : String} {I : State → Prop}
-    (framed : Framed region name I) (m : Method)
+    (framed : Framed region name I) (m : Method ι)
     (avoids : Fn.All (Stmt.Avoids region name) (m.body (V := Ty.denote))) : m.Keeps I :=
   fun args c s v s' keeps holds ok =>
     ((avoids.apply args).frame framed c keeps (o' := c.oracle)
@@ -569,7 +571,8 @@ theorem Contracts.install {w : World} (contracts : w.Contracts) (a : Address) (C
 /-- Runtime lookup returns a DSL behaviour for either installation path. -/
 theorem Contracts.lookup {w : World} (contracts : w.Contracts) {x : Address} {acc : Account}
     {b : Behaviour} (found : w.lookup x acc = some b) :
-    (∃ C : Contract, b = C.respond) ∨ (∃ body, b = Behaviour.fallback body) := by
+    (∃ C : Contract, b = C.respond) ∨
+      (∃ (ι : Operand) (body : Stmt Ty.denote ι .unit), b = Behaviour.fallback body) := by
   unfold World.lookup at found
   split at found
   · rename_i h
@@ -581,13 +584,13 @@ theorem Contracts.lookup {w : World} (contracts : w.Contracts) {x : Address} {ac
       simp only [h, Option.map] at found
       cases found
       obtain ⟨C, _, _, run⟩ := image.contract
-      exact run.imp_left fun eq => ⟨C, eq⟩
+      exact run.imp (fun eq => ⟨C, eq⟩) fun ⟨body, eq⟩ => ⟨_, body, eq⟩
 
 theorem Contracts.foreign {w : World} (contracts : w.Contracts) {x self a : Address}
     {acc : Account} {b : Behaviour} (found : w.lookup x acc = some b) (other : self ≠ a)
     {Q : Account → Prop} (ether : ∀ (acc : Account) (v : U256), Q acc → Q { acc with balance := v }) :
     Behaviour.KeepsAccount b self a Q := by
-  rcases contracts.lookup found with ⟨C, rfl⟩ | ⟨body, rfl⟩
+  rcases contracts.lookup found with ⟨C, rfl⟩ | ⟨ι, body, rfl⟩
   · exact C.respond_keeps_other other ether
   intro request c s out s' at_ world holds ok
   subst self

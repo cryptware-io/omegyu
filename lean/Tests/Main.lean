@@ -14,6 +14,7 @@ import Tests.Delegate
 import Tests.Factory
 import Tests.Create3
 import Tests.Immutables
+import Tests.Parts
 import Tests.Deep
 import Tests.Derive
 import Tests.Flow
@@ -127,7 +128,7 @@ def main : IO UInt32 := do
       ++ [Tests.Block.scenario, Tests.Block.indexed, Tests.Landings.scenario]
       ++ Tests.Creation.tests ++ [Tests.Delegate.scenario, Tests.Factory.constructors,
         Tests.Factory.transactions, Tests.Factory.duringDeploy, Tests.Create3.scenario,
-        Tests.Immutables.installations]
+        Tests.Immutables.installations, Tests.Parts.composition]
       ++ Tests.Token.tests
       ++ Tests.ManagedToken.tests ++ [Tests.Capability.scenario] ++ [Tests.Handshake.scenario, Tests.Ownership.scenario]
       ++ Tests.Lock.tests ++ Tests.Vault.tests

@@ -159,7 +159,7 @@ def evidence : Test :=
       let max := 2 ^ 256 - 1
       let (append, _) ← (Compile.snoc 0 (Compile.lit 0) [] fun _ => pure .stop).run {}
       check (.mstore (Compile.lit 0) (Compile.lit max) append) (.length max)
-      let explicit : Code Compile.Words Unit := panicWith 0x41
+      let explicit : Code Compile.Words .unit Unit := panicWith 0x41
       let (source, _) ← (Compile.stmt explicit.toUnit (fun _ => pure .stop) true).run {}
       let .reverted data := run source cells heap .empty | throw "misclassified explicit panic"
       unless data == Ir.panicData 0x41 do throw "wrong explicit panic bytes" }

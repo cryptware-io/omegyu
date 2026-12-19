@@ -7,10 +7,12 @@ import Omegyu.Compile.Law.Sound.Reservation
 import Omegyu.Evm.Prague.Execution
 import Omegyu.Logic.Arguments
 import Omegyu.Logic.Handler
+import Omegyu.Logic.Parts
 import Omegyu.Std.Crypto.Groth16.Law
 import Omegyu.Std.Crypto.Merkle.TreeLaw
 import Omegyu.Std.Crypto.Precompile.GasLaw
-import Omegyu.Std.Security.Initializable.Law
+import Omegyu.Std.ERC.UUPS.Law
+import Omegyu.Std.Security.Initializable.KeptLaw
 import Omegyu.Std.History.Law
 import Omegyu.Std.Immutable.Law
 import Omegyu.Std.Security.Restricted.Law
@@ -75,19 +77,40 @@ run_cmd do
       ``Surface.Policy.otherwise,
       ``Restricted.init_frame,
       ``Restricted.frame,
-      ``Context.immutable_withImmutable,
+      ``Contract.installed_withImmutable,
+      ``Stmt.run_given,
+      ``Method.call_given_installed,
+      ``Method.call_reading,
+      ``Method.call_unread,
+      ``Part.setup_append,
+      ``Part.run_join_pair,
+      ``Part.methods_append,
+      ``Part.run_on,
+      ``Part.module_on,
+      ``Contract.run_part,
+      ``Contract.part_module,
       ``Fn.apply_mapResult,
       ``Method.run_eq,
       ``Module.find_handler,
       ``Contract.handler_mem,
       ``Contract.route_handler,
       ``Contract.receiver_installed,
-      ``Std.Initializable.Plan.installed,
+      ``Std.Initializable.installed,
+      ``Std.Initializable.initialized,
+      ``Std.Initializable.inventory,
+      ``Std.Initializable.separate,
+      ``Std.Initializable.Kept.call,
+      ``Std.Initializable.Kept.setup,
+      ``Std.Initializable.Kept.initialized,
+      ``Std.Initializable.Kept.frame,
+      ``Std.Initializable.Kept.init_frame,
+      ``Std.Initializable.Kept.inventory,
+      ``Std.UUPS.launched,
+      ``Std.UUPS.launches,
       ``ABI.encode_ok,
       ``ABI.calldata_ok,
       ``Args.group_collect,
       ``Args.collect_group,
-      ``Std.Initializable.Part.invoke_on,
       ``Std.Merkle.Inclusion.verified,
       ``Std.Merkle.Perfect.can_prove,
       ``Std.Merkle.Perfect.can_replace,

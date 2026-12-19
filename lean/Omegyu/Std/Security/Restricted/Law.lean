@@ -72,19 +72,19 @@ def Surface.Agree (surface : Surface) (c : Context) (o o' : Oracle) : Prop :=
   o'.hasCode = o.hasCode
 
 /-- Inversion for a selector-free read at a computed destination. -/
-theorem Stmt.Limited.read_allowed {c : Context} {surface : Surface}
+theorem Stmt.Limited.read_allowed {ι : Operand} {c : Context} {surface : Surface}
     {target : Expr Ty.denote .address} {data : Expr Ty.denote .bytes}
-    {gas : CallGas} (limited : Limited c surface (.staticCall (target, data, ()) gas)) {to : Address}
-    (dest : target.eval c = .ok to) : surface.reads to := by
-  let check : {τ : Ty} → Stmt Ty.denote τ → Prop
+    {gas : CallGas} (limited : Limited (ι := ι) c surface (.staticCall (target, data, ()) gas))
+    {to : Address} (dest : target.eval c = .ok to) : surface.reads to := by
+  let check : {τ : Ty} → Stmt Ty.denote ι τ → Prop
     | _, .staticCall xs _ => ∀ a, xs.1.eval c = .ok a → surface.reads a
     | _, _ => True
-  have checked {τ : Ty} {st : Stmt Ty.denote τ} (law : Limited c surface st) : check st := by
+  have checked {τ : Ty} {st : Stmt Ty.denote ι τ} (law : Limited c surface st) : check st := by
     cases law <;> first | exact True.intro | assumption
   exact checked limited to dest
 
-theorem Stmt.Limited.frame {c : Context} {surface : Surface} {o o' : Oracle}
-    {τ : Ty} {st : Stmt Ty.denote τ} (limited : Limited c surface st)
+theorem Stmt.Limited.frame {ι : Operand} {c : Context} {surface : Surface} {o o' : Oracle}
+    {τ : Ty} {st : Stmt Ty.denote ι τ} (limited : Limited c surface st)
     (agree : surface.Agree c o o') :
     ∀ s, st.run (c.within o') s = st.run (c.within o) s := by
   induction limited with
@@ -126,7 +126,8 @@ theorem Stmt.Limited.frame {c : Context} {surface : Surface} {o o' : Oracle}
   | panic | calldata | immutable => intro s; rfl
 
 
-theorem Stmt.Limited.indexed {x : Stmt Ty.denote τ} (h : Stmt.Limited c surface x) :
+theorem Stmt.Limited.indexed {ι : Operand} {x : Stmt Ty.denote ι τ}
+    (h : Stmt.Limited c surface x) :
     Stmt.Limited c surface x.indexed := by
   induction h with
   | bind _ _ a b => exact .bind a b
@@ -151,7 +152,7 @@ theorem init_frame (args : Values C.ctorParams) (c : Context) {o o' : Oracle}
     (Fn.apply C.ctor args).indexed.run (c.within o') s = (Fn.apply C.ctor args).indexed.run (c.within o) s :=
   (proof.constructor args c).indexed.frame agree s
 
-theorem frame (m : Method) (installed : m ∈ C.entries) (args : Values m.params)
+theorem frame (m : Method C.immutables) (installed : m ∈ C.entries) (args : Values m.params)
     (c : Context) {o o' : Oracle} (agree : (runtime.forCall m.sig args c).Agree c o o') (s : State) :
     m.call args (c.within o') s = m.call args (c.within o) s :=
   ((proof.entries c).mem m installed args).indexed.frame agree s

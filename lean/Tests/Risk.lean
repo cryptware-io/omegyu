@@ -8,19 +8,19 @@ namespace Tests.Risk
 open Omegyu Omegyu.Std.Lending.Risk
 
 private def allowed (liquidating : Bool) (price liability : U256) : Bool :=
-  match (check liquidating (.var 100) (.var price) (.var 800000000000000000)
+  match (check (ι := .unit) liquidating (.var 100) (.var price) (.var 800000000000000000)
       (.var liability)).toUnit.run default {} with
   | .ok _ => true
   | .error _ => false
 
 private def sale (x y : U256) : Option (U256 × U256) :=
-  match (auction (.var x) (.var y) (.var scale) (.var 1100000000000000000)
+  match (auction (ι := .unit) (.var x) (.var y) (.var scale) (.var 1100000000000000000)
       (.var 500) (.var 1000)).toStmt.run default {} with
   | .ok ((seized, shares, _), _) => some (seized, shares)
   | .error _ => none
 
 private def after (paid shares : U256) : Option U256 :=
-  match (remaining (.var 10) (.var paid) (.var shares)).toStmt.run default {} with
+  match (remaining (ι := .unit) (.var 10) (.var paid) (.var shares)).toStmt.run default {} with
   | .ok (left, _) => some left
   | .error _ => none
 
@@ -29,7 +29,8 @@ def scenario : Test := {
   check := do
     unless allowed false scale 80 && !allowed true scale 80 && !allowed false scale 81 &&
         allowed true scale 81 && !allowed true 0 90 do throw "health"
-    let factor (lltv : U256) := match (incentive (.var lltv)).toStmt.run default {} with
+    let factor (lltv : U256) :=
+      match (incentive (ι := .unit) (.var lltv)).toStmt.run default {} with
       | .ok (x, _) => some x
       | .error _ => none
     unless factor 500000000000000000 == some maximum &&

@@ -89,7 +89,7 @@ def mutability : Mutability → String
   | .nonpayable => "nonpayable"
   | .payable => "payable"
 
-def methodAbi (m : Method) : Json :=
+def methodAbi {ι : Operand} (m : Method ι) : Json :=
   json% {
     type: "function", name: $(m.name), inputs: $(params m.params m.names),
     outputs: $(if m.result.size = 0 then Json.arr #[] else params [m.result]),

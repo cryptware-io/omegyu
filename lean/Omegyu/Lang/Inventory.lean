@@ -37,26 +37,29 @@ inductive CallSite where
 
 namespace Stmt
 
+variable {ι : Operand}
+
 /-- What the statements of a piece of code name, in order: `leaf` says it
 of a statement that contains no other. -/
-def gather {α : Type} (leaf : {τ : Ty} → Stmt Blank τ → List α) : {τ : Ty} → Stmt Blank τ → List α
+def gather {α : Type} (leaf : {τ : Ty} → Stmt Blank ι τ → List α) :
+    {τ : Ty} → Stmt Blank ι τ → List α
   | _, .bind s k => gather leaf s ++ gather leaf (k ())
   | _, .ite _ t e => gather leaf t ++ gather leaf e
   | _, .loop _ _ body => gather leaf (body () ())
   | _, s => leaf s
 
 /-- The event a statement emits. -/
-def emitted : {τ : Ty} → Stmt Blank τ → List EventDecl
+def emitted : {τ : Ty} → Stmt Blank ι τ → List EventDecl
   | _, .emit e _ => [e]
   | _, _ => []
 
 /-- The error a statement reverts with. -/
-def raised : {τ : Ty} → Stmt Blank τ → List ErrorDecl
+def raised : {τ : Ty} → Stmt Blank ι τ → List ErrorDecl
   | _, .revert e _ => [e]
   | _, _ => []
 
 /-- The external method or unrestricted call a statement can make. -/
-def called : {τ : Ty} → Stmt Blank τ → List CallSite
+def called : {τ : Ty} → Stmt Blank ι τ → List CallSite
   | _, .call _ sig _ _ _ => [.method sig]
   | _, .rawCall _ _ => [.raw]
   | _, .staticCall _ _ => [.staticCall]
@@ -68,7 +71,7 @@ def called : {τ : Ty} → Stmt Blank τ → List CallSite
 /-- Calls which can send ether. Raw calls and creation default to zero.
 Computed amounts are counted even when they may evaluate to zero.
 Delegated code can spend the host's balance without an explicit payment. -/
-def paid : {τ : Ty} → Stmt Blank τ → List Unit
+def paid : {τ : Ty} → Stmt Blank ι τ → List Unit
   | _, .rawCall (_, .const amount, _, _) _ => if amount = 0 then [] else [()]
   | _, .create (_, .const amount, _) | _, .create2 (_, _, .const amount, _) =>
     if amount = 0 then [] else [()]
@@ -76,20 +79,20 @@ def paid : {τ : Ty} → Stmt Blank τ → List Unit
   | _, .call _ _ (.some _ _) _ _ => [()]
   | _, _ => []
 
-/-- The types requested by immutable reads. -/
-def requested : {τ : Ty} → Stmt Blank τ → List Ty
-  | _, .immutable result => [result]
+/-- A read of the value the constructor installed. -/
+def imageReads : {τ : Ty} → Stmt Blank ι τ → List Unit
+  | _, .immutable => [()]
   | _, _ => []
 
 /-- The root a statement reads or writes. -/
-def touched : {τ : Ty} → Stmt Blank τ → List FieldDecl
+def touched : {τ : Ty} → Stmt Blank ι τ → List FieldDecl
   | _, .load r => [r.rootDecl]
   | _, .store r _ => [r.rootDecl]
   | _, _ => []
 
 /-- Placement constraints travel with the actual references. Keeping all
 requests until after gathering detects inconsistent choices across modules. -/
-def pins : {τ : Ty} → Stmt Blank τ → List Placed
+def pins : {τ : Ty} → Stmt Blank ι τ → List Placed
   | _, .load r | _, .store r _ =>
     match r.info with
     | .pinned n _ => [⟨r.rootDecl, n⟩]

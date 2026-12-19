@@ -10,7 +10,7 @@ each position of an interval, regardless of which children the caller uses.
 
 namespace Omegyu.Box
 
-variable {c : Context} {st : State} {ρ τ : Ty}
+variable {ι : Operand} {c : Context} {st : State} {ρ τ : Ty}
 
 namespace Owners
 
@@ -67,12 +67,12 @@ end Owners
 namespace Scope
 
 variable {X : Type} {limit lo hi j : U256} {b index : Expr Ty.denote .u256}
-    {check : Nat → Expr Ty.denote .u256 → Code Ty.denote Unit} {target : Nat}
-    {get : Expr Ty.denote .u256 → Code Ty.denote X}
+    {check : Nat → Expr Ty.denote .u256 → Code Ty.denote ι Unit} {target : Nat}
+    {get : Expr Ty.denote .u256 → Code Ty.denote ι X}
 
 /-- Neither the sort test nor the consumer can observe a future child. -/
 theorem edge_run (parent : b.eval c = .ok limit) (idx : index.eval c = .ok j)
-    (k : Unit → Stmt Ty.denote ρ) :
+    (k : Unit → Stmt Ty.denote ι ρ) :
     (edge ⟨b, some check⟩ target index ρ k).run c st =
       if j < limit then (check target index ρ k).run c st else .error (.panic invalidTag) := by
   simp only [edge, evm_simp, parent, idx, decide_eq_true_eq]
@@ -111,7 +111,7 @@ theorem group_run {span : Expr Ty.denote Span}
       (check target (.bin .add (.var lo) (.var (BitVec.ofNat 256 i))) .unit
         (fun _ => .ret (.const ()))).run c st =
         if valid (lo.toNat + i) then .ok ((), st) else .error (.panic invalidTag))
-    (k : Children Ty.denote X → Stmt Ty.denote ρ) :
+    (k : Children Ty.denote ι X → Stmt Ty.denote ι ρ) :
     (group ⟨b, some check⟩ target span get ρ k).run c st =
       if lo ≤ hi ∧ hi ≤ limit ∧ (∀ i, i < hi.toNat - lo.toNat → valid (lo.toNat + i))
       then (k (Children.block lo hi get)).run c st else .error (.panic invalidTag) := by
@@ -132,13 +132,13 @@ end Scope
 
 namespace Source
 
-variable {s : Source Ty.denote τ} {test : Nat → Expr Ty.denote τ → Expr Ty.denote .bool}
+variable {s : Source Ty.denote ι τ} {test : Nat → Expr Ty.denote τ → Expr Ty.denote .bool}
   {target : Nat} {limit i : Expr Ty.denote .u256} {v : τ.denote} {expected : Bool}
 
 /-- The classifier sees exactly the node read at the child index. -/
 theorem sort_run {n j : U256} (parent : limit.eval c = .ok n)
-    (idx : i.eval c = .ok j) (k : Unit → Stmt Ty.denote ρ)
-    (read : ∀ next : Expr Ty.denote τ → Stmt Ty.denote ρ,
+    (idx : i.eval c = .ok j) (k : Unit → Stmt Ty.denote ι ρ)
+    (read : ∀ next : Expr Ty.denote τ → Stmt Ty.denote ι ρ,
       (s.read i ρ next).run c st = (next (.var v)).run c st)
     (accepts : (test target (.var v)).eval c = .ok expected) :
     ((s.scope (some test) limit).edge target i ρ k).run c st =

@@ -49,9 +49,9 @@ end Omegyu.Box.Layer
 
 namespace Omegyu.Box.Children
 
-variable {X : Type} {t ρ σ : Ty} {c : Context} {st : State}
+variable {ι : Operand} {X : Type} {t ρ σ : Ty} {c : Context} {st : State}
   {xs : Expr Ty.denote (.array t)} {vs : List t.denote}
-  {openItem : Expr Ty.denote t → Code Ty.denote X}
+  {openItem : Expr Ty.denote t → Code Ty.denote ι X}
 
 /-- Indexed traversal of a list agrees with a fallible fold when each
 step computes its source result and leaves the ambient state alone. -/
@@ -77,7 +77,7 @@ private theorem iterate_list {A B : Type} {vs : List A}
 
 theorem labels_at_run (input : xs.eval c = .ok vs) (fits : vs.length < 2 ^ 256)
     {index : Expr Ty.denote .u256} {j : U256} (idx : index.eval c = .ok j)
-    (k : X → Stmt Ty.denote ρ) :
+    (k : X → Stmt Ty.denote ι ρ) :
     ((labels xs openItem).at index ρ k).run c st =
       if h : j.toNat < vs.length then (openItem (.var vs[j.toNat]) ρ k).run c st
       else .error (.panic 0x32) := by
@@ -91,11 +91,11 @@ theorem labels_at_run (input : xs.eval c = .ok vs) (fits : vs.length < 2 ^ 256)
 
 theorem labels_fold_run (input : xs.eval c = .ok vs) (fits : vs.length < 2 ^ 256)
     {init : Expr Ty.denote σ} {v : σ.denote} (start : init.eval c = .ok v)
-    (body : X → Expr Ty.denote σ → Code Ty.denote (Expr Ty.denote σ))
+    (body : X → Expr Ty.denote σ → Code Ty.denote ι (Expr Ty.denote σ))
     (f : σ.denote → t.denote → Except Failure σ.denote)
     (step : ∀ x a, ((do body (← openItem (.var x)) (.var a)) :
-      Code Ty.denote (Expr Ty.denote σ)).toStmt.run c st = (f a x).map (·, st))
-    (k : Expr Ty.denote σ → Stmt Ty.denote ρ) :
+      Code Ty.denote ι (Expr Ty.denote σ)).toStmt.run c st = (f a x).map (·, st))
+    (k : Expr Ty.denote σ → Stmt Ty.denote ι ρ) :
     ((labels xs openItem).fold init body ρ k).run c st =
       (vs.foldlM f v).bind (fun y => (k (.var y)).run c st) := by
   simp only [fold, labels, evm_simp, start, input, BitVec.toNat_ofNat, Nat.mod_eq_of_lt fits]
@@ -121,11 +121,11 @@ private theorem accepted (valid : t.denote → Bool) (ys : List t.denote) :
     cases h : valid y <;> simp [h, ih, Except.error_bind, Except.ok_bind]
 
 theorem validate_run (input : xs.eval c = .ok vs) (fits : vs.length < 2 ^ 256)
-    (check : Expr Ty.denote t → Code Ty.denote Unit)
+    (check : Expr Ty.denote t → Code Ty.denote ι Unit)
     (valid : t.denote → Bool)
     (test : ∀ v, (check (.var v) .unit (fun _ => .ret (.const ()))).run c st =
       if valid v then .ok ((), st) else .error (.panic invalidTag))
-    (k : Unit → Stmt Ty.denote ρ) :
+    (k : Unit → Stmt Ty.denote ι ρ) :
     (validate xs check ρ k).run c st =
       if vs.all valid then (k ()).run c st else .error (.panic invalidTag) := by
   simp only [validate, evm_simp, input, BitVec.toNat_ofNat, Nat.mod_eq_of_lt fits]

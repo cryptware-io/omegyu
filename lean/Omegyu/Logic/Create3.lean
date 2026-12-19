@@ -78,9 +78,9 @@ structure Deployment (c : Context) (s : State) (data : Bytes) (salt value : U256
     c.oracle.hasCode a (middle.account c.self a) = false ∧
     Stmt.rawResult c.toEnv c.oracle middle (r, value, data, ()) = (true, post)
 
-theorem deployed {s post : State} {ρ : Ty} {z : ρ.denote}
+theorem deployed {s post : State} {ι : Operand} {ρ : Ty} {z : ρ.denote}
     {init : Expr Ty.denote .bytes} {k v : Expr Ty.denote .u256}
-    {data : Bytes} {salt value : U256} {use : Expr Ty.denote .address → Stmt Ty.denote ρ}
+    {data : Bytes} {salt value : U256} {use : Expr Ty.denote .address → Stmt Ty.denote ι ρ}
     (input : init.eval c = .ok data) (key : k.eval c = .ok salt) (paid : v.eval c = .ok value)
     (ok : (create3 init k v ρ use).run c s = .ok (z, post)) :
     ∃ a after, Deployment c s data salt value a after ∧

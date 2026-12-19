@@ -138,7 +138,7 @@ private def describe (start : Nat) : {s : Shape} → StorageInfo s → Node
     | .record "" n ms => .record "" n (shifted start ms)
     | t => t
 
-private def descriptions : {τ : Ty} → Stmt Blank τ → List RootInfo
+private def descriptions {ι : Operand} : {τ : Ty} → Stmt Blank ι τ → List RootInfo
   | _, .load r => [⟨r.rootDecl, r.info⟩]
   | _, .store r _ => [⟨r.rootDecl, r.info⟩]
   | _, _ => []

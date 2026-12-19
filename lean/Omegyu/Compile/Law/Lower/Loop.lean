@@ -34,14 +34,14 @@ open LowerM
 
 namespace Setting
 
-variable {S : Setting}
+variable {S : Setting} {ι : Operand}
 
 /-- A loop: the code of its count and start, then the loop, whose turn is
 the code of the body and whose code after it is the continuation's. -/
 theorem loop_ok {Γ : Pairs Ty.denote Words} {σ : Ty} {n₁ : Expr Ty.denote .u256}
     {n₂ : Expr Words .u256} {i₁ : Expr Ty.denote σ} {i₂ : Expr Words σ}
-    {b₁ : Ty.denote .u256 → σ.denote → Stmt Ty.denote σ}
-    {b₂ : Words .u256 → Words σ → Stmt Words σ}
+    {b₁ : Ty.denote .u256 → σ.denote → Stmt Ty.denote ι σ}
+    {b₂ : Words .u256 → Words σ → Stmt Words ι σ}
     (okn : ∀ Γ', (∀ p ∈ Γ, p ∈ Γ') → S.ExprOk Γ' n₁ n₂)
     (oki : ∀ Γ', (∀ p ∈ Γ, p ∈ Γ') → S.ExprOk Γ' i₁ i₂)
     (okb : ∀ (N : Ir.Target → Ir.Machine → Prop) i x acc y Γ',

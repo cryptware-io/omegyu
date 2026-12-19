@@ -32,7 +32,7 @@ open LowerM
 refused when it carries ether the method does not take or arguments
 `Values.read` refuses, otherwise the method's run and its result
 encoded. -/
-def answer (m : Method) (ctx : Context) (data : ByteArray) (s : State) :
+def answer {ι : Operand} (m : Method ι) (ctx : Context) (data : ByteArray) (s : State) :
     Except Failure (ByteArray × State) := do
   if !m.payable && ctx.callvalue ≠ 0 then throw .refused
   let some args := Values.read m.params data 4 | throw .refused
@@ -41,13 +41,14 @@ def answer (m : Method) (ctx : Context) (data : ByteArray) (s : State) :
 
 namespace Setting
 
-variable {S : Setting}
+variable {S : Setting} {ι : Operand}
 
 /-- A function's statement at words of its arguments, each a source
 variable's, is related to its statement at their values. -/
 theorem applied_sat {result : Ty} {Γ' : Pairs Ty.denote Words} {g : Lowering}
-    {Q : Stmt Words result → Lowering → Prop} :
-    {params : List Ty} → {f₁ : Fn Ty.denote params result} → {f₂ : Fn Words params result} →
+    {Q : Stmt Words ι result → Lowering → Prop} :
+    {params : List Ty} → {f₁ : Fn Ty.denote ι params result} →
+    {f₂ : Fn Words ι params result} →
     {Γ : Pairs Ty.denote Words} → {each : List (List Ir.Expr)} → {vs : Values params} →
     Fn.Related Γ f₁ f₂ → (∀ q ∈ Γ, q ∈ Γ') → Each Γ' params each vs →
     (∀ Γr s₂, (∀ q ∈ Γr, q ∈ Γ') → Stmt.Related Γr (Fn.apply f₁ vs) s₂ → Q s₂ g) →
@@ -61,18 +62,18 @@ theorem applied_sat {result : Ty} {Γ' : Pairs Ty.denote Words} {g : Lowering}
     · exact sub q m
 
 /-- The installed layout covers the function at any arguments. -/
-theorem Fn.roots_apply {decls : List FieldDecl} {result : Ty} {P : Ty → Prop} :
-    {params : List Ty} → {f₁ : Fn Ty.denote params result} → {f₀ : Fn Blank params result} →
+theorem Fn.roots_apply {decls : List FieldDecl} {result : Ty} :
+    {params : List Ty} → {f₁ : Fn Ty.denote ι params result} →
+    {f₀ : Fn Blank ι params result} →
     {Γ : Pairs Ty.denote Blank} → Fn.Related Γ f₁ f₀ →
     Stmt.gather Stmt.touched (Fn.blank f₀) ⊆ decls →
-    (∀ τ ∈ Stmt.gather Stmt.requested (Fn.blank f₀), P τ) →
-    (vs : Values params) → (Fn.apply f₁ vs).RootsIn decls P
-  | [], _, _, _, rel, placed, bound, () => Stmt.roots_of_related rel placed bound
-  | _ :: _, _, _, _, rel, placed, bound, (v, vs) => Fn.roots_apply (rel v ()) placed bound vs
+    (vs : Values params) → (Fn.apply f₁ vs).RootsIn decls
+  | [], _, _, _, rel, placed, () => Stmt.roots_of_related rel placed
+  | _ :: _, _, _, _, rel, placed, (v, vs) => Fn.roots_apply (rel v ()) placed vs
 
 /-- The source's answer to a call that may carry its ether: refused
 unless `Values.read` reads the arguments, then the method's run. -/
-theorem answer_pays (m : Method) (ctx : Context) (data : ByteArray) (s : State)
+theorem answer_pays (m : Method ι) (ctx : Context) (data : ByteArray) (s : State)
     (pays : (!m.payable && decide (ctx.callvalue ≠ 0)) = false) :
     answer m ctx data s = withRead m.params data fun vs => (m.call vs ctx s).bind fun r =>
       .ok (wordBytes (Values.encode [m.result] (r.1, ())), r.2) := by
@@ -86,9 +87,9 @@ theorem answer_pays (m : Method) (ctx : Context) (data : ByteArray) (s : State)
 /-- The code of a method does what the source's answer to
 a call it is routed to does, given the codec's law of reading its
 arguments. -/
-theorem method_ok (m : Method) (decode : S.call.DecodeOk m.params) (uniform : m.Uniform)
+theorem method_ok (m : Method ι) (decode : S.call.DecodeOk m.params) (uniform : m.Uniform)
     (placed : Stmt.gather Stmt.touched (Fn.blank m.body) ⊆ S.l.decls)
-    (bound : ∀ τ ∈ Stmt.gather Stmt.requested (Fn.blank m.body), Constants S.ctx S.c τ)
+    (reads : ReadsInstalled S.ctx S.c ι)
     (g : Lowering) (ready : S.Ready g) :
     Sat (method m) g fun code g' =>
       S.c.calldata.size < 2 ^ 64 → 4 ≤ S.c.calldata.size → S.call.Runs [] g'.scratch code
@@ -108,8 +109,8 @@ theorem method_ok (m : Method) (decode : S.call.DecodeOk m.params) (uniform : m.
   · intro Γ' each vs g₁ sub le₁ below₁ each'
     refine Sat.bind (applied_sat (uniform Ty.denote Words) (fun _ m => by cases m) each'
       fun Γr s₂ sub' rel => ?_)
-    have roots := Fn.roots_apply (uniform Ty.denote Blank) placed bound vs
-    refine (stmt_ok rel.indexed S.call rfl roots.indexed Γr
+    have roots := Fn.roots_apply (uniform Ty.denote Blank) placed vs
+    refine (stmt_ok rel.indexed S.call rfl reads roots.indexed Γr
       (fun _ h => h) g₁ (returned m.result) (fun _ _ => True) _
       ⟨(ready.mono le₁).1, (ready.mono le₁).2, (ready.mono le₁).3⟩
       (fun p mem => below₁ p (sub' p mem))

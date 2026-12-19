@@ -29,7 +29,7 @@ theorem covered {used : Slot.Footprint} {ctx : Context} {st : State}
       (fun _ h => h.others.2 2 (by rw [registered]; simp)) (host input s)
   constructor
   · intro _ r mem
-    change r ∈ (none : Option Receiver) at mem
+    change r ∈ (none : Option (Receiver contract.immutables)) at mem
     cases mem
   intro _ m found _ args _
   have mem : m ∈ contract.methods := List.mem_of_find?_eq_some found

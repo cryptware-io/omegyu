@@ -91,9 +91,9 @@ oracle must describe the actual counter, including any callbacks. -/
 open Stateful Compile.Sim
 
 /-- A payment that cannot reach the recipient needs no oracle behaviour. -/
-example (ctx : Context) (children : Ir.Children) (W : State → Ir.Machine → Prop)
+example {ι : Operand} (ctx : Context) (children : Ir.Children) (W : State → Ir.Machine → Prop)
     (st : State) (to : Address) (value : U256) (low : st.balance < value) :
-    (Stmt.transfer (.const to) (.const value)).Covered (fun _ _ _ _ _ => False)
+    (Stmt.transfer (ι := ι) (.const to) (.const value)).Covered (fun _ _ _ _ _ => False)
       (Interacts W ctx children) ctx st := by
   intro a ha e he
   cases ha
@@ -105,9 +105,10 @@ example (ctx : Context) (children : Ir.Children) (W : State → Ir.Machine → P
   simp [State.calling, mode, Ir.CallKind.noTransfer, State.pay, State.record, nz, low] at payment
 
 /-- Failed argument evaluation cannot place a call. -/
-example (ctx : Context) (st : State) (args : Args Ty.denote [.address, .u256, .bytes])
+example {ι : Operand} (ctx : Context) (st : State)
+    (args : Args Ty.denote [.address, .u256, .bytes])
     (f : Failure) (failed : args.values ctx = .error f) :
-    (Stmt.rawCall args).Covered (fun _ _ _ _ _ => False) (fun _ _ => False) ctx st := by
+    (Stmt.rawCall (ι := ι) args).Covered (fun _ _ _ _ _ => False) (fun _ _ => False) ctx st := by
   intro _ _ _ ok
   rw [failed] at ok
   cases ok
@@ -140,7 +141,7 @@ theorem asker_covered {used : Slot.Footprint} {ctx : Context} {R : Models ctx.se
       rw [show asker.route _ = some m from routed]
       rfl
     have installed : m ∈ asking.module.methods := List.mem_of_find?_eq_some routed
-    simp only [IAsker.Impl.module, IAsker.Impl.handlers, Interface.Handlers.module,
+    simp only [IAsker.Impl.Given.module, IAsker.Impl.Given.handlers, Interface.Handlers.module,
       Interface.Handlers.methods, List.mem_cons, List.not_mem_nil, or_false] at installed
     subst m
     obtain ⟨target, _⟩ := args

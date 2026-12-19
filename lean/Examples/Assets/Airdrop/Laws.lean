@@ -78,8 +78,8 @@ theorem claim_settles {book : Settlement.Ledger}
   case true => rw [used] at ran; contradiction
   refine ⟨used, ?_⟩
   rw [used, ite_eq_left (by decide)] at ran
-  simp only [immutable, AsExpr.exact, Code.stmt, Stmt.run, Except.ok_bind,
-    Merkle.binary, Code.bind_apply] at ran
+  simp only [immutable, Operand.NamedAt.named, Operand.Named.named, AsExpr.exact, Code.stmt,
+    Stmt.run, Except.ok_bind, Merkle.binary, Code.bind_apply] at ran
   rw [Merkle.path_run (Merkle.sorted_ok Merkle.keccak_ok) (index := 0) rfl
     (allocation_hash i account amount) (xs := proof) rfl width] at ran
   simp only [Code.pure_apply, Stmt.run, Expr.eq, Expr.eval, BinOp.eval,
@@ -148,7 +148,8 @@ theorem configuration (token : Address) (root : U256) (ok : token ≠ 0) :
 
 /-- Changing any other external response leaves every installed method's
 outcome unchanged, including reverts. -/
-theorem payment_frame (m : Method) (installed : m ∈ contract.entries) (args : Values m.params)
+theorem payment_frame (m : Method contract.immutables) (installed : m ∈ contract.entries)
+    (args : Values m.params)
     {o o' : Oracle} (agree : (Surface.methods (c.immutable Config).token
       [IERC20.transfer.sig]).Agree c o o') :
     m.call args (c.within o') s = m.call args (c.within o) s :=

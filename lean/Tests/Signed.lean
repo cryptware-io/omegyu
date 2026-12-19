@@ -50,15 +50,15 @@ abbrev i12 : Ty := .int ⟨12, by decide⟩
 
 /-- An operation of two operands, as a method. -/
 def binary (name : String) (τ σ ρ : Ty)
-    (f : {V : Ty → Type} → Expr V τ → Expr V σ → Expr V ρ) : Method :=
+    (f : {V : Ty → Type} → Expr V τ → Expr V σ → Expr V ρ) : Method .unit :=
   .returning name [τ, σ] ρ fun x y => pure (f x y)
 
 /-- An operation of one operand, as a method. -/
-def unary (name : String) (τ ρ : Ty) (f : {V : Ty → Type} → Expr V τ → Expr V ρ) : Method :=
+def unary (name : String) (τ ρ : Ty) (f : {V : Ty → Type} → Expr V τ → Expr V ρ) : Method .unit :=
   .returning name [τ] ρ fun x => pure (f x)
 
 /-- The operations of the language on signed integers of `n` bits. -/
-def operations (n : Fin 257) : List Method :=
+def operations (n : Fin 257) : List (Method .unit) :=
   let τ : Ty := .int n
   let t := toString n.val
   [ binary s!"add{t}" τ τ τ (· + ·), binary s!"sub{t}" τ τ τ (· - ·),
@@ -123,15 +123,15 @@ def state : StoreOf State := Store.root _
 
 namespace Method
 
-def setSmall : Method := .procedure "setSmall" [.i8] fun x => do state.small ≔ x
-def getSmall : Method := .returning "small" [] .i8 state.small.load
-def bump : Method := .procedure "bump" [.i8] fun x => do state.small += x
-def setTable : Method := .procedure "setTable" [.i8, .i256] fun k v => do state.table[k] ≔ v
-def getTable : Method := .returning "table" [.i8] .i256 fun k => state.table[k].load
-def shift : Method := .procedure "shift" [.i8, .i256] fun a b => Event.emit (.Shifted a b)
-def total : Method := .returning "total" [.array .i8] .i256 fun xs =>
+def setSmall : Method .unit := .procedure "setSmall" [.i8] fun x => do state.small ≔ x
+def getSmall : Method .unit := .returning "small" [] .i8 state.small.load
+def bump : Method .unit := .procedure "bump" [.i8] fun x => do state.small += x
+def setTable : Method .unit := .procedure "setTable" [.i8, .i256] fun k v => do state.table[k] ≔ v
+def getTable : Method .unit := .returning "table" [.i8] .i256 fun k => state.table[k].load
+def shift : Method .unit := .procedure "shift" [.i8, .i256] fun a b => Event.emit (.Shifted a b)
+def total : Method .unit := .returning "total" [.array .i8] .i256 fun xs =>
   forRange xs.count 0 fun i sum => pure (sum + (xs.item i).resize)
-def echo : Method :=
+def echo : Method .unit :=
   .returning "echo" [.string, .array .i8] (.tuple [.string, .array .i8]) fun s xs =>
     pure (s, xs)
 
@@ -471,7 +471,7 @@ structure IRaw where
   deriving Interface
 
 /-- Reads what the callee at account 1 answers as an int8. -/
-def read : Method := .returning "read" [.u256] .i8 fun x => (IRaw.Handle.mk 1).raw x
+def read : Method .unit := .returning "read" [.u256] .i8 fun x => (IRaw.Handle.mk 1).raw x
 
 def reader : Contract := (Module.ofMethods [read]).deployed "Reader"
 

@@ -21,7 +21,7 @@ the solver's proof of the output amount. See also `Math.mulLe_eval`.
 
 namespace Omegyu.Std.AMM.Stable
 
-variable {c : Context} {s post : State} {ρ : Ty} {z : ρ.denote}
+variable {ι : Operand} {c : Context} {s post : State} {ρ : Ty} {z : ρ.denote}
   {amp sx sy input n x y d out : U256}
 
 private theorem mul {a b p : U256} (fit : a.toNat * b.toNat < 2 ^ 256) (eq : a * b = p) :
@@ -33,7 +33,7 @@ private theorem add {a b p : U256} (fit : a.toNat + b.toNat < 2 ^ 256) (eq : a +
 private theorem sub {a b p : U256} (fit : b.toNat ≤ a.toNat) (eq : a - b = p) :
     p.toNat = a.toNat - b.toNat := by rw [← eq, BitVec.toNat_sub_of_le (BitVec.le_def.mpr fit)]
 
-theorem compare_ok {upper : Bool} {k : Expr Ty.denote .bool → Stmt Ty.denote ρ}
+theorem compare_ok {upper : Bool} {k : Expr Ty.denote .bool → Stmt Ty.denote ι ρ}
     (ok : (compareAt upper (.var n) (.var x) (.var y) (.var d) ρ k).run c s =
       .ok (z, post)) :
     ∃ b : Bool, (b = true ↔ if upper then capacity n.toNat x.toNat y.toNat d.toNat ≤ cube d.toNat
@@ -65,7 +65,7 @@ theorem compare_ok {upper : Bool} {k : Expr Ty.denote .bool → Stmt Ty.denote �
     rw [← Except.ok.inj result, decide_eq_true_eq, A, M, mul fq eq]
     rfl
 
-theorem verify_ok {k : Unit → Stmt Ty.denote ρ} (scale : 0 < sy)
+theorem verify_ok {k : Unit → Stmt Ty.denote ι ρ} (scale : 0 < sy)
     (ok : (verify (.var amp) (.var sx) (.var sy) (.var input) (.var x) (.var y)
       (.var d) (.var out) ρ k).run c s = .ok (z, post)) :
     Priced amp.toNat sx.toNat sy.toNat input.toNat x.toNat y.toNat d.toNat out.toNat ∧

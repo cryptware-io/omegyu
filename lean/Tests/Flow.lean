@@ -20,7 +20,7 @@ open Omegyu Omegyu.Dsl Omegyu.Check
 
 section Authoring
 
-variable {V : Ty → Type} (x y : Expr V .u256) (flag : Expr V .bool)
+variable {V : Ty → Type} {ι : Operand} (x y : Expr V .u256) (flag : Expr V .bool)
 
 -- A configuration choice and an on-chain choice can have the same result type.
 example (enabled : Bool) : (if enabled then x else y) = ite (enabled = true) x y := rfl
@@ -40,7 +40,7 @@ private def room : Action [U256] U256 := fun total => do
   return left + left
 
 -- Both uses read the same variable. The subtraction is evaluated only once.
-example : room x = (val (quote x) >>= fun left => pure (left + left)) := rfl
+example : room (ι := ι) x = (val (quote x) >>= fun left => pure (left + left)) := rfl
 
 private def checked : Action [U256] U256 := fun total => do
   let _ ← cap - total
@@ -55,7 +55,7 @@ private def advance : Action [U256] U256 := fun n => do
 -- The continuation stays outside a regular branch, even for an effect-only arm.
 example : (do
     if x > 1 then panicWith 7
-    return x + 8 : Code V (Expr V .u256)) =
+    return x + 8 : Code V ι (Expr V .u256)) =
     (whenever (x > 1) (panicWith 7) >>= fun _ => pure (x + 8)) := rfl
 
 example : Action [U32] (Bool × U32 × U32) := fun n => do
@@ -76,47 +76,47 @@ structure State where
 def state : StoreOf State := Store.root _
 
 /-- Two values each chosen by a condition, on arms that can fail. -/
-def pick : Method :=
+def pick : Method .unit :=
   .view "pick" [.u256, .u256] .u256 fun x y => do
     let m ← if x < y then pure (y - x) else pure (x - y)
     let n ← if m < 10 then pure (m * 2) else pure (m + 1)
     return m + n + x
 
 /-- Conditions whose second operand fails when the first decides. -/
-def both : Method :=
+def both : Method .unit :=
   .view "both" [.u256, .u256] .u256 fun x y => do
     let a ← (if x != 0 && y / x > 2 then y / x else 7)
     let b ← (if x == 0 || y % x == 1 then x else x - 1)
     return a + b
 
 /-- A pair chosen by a condition. -/
-def pair : Method :=
+def pair : Method .unit :=
   .view "pair" [.u256, .u256] .u256 fun x y => do
     let p ← if x < y then (x, y) else (y, x)
     return p.snd - p.fst
 
 /-- A branch in each turn of a loop. -/
-def loopIf : Method :=
+def loopIf : Method .unit :=
   .view "loopIf" [.u256, .u256] .u256 fun n x => do
     forRange n x fun i acc => do
       let step ← if i % 2 == 0 then pure (acc + i) else pure (acc * 2)
       return step + 1
 
 /-- A loop on one arm of a branch. -/
-def ifLoop : Method :=
+def ifLoop : Method .unit :=
   .view "ifLoop" [.u256, .u256] .u256 fun n x => do
     let r ← if x < 5 then forRange n x (fun i acc => pure (acc + i)) else pure x
     return r + n
 
 /-- A write under a condition, then a read. -/
-def stored : Method :=
+def stored : Method .unit :=
   .returning "stored" [.u256] .u256 fun x => do
     if x > 3 then
       state.cell ≔ x
     let kept ← state.cell.load
     return kept + x
 
-def module : Module := .ofMethods [pick, both, pair, loopIf, ifLoop, stored,
+def module : Module .unit := .ofMethods [pick, both, pair, loopIf, ifLoop, stored,
   .view "checked" [U256] U256 checked, .view "advance" [U256] U256 advance]
 
 def contract : Contract := module.deployed "Flow"

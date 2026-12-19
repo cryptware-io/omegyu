@@ -19,8 +19,6 @@ open Omegyu Evm Evm.Gas Examples.Wrapped
 -- Anonymous examples let Lean check the diagnostics without compiling
 -- error-recovery terms into the native test runner.
 /--
-error: could not synthesize default value for field 'evidence' of 'Omegyu.Contract.Budgets' using tactics
----
 error: deposit(): cannot certify resource limits
   declared: gas 0 total, memory 2, stack 6
   inferred: gas 24032 total, 24032 local, memory 2, stack 6

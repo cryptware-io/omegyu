@@ -1,5 +1,5 @@
 import Omegyu.Lang.CallGas
-import Omegyu.Lang.Expr
+import Omegyu.Lang.Operand
 import Omegyu.Lang.Packing
 
 /-!
@@ -254,44 +254,75 @@ def CallStatus.result : CallStatus → Ty
   | .bubble => .unit
   | .flag => .bool
 
-/-- A statement over variables `V` that computes a value of type `τ`. -/
-inductive Stmt (V : Ty → Type) : Ty → Type where
-  | ret {τ} : Expr V τ → Stmt V τ
-  | bind {σ τ} : Stmt V σ → (V σ → Stmt V τ) → Stmt V τ
-  | ite {τ} : Expr V .bool → Stmt V τ → Stmt V τ → Stmt V τ
-  | load {τ} : Ref V (.value τ) → Stmt V τ
-  | store {τ} : Ref V (.value τ) → Expr V τ → Stmt V .unit
-  | revert {τ} : (e : ErrorDecl) → Args V e.params → Stmt V τ
+/-- A statement over variables `V` that computes a value of type `τ`, in
+a contract whose constructor installs a value of `ι`. Every statement of
+one contract has the same `ι`, so reading the installed value needs no
+type of its own and cannot disagree with the constructor. -/
+inductive Stmt (V : Ty → Type) (ι : Operand) : Ty → Type where
+  | ret {τ} : Expr V τ → Stmt V ι τ
+  | bind {σ τ} : Stmt V ι σ → (V σ → Stmt V ι τ) → Stmt V ι τ
+  | ite {τ} : Expr V .bool → Stmt V ι τ → Stmt V ι τ → Stmt V ι τ
+  | load {τ} : Ref V (.value τ) → Stmt V ι τ
+  | store {τ} : Ref V (.value τ) → Expr V τ → Stmt V ι .unit
+  | revert {τ} : (e : ErrorDecl) → Args V e.params → Stmt V ι τ
   /-- Fails with Solidity's `Panic` of a code, as checked arithmetic does. -/
-  | panic {τ} : (code : Nat) → Stmt V τ
-  | emit : (e : EventDecl) → Args V e.params → Stmt V .unit
+  | panic {τ} : (code : Nat) → Stmt V ι τ
+  | emit : (e : EventDecl) → Args V e.params → Stmt V ι .unit
   /-- Runs the body for each index below a count, threading a value through
   the iterations. -/
-  | loop {σ} : Expr V .u256 → Expr V σ → (V .u256 → V σ → Stmt V σ) → Stmt V σ
+  | loop {σ} : Expr V .u256 → Expr V σ → (V .u256 → V σ → Stmt V ι σ) → Stmt V ι σ
   /-- Calls a method of another account, with the ether it carries, and
   computes what it returns.  A call that fails fails this one with the same
   data. -/
   | call : Expr V .address → (sig : Sig) → Ether V sig.mutability → Args V sig.params → (gas : CallGas := .all) →
-    Stmt V sig.result
+    Stmt V ι sig.result
   /-- Read-only call with raw calldata. Both outcomes carry exact bytes. -/
-  | staticCall : Args V [.address, .bytes] → (gas : CallGas := .all) → Stmt V (.tuple [.bool, .bytes])
+  | staticCall : Args V [.address, .bytes] → (gas : CallGas := .all) → Stmt V ι (.tuple [.bool, .bytes])
   /-- CALL with a target, wei amount and arbitrary input. Only the success
   flag escapes the call. -/
-  | rawCall : Args V [.address, .u256, .bytes] → (gas : CallGas := .all) → Stmt V .bool
+  | rawCall : Args V [.address, .u256, .bytes] → (gas : CallGas := .all) → Stmt V ι .bool
   /-- Run code at the target with this account's storage and message context. -/
-  | delegateCall : Args V [.address, .bytes] → (gas : CallGas := .all) → Stmt V .bool
+  | delegateCall : Args V [.address, .bytes] → (gas : CallGas := .all) → Stmt V ι .bool
   /-- Init code and endowment. The result is zero on child failure. -/
-  | create : Args V [.bytes, .u256] → Stmt V .address
+  | create : Args V [.bytes, .u256] → Stmt V ι .address
   /-- Init code, salt and endowment. -/
-  | create2 : Args V [.bytes, .u256, .u256] → Stmt V .address
+  | create2 : Args V [.bytes, .u256, .u256] → Stmt V ι .address
   /-- CALL with no input or output area. -/
   | transfer : Expr V .address → Expr V .u256 → (gas : CallGas := .all) →
-      (status : CallStatus := .bubble) → Stmt V status.result
-  /-- Read the typed constructor result from the current code image. -/
-  | immutable (result : Ty) : Stmt V result
-  | calldata : Stmt V .bytes
-  | hasCode : Expr V .address → Stmt V .bool
+      (status : CallStatus := .bubble) → Stmt V ι status.result
+  /-- Read the value the constructor installed from the current code image. -/
+  | immutable : Stmt V ι ι.ty
+  | calldata : Stmt V ι .bytes
+  | hasCode : Expr V .address → Stmt V ι .bool
   /-- The ether an account holds. -/
-  | balance : Expr V .address → Stmt V .u256
+  | balance : Expr V .address → Stmt V ι .u256
+
+/-- The statement in a contract that installs another value, given where to
+find its own: each read of the installed value becomes `read`, and the rest
+is the same. Code written where `ι` is installed runs where `κ` is, as a
+part of a contract that installs more, or behind a proxy that keeps the
+value in storage. -/
+def Stmt.given {V : Ty → Type} {ι κ : Operand} :
+    {τ : Ty} → Stmt V ι τ → Stmt V κ ι.ty → Stmt V κ τ
+  | _, .ret e, _ => .ret e
+  | _, .bind x k, read => .bind (x.given read) fun v => (k v).given read
+  | _, .ite b yes no, read => .ite b (yes.given read) (no.given read)
+  | _, .load r, _ => .load r
+  | _, .store r e, _ => .store r e
+  | _, .revert e args, _ => .revert e args
+  | _, .panic code, _ => .panic code
+  | _, .emit e args, _ => .emit e args
+  | _, .loop n seed body, read => .loop n seed fun i v => (body i v).given read
+  | _, .call to sig ether args gas, _ => .call to sig ether args gas
+  | _, .staticCall args gas, _ => .staticCall args gas
+  | _, .rawCall args gas, _ => .rawCall args gas
+  | _, .delegateCall args gas, _ => .delegateCall args gas
+  | _, .create args, _ => .create args
+  | _, .create2 args, _ => .create2 args
+  | _, .transfer to amount gas status, _ => .transfer to amount gas status
+  | _, .immutable, read => read
+  | _, .calldata, _ => .calldata
+  | _, .hasCode account, _ => .hasCode account
+  | _, .balance account, _ => .balance account
 
 end Omegyu

@@ -12,7 +12,7 @@ open Omegyu Omegyu.Dsl Omegyu.Compile Omegyu.Compile.Sim
 private def samples (r : Region) : Root (.list (.value .u256)) := ⟨"samples", r, .raw⟩
 private def scalar (r : Region) : Root (.value .u256) := ⟨"scalar", r, .raw⟩
 
-private def record (r s : Region) : Method := Method.returning "record" [] .u256 do
+private def record (r s : Region) : Method .unit := Method.returning "record" [] .u256 do
   (samples r).ref.push 7
   (scalar s).ref.load
 

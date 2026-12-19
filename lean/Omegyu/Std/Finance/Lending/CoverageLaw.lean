@@ -149,7 +149,7 @@ theorem initial (p : Parameters) (bound : (Ty.of Parameters).denote)
 set_option maxRecDepth 4096 in
 /-- Inductive preservation over every entry in the locked dispatch table. -/
 theorem backed (trust : Trusted ledger c price)
-    (m : Method) (installed : m ∈ contract.entries) (args : Values m.params)
+    (m : Method contract.immutables) (installed : m ∈ contract.entries) (args : Values m.params)
     (v : m.result.denote) (prior : Backed ledger c s)
     (ok : m.call args c s = .ok (v, post)) : Backed ledger c post := by
   by_cases view : m.mutability = .view
@@ -160,8 +160,9 @@ theorem backed (trust : Trusted ledger c price)
   have out := trust.outside.symm
   unfold Backed held at prior ⊢
   rw [routes.1] at installed
-  simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at installed
-  rcases installed with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  obtain ⟨method, mem, rfl⟩ := List.mem_map.mp installed
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at mem
+  rcases mem with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   all_goals try exact absurd rfl view
   · obtain ⟨d, on, _⟩ := args
     obtain ⟨_, _, frame, quiet, _⟩ := grant c s post d on ok

@@ -15,7 +15,7 @@ structure State where
   value : U256
   deriving Storage
 
-def setup : Action [U256] Unit := fun initial => do
+def setup : Constructor [U256] Unit := fun initial => do
   State.store.value ≔ initial
 
 def impl : API.Impl where

@@ -6,7 +6,7 @@ namespace Omegyu.Std.Lending
 
 open Dsl
 
-def supply : IMarket.supply.Handler := fun assets shares limit beneficiary => do
+def supply : IMarket.supply.Handler.Given Parameters := fun assets shares limit beneficiary => do
   account beneficiary
   accrue
   let supplied ← book.supplyAssets.load
@@ -19,12 +19,13 @@ def supply : IMarket.supply.Handler := fun assets shares limit beneficiary => do
   book.supplyAssets ≔ next
   book.supplyShares ≔ units
   book.deposits[beneficiary] += q.shares
-  let p ← immutable Parameters
+  let p ← immutable
   Settlement.collect p.loanToken q.assets
   Event.emit (.Supply caller beneficiary q.assets q.shares)
   return q
 
-def withdraw : IMarket.withdraw.Handler := fun assets shares limit owner receiver => do
+def withdraw : IMarket.withdraw.Handler.Given Parameters :=
+    fun assets shares limit owner receiver => do
   authorize owner receiver
   accrue
   let supplied ← book.supplyAssets.load
@@ -36,12 +37,13 @@ def withdraw : IMarket.withdraw.Handler := fun assets shares limit owner receive
   book.deposits[owner] -= q.shares
   book.supplyShares ≔ issued - q.shares
   book.supplyAssets ≔ next
-  let p ← immutable Parameters
+  let p ← immutable
   Settlement.pay .contract p.loanToken receiver q.assets
   Event.emit (.Withdraw caller owner receiver q.assets q.shares)
   return q
 
-def borrow : IMarket.borrow.Handler := fun assets shares limit owner receiver => do
+def borrow : IMarket.borrow.Handler.Given Parameters :=
+    fun assets shares limit owner receiver => do
   authorize owner receiver
   accrue
   let borrowed ← book.borrowAssets.load
@@ -54,12 +56,12 @@ def borrow : IMarket.borrow.Handler := fun assets shares limit owner receiver =>
   book.borrowShares ≔ issued + q.shares
   book.debts[owner] += q.shares
   solvent owner
-  let p ← immutable Parameters
+  let p ← immutable
   Settlement.pay .contract p.loanToken receiver q.assets
   Event.emit (.Borrow caller owner receiver q.assets q.shares)
   return q
 
-def repay : IMarket.repay.Handler := fun assets shares limit borrower => do
+def repay : IMarket.repay.Handler.Given Parameters := fun assets shares limit borrower => do
   account borrower
   accrue
   let borrowed ← book.borrowAssets.load
@@ -71,26 +73,28 @@ def repay : IMarket.repay.Handler := fun assets shares limit borrower => do
   book.debts[borrower] -= q.shares
   book.borrowShares ≔ left
   book.borrowAssets ≔ next
-  let p ← immutable Parameters
+  let p ← immutable
   Settlement.collect p.loanToken q.assets
   Event.emit (.Repay caller borrower q.assets q.shares)
   return q
 
-def supplyCollateral : IMarket.supplyCollateral.Handler := fun assets beneficiary => do
+def supplyCollateral : IMarket.supplyCollateral.Handler.Given Parameters :=
+    fun assets beneficiary => do
   account beneficiary
   require 0 < assets else Error.revert .ZeroAssets
   book.pledges[beneficiary] += assets
-  let p ← immutable Parameters
+  let p ← immutable
   Settlement.collect p.collateralToken assets
   Event.emit (.SupplyCollateral caller beneficiary assets)
 
-def withdrawCollateral : IMarket.withdrawCollateral.Handler := fun assets owner receiver => do
+def withdrawCollateral : IMarket.withdrawCollateral.Handler.Given Parameters :=
+    fun assets owner receiver => do
   authorize owner receiver
   require 0 < assets else Error.revert .ZeroAssets
   accrue
   book.pledges[owner] -= assets
   solvent owner
-  let p ← immutable Parameters
+  let p ← immutable
   Settlement.pay .contract p.collateralToken receiver assets
   Event.emit (.WithdrawCollateral caller owner receiver assets)
 
@@ -98,10 +102,11 @@ def withdrawCollateral : IMarket.withdrawCollateral.Handler := fun assets owner 
 shares to retire. Only the debt remaining when all collateral is gone
 may be charged to suppliers. The cash balance is unaffected by that
 write-off. Return the actual payment and paid shares. -/
-def liquidate : IMarket.liquidate.Handler := fun borrower seized shares minSeized maxPaid => do
+def liquidate : IMarket.liquidate.Handler.Given Parameters :=
+    fun borrower seized shares minSeized maxPaid => do
   account borrower
   accrue
-  let p ← immutable Parameters
+  let p ← immutable
   let debt ← book.borrowAssets.load
   let total ← book.borrowShares.load
   let units ← book.debts[borrower].load

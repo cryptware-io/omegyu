@@ -37,11 +37,12 @@ or emitted is an error there, which names it.
   for each field and `withField` to replace one.  Of an inductive: a sum
   with an alternative for each constructor, its fields' tuple (one field is
   its type, none `unit`); `I.Expr V` with `I.Expr.c` for each constructor
-  `c`, which takes the fields' expressions; `I.Arms V α`, a structure with
+  `c`, which takes the fields' expressions; `I.Arms V ι α`, a structure with
   a field for each constructor, named as it is, holding the code to run on
-  its fields; and `I.Expr.cases x arms`, which runs the arm of what `x`
-  holds: `s.cases { pending := pure 0, filled := fun o t => … }`.  Lean
-  completes the arms' names and names one missing.  When a type derives
+  its fields in a contract that installs `ι`; and `I.Expr.cases x arms`,
+  which runs the arm of what `x` holds:
+  `s.cases { pending := pure 0, filled := fun o t => … }`.  Lean completes
+  the arms' names and names one missing.  When a type derives
   both, `Storable` keeps its own shape and `Value` passes it.
 * `Events` and `Errors` of an inductive: for each constructor `c`, its
   declaration `E.c.decl`, named as the constructor, with the fields'

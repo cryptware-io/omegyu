@@ -43,9 +43,10 @@ theorem rounded_up {liquidity reserve supply amount : Nat} (pos : 0 < supply)
   rw [Nat.mul_comm supply] at sum
   omega
 
-theorem product_ok {c : Context} {s post : State} {input x y : U256}
+theorem product_ok {ι : Operand} {c : Context} {s post : State} {input x y : U256}
     {out : U256}
-    (ok : (productQuote (.var input) (.var x) (.var y)).toStmt.run c s = .ok (out, post)) :
+    (ok : (productQuote (ι := ι) (.var input) (.var x) (.var y)).toStmt.run c s =
+      .ok (out, post)) :
     out.toNat = output input.toNat x.toNat y.toNat ∧ post = s := by
   simp only [productQuote, Code.toStmt, bind, pure] at ok
   simp only [evm_simp] at ok
@@ -63,8 +64,8 @@ theorem product_ok {c : Context} {s post : State} {input x y : U256}
   rw [a, b]
   rfl
 
-variable {c : Context} {s post : State} {ρ : Ty} {z : ρ.denote}
-  {k : Unit → Stmt Ty.denote ρ} {a x y input depth amount : U256}
+variable {ι : Operand} {c : Context} {s post : State} {ρ : Ty} {z : ρ.denote}
+  {k : Unit → Stmt Ty.denote ι ρ} {a x y input depth amount : U256}
 
 theorem Curve.validate_iff (p : Curve) :
     (Curve.validate (.var (toVal p)) ρ k).run c s = .ok (z, post) ↔
@@ -100,7 +101,7 @@ theorem amp_eval :
     (Curve.Expr.amplification (Pair.Expr.curve (.var ((Ty.of Pair).decode c.immutables)))).eval c =
       .ok (pair c).curve.amplification := rfl
 
-theorem size_ok {d : Side}
+theorem size_ok {d : Side} {k : Unit → Stmt Ty.denote Pair ρ}
     (ok : (checkSize d (.var a) ρ k).run c s = .ok (z, post)) :
     Fits (pair c).curve d a ∧ (k ()).run c s = .ok (z, post) := by
   simp only [checkSize, bind] at ok
@@ -119,7 +120,7 @@ def Priced (p : Curve) (side : Side) (input x y depth amount out : U256) :=
     out = amount ∧ Stable.Priced p.amplification.toNat (p.scale side).toNat
       (p.scale side.other).toNat input.toNat x.toNat y.toNat depth.toNat out.toNat
 
-theorem quote_ok {d : Side} {k : Expr Ty.denote .u256 → Stmt Ty.denote ρ}
+theorem quote_ok {d : Side} {k : Expr Ty.denote .u256 → Stmt Ty.denote Pair ρ}
     (valid : (pair c).curve.Valid)
     (ok : (quote d (.var input) (.var x) (.var y) (.var (depth, amount, ())) ρ k).run c s = .ok (z, post)) :
     ∃ out, Priced (pair c).curve d input x y depth amount out ∧ (k (.var out)).run c s = .ok (z, post) := by

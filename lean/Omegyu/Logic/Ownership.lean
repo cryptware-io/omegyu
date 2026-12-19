@@ -38,7 +38,7 @@ theorem permitted_init {r : Reservation} (claimed : r ∈ C.claims)
   Fn.All.apply (C.ownership.checked.mem r claimed).1 args
 
 theorem permitted {r : Reservation} (claimed : r ∈ C.claims)
-    (m : Method) (mem : m ∈ C.entries) (args : Values m.params) :
+    (m : Method C.immutables) (mem : m ∈ C.entries) (args : Values m.params) :
     r.entry (Fn.apply m.body args) :=
   Fn.All.apply ((C.ownership.checked.mem r claimed).2.mem m mem) args
 

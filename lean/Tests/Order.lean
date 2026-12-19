@@ -57,7 +57,7 @@ def token (target : Expr V .address) : IERC20.Handle V := ⟨target⟩
 
 /-- Each method takes `x` and `y`; with `x` large and `y` zero both of its
 expressions fail. -/
-def methods : List Method :=
+def methods : List (Method .unit) :=
   [ .view "operands" [.u256, .u256] .u256 fun x y => do return quotient x y + double x,
     .view "operandsBack" [.u256, .u256] .u256 fun x y => do return double x + quotient x y,
     .view "nested" [.u256, .u256] .u256 fun x y => do
@@ -100,7 +100,7 @@ def methods : List Method :=
 
 def contract : Contract :=
   (Module.ofMethods methods).deployed "Order"
-    (receive := some (.ofCode (pure ()))) (declared := .of Event Empty)
+    (receive := Receiver.ofCode (pure ())) (declared := .of Event Empty)
 
 def word (n : Nat) : U256 := BitVec.ofNat 256 n
 

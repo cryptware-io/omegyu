@@ -9,11 +9,9 @@ namespace Omegyu.Std.Pausable
 @[evm_simp] def state : StoreOf Bool := flag.ref
 
 /-- Check the initial state before granting control. A fresh switch is
-already unpaused and requires no persistent write. -/
-def controlled {ts} (authorize : Action [] Unit) (p : StoreOf Bool := state) :
-    Initializable.Part ts where
-  cell := p
-  api := module p authorize
-  setup := Handler.ofArgs fun _ => whenNotPaused p
+already unpaused and requires no persistent write. The part takes no
+argument, and the switch names the instance. -/
+def controlled (authorize : Action [] Unit) (p : StoreOf Bool := state) : Part [] Unit :=
+  (module p authorize).behind (whenNotPaused p) |>.once p
 
 end Omegyu.Std.Pausable

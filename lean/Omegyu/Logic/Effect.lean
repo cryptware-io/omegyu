@@ -37,9 +37,11 @@ theorem iterate_state {σ : Type} {f : Nat → σ × State → Except Failure (�
 
 namespace Stmt
 
+variable {ι : Operand}
+
 /-- A read-only statement that ends well ends in the state it started
 from. -/
-theorem ReadOnly.state {τ : Ty} {st : Stmt Ty.denote τ} (quiet : st.ReadOnly) :
+theorem ReadOnly.state {τ : Ty} {st : Stmt Ty.denote ι τ} (quiet : st.ReadOnly) :
     ∀ (c : Context) (s : State) (v : τ.denote) (s' : State),
       st.run c s = .ok (v, s') → s' = s := by
   induction quiet with
@@ -95,7 +97,7 @@ theorem ReadOnly.state {τ : Ty} {st : Stmt Ty.denote τ} (quiet : st.ReadOnly) 
     obtain ⟨value, _, ok⟩ := bind_ok ok
     cases ok
     rfl
-  | immutable _ | calldata =>
+  | immutable | calldata =>
     intro c s v s' ok
     simp only [run, Except.ok.injEq, Prod.mk.injEq] at ok
     exact ok.2.symm
@@ -114,18 +116,19 @@ theorem ReadOnly.state {τ : Ty} {st : Stmt Ty.denote τ} (quiet : st.ReadOnly) 
 
 /-- A read-only prefix leading into a continuation. Every successful
 path reaches the continuation. Reverts need no successful remainder. -/
-inductive ReadsTo {α : Type} {τ : Ty} (k : α → Stmt Ty.denote τ) : Stmt Ty.denote τ → Prop where
+inductive ReadsTo {α : Type} {τ : Ty} (k : α → Stmt Ty.denote ι τ) :
+    Stmt Ty.denote ι τ → Prop where
   | done (x : α) : ReadsTo k (k x)
-  | bind {σ : Ty} {st : Stmt Ty.denote σ} {next : σ.denote → Stmt Ty.denote τ}
+  | bind {σ : Ty} {st : Stmt Ty.denote ι σ} {next : σ.denote → Stmt Ty.denote ι τ}
       (quiet : st.ReadOnly) (rest : ∀ v, ReadsTo k (next v)) : ReadsTo k (.bind st next)
-  | ite {cond : Expr Ty.denote .bool} {yes no : Stmt Ty.denote τ}
+  | ite {cond : Expr Ty.denote .bool} {yes no : Stmt Ty.denote ι τ}
       (t : ReadsTo k yes) (e : ReadsTo k no) : ReadsTo k (.ite cond yes no)
   | panic (code : Nat) : ReadsTo k (.panic code)
   | revert (e : ErrorDecl) (args : Args Ty.denote e.params) : ReadsTo k (.revert e args)
 
 /-- Resume from the original state, even for a prefix with guards and loops. -/
-theorem ReadsTo.resume {α : Type} {τ : Ty} {k : α → Stmt Ty.denote τ}
-    {st : Stmt Ty.denote τ} (prefix_ : ReadsTo k st) {c : Context} {s : State}
+theorem ReadsTo.resume {α : Type} {τ : Ty} {k : α → Stmt Ty.denote ι τ}
+    {st : Stmt Ty.denote ι τ} (prefix_: ReadsTo k st) {c : Context} {s : State}
     {out : τ.denote × State} (ok : st.run c s = .ok out) :
     ∃ x, (k x).run c s = .ok out := by
   induction prefix_ generalizing s with

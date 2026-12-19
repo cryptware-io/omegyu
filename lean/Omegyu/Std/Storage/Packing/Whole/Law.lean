@@ -95,14 +95,14 @@ theorem value_storage_le_iff {α : Type} {t : Ty} [Value α t] (n : Nat) :
 entry. A static key type admits function equality on the whole domain. -/
 theorem Whole.set_key {α κ : Type} {a t : Ty} [Value κ a] [Value.Exact κ] [DecidableEq κ]
     (f : Whole t) (decode : t.denote → α)
-    {c : Context} {m : Ref Ty.denote (.map a f.schema.access.storage)}
+    {c : Context} {ι : Operand} {m : Ref Ty.denote (.map a f.schema.access.storage)}
     {p : Place (.map a f.schema.access.storage)} {key : Expr Ty.denote a} {k : κ}
     {e : Expr Ty.denote t} {x : t.denote}
     (place : m.eval c = .ok p) (index : key.eval c = .ok (toVal k))
     (static : a.dynamic = false) (input : e.eval c = .ok x)
     (size : f.schema.access.Sized x) (s : State) :
     let _i : Storable α f.schema.access.storage (fun V => Cell V f.schema) := ⟨f.data decode⟩
-    ∃ u, (∀ (ρ : Ty) (next : Unit → Stmt Ty.denote ρ),
+    ∃ u, (∀ (ρ : Ty) (next : Unit → Stmt Ty.denote ι ρ),
       ((Keyed.get (m.as (κ → α)) key).set e ρ next).run c s = (next ()).run c u) ∧
       u.as (κ → α) p = Function.update (s.as (κ → α) p) k (decode x) ∧
       State.Kept (p.get (toVal k)) s u := by
@@ -111,7 +111,7 @@ theorem Whole.set_key {α κ : Type} {a t : Ty} [Value κ a] [Value.Exact κ] [D
     obtain ⟨path, resolved, rfl⟩ := Ref.eval_ok place
     simp only [Ref.get, Ref.eval, Path.eval, resolved, index, Except.ok_bind, Except.pure_eq]
     rfl
-  obtain ⟨u, run, value, frame⟩ := f.set_decode decode entry input size s
+  obtain ⟨u, run, value, frame⟩ := f.set_decode (ι := ι) decode entry input size s
   exact ⟨u, run, frame.as_update value static, frame⟩
 
 end Omegyu.Std.Packing

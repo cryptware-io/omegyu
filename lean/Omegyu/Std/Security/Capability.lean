@@ -10,14 +10,15 @@ passing it leaves the state unchanged.
 
 namespace Omegyu
 
-def Module.optional {α : Type _} (option : Option α) (install : α → Module) : Module :=
+def Module.optional {ι : Operand} {α : Type _} (option : Option α) (install : α → Module ι) :
+    Module ι :=
   option.elim (Module.ofMethods []) install
 
 namespace Std
 
 structure Authority where
   check : Action [] Unit
-  passive : (check (V := Ty.denote)).IsCheck
+  passive : ∀ {ι : Operand}, (check (ι := ι) (V := Ty.denote)).IsCheck
 
 def Authority.anyone : Authority := ⟨pure (), Code.IsCheck.pure⟩
 

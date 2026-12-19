@@ -233,8 +233,8 @@ needs conversion. Expose primitive references to the simplifier.
 
 /-- Clear every head of a removed item. A dynamic sequence owns its
 count and its data is inaccessible once that count is zero. -/
-def Schema.clear {V : Ty → Type} :
-    {t : Ty} → (s : Schema t) → Ref V s.access.storage → Code V Unit
+def Schema.clear {V : Ty → Type} {ι : Operand} :
+    {t : Ty} → (s : Schema t) → Ref V s.access.storage → Code V ι Unit
   | _, .raw t, p => p.set (.const t.zero)
   | _, .pack _ r, p => r.clear p
   | _, .pair _ _ l r, p => do
@@ -247,11 +247,11 @@ def Schema.clear {V : Ty → Type} :
 nested collections, even when the public type is a sum. -/
 abbrev Cell (V : Ty → Type) (f : Schema a) := Ref V f.access.storage
 
-variable {V : Ty → Type} {f : Schema a}
+variable {V : Ty → Type} {ι : Operand} {f : Schema a}
 
-def Cell.load (s : Cell V f) : Code V (Expr V a) := f.access.read s
+def Cell.load (s : Cell V f) : Code V ι (Expr V a) := f.access.read s
 
-def Cell.set (s : Cell V f) (x : Expr V a) : Code V Unit := f.access.write s x
+def Cell.set (s : Cell V f) (x : Expr V a) : Code V ι Unit := f.access.write s x
 
 /-- A mapped or standalone value determines both its schema and its read
 type. Keep only the source operand in the handle, so inference still works
@@ -259,9 +259,9 @@ when the storage instance is a projection from a generic layout. -/
 @[instance_reducible] def StoredCell (V : Ty → Type) (result : Operand) :=
   Cell V (stored result.ty).schema
 
-def StoredCell.load {result : Operand} (p : StoredCell V result) : Code V (result.expr V) :=
-  match result with
-  | ⟨τ, _, .same⟩ => Cell.load (f := (stored τ).schema) p
+def StoredCell.load {result : Operand} (p : StoredCell V result) {E : (Ty → Type) → Type}
+    [name : result.Named E] : Code V ι (E V) :=
+  name.named (Code V ι) (Cell.load (f := (stored result.ty).schema) p)
 
 /-- Use the same reader in a standalone cell and when the parent
 embeds this value in a larger block. -/

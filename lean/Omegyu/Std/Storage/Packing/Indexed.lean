@@ -11,7 +11,7 @@ when the last member of the word or the last element arrives.
 
 namespace Omegyu.Std.Packing
 
-variable {V : Ty → Type} {t : Ty}
+variable {V : Ty → Type} {ι : Operand} {t : Ty}
 
 namespace Lane
 
@@ -20,7 +20,7 @@ variable (l : Lane t)
 /-- Complete words need no prior load. A partial final word also gets
 written, with zeroes in all unused positions. -/
 def pushWord (xs : Ref V (.list (.value .u256))) (count i word : Expr V .u256)
-    (item : Expr V t) : Code V (Expr V .u256) := do
+    (item : Expr V t) : Code V ι (Expr V .u256) := do
   let x ← val item
   requireElse (l.format.check.predicate x) (panicWith 0x11)
   let next ← val (.bin .add i (.const 1))
@@ -65,7 +65,7 @@ def block : (f : Indexed t) → Ref V (.list f.storage) →
   | .whole _, xs, i => xs.item i
 
 def read : (f : Indexed t) → Ref V (.list f.storage) →
-    Expr V .u256 → Code V (Expr V t)
+    Expr V .u256 → Code V ι (Expr V t)
   | .shared l, xs, i => do val (l.extract i (← ((shared l).block xs i).load))
   | .whole r, xs, i => r.read ((whole r).block xs i)
 
@@ -75,14 +75,14 @@ abbrev buffer : Indexed t → Ty
   | .whole _ => .unit
 
 def step : (f : Indexed t) → Ref V (.list f.storage) → Expr V .u256 →
-    Expr V .u256 → Expr V f.buffer → Expr V t → Code V (Expr V f.buffer)
+    Expr V .u256 → Expr V f.buffer → Expr V t → Code V ι (Expr V f.buffer)
   | .shared l, xs, count, i, word, x => l.pushWord xs count i word x
   | .whole r, xs, _, i, _, x => do
     r.write ((whole r).block xs i) x
     return .const ()
 
 def install (f : Indexed t) (xs : Ref V (.list f.storage)) (count : Expr V .u256)
-    (get : Expr V .u256 → Code V (Expr V t)) : Code V Unit := do
+    (get : Expr V .u256 → Code V ι (Expr V t)) : Code V ι Unit := do
   xs.count.set count
   let _ ← forRange count (Expr.const (τ := f.buffer) f.buffer.zero) fun i word => do
     f.step xs count i word (← get i)

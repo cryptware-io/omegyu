@@ -35,9 +35,10 @@ def callNext (gas : CallGas) (ctx : Context) (sig : Sig) (to : Address) (sent : 
 
 /-- A call statement computes its target, its ether and its arguments in
 turn, then calls. -/
-theorem run_call {gas : CallGas} (ctx : Context) (sig : Sig) (t : Expr Ty.denote .address)
-    (e : Ether Ty.denote sig.mutability) (xs : Args Ty.denote sig.params) (s : State) :
-    (Stmt.call t sig e xs gas).run ctx s =
+theorem run_call {ι : Operand} {gas : CallGas} (ctx : Context) (sig : Sig)
+    (t : Expr Ty.denote .address) (e : Ether Ty.denote sig.mutability)
+    (xs : Args Ty.denote sig.params) (s : State) :
+    (Stmt.call (ι := ι) t sig e xs gas).run ctx s =
       (t.eval ctx).bind fun to => (e.eval ctx).bind fun sent =>
         (xs.encoded ctx).bind fun ws => callNext gas ctx sig to sent ws s := rfl
 

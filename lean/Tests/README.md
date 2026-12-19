@@ -7,7 +7,7 @@ The [native import](../native/README.md) supplies the curve provider.
 
 | Area | Representative checks |
 | --- | --- |
-| Public DSL | [Derivation](Derive.lean), [storage packing](Packing.lean), [recursion](Recursive.lean) |
+| Public DSL | [Derivation](Derive.lean), [installed values](Immutables.lean), [contracts of several parts](Parts.lean), [diagnostics](Diagnostics.lean), [storage packing](Packing.lean), [recursion](Recursive.lean) |
 | Compilation | [Lowering](Lowering.lean), [emission](EmitCheck.lean), [assembly](AssemblyCheck.lean), [artifacts](Export.lean) |
 | Contract behavior | [Wrapped](Wrapped.lean), [vault](Vault.lean), [handshakes](Handshake.lean) |
 | Execution | [Machine](Machine.lean), [precompiles](Precompile.lean), [Prague fixtures](Execution/README.md) |

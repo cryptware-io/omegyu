@@ -50,7 +50,7 @@ theorem checks (h : Reservation l q) {A : Requirements.External}
     q.Checks h.scope.used A (Slot.Window.Within h.scope.used) :=
   ⟨⟨h.scope.includes, sites⟩, h.ranges⟩
 
-theorem covered {τ : Ty} {p : Stmt Ty.denote τ} {c : Context} {s : State}
+theorem covered {ι : Operand} {τ : Ty} {p : Stmt Ty.denote ι τ} {c : Context} {s : State}
     (h : Reservation l (Requirements.scan l p c s {}).2) {A : Requirements.External}
     (sites : ∀ site ∈ (Requirements.scan l p c s {}).2.sites, A site.1 site.2) :
     p.Covered (Requirements.Access l h.scope.used (Slot.Window.Within h.scope.used)) A c s :=

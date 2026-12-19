@@ -62,12 +62,12 @@ def impl : IVerifier.Impl where
 
 def contract : Contract := impl.module.deployed "Verifier"
 
-private def withKey : IVerifier.Impl where
+private def withKey : IVerifier.Impl.Given (Key .bn254 1) where
   verifyProof p xs := do
-    let k ← immutable (Key .bn254 1)
+    let k ← immutable
     verifier .bn254 k p xs
 
-private def setup : Action [Key .bn254 1] (Key .bn254 1) := fun k => pure k
+private def setup : Constructor [Key .bn254 1] (Key .bn254 1) := fun k => pure k
 
 private def suppliedKey : Contract := withKey.module.deployed "Verifier" setup
 

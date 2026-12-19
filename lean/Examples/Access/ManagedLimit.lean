@@ -18,15 +18,14 @@ def impl : ILimit.Impl where
   limit := cap.ref.load
   setLimit value := do cap.ref ≔ value
 
-def plan : Initializable.Plan [Address] where
-  parts := [AccessManaged.managed impl.module {
-    restricted := [ILimit.setLimit.sig] }]
+/-- The limit under a manager, which the constructor takes. The same part
+deploys directly and behind a proxy. -/
+def limit : Part [Address] Unit :=
+  AccessManaged.managed impl.module.behind { restricted := [ILimit.setLimit.sig] }
 
-def contract : Contract :=
-  plan.api.deployed "ManagedLimit" plan.constructor
+def contract : Contract := limit.deployed "ManagedLimit"
 
-def proxy : Contract :=
-  plan.module.deployed "ManagedLimitImpl" (layout := .proxy)
+def proxy : Contract := limit.proxied "ManagedLimitImpl"
 
 -- A scheduled update forwards the full calldata. Add the manager's gas
 -- separately and include its revert data in the memory limit.

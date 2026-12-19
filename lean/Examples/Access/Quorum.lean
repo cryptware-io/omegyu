@@ -76,7 +76,7 @@ def tally : Council.Fold U256 [Bytes32] := fun digest => {
     let total ← members.fold 0 fun part acc => pure (part + acc)
     return if threshold.resize ≤ total then 1 else 0 }
 
-def setup : Action [Council] Unit := fun policy => do
+def setup : Constructor [Council] Unit := fun policy => do
   let _ ← policy.fold validate
   Ballot.store.policy.set policy
 

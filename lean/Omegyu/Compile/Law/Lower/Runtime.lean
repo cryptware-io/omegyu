@@ -27,27 +27,31 @@ namespace Omegyu.Compile.Sim
 
 open LowerM
 
+variable {ι : Operand}
+
 /-- Each method with its selector and code, in order. -/
-inductive Paired (R : Method → Ir.Code → Prop) : List Method → List (U256 × Ir.Code) → Prop
+inductive Paired (R : Method ι → Ir.Code → Prop) :
+    List (Method ι) → List (U256 × Ir.Code) → Prop
   | nil : Paired R [] []
-  | cons {m : Method} {code : Ir.Code} {ms : List Method} {ps : List (U256 × Ir.Code)} :
+  | cons {m : Method ι} {code : Ir.Code} {ms : List (Method ι)} {ps : List (U256 × Ir.Code)} :
     R m code → Paired R ms ps → Paired R (m :: ms) ((m.selector, code) :: ps)
 
-theorem Paired.mono {R R' : Method → Ir.Code → Prop} (weaker : ∀ m code, R m code → R' m code) :
-    {ms : List Method} → {ps : List (U256 × Ir.Code)} → Paired R ms ps → Paired R' ms ps
+theorem Paired.mono {R R' : Method ι → Ir.Code → Prop}
+    (weaker : ∀ m code, R m code → R' m code) :
+    {ms : List (Method ι)} → {ps : List (U256 × Ir.Code)} → Paired R ms ps → Paired R' ms ps
   | _, _, .nil => .nil
   | _, _, .cons r rest => .cons (weaker _ _ r) (Paired.mono weaker rest)
 
-theorem Paired.keys {R : Method → Ir.Code → Prop} :
-    {ms : List Method} → {ps : List (U256 × Ir.Code)} → Paired R ms ps →
+theorem Paired.keys {R : Method ι → Ir.Code → Prop} :
+    {ms : List (Method ι)} → {ps : List (U256 × Ir.Code)} → Paired R ms ps →
       ps.map (·.1) = ms.map (·.selector)
   | _, _, .nil => rfl
   | _, _, .cons _ rest => by rw [List.map_cons, List.map_cons, rest.keys]
 
 /-- The dispatcher's choice among paired methods: the code of the method
 the route finds, or a revert when it finds none. -/
-theorem Paired.chosen {R : Method → Ir.Code → Prop} (w : U256) :
-    {ms : List Method} → {ps : List (U256 × Ir.Code)} → Paired R ms ps →
+theorem Paired.chosen {R : Method ι → Ir.Code → Prop} (w : U256) :
+    {ms : List (Method ι)} → {ps : List (U256 × Ir.Code)} → Paired R ms ps →
       (ms.find? (·.selector == w) = none ∧ Compile.chosen ps w = revertEmpty) ∨
         ∃ m code, ms.find? (·.selector == w) = some m ∧ Compile.chosen ps w = code ∧ R m code
   | _, _, .nil => .inl ⟨rfl, rfl⟩
@@ -104,9 +108,9 @@ namespace Setting
 variable {S : Setting}
 
 /-- The code of the methods, each with its selector, in order. -/
-theorem methods_sat (Q : Method → Ir.Code → Nat → Prop)
+theorem methods_sat (Q : Method ι → Ir.Code → Nat → Prop)
     (mono : ∀ m code n n', Q m code n → n ≤ n' → Q m code n') :
-    (ms : List Method) → (∀ m ∈ ms, ∀ g, S.Ready g → Sat (method m) g fun code g' =>
+    (ms : List (Method ι)) → (∀ m ∈ ms, ∀ g, S.Ready g → Sat (method m) g fun code g' =>
       Q m code g'.scratch) → ∀ g, S.Ready g →
       Sat (ms.mapM fun m => do return (m.selector, ← method m)) g fun ps g' =>
         Paired (fun m code => Q m code g'.scratch) ms ps
@@ -121,8 +125,8 @@ theorem methods_sat (Q : Method → Ir.Code → Nat → Prop)
           fun ps g₂ paired le₂ => Sat.pure' (.cons (mono _ _ _ _ q le₂.scratch) paired)))))))
 
 /-- A call whose selector names a method gets the method's answer. -/
-theorem call_routed (C : Contract) (ctx : Context) (data : ByteArray) (st : State) (m : Method)
-    (some : data.size ≠ 0) (long : ¬ data.size < 4)
+theorem call_routed (C : Contract) (ctx : Context) (data : ByteArray) (st : State)
+    (m : Method C.immutables) (some : data.size ≠ 0) (long : ¬ data.size < 4)
     (input : ctx.input = data) (route : C.route (U256.ofBytes (data.extract 0 4)) = .some m) :
     C.call ctx data st = answer m ctx data st := by
   have same : {ctx with input := data} = ctx := by rw [← input]
@@ -194,10 +198,9 @@ theorem short_sat (C : Contract) (constants : Constants S.ctx S.c C.ctorResult)
     rw [hr] at related
     have body : Fn.Uniform (params := []) r.body := related
     have entry : r.method ∈ C.entries := by simp [Contract.entries, entered, hr]
-    have checked := Stmt.roots_of_related (body Ty.denote Blank)
-      (C.entry_placed r.method entry) (C.entry_bound r.method entry constants)
+    have checked := Stmt.roots_of_related (body Ty.denote Blank) (C.entry_placed r.method entry)
     refine Sat.bind (Sat.le ((stmt_ok (Stmt.Related.indexed (body Ty.denote Words)) S.call (congrArg Layout.decls layout)
-      checked.indexed []
+      (ReadsInstalled.of_constants constants) checked.indexed []
       (fun _ h => h) g _ (fun _ _ => True) _
       ⟨ready.1, ready.2, ready.3⟩ (fun _ h => by cases h) (stop_ok g)).mono
         fun code g' runs le => Sat.bind (Sat.pure' (Sat.pure' (next _ _ ?_ le)))))
@@ -260,7 +263,7 @@ theorem runtime_runs (C : Contract) (constants : Constants S.ctx S.c C.ctorResul
         (S := S) g' (ready.mono ((le_fresh _).trans le)) _ _ ?_))))
   · exact method_ok m (Codec.decodeOk S.call m.params) (C.uniform.methods.mem m mem)
       (layout ▸ C.entry_placed m (List.mem_append_left _ mem))
-      (C.entry_bound m (List.mem_append_left _ mem) constants) g ready
+      (ReadsInstalled.of_constants constants) g ready
   · intro shortCode g'' shortRuns more small bound s st mach env heap world covered scope
     have nodupPs : (ps.map (·.1)).Nodup := paired.keys ▸ nodup
     rw [branch_run]

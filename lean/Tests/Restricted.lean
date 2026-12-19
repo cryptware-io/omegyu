@@ -12,7 +12,7 @@ open Omegyu Omegyu.Dsl Omegyu.Std Examples.TokenReader
 
 -- The fallback admits both of these reads. The override prevents the
 -- second method from falling back to the default token.
-private def useDefault : IReader.Impl :=
+private def useDefault : IReader.Impl.Given Address :=
   { balance := impl.balance
     spendable := fun _ owner _ => impl.balance owner
     balances := fun _ owner => do
@@ -60,21 +60,40 @@ private def spending : Surface.Rule reader Address :=
   .on IReader.spendable.sig fun _ token _ _ =>
     .methods token [IERC20.balanceOf.sig, IERC20.allowance.sig]
 
-/-- error: Specify at most one override per method. -/
-#guard_msgs (substring := true) in
+/-- error: Two overrides name `spendable`. Give each method at most one override. -/
+#guard_msgs in
 example : RestrictedContract :=
   reader.restrict fallback (rules := [spending, spending, balances])
 
-/-- error: Check that this method implements the specified signature. -/
-#guard_msgs (substring := true) in
+/--
+error: This override names `balanceOf`, but the contract installs no method with that name
+and those parameters. Name a method that the contract installs.
+-/
+#guard_msgs in
 example : Surface.Rule reader Address := .on IERC20.balanceOf.sig fun _ _ => {}
 
-/-- error: Check that this method implements the specified signature. -/
-#guard_msgs (substring := true) in
+/--
+error: This override names `balance` with another result or mutability than the method that
+the contract installs. Name the method by the signature of its interface.
+-/
+#guard_msgs in
 example : Surface.Rule reader Address :=
   .on { IReader.balance.sig with mutability := .nonpayable } fun _ _ => {}
 
-/-- error: Use the constructor result type or Context for the policy. -/
+-- A rule written for any contract cannot be checked against one, and says so.
+/--
+error: Could not check that this override names one installed method of the contract. Name
+the method by the signature of its interface, or pass `selects`.
+-/
+#guard_msgs in
+example (C : Contract) : Surface.Rule.Installed C := .on IReader.balance.sig (.const fun _ => {})
+
+/-- error: Application type mismatch: The argument
+  fun t => fallback t.token
+has type
+  Examples.Escrow.Terms → Surface
+but is expected to have type
+  optParam (both.immutables.Given Surface) (Operand.Given.const { }) -/
 #guard_msgs (substring := true) in
 example : RestrictedContract :=
   both.restrict (fun (t : Examples.Escrow.Terms) => fallback t.token)
@@ -111,7 +130,7 @@ example : RestrictedContract :=
 
 example (c : Context) (t : Examples.Escrow.Terms) :
     (c.withImmutable Examples.Escrow.contract t).immutable Examples.Escrow.Terms = t :=
-  c.immutable_withImmutable Examples.Escrow.contract t
+  Contract.installed_withImmutable Examples.Escrow.contract c t
 
 example (c : Context) (owner token spender : Address) :
     contract.runtime.forCall IReader.balance.sig (owner, ()) c =
@@ -121,13 +140,48 @@ example (c : Context) (owner token spender : Address) :
     contract.runtime.forCall IReader.balances.sig (token, owner, ()) c =
       fallback (c.immutable Address) ∪ fallback token := ⟨rfl, rfl, rfl⟩
 
-example (c : Context) (asset oracle : Address) (data : Expr Ty.denote .bytes) :
+example {ι : Operand} (c : Context) (asset oracle : Address) (data : Expr Ty.denote .bytes) :
     Stmt.Limited c (.methods asset [IERC20.transfer.sig] ∪ .readOnly [oracle])
-      (.staticCall (.var oracle, data, ())) := by
+      (.staticCall (ι := ι) (.var oracle, data, ())) := by
   fail_if_success
     have : Stmt.Limited c (.methods asset [IERC20.transfer.sig] ∪ .readOnly [oracle])
-        (.staticCall (.var asset, data, ())) := by restrict_calls
+        (.staticCall (ι := ι) (.var asset, data, ())) := by restrict_calls
   restrict_calls
+
+/-! ## Policies around a restricted contract
+
+The permission follows the installed token through each policy around the
+contract, so a chain of policies stays restrictable. -/
+
+structure IWatch where
+  balance (owner : Address) : View U256
+  both (owner : Address) : View U256
+  deriving Interface
+
+private def watch : IWatch.Impl.Given Address where
+  balance owner := do
+    let token ← immutable
+    (IERC20.Handle.mk token).balanceOf owner
+  both owner := do
+    let token ← immutable
+    let first ← (IERC20.Handle.mk token).balanceOf owner
+    let second ← (IERC20.Handle.mk token).balanceOf self
+    return first + second
+
+private def install : Constructor [Address] Address := fun token => pure token
+
+example : RestrictedContract :=
+  watch.module.deployed "Watch" install
+    |>.around .none |>.around .none |>.around .none
+    |>.restrict fun token => .methods token [IERC20.balanceOf.sig]
+
+-- The surface must still admit what the code calls.
+/-- error: Could not prove that `balance` may call `balanceOf`. -/
+#guard_msgs (substring := true) in
+example : RestrictedContract :=
+  watch.module.deployed "Watch" install
+    |>.around .none |>.around .none
+    |>.restrict fun token => .methods token [IERC20.allowance.sig]
 
 open Gas.Transaction in
 /-- Execute the compiled reader against two tokens with different balances.

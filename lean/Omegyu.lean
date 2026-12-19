@@ -32,6 +32,7 @@ import Omegyu.Lang.Interface
 import Omegyu.Lang.State
 import Omegyu.Lang.Events
 import Omegyu.Lang.Expr
+import Omegyu.Lang.Operand
 import Omegyu.Lang.Packing
 import Omegyu.Lang.Stmt
 import Omegyu.Lang.Code
@@ -91,9 +92,11 @@ import Omegyu.Compile.Export
 import Omegyu.Compile.Resources.Network
 import Omegyu.Compile.Resources.MethodCost
 import Omegyu.Lang.Derive
+import Omegyu.Lang.Derived
 import Omegyu.Dsl.Budgets
 import Omegyu.Dsl.Arguments
 import Omegyu.Dsl.Code
+import Omegyu.Dsl.Parts
 import Omegyu.Dsl.Packing
 import Omegyu.Dsl.Box.Repeated
 import Omegyu.Dsl.Deriving
@@ -123,6 +126,8 @@ import Omegyu.Logic.Placement
 import Omegyu.Logic.Ownership
 import Omegyu.Logic.Policy
 import Omegyu.Logic.Derive
+import Omegyu.Logic.Given
+import Omegyu.Logic.Parts
 import Omegyu.Logic.Handler
 import Omegyu.Logic.Interface
 import Omegyu.Logic.Signed
@@ -214,7 +219,7 @@ import Omegyu.Std.Security.Deadline.Law
 import Omegyu.Std.Security.Handshake
 import Omegyu.Std.Security.Handshake.Law
 import Omegyu.Std.Security.Initializable
-import Omegyu.Std.Security.Initializable.ConfigLaw
+import Omegyu.Std.Security.Initializable.KeptLaw
 import Omegyu.Std.Security.Initializable.Law
 import Omegyu.Std.Security.Lock
 import Omegyu.Std.Security.Lock.Law

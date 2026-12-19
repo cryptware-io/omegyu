@@ -181,18 +181,18 @@ namespace Requests
 
 open Omegyu.Dsl
 
-def pair : Method := .returning "same" [] .bool do
+def pair : Method .unit := .returning "same" [] .bool do
   let (first, _) ← staticCall (.const 4) (.const []) (.request 15)
   let (second, _) ← staticCall (.const 4) (.const []) (.request 14)
   return first == second
 
-def probe (name : String) (gas : CallGas) : Method := .returning name [] .bool do
+def probe (name : String) (gas : CallGas) : Method .unit := .returning name [] .bool do
   rawCall (.const 4) (.const []) (gas := gas)
 
-def delegated : Method := .returning "delegated" [] .bool (do
+def delegated : Method .unit := .returning "delegated" [] .bool (do
   delegateCall (.const 4) (.const []) (.request 14)) (payable := true)
 
-def paid : Method := .returning "paid" [] .bool (do
+def paid : Method .unit := .returning "paid" [] .bool (do
   rawCall (.const 4) (.const []) (.const 1) (.request 0)) (payable := true)
 
 /-- The source distinguishes two requests even when target, input,
@@ -225,7 +225,8 @@ def thresholds : Except String Unit := do
   let d ← Transaction.run initial (tx none image.creation)
   unless d.success do throw "request probe deployment failed"
   let net ← (Check.Net.new.fund sender 1).deploy contract sender d.target ()
-  let compare (m : Method) (value result : U256) (usage : List Nat) : Except String Unit := do
+  let compare (m : Method .unit) (value result : U256) (usage : List Nat) :
+      Except String Unit := do
     let call := tx (some d.target) (selectorBytes m.name m.params)
     let t := { call with value, tx := { call.tx with precompiles := table.reference hashes } }
     let (_, ended) ← net.send sender d.target m.sig [] value t.tx

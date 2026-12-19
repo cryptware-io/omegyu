@@ -54,7 +54,7 @@ export const Groth16 = [
         128-bit high limb and a 256-bit low limb. For extension field elements, pass the real
         component first.
       </p>
-      <Listing name="Groth16" from="structure KeyData" to="variable {V" />
+      <Listing name="Groth16" from="structure KeyData" to="variable {" />
       <p>
         For either curve, use <code>verifier</code> with a constructor key or <code>fixed</code> to
         embed a key at compile time. For example, <code>fixed .bn254 key</code> selects BN254 and

@@ -21,8 +21,8 @@ namespace Omegyu.Std.History
 
 open Dsl Evm.Prague
 
-variable {c : Context} {s : State} {e : Expr Ty.denote .u256} {height hash : U256}
-  {ρ : Ty} (k : Expr Ty.denote .bytes32 → Stmt Ty.denote ρ)
+variable {ι : Operand} {c : Context} {s : State} {e : Expr Ty.denote .u256} {height hash : U256}
+  {ρ : Ty} (k : Expr Ty.denote .bytes32 → Stmt Ty.denote ι ρ)
 
 def unavailable : Failure := .error Error.HistoryUnavailable.decl []
 

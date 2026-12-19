@@ -18,7 +18,7 @@ namespace Omegyu.Compile.Sim.Setting
 
 open LowerM
 
-variable {S : Setting} {Γ : Pairs Ty.denote Words} {g : Lowering} {use : Use}
+variable {S : Setting} {ι : Operand} {Γ : Pairs Ty.denote Words} {g : Lowering} {use : Use}
 
 private abbrev Reply := Ty.tuple [.bool, .bytes]
 
@@ -149,7 +149,7 @@ propagate before STATICCALL. -/
 theorem staticCall_ok {gas : CallGas} {Γ : Pairs Ty.denote Words} {xs₁ : Args Ty.denote [.address, .bytes]}
     {xs₂ : Args Words [.address, .bytes]} (rel : Args.Related Γ xs₁ xs₂)
     (Γ' : Pairs Ty.denote Words) (sub : ∀ p ∈ Γ, p ∈ Γ') (tail : Bool) :
-    S.StmtOk Γ' (.staticCall xs₁ gas) (.staticCall xs₂ gas) tail := by
+    S.StmtOk (ι := ι) Γ' (.staticCall xs₁ gas) (.staticCall xs₂ gas) tail := by
   intro g use P K ready below ok
   simp only [stmt]
   refine (args_sat rel Γ' sub g _

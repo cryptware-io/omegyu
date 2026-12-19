@@ -25,7 +25,7 @@ namespace Omegyu.Compile.Sim.Setting
 
 open LowerM
 
-variable {S : Setting}
+variable {S : Setting} {ι : Operand}
 
 /-- Payment and dispatch agree with the source even when the reply is
 not ABI data. No reply bytes are copied back into the caller's memory. -/
@@ -136,7 +136,7 @@ continuation receives the call flag, including on failure. -/
 theorem rawCall_ok {gas : CallGas} {Γ : Pairs Ty.denote Words} {xs₁ : Args Ty.denote [.address, .u256, .bytes]}
     {xs₂ : Args Words [.address, .u256, .bytes]} (rel : Args.Related Γ xs₁ xs₂)
     (Γ' : Pairs Ty.denote Words) (sub : ∀ p ∈ Γ, p ∈ Γ') (tail : Bool) :
-    S.StmtOk Γ' (.rawCall xs₁ gas) (.rawCall xs₂ gas) tail := by
+    S.StmtOk (ι := ι) Γ' (.rawCall xs₁ gas) (.rawCall xs₂ gas) tail := by
   intro g use P K ready below ok
   simp only [stmt]
   refine (args_sat rel Γ' sub g _
@@ -173,7 +173,7 @@ theorem rawCall_ok {gas : CallGas} {Γ : Pairs Ty.denote Words} {xs₁ : Args Ty
 theorem delegateCall_ok {gas : CallGas} {Γ : Pairs Ty.denote Words} {xs₁ : Args Ty.denote [.address, .bytes]}
     {xs₂ : Args Words [.address, .bytes]} (rel : Args.Related Γ xs₁ xs₂)
     (Γ' : Pairs Ty.denote Words) (sub : ∀ p ∈ Γ, p ∈ Γ') (tail : Bool) :
-    S.StmtOk Γ' (.delegateCall xs₁ gas) (.delegateCall xs₂ gas) tail := by
+    S.StmtOk (ι := ι) Γ' (.delegateCall xs₁ gas) (.delegateCall xs₂ gas) tail := by
   intro g use P K ready below ok
   simp only [stmt]
   refine (args_sat rel Γ' sub g _

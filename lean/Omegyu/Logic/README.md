@@ -4,7 +4,9 @@
 its typed signature. Use [Result](Result.lean) for outcomes,
 [Frame](Frame.lean) for unchanged state and [Policy](Policy.lean) for
 the allowed calls. [Layout](Layout.lean) and [Storage](Storage.lean)
-connect logical fields to storage operations.
+connect logical fields to storage operations. [Given](Given.lean) says
+what code does where another value is installed, and [Parts](Parts.lean)
+what the constructor and the methods of several parts do side by side.
 
 State the intended effect independently of the implementation. For a
 rejection, identify the failed condition and which effects couldn't have

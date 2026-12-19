@@ -4,9 +4,11 @@ import Omegyu.Std.Security.Initializable
 
 /-! # Deploy an initialized proxy with typed arguments
 
-Resolve the forwarding runtime once at assembly. The plan determines
-the initializer signature. An implementation address is a trust boundary.
-Pass beneficiaries explicitly because the relay is the constructor caller.
+Resolve the forwarding runtime once at assembly. The part that runs behind
+the proxy determines the initializer's signature, so a factory passes the
+arguments of that part's constructor. An implementation address is a trust
+boundary. Pass beneficiaries explicitly because the relay is the
+constructor caller.
 -/
 
 namespace Omegyu.Std.ERC1967Proxy
@@ -25,9 +27,12 @@ def linked : Except String Image :=
       exact ⟨runtime, link⟩
     .ok ⟨⟨code, .inr ok⟩, built⟩
 
-def Image.create3 {V ts} (image : Image) (plan : Initializable.Plan ts)
-    (salt : Expr V .u256) (implementation : Expr V .address) :
-    Handler V (Expr V .address) ts :=
-  Handler.ofArgs fun args => image.blueprint.create3 salt implementation (plan.sig.calldata args)
+/-- Create a proxy of an implementation at a salted address and set it up:
+the arguments are those of the constructor of the part behind it. -/
+def Image.create3 {V : Ty → Type} {κ ι : Operand} {params : List Operand} (image : Image)
+    (_part : Part params ι) (salt : Expr V .u256) (implementation : Expr V .address) :
+    Handler V κ (Expr V .address) (params.map Operand.ty) :=
+  Handler.ofArgs fun args =>
+    image.blueprint.create3 salt implementation ((Initializable.sig params).calldata args)
 
 end Omegyu.Std.ERC1967Proxy

@@ -14,8 +14,7 @@ namespace Examples.ManagedToken
 open Omegyu Omegyu.Dsl Omegyu.Std
 
 def proxy : RestrictedContract :=
-  plan.module.deployed "ManagedTokenImpl" (layout := .proxy)
-    |>.restrict
+  token.proxied "ManagedTokenImpl" |>.restrict
 
 def certifiedProxy := certify_contract proxy limits
 
@@ -30,18 +29,18 @@ inductive Error where
   | InvalidImplementation
   deriving Errors
 
-def setup : Action [Address] Address := fun target => do
+def setup : Constructor [Address] Address := fun target => do
   require (← hasCode target) else Error.revert .InvalidImplementation
   return target
 
 def salt : Formula [Address, U256] U256 := fun creator id =>
   (ABI.encode (creator, id)).keccak.asWord
 
-def impl (image : ERC1967Proxy.Image) : IFactory.Impl where
+def impl (image : ERC1967Proxy.Image) : IFactory.Impl.Given Address where
   predict creator id := pure (Create3.atSalt self (salt creator id))
   issue id amount := do
-    let token ← immutable Address
-    image.create3 plan (salt caller id) token caller amount
+    let implementation ← immutable
+    image.create3 token (salt caller id) implementation caller amount
 
 def contract (image : ERC1967Proxy.Image) : Contract :=
   (impl image).module.deployed "TokenFactory" setup

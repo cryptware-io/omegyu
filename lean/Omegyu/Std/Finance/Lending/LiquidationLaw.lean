@@ -41,9 +41,10 @@ variable {ledger : Ledger} {c : Context} {price : U256} {s post : State}
 
 private theorem marked {ρ : Ty} {z : ρ.denote}
     {k : Parameters.Expr Ty.denote → Expr Ty.denote .u256 → Expr Ty.denote .u256 →
-      Expr Ty.denote .u256 → Expr Ty.denote .u256 → Expr Ty.denote .u256 → Stmt Ty.denote ρ}
+      Expr Ty.denote .u256 → Expr Ty.denote .u256 → Expr Ty.denote .u256 →
+      Stmt Ty.denote Parameters ρ}
     (trust : Trusted ledger c price)
-    (ok : (immutable Parameters ρ fun p =>
+    (ok : (immutable (ι := Parameters) ρ fun p =>
       book.borrowAssets.load ρ fun debt => book.borrowShares.load ρ fun total =>
       book.debts[Expr.var (τ := .address) (V := Ty.denote) borrower].load ρ fun units =>
       book.pledges[Expr.var (τ := .address) (V := Ty.denote) borrower].load ρ fun pledge =>

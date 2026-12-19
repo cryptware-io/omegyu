@@ -37,11 +37,12 @@ def Backed (book : Ledger) (c : Context) (s : State) : Prop :=
   ∀ d, (reserve s d).toNat ≤ book (asset c d) (s.others (asset c d)) c.self
 
 theorem routes : contract.entries =
-    ([IPool.pair.sig.implement (immutable Pair), IPool.reserveX.sig.implement Side.x.reserve.ref.load,
+    ([IPool.pair.sig.implement (immutable (ι := Pair)),
+      IPool.reserveX.sig.implement Side.x.reserve.ref.load,
       IPool.reserveY.sig.implement Side.y.reserve.ref.load, IPool.seed.sig.implement seed,
       IPool.joinPool.sig.implement joinPool, IPool.exitPool.sig.implement exitPool,
       IPool.swapXForY.sig.implement (swap .x), IPool.swapYForX.sig.implement (swap .y)] ++
-      (ERC20.module shares {metadata := some ⟨"Pool Share", "LP", 18⟩}).methods).map
+      (ERC20.module (ι := Pair) shares {metadata := some ⟨"Pool Share", "LP", 18⟩}).methods).map
         (·.around Lock.all) ∧ contract.receive = none ∧
     contract.calls = [.method IERC20.transferFrom.sig, .method IERC20.transfer.sig] ∧
     contract.pays = false := ⟨rfl, rfl, by decide +kernel, rfl⟩
@@ -49,7 +50,8 @@ theorem routes : contract.entries =
 theorem refused : contract.All (Lock.Refused Lock.default) :=
   Contract.all_around fun m _ => Lock.all_refused Lock.default m
 
-theorem frame (m : Method) (installed : m ∈ contract.entries) (args : Values m.params)
+theorem frame (m : Method contract.immutables) (installed : m ∈ contract.entries)
+    (args : Values m.params)
     (c : Context) {o o' : Oracle} (agree : (Settlement.surface
       [(pair c).tokenX, (pair c).tokenY]).Agree c o o') (s : State) :
     m.call args (c.within o') s = m.call args (c.within o) s :=
@@ -80,7 +82,7 @@ theorem observations (free : s.get Lock.default.place = false) :
     (contract.handler IPool.reserveX.sig).run c s = .ok (reserve s .x, s) ∧
     (contract.handler IPool.reserveY.sig).run c s = .ok (reserve s .y, s) := by
   refine ⟨?_, ?_, ?_⟩
-  · exact Lock.all_view Lock.default (IPool.pair.sig.implement (immutable Pair)) rfl () c s free
+  · exact Lock.all_view Lock.default (IPool.pair.sig.implement (immutable (ι := Pair))) rfl () c s free
   · exact Lock.all_view Lock.default (IPool.reserveX.sig.implement Side.x.reserve.ref.load) rfl () c s free
   · exact Lock.all_view Lock.default (IPool.reserveY.sig.implement Side.y.reserve.ref.load) rfl () c s free
 

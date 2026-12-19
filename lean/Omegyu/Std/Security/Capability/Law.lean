@@ -11,21 +11,23 @@ the authorization check broke `authorize_ok`.
 
 namespace Omegyu
 
-theorem Module.optional_none {α : Type _} (install : α → Module) :
+variable {ι : Operand}
+
+theorem Module.optional_none {α : Type _} (install : α → Module ι) :
     (optional none install).methods = [] := rfl
 
-theorem Module.optional_some {α : Type _} (install : α → Module) (value : α) :
+theorem Module.optional_some {α : Type _} (install : α → Module ι) (value : α) :
     (optional (some value) install).methods = (install value).methods := rfl
 
 namespace Std.Authority
 
 def Allows (a : Authority) (c : Context) (s : State) : Prop :=
-  a.check.toUnit.run c s = .ok ((), s)
+  (a.check (ι := ι)).toUnit.run c s = .ok ((), s)
 
 theorem authorize_ok (a : Authority) {c : Context} {s : State} {τ : Ty}
-    {k : Unit → Stmt Ty.denote τ} {r : τ.denote × State}
+    {k : Unit → Stmt Ty.denote ι τ} {r : τ.denote × State}
     (ok : (a.authorize τ k).run c s = .ok r) :
-    a.Allows c s ∧ (k ()).run c s = .ok r := by
+    a.Allows (ι := ι) c s ∧ (k ()).run c s = .ok r := by
   rw [authorize, Code.block_unit, Code.exec, Stmt.run] at ok
   obtain ⟨⟨_, after⟩, passed, result⟩ := (Except.bind_eq_ok _ _ _).mp ok
   have same := a.passive.of_ok (k := fun _ => Stmt.ret (τ := .unit) (.const ())) passed
@@ -34,7 +36,7 @@ theorem authorize_ok (a : Authority) {c : Context} {s : State} {τ : Ty}
   exact ⟨passed, result⟩
 
 theorem owner_allows (o : StoreOf Ownable.State) (c : Context) (s : State) :
-    (owner o).Allows c s ↔ ∃ path, (o (V := Ty.denote)).path.eval c = .ok path ∧
+    (owner o).Allows (ι := ι) c s ↔ ∃ path, (o (V := Ty.denote)).path.eval c = .ok path ∧
       Ownable.entitled c.caller (s.get ((o (V := Ty.denote)).toPlace path).fst) := by
   unfold Allows owner Code.toUnit
   rw [Ownable.onlyOwner_run]

@@ -32,7 +32,7 @@ def toV2 : Initializable.Migration := ⟨1, 2, by decide⟩
 def credit : Action [U256] Unit := fun extra => do
   Counter.store.count += extra
 
-def extension : IReset.Impl where
+def extension : IReset.Impl.Given UUPS.Self where
   reset := do
     UUPS.onlyOwner
     Counter.store.count ≔ 0

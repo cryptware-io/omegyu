@@ -24,7 +24,7 @@ def Computes (hash : Hash) (join : Join) : Prop :=
   ∀ {c : Context} {l r : Expr Ty.denote .bytes32} {x y : U256},
     l.eval c = .ok x → r.eval c = .ok y → (hash l r).eval c = .ok (join x y)
 
-variable {hash : Hash} {join : Join} {c : Context} {s : State}
+variable {ι : Operand} {hash : Hash} {join : Join} {c : Context} {s : State}
   {a b : Expr Ty.denote .bytes32} {x y : U256}
 
 theorem keccak_ok : Computes keccak node := by
@@ -62,7 +62,7 @@ private theorem path_step (ok : Computes hash join) (key : idx.eval c = .ok inde
     (proof : siblings.eval c = .ok xs) (i : Nat) (width : i < 2^256) (x sibling : U256)
     (atLevel : xs[i]? = some sibling) :
     ((do
-      let sib ← val (siblings.item (.var (BitVec.ofNat 256 i)))
+      let sib ← val (ι := ι) (siblings.item (.var (BitVec.ofNat 256 i)))
       return parent hash (bit idx (.var (BitVec.ofNat 256 i))) (.var x) sib).toStmt.run c s =
       .ok (ordered join (index.getLsbD i) x sibling, s)) := by
   have side := bit_ok (i := .var (BitVec.ofNat 256 i)) key (by rfl)
@@ -94,7 +94,7 @@ private theorem walk {step : Nat → U256 × State → Except Failure (U256 × S
 
 theorem path_run (ok : Computes hash join) (key : idx.eval c = .ok index)
     (leaf : a.eval c = .ok x) (proof : siblings.eval c = .ok xs)
-    (width : xs.length < 2^256) {ρ : Ty} (k : Expr Ty.denote .bytes32 → Stmt Ty.denote ρ) :
+    (width : xs.length < 2^256) {ρ : Ty} (k : Expr Ty.denote .bytes32 → Stmt Ty.denote ι ρ) :
     (path hash idx a siblings ρ k).run c s =
       (k (.var (rebuild join index 0 x xs))).run c s := by
   simp only [path, forRange, Expression.exact, Code.stmt, Stmt.run, Expr.count, Expr.eval, proof, leaf,
@@ -107,7 +107,7 @@ theorem path_run (ok : Computes hash join) (key : idx.eval c = .ok index)
 theorem binary_run (ok : Computes hash join) (root : b.eval c = .ok y)
     (leaf : a.eval c = .ok x) (proof : siblings.eval c = .ok xs)
     (width : xs.length < 2^256) :
-    (binary hash b a siblings).toStmt.run c s =
+    (binary (ι := ι) hash b a siblings).toStmt.run c s =
       .ok (decide (rebuild (sortPair join) 0 0 x xs = y), s) := by
   unfold binary Code.toStmt
   rw [Code.bind_apply, path_run (sorted_ok ok) (index := 0) rfl leaf proof width]
@@ -117,7 +117,7 @@ theorem perfect_run (ok : Computes hash join) (root : b.eval c = .ok y)
     (key : idx.eval c = .ok index) (leaf : a.eval c = .ok x)
     (proof : siblings.eval c = .ok xs) (height : Height)
     (width : xs.length < 2^256) :
-    (perfect height hash b idx a siblings).toStmt.run c s =
+    (perfect (ι := ι) height hash b idx a siblings).toStmt.run c s =
       if xs.length = height.val ∧ index >>> height.val = 0 then
         .ok (decide (rebuild join index 0 x xs = y), s)
       else .error (.error Error.InvalidProof.decl []) := by

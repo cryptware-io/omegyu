@@ -58,7 +58,8 @@ theorem surface_iff (entry : Sig) (args : Values entry.params) (c : Context)
   simp only [permitted, List.mem_cons, List.not_mem_nil, or_false]
   grind
 
-theorem frame (m : Method) (installed : m ∈ contract.entries) (args : Values m.params)
+theorem frame (m : Method contract.immutables) (installed : m ∈ contract.entries)
+    (args : Values m.params)
     (c : Context) {o o' : Oracle} (agree : (contract.runtime.forCall m.sig args c).Agree c o o') (s : State) :
     m.call args (c.within o') s = m.call args (c.within o) s :=
   contract.restricted.frame m installed args c agree s
@@ -67,7 +68,7 @@ theorem refused : contract.All (Lock.Refused Lock.default) :=
   Contract.all_around fun m _ => Lock.all_refused Lock.default m
 
 theorem routes : contract.entries =
-    [IMarket.params.sig.implement (immutable Parameters), IMarket.market.sig.implement market,
+    [IMarket.params.sig.implement (immutable (ι := Parameters)), IMarket.market.sig.implement market,
      IMarket.position.sig.implement position,
      IMarket.isAuthorized.sig.implement (fun owner delegate => book.grants[owner][delegate].load),
      IMarket.borrowRate.sig.implement borrowRate, IMarket.setAuthorization.sig.implement setAuthorization,
@@ -126,7 +127,8 @@ theorem observations (c : Context) (s : State) (owner delegate : Address)
     (contract.handler IMarket.isAuthorized.sig).run owner delegate c s = .ok
       ((read s).grants owner delegate, s) := by
   refine ⟨?_, ?_, ?_, ?_⟩
-  · exact Lock.all_view Lock.default (IMarket.params.sig.implement (immutable Parameters)) rfl () c s free
+  · exact Lock.all_view Lock.default (IMarket.params.sig.implement (immutable (ι := Parameters)))
+      rfl () c s free
   · exact Lock.all_view Lock.default (IMarket.market.sig.implement market) rfl () c s free
   · exact Lock.all_view Lock.default (IMarket.position.sig.implement position) rfl (owner, ()) c s free
   · exact Lock.all_view Lock.default (IMarket.isAuthorized.sig.implement
@@ -151,8 +153,8 @@ def ValidAccount (c : Context) (a : Address) := a ≠ 0 ∧ a ≠ c.self
 def Authorized (c : Context) (a : Accounts) (owner receiver : Address) : Prop :=
   ValidAccount c owner ∧ ValidAccount c receiver ∧ (c.caller = owner ∨ a.grants owner c.caller)
 
-theorem authorize_ok {c : Context} {s post : State} {owner receiver : Address}
-    {ρ : Ty} {k : Unit → Stmt Ty.denote ρ} {r : ρ.denote}
+theorem authorize_ok {ι : Operand} {c : Context} {s post : State} {owner receiver : Address}
+    {ρ : Ty} {k : Unit → Stmt Ty.denote ι ρ} {r : ρ.denote}
     (ok : (authorize (.var owner) (.var receiver) ρ k).run c s = .ok (r, post)) :
     Authorized c (read s) owner receiver ∧ (k ()).run c s = .ok (r, post) := by
   simp only [authorize, account, bind] at ok

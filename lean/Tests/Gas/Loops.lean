@@ -327,7 +327,7 @@ namespace Trees
 
 open Tests.Recursive
 
-def method := Method.view "sumInput" [Tree] .u128 sumInput
+def method : Method .unit := Method.view "sumInput" [Tree] .u128 sumInput
 def program := (Module.ofMethods [method]).deployed "Tree"
 
 def check : Except String Unit := do

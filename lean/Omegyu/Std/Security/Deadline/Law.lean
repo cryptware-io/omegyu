@@ -22,22 +22,24 @@ and undone on 2026-12-13:
 
 namespace Omegyu.Std.Deadline
 
+variable {ι : Operand}
+
 /-- What follows `before` runs until the deadline, and the call fails with
 `Expired` after. -/
-@[evm_simp] theorem before_run (deadline : U256) (ρ : Ty) (k : Unit → Stmt Ty.denote ρ)
+@[evm_simp] theorem before_run (deadline : U256) (ρ : Ty) (k : Unit → Stmt Ty.denote ι ρ)
     (c : Context) (s : State) :
-    ((before (.var deadline) : Code Ty.denote Unit) ρ k).run c s
+    ((before (.var deadline) : Code Ty.denote ι Unit) ρ k).run c s
       = if c.timestamp ≤ deadline then (k ()).run c s
         else .error (.error Error.Expired.decl []) := by
   by_cases met : c.timestamp ≤ deadline <;> simp [before, met, evm_simp]
 
 /-- `before` only checks. -/
-theorem before_isCheck (deadline : Expr Ty.denote .u256) : (before deadline).IsCheck :=
+theorem before_isCheck (deadline : Expr Ty.denote .u256) : (before (ι := ι) deadline).IsCheck :=
   Code.IsCheck.requireElse _ (Code.Fails.revertWith _ _)
 
 /-- A method given a deadline, called with one, runs as it did until the
 deadline and fails with `Expired` after. -/
-theorem call_method (m : Method) (args : Values m.params) (deadline : U256) (c : Context)
+theorem call_method (m : Method ι) (args : Values m.params) (deadline : U256) (c : Context)
     (s : State) :
     (method m).call (args.snoc deadline) c s
       = if c.timestamp ≤ deadline then m.call args c s
@@ -49,8 +51,9 @@ theorem call_method (m : Method) (args : Values m.params) (deadline : U256) (c :
 /-- A method `protect` guards, called with a deadline, runs its check of the
 arguments and then its body until the deadline, and fails with `Expired`
 after. -/
-theorem call_guarded (check : (m : Method) → {V : Ty → Type} → Args V m.params → Code V Unit)
-    (m : Method) (writes : m.mutability ≠ .view) (args : Values m.params) (deadline : U256)
+theorem call_guarded
+    (check : (m : Method ι) → {V : Ty → Type} → Args V m.params → Code V ι Unit)
+    (m : Method ι) (writes : m.mutability ≠ .view) (args : Values m.params) (deadline : U256)
     (c : Context) (s : State) :
     (guarded check m writes).call (args.snoc deadline) c s
       = if c.timestamp ≤ deadline then
@@ -65,8 +68,8 @@ theorem call_guarded (check : (m : Method) → {V : Ty → Type} → Args V m.pa
 /-- What holds of the views of a module and of each of its methods that may
 write, checked and given a deadline, holds of every method of the module
 protected. -/
-theorem protect_all {P : Method → Prop}
-    (check : (m : Method) → {V : Ty → Type} → Args V m.params → Code V Unit) {M : Module}
+theorem protect_all {P : Method ι → Prop}
+    (check : (m : Method ι) → {V : Ty → Type} → Args V m.params → Code V ι Unit) {M : Module ι}
     (views : ∀ m ∈ M.methods, m.mutability = .view → P m)
     (writing : ∀ m ∈ M.methods, ∀ writes, P (guarded check m writes)) :
     (protect check M).All P :=
@@ -80,7 +83,7 @@ theorem protect_all {P : Method → Prop}
 /-- Every method of any module protected that may write is a method of the
 module checked and given a deadline. -/
 theorem protect_writing
-    (check : (m : Method) → {V : Ty → Type} → Args V m.params → Code V Unit) (M : Module) :
+    (check : (m : Method ι) → {V : Ty → Type} → Args V m.params → Code V ι Unit) (M : Module ι) :
     (protect check M).All fun m' => m'.mutability ≠ .view →
       ∃ m ∈ M.methods, ∃ writes, m' = guarded check m writes :=
   protect_all check (fun _ _ view writes => absurd view writes)
@@ -89,7 +92,7 @@ theorem protect_writing
 /-- Every view of any module protected is a view of the module, as it
 was. -/
 theorem protect_views
-    (check : (m : Method) → {V : Ty → Type} → Args V m.params → Code V Unit) (M : Module) :
+    (check : (m : Method ι) → {V : Ty → Type} → Args V m.params → Code V ι Unit) (M : Module ι) :
     (protect check M).All fun m' => m'.mutability = .view → m' ∈ M.methods :=
   protect_all check (fun _ mem _ _ => mem) fun _ _ writes view => absurd view writes
 

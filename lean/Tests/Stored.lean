@@ -57,33 +57,34 @@ example : Action [] U256 := do
 
 namespace Method
 
-def setProfile : Method := .procedure "setProfile" [Profile] fun p => do state.profile ≔ p
-def profile : Method := .view "profile" [] Profile state.profile.load
-def setBatch : Method := .procedure "setBatch" [Batch] fun b => do state.batch ≔ b
-def batch : Method := .view "batch" [] Batch state.batch.load
-def setGrid : Method := .procedure "setGrid" [Grid] fun g => do state.grid ≔ g
-def grid : Method := .view "grid" [] Grid state.grid.load
-def putName : Method := .procedure "putName" [.string, .u256] fun k v => do state.byName[k] ≔ v
-def ofName : Method := .view "ofName" [.string] .u256 fun k => state.byName[k].load
-def putList : Method :=
+def setProfile : Method .unit := .procedure "setProfile" [Profile] fun p => do state.profile ≔ p
+def profile : Method .unit := .view "profile" [] Profile state.profile.load
+def setBatch : Method .unit := .procedure "setBatch" [Batch] fun b => do state.batch ≔ b
+def batch : Method .unit := .view "batch" [] Batch state.batch.load
+def setGrid : Method .unit := .procedure "setGrid" [Grid] fun g => do state.grid ≔ g
+def grid : Method .unit := .view "grid" [] Grid state.grid.load
+def putName : Method .unit :=
+  .procedure "putName" [.string, .u256] fun k v => do state.byName[k] ≔ v
+def ofName : Method .unit := .view "ofName" [.string] .u256 fun k => state.byName[k].load
+def putList : Method .unit :=
   .procedure "putList" [.array .u256, .u256] fun k v => do state.byList[k] ≔ v
-def ofList : Method := .view "ofList" [.array .u256] .u256 fun k => state.byList[k].load
-def putProfile : Method :=
+def ofList : Method .unit := .view "ofList" [.array .u256] .u256 fun k => state.byList[k].load
+def putProfile : Method .unit :=
   .procedure "putProfile" [Profile, .u256] fun k v => do state.byProfile[k] ≔ v
-def ofProfile : Method := .view "ofProfile" [Profile] .u256 fun k => state.byProfile[k].load
-def putBatch : Method :=
+def ofProfile : Method .unit := .view "ofProfile" [Profile] .u256 fun k => state.byProfile[k].load
+def putBatch : Method .unit :=
   .procedure "putBatch" [Batch, .u256] fun k v => do state.byBatch[k] ≔ v
-def ofBatch : Method := .view "ofBatch" [Batch] .u256 fun k => state.byBatch[k].load
+def ofBatch : Method .unit := .view "ofBatch" [Batch] .u256 fun k => state.byBatch[k].load
 /-- An array of values of no words: kept, keyed, compared and passed back. -/
-def setUnits : Method :=
+def setUnits : Method .unit :=
   .procedure "setUnits" [.array .unit, .u256] fun xs v => do
     state.units ≔ xs
     state.byUnits[xs] ≔ v
-def units : Method := .view "units" [] (.array .unit) state.units.load
-def ofUnits : Method := .view "ofUnits" [.array .unit] .u256 fun k => state.byUnits[k].load
-def sameUnits : Method :=
+def units : Method .unit := .view "units" [] (.array .unit) state.units.load
+def ofUnits : Method .unit := .view "ofUnits" [.array .unit] .u256 fun k => state.byUnits[k].load
+def sameUnits : Method .unit :=
   .returning "sameUnits" [.array .unit, .array .unit] .bool fun xs ys => pure (Expr.eq xs ys)
-def threeUnits : Method :=
+def threeUnits : Method .unit :=
   .returning "threeUnits" [] (.array .unit) (pure (.const [(), (), ()]))
 
 end Method
@@ -106,7 +107,7 @@ def profile (name : String) (scores : List U256) (tags : List String) (level : U
 def batch (b : Batch) : (Ty.of Batch).denote := toVal b
 
 /-- A call of a method with its arguments, and how it is expected to end. -/
-def ask (what : String) (m : Method) (args : Values m.params) (ended : Ended) :
+def ask (what : String) (m : Method .unit) (args : Values m.params) (ended : Ended) :
     String × Sig × List U256 × Ended :=
   (what, m.sig, Values.encode m.params args, ended)
 
@@ -237,18 +238,18 @@ def edges : StoreOf Edges := Store.root _
 
 namespace Edge
 
-def echoMany : Method := .returning "echoMany" [Many] Many pure
-def echoEnum : Method := .returning "echoEnum" [Enum] Enum pure
-def echoNever : Method := .returning "echoNever" [Never] Never pure
-def echoNothing : Method := .returning "echoNothing" [Nothing] Nothing pure
-def keep : Method :=
+def echoMany : Method .unit := .returning "echoMany" [Many] Many pure
+def echoEnum : Method .unit := .returning "echoEnum" [Enum] Enum pure
+def echoNever : Method .unit := .returning "echoNever" [Never] Never pure
+def echoNothing : Method .unit := .returning "echoNothing" [Nothing] Nothing pure
+def keep : Method .unit :=
   .procedure "keep" [Many, Never, .u256] fun m n v => do
     edges.many ≔ m
     edges.never ≔ n
     edges.byMany[m] ≔ v
-def many : Method := .view "many" [] Many edges.many.load
-def never : Method := .view "never" [] Never edges.never.load
-def ofMany : Method := .view "ofMany" [Many] .u256 fun m => edges.byMany[m].load
+def many : Method .unit := .view "many" [] Many edges.many.load
+def never : Method .unit := .view "never" [] Never edges.never.load
+def ofMany : Method .unit := .view "ofMany" [Many] .u256 fun m => edges.byMany[m].load
 
 end Edge
 
@@ -320,22 +321,22 @@ def book : StoreOf Book := Store.root _
 
 namespace Books
 
-def setPrice : Method :=
+def setPrice : Method .unit :=
   .procedure "setPrice" [.u256, .u256] fun i x => do book.orders[i].price ≔ x
-def setOrder : Method :=
+def setOrder : Method .unit :=
   .procedure "setOrder" [.u256, Quote] fun i (q : Quote.Expr _) => do
     book.orders[i].price ≔ q.price
     book.orders[i].amount ≔ q.amount
     book.orders[i].owner ≔ q.owner
     book.orders[i].time ≔ q.time
-def price : Method := .view "price" [.u256] .u256 fun i => book.orders[i].price.load
-def setQuote : Method :=
+def price : Method .unit := .view "price" [.u256] .u256 fun i => book.orders[i].price.load
+def setQuote : Method .unit :=
   .procedure "setQuote" [.u256, Quote] fun i q => do book.quotes[i] ≔ q
-def setQuotePrice : Method :=
+def setQuotePrice : Method .unit :=
   .procedure "setQuotePrice" [.u256, .u256] fun i x => do
     let q ← book.quotes[i].load
     book.quotes[i] ≔ q.withPrice x
-def quotePrice : Method :=
+def quotePrice : Method .unit :=
   .view "quotePrice" [.u256] .u256 fun i => do
     let q ← book.quotes[i].load
     pure q.price
@@ -378,10 +379,10 @@ def current : StoreOf Book := Store.root _
 def draft : StoreOf Book := Store.root _ .transient
 
 /-- One frame stages a page. A later frame in this transaction may publish it. -/
-def stage : Method := .procedure "stage" [Page] fun page => do draft.page ≔ page
+def stage : Method .unit := .procedure "stage" [Page] fun page => do draft.page ≔ page
 
 /-- Publishing consumes the draft and returns the newly installed page. -/
-def publish : Method := .returning "publish" [] Page do
+def publish : Method .unit := .returning "publish" [] Page do
   current.page ≔ (← draft.page.load)
   draft.page ≔ .const Page.zero
   current.page.load

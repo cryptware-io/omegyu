@@ -13,6 +13,11 @@ Keep the following decisions separate.
   describe where data lives and who reserves it.
 - [Policy](Policy.lean) describes which external calls are permitted.
 - [Related](Related.lean) relates terms across variable representations.
+- [Operand](Operand.lean) names the value that a constructor installs.
+  Statements, methods and modules carry it as an index, so code reads the
+  installed value at the type its contract returns and at no other.
+- [Derived](Derived.lean) runs the default proofs of a contract's evidence
+  in dependency order and reports a failure once, in the author's terms.
 
 For a new operation, update evaluation, the [DSL](../Dsl/README.md),
 [source laws](../Logic/README.md), [lowering](../Compile/README.md) and

@@ -18,15 +18,17 @@ and `route_handler`.
 
 namespace Omegyu
 
+variable {ι : Operand}
+
 /-- Select the first method with the requested ABI name and inputs.
 Require its output and mutability to agree as well. -/
-private def Sig.installed (sig : Sig) (methods : List Method)
-    (answered : sig.AnsweredBy methods) : Method :=
+private def Sig.installed (sig : Sig) (methods : List (Method ι))
+    (answered : sig.AnsweredBy methods) : Method ι :=
   (methods.find? sig.reaches).get (by
     unfold Sig.AnsweredBy at answered
     simpa using congrArg Option.isSome answered)
 
-private theorem Sig.selected (sig : Sig) (methods : List Method)
+private theorem Sig.selected (sig : Sig) (methods : List (Method ι))
     (answered : sig.AnsweredBy methods) :
     methods.find? sig.reaches = some (sig.installed methods answered) ∧
     (sig.installed methods answered).sig = sig := by
@@ -37,11 +39,11 @@ private theorem Sig.selected (sig : Sig) (methods : List Method)
   exact ⟨found, Option.some.inj answered⟩
 
 /-- Evaluate a component law before assembling the full contract. -/
-def Module.handler (m : Module) (sig : Sig)
-    (answered : sig.AnsweredBy m.methods := by unfold Sig.AnsweredBy; rfl) : Method :=
+def Module.handler (m : Module ι) (sig : Sig)
+    (answered : sig.AnsweredBy m.methods := by unfold Sig.AnsweredBy; rfl) : Method ι :=
   sig.installed m.methods answered
 
-theorem Module.find_handler (m : Module) (sig : Sig) (answered : sig.AnsweredBy m.methods) :
+theorem Module.find_handler (m : Module ι) (sig : Sig) (answered : sig.AnsweredBy m.methods) :
     m.methods.find? sig.reaches = some (m.handler sig answered) ∧
     (m.handler sig answered).sig = sig :=
   sig.selected m.methods answered
@@ -51,7 +53,8 @@ namespace Contract
 variable (c : Contract) (sig : Sig)
 
 /-- Look up the installed body. Lean checks the signature at the use site. -/
-def handler (answered : sig.AnsweredBy c.methods := by unfold Sig.AnsweredBy; rfl) : Method :=
+def handler (answered : sig.AnsweredBy c.methods := by unfold Sig.AnsweredBy; rfl) :
+    Method c.immutables :=
   sig.installed c.methods answered
 
 /-- Apply a law for all entries to the handler named by an interface. -/
@@ -70,7 +73,7 @@ theorem route_handler (answered : sig.AnsweredBy c.methods)
 
 /-- The handler for an empty message. Its presence is part of the
 contract, independent of the number of ABI methods. -/
-def receiver (present : c.receive.isSome := by rfl) : Method :=
+def receiver (present : c.receive.isSome := by rfl) : Method c.immutables :=
   (c.receive.get present).method
 
 theorem receiver_installed (present : c.receive.isSome) :
@@ -83,19 +86,19 @@ variable {α : Type} {ts : List Ty}
 
 /-- Transform the statement once all arguments have arrived. Preserve
 the curried interface so callers can supply each value directly. -/
-def Fn.mapResult {t : Ty} (k : Stmt Ty.denote t → α) :
-    {ts : List Ty} → Fn Ty.denote ts t → Values.Curried ts α
+def Fn.mapResult {t : Ty} (k : Stmt Ty.denote ι t → α) :
+    {ts : List Ty} → Fn Ty.denote ι ts t → Values.Curried ts α
   | [], body => k body
   | _ :: _, body => fun x => mapResult k (body x)
 
 /-- Pass ordinary arguments in a source law, followed by the context and
 state. A getter takes just the context and state. -/
-def Method.run (m : Method) :
+def Method.run (m : Method ι) :
     Values.Curried m.params (Context → State → Result m.result.denote) :=
   Fn.mapResult (fun b => b.indexed.run) m.body
 
 theorem Fn.apply_mapResult {t : Ty}
-    (k : Stmt Ty.denote t → α) (body : Fn Ty.denote ts t) (args : Values ts) :
+    (k : Stmt Ty.denote ι t → α) (body : Fn Ty.denote ι ts t) (args : Values ts) :
     Values.apply (Fn.mapResult k body) args = k (Fn.apply body args) := by
   induction ts with
   | nil => rfl
@@ -103,7 +106,7 @@ theorem Fn.apply_mapResult {t : Ty}
     obtain ⟨x, xs⟩ := args
     exact ih (body x) xs
 
-theorem Method.run_eq (m : Method) (args : Values m.params) :
+theorem Method.run_eq (m : Method ι) (args : Values m.params) :
     Values.apply m.run args = m.call args :=
   Fn.apply_mapResult (fun b => b.indexed.run) m.body args
 

@@ -95,9 +95,10 @@ export const Modifiers = [
       </p>
       <Listing name="Escrow" from="def contract" to="end Examples.Escrow" />
       <p>
-        The type annotation <code>terms : Terms</code> gives the policy the same record that the
-        handlers read with <code>immutable Terms</code>. Lean checks the installed methods and their
-        helpers. The constructor has no permission to call out.
+        The policy is a function of the record that the constructor installed, which is the one the
+        handlers read with <code>immutable</code>. Lean infers its type, so <code>terms.token</code>{' '}
+        needs no annotation. Lean checks the installed methods and their helpers. The constructor
+        has no permission to call out.
       </p>
       <p>
         Remove <code>IERC20.transfer.sig</code> and its preceding comma, then click

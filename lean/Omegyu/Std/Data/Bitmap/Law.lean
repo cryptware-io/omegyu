@@ -78,7 +78,7 @@ theorem put_eval (val : word.eval c = .ok w) (idx : index.eval c = .ok i) (bit :
   cases bit <;> simp only [put, offset, evm_simp, val, idx, update, Bool.false_eq_true,
     ↓reduceIte] <;> rw [ite_eq_left h, low_byte]
 
-variable {s : At Ty.denote} {path : List Step} {st : State} {ρ : Ty}
+variable {ι : Operand} {s : At Ty.denote} {path : List Step} {st : State} {ρ : Ty}
 
 /-- The word and the flag observed at one resolved bitmap. -/
 def wordAt (s : At Ty.denote) (path : List Step) (st : State) (i : U256) : U256 :=
@@ -92,14 +92,14 @@ def after (s : At Ty.denote) (path : List Step) (st : State) (i : U256) (bit : B
     (update (wordAt s path st i) i bit)
 
 theorem get_run (idx : index.eval c = .ok i)
-    (cell : s.path.eval c = .ok path) (k : Expr Ty.denote .bool → Stmt Ty.denote ρ) :
+    (cell : s.path.eval c = .ok path) (k : Expr Ty.denote .bool → Stmt Ty.denote ι ρ) :
     (s.get index ρ k).run c st =
       (k (.var (flag s path st i))).run c st := by
   have eval (x : U256) := test_eval (word := .var x) (w := x) (by rfl) idx
   simp only [At.get, flag, wordAt, evm_simp, cell, bucket_eval idx, eval]
 
 theorem write_run (idx : index.eval c = .ok i)
-    (cell : s.path.eval c = .ok path) (bit : Bool) (k : Unit → Stmt Ty.denote ρ) :
+    (cell : s.path.eval c = .ok path) (bit : Bool) (k : Unit → Stmt Ty.denote ι ρ) :
     (s.write index bit ρ k).run c st =
       (k ()).run c (after s path st i bit) := by
   have eval (x : U256) := put_eval (word := .var x) (w := x) (by rfl) idx

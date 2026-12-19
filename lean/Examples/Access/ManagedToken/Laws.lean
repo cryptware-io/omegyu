@@ -16,6 +16,8 @@ Mutation checks with passing controls:
 * Allowing anyone to mint broke `mint_unauthorized` and `mint_mints`.
 * Changing pause authority and adding a burn route broke `routes`.
 * Skipping the pause check or issuing to the deployer broke `created`.
+* On 2026-12-19, taking the owner from the caller in place of the
+  administrator broke `created`.
 -/
 
 namespace Examples.ManagedToken
@@ -66,7 +68,7 @@ theorem created (admin : Address) (amount : U256) (c : Context) (s post : Omegyu
     (fresh : (s.root Ownable.State).pendingOwner = 0)
     (empty : (s.root ERC20.State).totalSupply = 0)
     (unfunded : (s.root ERC20.State).balances admin = 0)
-    (ok : (Fn.apply contract.ctor (admin, amount, ())).run c s = .ok ((), post)) :
+    (ok : (Fn.apply contract.ctor (admin, amount, ())).indexed.run c s = .ok ((), post)) :
     admin ≠ 0 ∧ (post.root Ownable.State).owner = admin ∧
     (post.root Ownable.State).pendingOwner = 0 ∧
     (post.root ERC20.State).totalSupply = amount ∧
@@ -74,13 +76,11 @@ theorem created (admin : Address) (amount : U256) (c : Context) (s post : Omegyu
     post.get Pausable.flag.place = false := by
   simp only [token_eq, ← ERC20.supply_eq_view, ← ERC20.balance_eq_view, pending_get,
     owner_get, ERC20.supply, ERC20.balance, ERC20.balancesAt, tokenAt, evm_simp] at fresh empty unfunded ⊢
-  let args : Args Ty.denote [.address, .u256] := (.var admin, .var amount, ())
-  change (Initializable.run args plan.parts).toUnit.run c s = _ at ok
-  simp [args, plan, Initializable.run, ERC20.issued, Ownable.twoStep, Initializable.Part.on,
-    Pausable.controlled, Ownable.init, ERC20.mint, evm_simp, empty, unfunded, BitVec.isLt] at ok
-  split at ok <;> simp [evm_simp] at ok
-  split at ok <;> try contradiction
-  cases ok
+  change (Fn.apply (token.setup (κ := .unit)) (admin, amount, ())).indexed.run c s =
+    .ok ((), post) at ok
+  simp [token, ERC20.issued, Ownable.twoStep, Pausable.controlled, Pausable.whenNotPaused,
+    Ownable.init, ERC20.mint, evm_simp, empty, unfunded, BitVec.isLt] at ok
+  obtain ⟨_, ⟨valid, rfl⟩, ⟨_, rfl⟩, running⟩ := ok
   simp_all [evm_simp]
 
 /-- The token's hook only checks. -/
@@ -149,7 +149,7 @@ theorem mint_mints (c : Context) (s s' : Omegyu.State) (to : Address) (amount : 
 /-- Every installed route obeys the handoff rules. The nominee gains no
 mint or pause power. Renunciation is absorbing because neither role can
 authorize the next change. -/
-theorem administration (m : Method) (installed : m ∈ contract.entries)
+theorem administration (m : Method contract.immutables) (installed : m ∈ contract.entries)
     (args : Values m.params) (c : Context) (s post : Omegyu.State) (result : m.result.denote)
     (ok : m.call args c s = .ok (result, post)) :
     let a := (s.root Ownable.State)

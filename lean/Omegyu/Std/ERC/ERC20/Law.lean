@@ -43,6 +43,8 @@ Reversing who granted the allowance also broke `transferFrom_ok`.
 
 namespace Omegyu.Std.ERC20
 
+variable {ι : Operand}
+
 /-- The place of the balances. -/
 def balancesAt (p : Place (Shape.of State)) : Place (Shape.of (Address → U256)) := p.snd.fst
 
@@ -77,8 +79,8 @@ theorem allowance_eq_view (s : Omegyu.State) (p : Place (Shape.of State))
 
 /-- Hooks that only check. -/
 def Hooks.Check (hooks : Hooks) : Prop :=
-  ∀ sender recipient amount,
-    (hooks.beforeTransfer (V := Ty.denote) sender recipient amount).IsCheck
+  ∀ {ι : Operand} sender recipient amount,
+    (hooks.beforeTransfer (ι := ι) (V := Ty.denote) sender recipient amount).IsCheck
 
 /-- The default hooks do nothing, so they only check. -/
 theorem Hooks.check_default : ({} : Hooks).Check :=
@@ -117,7 +119,7 @@ theorem move_ok {hooks : Hooks} (check : hooks.Check) {t : Store Ty.denote State
     {a b : Address} {x : U256} {c : Context} {s : Omegyu.State} {path : List Step}
     (ht : t.path.eval c = .ok path)
     (hs : sender.eval c = .ok a) (hr : recipient.eval c = .ok b) (hx : amount.eval c = .ok x)
-    {ρ : Ty} {k : Unit → Stmt Ty.denote ρ} {r : ρ.denote × Omegyu.State}
+    {ρ : Ty} {k : Unit → Stmt Ty.denote ι ρ} {r : ρ.denote × Omegyu.State}
     (ok : (move hooks t sender recipient amount ρ k).run c s = .ok r) :
     ∃ s', Moved s s' (t.toPlace path) a b x ∧ (k ()).run c s' = .ok r := by
   simp only [move] at ok
@@ -171,7 +173,7 @@ theorem mint_ok {t : Store Ty.denote State} {recipient : Expr Ty.denote .address
     {amount : Expr Ty.denote .u256} {b : Address} {x : U256} {c : Context} {s : Omegyu.State}
     {path : List Step} (ht : t.path.eval c = .ok path)
     (hr : recipient.eval c = .ok b) (hx : amount.eval c = .ok x)
-    {ρ : Ty} {k : Unit → Stmt Ty.denote ρ} {r : ρ.denote × Omegyu.State}
+    {ρ : Ty} {k : Unit → Stmt Ty.denote ι ρ} {r : ρ.denote × Omegyu.State}
     (ok : (mint t recipient amount ρ k).run c s = .ok r) :
     ∃ s', Minted s s' (t.toPlace path) b x ∧ (k ()).run c s' = .ok r := by
   simp only [mint, evm_simp, ht, hr, hx] at ok
@@ -218,7 +220,7 @@ theorem spend_ok {t : Store Ty.denote State} {holder spender : Expr Ty.denote .a
     {amount : Expr Ty.denote .u256} {h sp : Address} {x : U256} {c : Context} {s : Omegyu.State}
     {path : List Step} (ht : t.path.eval c = .ok path)
     (hh : holder.eval c = .ok h) (hs : spender.eval c = .ok sp) (hx : amount.eval c = .ok x)
-    {ρ : Ty} {k : Unit → Stmt Ty.denote ρ} {r : ρ.denote × Omegyu.State}
+    {ρ : Ty} {k : Unit → Stmt Ty.denote ι ρ} {r : ρ.denote × Omegyu.State}
     (ok : (spend t holder spender amount ρ k).run c s = .ok r) :
     ∃ s', Spent s s' (t.toPlace path) h sp x ∧ (k ()).run c s' = .ok r := by
   simp only [spend, ERC20.unlimited, evm_simp, ht, hh, hs, hx] at ok
@@ -273,7 +275,7 @@ theorem burn_ok {t : Store Ty.denote State} {holder : Expr Ty.denote .address}
     {amount : Expr Ty.denote .u256} {b : Address} {x : U256} {c : Context} {s : Omegyu.State}
     {path : List Step} (ht : t.path.eval c = .ok path)
     (hr : holder.eval c = .ok b) (hx : amount.eval c = .ok x)
-    {ρ : Ty} {k : Unit → Stmt Ty.denote ρ} {r : ρ.denote × Omegyu.State}
+    {ρ : Ty} {k : Unit → Stmt Ty.denote ι ρ} {r : ρ.denote × Omegyu.State}
     (ok : (burn t holder amount ρ k).run c s = .ok r) :
     ∃ s', Burned s s' (t.toPlace path) b x ∧ (k ()).run c s' = .ok r := by
   simp only [burn, evm_simp, ht, hr, hx] at ok
@@ -299,8 +301,9 @@ theorem burn_ok {t : Store Ty.denote State} {holder : Expr Ty.denote .address}
 theorem mintTo_ok (t : StoreOf State) (a : Authority) (c : Context) (s post : Omegyu.State)
     (to : Address) (amount : U256) {path : List Step}
     (ht : (t (V := Ty.denote)).path.eval c = .ok path)
-    (ok : (IMint.mint.sig.implement (mintTo t a)).call (to, amount, ()) c s = .ok ((), post)) :
-    a.Allows c s ∧ to ≠ 0 ∧ Minted s post ((t (V := Ty.denote)).toPlace path) to amount := by
+    (ok : (IMint.mint.sig.implement (ι := ι) (mintTo t a)).call (to, amount, ()) c s =
+      .ok ((), post)) :
+    a.Allows (ι := ι) c s ∧ to ≠ 0 ∧ Minted s post ((t (V := Ty.denote)).toPlace path) to amount := by
   have ok := Method.call_ok ok
   simp only [mintTo, evm_simp] at ok
   obtain ⟨passed, ok⟩ := a.authorize_ok ok
@@ -311,8 +314,9 @@ theorem mintTo_ok (t : StoreOf State) (a : Authority) (c : Context) (s post : Om
 theorem burnOwn_ok (t : StoreOf State) (a : Authority) (c : Context) (s post : Omegyu.State)
     (amount : U256) {path : List Step}
     (ht : (t (V := Ty.denote)).path.eval c = .ok path)
-    (ok : (IBurn.burn.sig.implement (burnOwn t a)).call (amount, ()) c s = .ok ((), post)) :
-    a.Allows c s ∧ Burned s post ((t (V := Ty.denote)).toPlace path) c.caller amount := by
+    (ok : (IBurn.burn.sig.implement (ι := ι) (burnOwn t a)).call (amount, ()) c s =
+      .ok ((), post)) :
+    a.Allows (ι := ι) c s ∧ Burned s post ((t (V := Ty.denote)).toPlace path) c.caller amount := by
   have ok := Method.call_ok ok
   simp only [burnOwn, evm_simp] at ok
   obtain ⟨passed, ok⟩ := a.authorize_ok ok
@@ -334,7 +338,7 @@ variable (t : StoreOf State) {path : List Step} {c : Context} {s post : Omegyu.S
   {result : Bool} {owner to : Address} {amount : U256}
 
 theorem approve_ok (ht : (t (V := Ty.denote)).path.eval c = .ok path)
-    (ok : (IERC20.approve.sig.implement (approve t)).call (to, amount, ()) c s =
+    (ok : (IERC20.approve.sig.implement (ι := ι) (approve t)).call (to, amount, ()) c s =
       .ok (result, post)) :
     result = true ∧ Approved s post ((t (V := Ty.denote)).toPlace path) c.caller to amount := by
   have ok := Method.call_ok ok
@@ -357,7 +361,7 @@ theorem approve_ok (ht : (t (V := Ty.denote)).path.eval c = .ok path)
 
 theorem transfer_ok {hooks : Hooks} (check : hooks.Check)
     (ht : (t (V := Ty.denote)).path.eval c = .ok path)
-    (ok : (IERC20.transfer.sig.implement (transfer hooks t)).call (to, amount, ()) c s =
+    (ok : (IERC20.transfer.sig.implement (ι := ι) (transfer hooks t)).call (to, amount, ()) c s =
       .ok (result, post)) :
     result = true ∧ Moved s post ((t (V := Ty.denote)).toPlace path) c.caller to amount := by
   have ok := Method.call_ok ok
@@ -371,7 +375,7 @@ theorem transfer_ok {hooks : Hooks} (check : hooks.Check)
 can intervene under the hook's check premise. -/
 theorem transferFrom_ok {hooks : Hooks} (check : hooks.Check)
     (ht : (t (V := Ty.denote)).path.eval c = .ok path)
-    (ok : (IERC20.transferFrom.sig.implement (transferFrom hooks t)).call
+    (ok : (IERC20.transferFrom.sig.implement (ι := ι) (transferFrom hooks t)).call
       (owner, to, amount, ()) c s = .ok (result, post)) :
     result = true ∧ ∃ mid,
       Spent s mid ((t (V := Ty.denote)).toPlace path) owner c.caller amount ∧
@@ -386,13 +390,13 @@ theorem transferFrom_ok {hooks : Hooks} (check : hooks.Check)
 
 /-- Every option set provides the same six ERC-20 methods. -/
 theorem module_implements (t : StoreOf State) (options : Options) :
-    IERC20.interface.ImplementedBy (module t options).methods :=
+    IERC20.interface.ImplementedBy (module (ι := ι) t options).methods :=
   Module.implements_append_left (Module.implements_append_left (Module.implements_append_left
     (Interface.Handlers.module_implements _ _ (by decide)) _) _) _
 
 /-- The exact installed interface, including all and only the selected extensions. -/
 theorem routes (t : StoreOf State) (o : Options) :
-    (module t o).methods.map Method.sig = IERC20.interface ++
+    (module (ι := ι) t o).methods.map Method.sig = IERC20.interface ++
       (if o.metadata.isSome then IERC20Metadata.interface else []) ++
       (if o.mint.isSome then IMint.interface else []) ++
       (if o.burn.isSome then IBurn.interface else []) := by

@@ -71,10 +71,10 @@ structure Member (V : Ty → Type) (n : Fin 257) where
   word : Ref V (.value .u256)
   field : plan.Field n
 
-def Member.load (s : Member V n) : Code V (Expr V (.uint n)) := do
+def Member.load (s : Member V n) : Code V ι (Expr V (.uint n)) := do
   val (s.field.extract (← s.word.load))
 
-def Member.set (s : Member V n) (x : Expr V (.uint n)) : Code V Unit := do
+def Member.set (s : Member V n) (x : Expr V (.uint n)) : Code V ι Unit := do
   s.word.set (s.field.replace (← s.word.load) x)
 
 end Packing

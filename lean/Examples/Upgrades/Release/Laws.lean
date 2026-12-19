@@ -5,7 +5,8 @@ import Omegyu.Std.ERC.UUPS.Law
 /-! # A proxy with an executor and a fixed upgrade destination
 
 With a passing control, returning the candidate as executor broke
-`routes`. Recording the executor as candidate broke `approved`. Reversing
+`routes`. Recording the executor as candidate broke `approved`, and did
+again on 2026-12-19 with the proof through `UUPS.launched`. Reversing
 either the executor or the target check broke `upgraded`.
 -/
 
@@ -13,8 +14,11 @@ namespace Examples.Release
 
 open Omegyu Omegyu.Std
 
+/-- The method that sets a proxy up: `initialize(address,address)`. -/
+abbrev init : Sig := Initializable.sig [Address, Address]
+
 theorem routes : contract.entries.map Method.sig =
-    [plan.sig, IERC1822Proxiable.proxiableUUID.sig, IUUPS.UPGRADE_INTERFACE_VERSION.sig,
+    [init, IERC1822Proxiable.proxiableUUID.sig, IUUPS.UPGRADE_INTERFACE_VERSION.sig,
       IUUPS.upgradeToAndCall.sig, IRelease.executor.sig, IRelease.candidate.sig] ∧
     contract.receive = none ∧
     ∀ (c : Context) (s : State),
@@ -25,22 +29,15 @@ theorem routes : contract.entries.map Method.sig =
 variable {c : Context} {s post : State}
 
 theorem approved {executor candidate : Address}
-    (ok : (contract.handler plan.sig).run executor candidate c s = .ok ((), post)) :
+    (ok : (contract.handler init).run executor candidate c s = .ok ((), post)) :
     UUPS.Delegated c s ∧ executor ≠ 0 ∧ candidate ≠ 0 ∧
     s.get Initializable.version.place = 0 ∧ post.get Initializable.version.place = 1 ∧
     post.get Approval.Roots.executor.place = executor ∧ post.get Approval.Roots.candidate.place = candidate := by
-  let args : Args Ty.denote [.address, .address] := (.var executor, .var candidate, ())
-  change (UUPS.launch (Initializable.run args plan.parts).toUnit).toUnit.run c s = _ at ok
-  simp [UUPS.launch, UUPS.onlyProxy, immutable, evm_simp] at ok
-  split at ok <;> simp [evm_simp] at ok
-  split at ok <;> try contradiction
-  obtain ⟨⟨⟨⟩, _⟩, passed, eq⟩ := (Except.bind_eq_ok _ _ _).mp ok
-  cases eq
-  obtain ⟨_, zero, mid, done, rfl⟩ := Initializable.began passed
-  simp [args, plan, Initializable.run, evm_simp] at done
+  obtain ⟨through, _, zero, one, mid, done, rfl⟩ :=
+    UUPS.launched c s authorizeUpgrade approval (executor, candidate, ()) post ok
+  simp [approval, approve, evm_simp] at done
   obtain ⟨⟨valid, live⟩, rfl⟩ := done
-  refine ⟨⟨by assumption, by assumption⟩, valid, live, zero,
-    Initializable.completed_version _ _, ?_⟩
+  refine ⟨through, valid, live, zero, one, ?_⟩
   simp [Initializable.completed, Initializable.version, evm_simp]
 
 theorem upgraded {target : Address} {data : Bytes} (small : data.length < 2 ^ 256)

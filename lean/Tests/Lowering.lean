@@ -32,21 +32,21 @@ On copies of `UniformBodies`, replacing the constructor or receiver
 obligation with `True` or checking only `entries.tail` broke the respective
 proof that the installed body is uniform. The unchanged copy passed. -/
 
-private noncomputable def divergent {V : Ty → Type} : Stmt V .unit := by
+private noncomputable def divergent {V : Ty → Type} {ι : Operand} : Stmt V ι .unit := by
   classical
   exact if Nonempty (V .unit) then .panic 1 else .panic 2
 
-private noncomputable def inconsistent : Method :=
+private noncomputable def inconsistent {ι : Operand} : Method ι :=
   { name := "inconsistent", params := [], body := divergent }
 
 example (C : Contract) (installed : inconsistent ∈ C.methods) : False := by
-  fail_if_success have : inconsistent.Uniform := by uniform_proof
-  have same : Stmt.Related [] (divergent (V := fun _ => Unit))
+  fail_if_success have : (inconsistent (ι := .unit)).Uniform := by uniform_proof
+  have same : Stmt.Related [] (divergent (V := fun _ => Unit) (ι := C.immutables))
       (divergent (V := fun _ => Empty)) :=
     C.uniform.methods.mem inconsistent installed (fun _ => Unit) (fun _ => Empty)
   simp only [divergent, ite_eq_left (inferInstance : Nonempty Unit),
     ite_eq_right (show ¬Nonempty Empty from fun ⟨e⟩ => nomatch e)] at same
-  have impossible {τ : Ty} : Stmt.Related (τ := τ) (V₁ := fun _ => Unit)
+  have impossible {ι : Operand} {τ : Ty} : Stmt.Related (ι := ι) (τ := τ) (V₁ := fun _ => Unit)
       (V₂ := fun _ => Empty) [] (.panic 1) (.panic 2) → False := by
     intro h
     cases h
@@ -74,9 +74,9 @@ example (V W : Ty → Type) :
 
 -- Abstract handlers can pass explicit evidence when reduction gets stuck.
 example (C : Contract) : Contract :=
-  { name := C.name, ctorParams := C.ctorParams, ctorResult := C.ctorResult, fixed := C.fixed,
+  { name := C.name, ctorParams := C.ctorParams, immutables := C.immutables, fixed := C.fixed,
     ctor := C.ctor, layout := C.layout,
-    methods := C.methods, receive := C.receive, placed := C.placed, bound := C.bound,
+    methods := C.methods, receive := C.receive, placed := C.placed,
     uniform := C.uniform, ownership := C.ownership }
 
 /-! ## The plain token -/
@@ -150,7 +150,7 @@ open Omegyu.Dsl
 
 abbrev Input : Ty := .tuple [.array .string, .u256]
 
-def accumulate : Method :=
+def accumulate : Method .unit :=
   .view "accumulate" [Input, .u256] .u256 fun input n => do
     let saved ← val input
     let start ← branch (τ := .u256) (n == 0) (do return 0) (do return 1)
@@ -159,7 +159,7 @@ def accumulate : Method :=
 
 /-- Carry a tuple containing a pointer through an array update, a join
 and a loop. Returning the whole tuple observes both the pointer and the number. -/
-def replace : Method :=
+def replace : Method .unit :=
   .view "replace" [.vector Input 2, .u256, Input, .u256] Input fun entries i value j => do
     let changed ← val (entries.update i value)
     let picked ← branch (j == 0) (do return changed.index 0) (do return changed.index j)
@@ -168,16 +168,16 @@ def replace : Method :=
     return result
 
 /-- An element of zero words still needs a bounds check. -/
-def emptyItem : Method :=
+def emptyItem : Method .unit :=
   .view "emptyItem" [.array .unit, .u256] .unit fun xs i => pure (xs.item i)
 
-def byteCount : Method :=
+def byteCount : Method .unit :=
   .view "byteCount" [.array .string, .u256] .u256 fun xs i =>
     pure (xs.item i).toBytes.length
 
-def text : Method := .view "asText" [.bytes] .string fun bs => pure bs.toText
+def text : Method .unit := .view "asText" [.bytes] .string fun bs => pure bs.toText
 
-def two : Method :=
+def two : Method .unit :=
   .view "two" [.array .string] (.vector .string 2) fun xs => pure (xs.toVector 2)
 
 -- The decoder bounds zero-word counts by the available word count.
@@ -185,20 +185,20 @@ def two : Method :=
 example : (Values.decode [.array .unit] [32, 3]).isSome = false := by decide +kernel
 example : (Values.decode [.array .unit] [32, 3, 0]).isSome = true := by decide +kernel
 
-def twoEmpty : Method :=
+def twoEmpty : Method .unit :=
   .view "twoEmpty" [.array .unit] (.vector .unit 2) fun xs => pure (xs.toVector 2)
 
-def unitAppend : Method :=
+def unitAppend : Method .unit :=
   .view "unitAppend" [.array .unit] (.array .unit) fun xs => pure (xs.push (.const ()))
 
-def fromPair : Method :=
+def fromPair : Method .unit :=
   .view "fromPair" [.vector .string 2] (.array .string) fun xs => pure xs.toArray
 
-def fromEmpty : Method :=
+def fromEmpty : Method .unit :=
   .view "fromEmpty" [.vector .unit 2] (.array .unit) fun xs => pure xs.toArray
 
 /-- Pass the same pointer twice, then append a byte literal. -/
-def twice : Method :=
+def twice : Method .unit :=
   .view "twice" [.bytes] .bytes fun x => pure ((x ++ x) ++ (.const [0, 255] : Expr _ .bytes))
 
 def contract : Contract :=
@@ -220,7 +220,7 @@ theorem created : LoweredCreationSound contract :=
 /-- The lowering proof works even beyond the old bound of 2^64 leaves.
 No large list is constructed to check this contract. -/
 def oversized : Contract :=
-  let replace := Method.view "replace" [.vector .u256 (2 ^ 64), .u256, .u256] .u256
+  let replace : Method .unit := Method.view "replace" [.vector .u256 (2 ^ 64), .u256, .u256] .u256
     fun xs i x => pure ((xs.update i x).index i)
   (Module.ofMethods [replace]).deployed "Oversized"
 
@@ -245,7 +245,7 @@ def refused (payload : Ty) : ErrorDecl := { name := "Refused", params := [.addre
 def accepted (payload : Ty) : EventDecl :=
   { name := "Accepted", params := [payload, .address, payload], indexed := [false, true] }
 
-def submit (name : String) (payload : Ty) : Method :=
+def submit (name : String) (payload : Ty) : Method .unit :=
   .procedure name [.address, payload] fun target x => do
     let ok ← Code.stmt (.call target (query payload) .none (x, ()))
     require ok else revertWith (refused payload) (target, x, ())
@@ -271,7 +271,7 @@ open Omegyu.Dsl
 theorem notes_lowered : LoweredSound Abi.notes :=
   Compile.runtime_lowered _
 
-def recordTopics : Method :=
+def recordTopics : Method .unit :=
   .procedure "recordTopics" [Sum.Figure, Sum.Side, .bytes] fun f side data => do
     Sum.Event.emit (.Figured f side)
     emitEvent { name := "Marked", params := [.bytes, Sum.Side, .bytes], indexed := [true, true] }
@@ -298,10 +298,10 @@ def scratch : StoreOf Stored.State := Store.root _ .transient
 
 /-- A caller sets a marker for a later call in this transaction.
 A zero marker clears it. -/
-def mark : Method := .procedure "mark" [Stored.Batch, .u256] fun b v => do
+def mark : Method .unit := .procedure "mark" [Stored.Batch, .u256] fun b v => do
   scratch.byBatch[b] ≔ v
 
-def marked : Method := .view "marked" [Stored.Batch] .u256 fun b => scratch.byBatch[b].load
+def marked : Method .unit := .view "marked" [Stored.Batch] .u256 fun b => scratch.byBatch[b].load
 
 open Stored.Method in
 def contract : Contract :=
@@ -326,7 +326,7 @@ def getPair : Sig :=
 
 def sendPair : Sig := { name := "sendPair", params := [Pair] }
 
-def forward : Method :=
+def forward : Method .unit :=
   .procedure "forward" [.address, .address, .u256] fun src dst i => do
     let pair ← Code.stmt (.call src getPair .none (i, ()))
     Code.discard (.call dst sendPair .none (pair, ()))
@@ -347,7 +347,7 @@ open Omegyu.Dsl
 def fetch : Sig :=
   { name := "fetch", params := [], result := Dynamic.Input, mutability := .view }
 
-def combine : Method :=
+def combine : Method .unit :=
   .view "combine" [.address, .address] Dynamic.Input fun a b => do
     let first ← Code.stmt (.call a fetch .none ())
     let second ← Code.stmt (.call b fetch .none ())
@@ -368,10 +368,10 @@ open Omegyu.Dsl
 
 abbrev Pairs : Ty := .vector (.array Abi.tagged) 2
 
-def nested : Method :=
+def nested : Method .unit :=
   .view "nested" [] Pairs (pure (.const ⟨[[(1, [65], ()), (2, [], ())], [(3, [66], ())]], rfl⟩))
 
-def emptyWords : Method :=
+def emptyWords : Method .unit :=
   .view "emptyWords" [] .u256 (pure ((Expr.const (τ := .array .unit) [(), (), ()]).count))
 
 def contract : Contract :=
@@ -424,10 +424,10 @@ open Omegyu.Dsl
 
 abbrev Rows : Ty := .array (.vector (.array .string) 2)
 
-def rows : Method :=
+def rows : Method .unit :=
   .view "rows" [Rows, Rows] .bool fun x y => pure (Expr.eq x y)
 
-def emptyWords : Method :=
+def emptyWords : Method .unit :=
   .view "emptyWords" [.array .unit, .array .unit] .bool fun x y => pure (Expr.eq x y)
 
 def contract : Contract :=
@@ -504,14 +504,14 @@ structure Records where
 
 def records : StoreOf Records := Store.root _
 
-def mark : Method := .procedure "mark" [Deep, .u256] fun xs v => do
+def mark : Method .unit := .procedure "mark" [Deep, .u256] fun xs v => do
   records.byKey[xs] ≔ v
   emitEvent { name := "Marked", params := [Deep, Deep, Deep], indexed := [true] }
     (xs, xs, xs, ())
 
-def marked : Method := .view "marked" [Deep] .u256 fun xs => records.byKey[xs].load
+def marked : Method .unit := .view "marked" [Deep] .u256 fun xs => records.byKey[xs].load
 
-def reject : Method := .procedure "reject" [Deep] fun xs =>
+def reject : Method .unit := .procedure "reject" [Deep] fun xs =>
   revertWith { name := "Denied", params := [Deep] } (xs, ())
 
 def contract : Contract :=
@@ -543,9 +543,9 @@ end DeepPayload
 /-- The receiver reads a dynamic value even when no method touches storage. -/
 def withReceiver : Contract :=
   (Module.ofMethods [Abi.Method.name]).deployed "WithReceiver"
-    (receive := some (.ofCode (do
+    (receive := Receiver.ofCode (do
       let _ ← Abi.state.motto.load
-      pure ())))
+      pure ()))
 
 theorem receiver_lowered : LoweredSound withReceiver := Compile.runtime_lowered _
 

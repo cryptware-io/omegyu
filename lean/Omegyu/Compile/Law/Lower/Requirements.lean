@@ -66,8 +66,8 @@ private theorem holds_ask (q : Requirements) (call : CallRecord) (s : State)
     (q.ask call s).Checks used A C ↔ q.Checks used A C ∧ A call s := by
   simp only [Checks, Holds, ask, List.forall_mem_cons, and_left_comm, and_comm]
 
-private def leaf (l : Layout) (q : Requirements) (c : Context) (s : State) :
-    {τ : Ty} → Stmt Ty.denote τ → Requirements
+private def leaf {ι : Operand} (l : Layout) (q : Requirements) (c : Context) (s : State) :
+    {τ : Ty} → Stmt Ty.denote ι τ → Requirements
   | τ, .load r => match r.path.eval c with
     | .ok path => q.touch l r.region r.name path τ (s.read r.region r.name path τ)
     | _ => q
@@ -116,7 +116,8 @@ private def turns {τ : Ty} (step : Nat → τ.denote → State → Requirements
     | (.error err, next) => (.error err, next)
     | (.ok value, next) => turns step n (i + 1) value next
 
-def scan (l : Layout) : {τ : Ty} → Stmt Ty.denote τ → Context → State → Requirements → Scan τ
+def scan {ι : Operand} (l : Layout) :
+    {τ : Ty} → Stmt Ty.denote ι τ → Context → State → Requirements → Scan τ
   | _, .bind p k, c, s, q =>
     match scan l p c s q with
     | (.error err, next) => (.error err, next)
@@ -136,14 +137,15 @@ def scan (l : Layout) : {τ : Ty} → Stmt Ty.denote τ → Context → State �
         turns (fun i x => scan l (body (BitVec.ofNat 256 i) x) c) n.toNat 0 (start, s) q
   | _, p, c, s, q => (p.run c s, leaf l q c s p)
 
-variable {τ : Ty} (l : Layout) (used : Slot.Footprint) (A : External) (c : Context)
+variable {ι : Operand} {τ : Ty} (l : Layout) (used : Slot.Footprint) (A : External)
+  (c : Context)
 
 variable (C : Slot.Window → Prop)
 
 private def Correct (q : Requirements) (out : Scan τ) (result : Answer τ) (covered : Prop) :=
   out.1 = result ∧ (out.2.Checks used A C ↔ q.Checks used A C ∧ covered)
 
-private theorem turns_spec (body : U256 → τ.denote → Stmt Ty.denote τ)
+private theorem turns_spec (body : U256 → τ.denote → Stmt Ty.denote ι τ)
     (each : ∀ j v st q, Correct used A C q (scan l (body j v) c st q) ((body j v).run c st)
       ((body j v).Covered (Access l used C) A c st)) :
     ∀ n i (value : τ.denote × State) q,
@@ -165,7 +167,7 @@ private theorem turns_spec (body : U256 → τ.denote → Stmt Ty.denote τ)
       simp only [Correct] at rest
       simpa [Correct, bind, Except.bind, h.2, and_assoc] using rest
 
-theorem audit (p : Stmt Ty.denote τ) (s : State) (q : Requirements) :
+theorem audit (p : Stmt Ty.denote ι τ) (s : State) (q : Requirements) :
     (scan l p c s q).1 = p.run c s ∧
     ((scan l p c s q).2.Checks used A C ↔ q.Checks used A C ∧ p.Covered (Access l used C) A c s) := by
   induction p generalizing s q with
@@ -219,7 +221,7 @@ theorem audit (p : Stmt Ty.denote τ) (s : State) (q : Requirements) :
   | ret | emit | revert | panic | immutable | calldata | balance =>
     simp [scan, leaf, Stmt.Covered]
 
-theorem scan_spec (p : Stmt Ty.denote τ) (s : State) (q : Requirements) :
+theorem scan_spec (p : Stmt Ty.denote ι τ) (s : State) (q : Requirements) :
     (scan l p c s q).1 = p.run c s ∧
     ((scan l p c s q).2.Holds used A ↔ q.Holds used A ∧ p.Covered (Places l used) A c s) := by
   have same : Access l used (fun _ => True) = Places l used := by
@@ -252,7 +254,7 @@ def creation (contract : Contract) (ctx : Context) (args : ByteArray) (st : Stat
       (scan contract.layout (Fn.apply contract.ctor values).indexed { ctx with input := .empty } st {}).2
   else {}
 
-theorem initial (p : Stmt Ty.denote τ) (s : State) :
+theorem initial (p : Stmt Ty.denote ι τ) (s : State) :
     (scan l p c s {}).2.Holds used A ↔ p.Covered (Places l used) A c s := by
   rw [(scan_spec l used A c p s {}).2, and_iff_right (empty _ _)]
 

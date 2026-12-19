@@ -1,3 +1,4 @@
+import Omegyu.Lang.Derived
 import Omegyu.Lang.Semantics
 
 /-!
@@ -129,9 +130,9 @@ def Layout.namespaceSlot (id : String) : Nat :=
 overlap and no two are confused. -/
 structure Layout where
   placed : List Placed
-  fits : Layout.Fits placed := by decide +kernel
-  apart : placed.Pairwise Placed.Apart := by decide +kernel
-  named : placed.Pairwise Placed.Distinct := by decide
+  fits : Layout.Fits placed := by derived decide +kernel
+  apart : placed.Pairwise Placed.Apart := by derived decide +kernel
+  named : placed.Pairwise Placed.Distinct := by derived decide
   descriptions : List RootInfo := []
 
 namespace Layout
@@ -214,9 +215,9 @@ theorem place_apart (p t : Nat) (fs : List FieldDecl) : (place p t fs).Pairwise 
 
 /-- Place each region in order from its own base slot. -/
 def sequential (fields : List FieldDecl)
-    (named : fields.Pairwise FieldDecl.Distinct := by decide)
+    (named : fields.Pairwise FieldDecl.Distinct := by derived decide)
     (persistent transient : Nat := 0)
-    (fits : Fits (place persistent transient fields) := by decide +kernel) : Layout where
+    (fits : Fits (place persistent transient fields) := by derived decide +kernel) : Layout where
   placed := place persistent transient fields
   fits
   apart := place_apart persistent transient fields
@@ -247,10 +248,113 @@ def requested (roots : List FieldDecl) (pins : List Placed) : List Placed :=
       | some p => p.base
       | none => namespaceSlot r.name⟩
 
+/-- The layout places every root of the list. -/
+abbrev Places (layout : Layout) (roots : List FieldDecl) : Prop :=
+  ∀ root ∈ roots, root ∈ layout.decls
+
+/-- The layout keeps every root that is declared at a slot from that slot. -/
+abbrev Honors (layout : Layout) (pins : List Placed) : Prop :=
+  ∀ p ∈ pins, layout.base? p.decl = some p.base
+
+/-- No root of one list overlaps a root of the other. -/
+abbrev ApartFrom (as bs : List Placed) : Prop :=
+  ∀ a ∈ as, ∀ b ∈ bs, a.Apart b
+
+/-- No root of one list can be confused with a root of the other. -/
+abbrev DistinctFrom (as bs : List Placed) : Prop :=
+  ∀ a ∈ as, ∀ b ∈ bs, a.Distinct b
+
+/-! ## What is wrong with a placement
+
+A default proof that finds one of the conditions above false reports what
+these functions say, in place of the proposition it decided. Each returns
+nothing when it finds no fault. -/
+
+/-- A slot as an author reads it: a hashed one in hexadecimal. -/
+def slotName (n : Nat) : String :=
+  if n < 2 ^ 32 then toString n else "0x" ++ String.ofList (Nat.toDigits 16 n)
+
+/-- The slots a placed root takes, in words. -/
+def rangeName (p : Placed) : String :=
+  if p.decl.shape.span ≤ 1 then s!"slot {slotName p.base}"
+  else s!"slots {slotName p.base} to {slotName (p.stop - 1)}"
+
+/-- Two roots that code would confuse. -/
+def confused (a b : FieldDecl) : String :=
+  if a = b then s!"The storage root `{a.name}` is listed twice. List it once."
+  else
+    s!"Two storage roots of this contract are named `{a.name}` and hold different data, so \
+      the code of one would read the other's. Give each root its own name."
+
+/-- Two roots that overlap. -/
+def overlapping (a b : Placed) : String :=
+  s!"The storage roots `{a.decl.name}` and `{b.decl.name}` overlap: `{a.decl.name}` takes \
+    {rangeName a} and `{b.decl.name}` takes {rangeName b}. Place them apart."
+
+/-- A root that a layout keeps somewhere else than it is declared. -/
+def moved (p : Placed) (kept : Option Nat) : String :=
+  match kept with
+  | some base =>
+    s!"The storage root `{p.decl.name}` is declared at slot {slotName p.base}, but the layout \
+      keeps it at slot {slotName base}. Declare it where the layout keeps it."
+  | none =>
+    s!"The storage root `{p.decl.name}` is declared at slot {slotName p.base}, but the layout \
+      does not place it. Add the root to the layout."
+
+@[explains FieldDecl.Distinct] def _root_.Omegyu.FieldDecl.Distinct.problem
+    (roots : List FieldDecl) : String :=
+  match Derived.firstPair (fun a b => !decide (a.Distinct b)) roots with
+  | some (a, b) => confused a b
+  | none => ""
+
+@[explains Placed.Distinct] def _root_.Omegyu.Placed.Distinct.problem
+    (ps : List Placed) : String :=
+  match Derived.firstPair (fun a b => !decide (a.Distinct b)) ps with
+  | some (a, b) => confused a.decl b.decl
+  | none => ""
+
+@[explains Placed.Apart] def _root_.Omegyu.Placed.Apart.problem (ps : List Placed) : String :=
+  match Derived.firstPair (fun a b => !decide (a.Apart b)) ps with
+  | some (a, b) => overlapping a b
+  | none => ""
+
+@[explains Layout.Fits] def Fits.problem (ps : List Placed) : String :=
+  match ps.find? fun p => !(decide (p.base < 2 ^ 256) && decide (p.stop ≤ 2 ^ 256)) with
+  | some p => s!"The storage root `{p.decl.name}` reaches past the last slot. Place it lower."
+  | none => ""
+
+@[explains Layout.Places] def Places.problem (layout : Layout) (roots : List FieldDecl) : String :=
+  match roots.find? (· ∉ layout.decls) with
+  | some root =>
+    if layout.decls.any fun d => d.name == root.name && d.region == root.region then
+      s!"The layout keeps other data under the name `{root.name}` than the code of this \
+        contract uses there. Give the root that the code uses its own name."
+    else
+      s!"The layout does not place `{root.name}`, which the code of this contract uses. Add \
+        the root to the layout. A layout passed as `.extend layout` in place of `.use layout` \
+        has the remaining roots placed for it."
+  | none => ""
+
+@[explains Layout.Honors] def Honors.problem (layout : Layout) (pins : List Placed) : String :=
+  match pins.find? fun p => layout.base? p.decl != some p.base with
+  | some p => moved p (layout.base? p.decl)
+  | none => ""
+
+@[explains Layout.ApartFrom] def ApartFrom.problem (as bs : List Placed) : String :=
+  match Derived.firstAcross (fun a b => !decide (a.Apart b)) as bs with
+  | some (a, b) => overlapping a b
+  | none => ""
+
+@[explains Layout.DistinctFrom] def DistinctFrom.problem (as bs : List Placed) : String :=
+  match Derived.firstAcross (fun a b => !decide (a.Distinct b)) as bs with
+  | some (a, _) =>
+    s!"Both layouts keep a storage root named `{a.decl.name}`. Give each root its own name."
+  | none => ""
+
 /-- Closed layouts use kernel reduction. Some layouts have an open
 handler parameter which disappears when gathering storage references. -/
 macro "placement_proof" : tactic =>
-  `(tactic| first | decide +kernel | exact of_decide_eq_true rfl)
+  `(tactic| derived first | decide +kernel | exact of_decide_eq_true rfl)
 
 /-- Automatic placement of roots not supplied by a component layout. -/
 def inferred (roots : List FieldDecl) (pins : List Placed)
@@ -263,12 +367,12 @@ def inferred (roots : List FieldDecl) (pins : List Placed)
 The same evidence is required when the contract supplies a custom layout. -/
 structure For (roots : List FieldDecl) (pins : List Placed := []) where
   layout : Layout
-  placed : ∀ root ∈ roots, root ∈ layout.decls
-  pinned : ∀ p ∈ pins, layout.base? p.decl = some p.base
+  placed : layout.Places roots
+  pinned : layout.Honors pins
 
 def For.use {roots : List FieldDecl} {pins : List Placed} (layout : Layout)
-    (placed : ∀ root ∈ roots, root ∈ layout.decls := by placement_proof)
-    (pinned : ∀ p ∈ pins, layout.base? p.decl = some p.base := by placement_proof) :
+    (placed : layout.Places roots := by placement_proof)
+    (pinned : layout.Honors pins := by placement_proof) :
     For roots pins :=
   ⟨layout, placed, pinned⟩
 
@@ -278,6 +382,22 @@ abbrev Placement (roots : List FieldDecl) (pins ps : List Placed) : Prop :=
   roots.Pairwise FieldDecl.Distinct ∧ Fits ps ∧ ps.Pairwise Placed.Apart ∧
     ∀ p ∈ pins, (ps.find? (·.decl = p.decl)).map (·.base) = some p.base
 
+/-- Where a list of placed roots keeps a root. -/
+private def keeps (ps : List Placed) (root : FieldDecl) : Option Nat :=
+  (ps.find? (·.decl = root)).map (·.base)
+
+@[explains Layout.Placement]
+def Placement.problem (roots : List FieldDecl) (pins ps : List Placed) : String :=
+  let named := FieldDecl.Distinct.problem roots
+  if named != "" then named else
+  match pins.find? fun p => keeps ps p.decl != some p.base with
+  | some p =>
+    s!"The storage root `{p.decl.name}` is declared at slot {slotName p.base} and at another \
+      slot. Declare it at one."
+  | none =>
+  let apart := Placed.Apart.problem ps
+  if apart != "" then apart else Fits.problem ps
+
 def For.inferred (roots : List FieldDecl) (pins : List Placed)
     (ok : Placement roots pins (requested roots pins) := by placement_proof) : For roots pins :=
   ⟨Layout.inferred roots pins ok.1 ok.2.1 ok.2.2.1,
@@ -285,27 +405,28 @@ def For.inferred (roots : List FieldDecl) (pins : List Placed)
       using mem, ok.2.2.2⟩
 
 def For.sequential (roots : List FieldDecl)
-    (named : roots.Pairwise FieldDecl.Distinct := by decide)
-    (fits : Layout.Fits (Layout.place 0 0 roots) := by decide +kernel) : For roots :=
+    (named : roots.Pairwise FieldDecl.Distinct := by derived decide)
+    (fits : Layout.Fits (Layout.place 0 0 roots) := by derived decide +kernel) : For roots :=
   ⟨Layout.sequential roots named 0 0 fits, fun root mem => by
-    rw [Layout.decls_sequential]; exact mem, by simp⟩
+    rw [Layout.decls_sequential]; exact mem, by simp [Honors]⟩
 
 /-- Automatic placement has the same validity obligations as a manual layout. -/
 def For.namespaced (roots : List FieldDecl)
-    (named : roots.Pairwise FieldDecl.Distinct := by decide)
-    (fits : Fits (namespaceRoots roots) := by decide +kernel)
-    (apart : (namespaceRoots roots).Pairwise Placed.Apart := by decide +kernel) :
+    (named : roots.Pairwise FieldDecl.Distinct := by derived decide)
+    (fits : Fits (namespaceRoots roots) := by derived decide +kernel)
+    (apart : (namespaceRoots roots).Pairwise Placed.Apart := by derived decide +kernel) :
     For roots :=
   ⟨{ placed := namespaceRoots roots, fits, apart, named := List.pairwise_map.mpr named },
-    fun _ mem => by simpa [decls, namespaceRoots, List.map_map, Function.comp_def] using mem, by simp⟩
+    fun _ mem => by simpa [decls, namespaceRoots, List.map_map, Function.comp_def] using mem,
+    by simp [Honors]⟩
 
 /-! ## Composition -/
 
 /-- Two layouts side by side, given that the roots of one are apart and
 distinct from those of the other. -/
 def append (a b : Layout)
-    (apart : ∀ p ∈ a.placed, ∀ q ∈ b.placed, p.Apart q := by decide +kernel)
-    (named : ∀ p ∈ a.placed, ∀ q ∈ b.placed, p.Distinct q := by decide) : Layout where
+    (apart : ApartFrom a.placed b.placed := by derived decide +kernel)
+    (named : DistinctFrom a.placed b.placed := by derived decide) : Layout where
   placed := a.placed ++ b.placed
   descriptions := a.descriptions ++ b.descriptions
   fits := by
@@ -318,11 +439,10 @@ def append (a b : Layout)
 The component may already provide some of the requested placements. -/
 structure Extension (base : Layout) (roots : List FieldDecl) (pins : List Placed) where
   extra : For (roots.filter (· ∉ base.decls)) (pins.filter (·.decl ∉ base.decls)) := by
-    exact Omegyu.Layout.For.inferred _ _
-  apart : ∀ a ∈ base.placed, ∀ b ∈ extra.layout.placed, a.Apart b := by placement_proof
-  distinct : ∀ a ∈ base.placed, ∀ b ∈ extra.layout.placed, a.Distinct b := by placement_proof
-  pinned : ∀ p ∈ pins, (base.append extra.layout apart distinct).base? p.decl =
-    some p.base := by placement_proof
+    derived exact Omegyu.Layout.For.inferred _ _
+  apart : ApartFrom base.placed extra.layout.placed := by placement_proof
+  distinct : DistinctFrom base.placed extra.layout.placed := by placement_proof
+  pinned : (base.append extra.layout apart distinct).Honors pins := by placement_proof
 
 /-- Collect the internal checks on the new roots and their obligations
 against the component's existing slots. -/
@@ -335,13 +455,33 @@ abbrev Extension.Valid (base : Layout) (roots : List FieldDecl) (pins : List Pla
     (∀ a ∈ base.placed, ∀ b ∈ extra, a.Distinct b) ∧
     ∀ p ∈ pins, ((base.placed ++ extra).find? (·.decl = p.decl)).map (·.base) = some p.base
 
+@[explains Layout.Extension.Valid]
+def Extension.Valid.problem (base : Layout) (roots : List FieldDecl) (pins : List Placed) :
+    String :=
+  let rs := roots.filter (· ∉ base.decls)
+  let ps := pins.filter (·.decl ∉ base.decls)
+  let extra := requested rs ps
+  let own := Placement.problem rs ps extra
+  if own != "" then own else
+  match Derived.firstAcross (fun a b => !decide (a.Distinct b)) base.placed extra with
+  | some (a, _) =>
+    s!"The layout keeps other data under the name `{a.decl.name}` than the code of this \
+      contract uses there. Give the root that the code uses its own name."
+  | none =>
+  let apart := ApartFrom.problem base.placed extra
+  if apart != "" then apart else
+  match pins.find? fun p => keeps (base.placed ++ extra) p.decl != some p.base with
+  | some p => moved p (keeps (base.placed ++ extra) p.decl)
+  | none => ""
+
 def Extension.inferred (base : Layout) (roots : List FieldDecl) (pins : List Placed)
     (ok : Extension.Valid base roots pins := by placement_proof) : Extension base roots pins :=
   ⟨For.inferred _ _ ok.1, ok.2.1, ok.2.2.1, ok.2.2.2⟩
 
 /-- Retain unused declarations and descriptions when extending a layout. -/
 def For.extend {roots : List FieldDecl} {pins : List Placed} (base : Layout)
-    (e : Extension base roots pins := by exact Omegyu.Layout.Extension.inferred _ _ _) : For roots pins :=
+    (e : Extension base roots pins := by derived exact Omegyu.Layout.Extension.inferred _ _ _) :
+    For roots pins :=
   ⟨base.append e.extra.layout e.apart e.distinct, fun r h => by
     simp only [decls, append, List.map_append, List.mem_append]
     by_cases mem : r ∈ base.decls
@@ -368,7 +508,7 @@ theorem shift_apart {persistent transient : Nat} {a b : Placed} (h : a.Apart b) 
 /-- The layout moved up, each region by a number of slots.  Moving keeps
 roots apart, so a part's layout can be reused wherever there is room. -/
 def shift (l : Layout) (persistent transient : Nat)
-    (fits : Fits (l.placed.map (Placed.shift persistent transient)) := by decide +kernel) :
+    (fits : Fits (l.placed.map (Placed.shift persistent transient)) := by derived decide +kernel) :
     Layout where
   fits
   placed := l.placed.map (Placed.shift persistent transient)
@@ -396,9 +536,9 @@ theorem stop_le_extent (l : Layout) {p : Placed} (mem : p ∈ l.placed) :
 first reserves, so the two cannot overlap whatever they are.  It needs only
 that their roots are distinct. -/
 def after (a b : Layout)
-    (named : ∀ p ∈ a.placed, ∀ q ∈ b.placed, p.Distinct q := by decide)
+    (named : DistinctFrom a.placed b.placed := by derived decide)
     (fits : Fits (b.placed.map (Placed.shift (a.extent .persistent) (a.extent .transient))) :=
-      by decide +kernel) : Layout :=
+      by derived decide +kernel) : Layout :=
   a.append (b.shift (a.extent .persistent) (a.extent .transient) fits)
     (by
       intro p pmem q qmem

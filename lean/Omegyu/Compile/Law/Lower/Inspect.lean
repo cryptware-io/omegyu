@@ -13,10 +13,10 @@ namespace Omegyu.Compile.Sim.Setting
 
 open LowerM
 
-variable {S : Setting} {Γ : Pairs Ty.denote Words}
+variable {S : Setting} {ι : Operand} {Γ : Pairs Ty.denote Words}
 
 theorem calldata_ok (Γ : Pairs Ty.denote Words) (tail : Bool) :
-    S.StmtOk Γ .calldata .calldata tail := by
+    S.StmtOk (ι := ι) Γ .calldata .calldata tail := by
   intro g use P K _ below ok
   let v := S.ctx.input.data.toList
   let size := Ir.Expr.env .calldatasize
@@ -62,7 +62,7 @@ theorem calldata_ok (Γ : Pairs Ty.denote Words) (tail : Bool) :
 theorem hasCode_ok {a₁ : Expr Ty.denote .address}
     {a₂ : Expr Words .address} (ra : Expr.Related Γ a₁ a₂)
     (Γ' : Pairs Ty.denote Words) (sub : ∀ p ∈ Γ, p ∈ Γ') (tail : Bool) :
-    S.StmtOk Γ' (.hasCode a₁) (.hasCode a₂) tail := by
+    S.StmtOk (ι := ι) Γ' (.hasCode a₁) (.hasCode a₂) tail := by
   intro g use P K ready below ok
   let result (x : Address) (st : State) := S.ctx.oracle.hasCode x (st.account S.ctx.self x)
   simp only [stmt]

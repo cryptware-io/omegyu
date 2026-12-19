@@ -16,6 +16,23 @@ the emitted bytes. The soundness results relate the two executions.
 | [Emit and assemble](../lean/Omegyu/Compile/Contract.lean) | Creation code and a runtime template | [Checked emission](../lean/Omegyu/Compile/Law/Sound/Emitted.lean) and [decoding](../lean/Omegyu/Evm/Asm/Decode.lean) |
 | [Execute](../lean/Omegyu/Evm/Machine.lean) | Return data, effects or a classified failure | [Compiler soundness](../lean/Omegyu/Compile/Law/Sound.lean) and [Prague transactions](../lean/Omegyu/Evm/Prague/Execution.lean) |
 
+## Tie code to the contract that installs it
+
+A constructor returns the value that deployment embeds in the runtime.
+Statements, methods, modules, receivers and policies carry the type of that
+value as an index: `Stmt V ι τ`, `Method ι` and `Module ι`. A read of the
+value is the statement `Stmt.immutable : Stmt V ι ι.ty`, so it has the
+installed type by construction. A [contract](../lean/Omegyu/Lang/Contract.lean)
+holds `methods : List (Method immutables)` beside a constructor that returns
+`immutables`. Code that reads one type can't be installed behind a
+constructor that returns another.
+
+[Parts](../lean/Omegyu/Dsl/Parts.lean) compose modules that each install a
+value. `a ++ b` takes the constructor arguments of both, stores both values
+once and gives each module its own. The
+[composition laws](../lean/Omegyu/Logic/Parts.lean) state that each method
+answers as it did alone and that the constructors run in order.
+
 ## Read the main theorems
 
 [Compile.deploy_sound and Compile.call_sound](../lean/Omegyu/Compile/Law/Sound.lean)

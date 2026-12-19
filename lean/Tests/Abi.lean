@@ -107,15 +107,15 @@ inductive Error where
 
 namespace Method
 
-def name : Method := .returning "name" [] .string (pure (text "Omegyu"))
+def name : Method .unit := .returning "name" [] .string (pure (text "Omegyu"))
 
-def echo : Method := .returning "echo" [.string] .string fun s => pure s
+def echo : Method .unit := .returning "echo" [.string] .string fun s => pure s
 
-def hash : Method := .returning "hash" [.bytes] .bytes32 fun data => pure data.keccak
+def hash : Method .unit := .returning "hash" [.bytes] .bytes32 fun data => pure data.keccak
 
-def join : Method := .returning "join" [.bytes, .bytes] .bytes fun a b => pure (a ++ b)
+def join : Method .unit := .returning "join" [.bytes, .bytes] .bytes fun a b => pure (a ++ b)
 
-def say : Method := .procedure "say" [.string] fun s => do
+def say : Method .unit := .procedure "say" [.string] fun s => do
   let length ← val s.toBytes.length
   require length ≤ 8 else Error.revert (.TooLong s length)
   Event.emit (.Said s s length)
@@ -259,17 +259,17 @@ def state : StoreOf State := Store.root _
 
 namespace Method
 
-def setMotto : Method := .procedure "setMotto" [.string] fun s => do
+def setMotto : Method .unit := .procedure "setMotto" [.string] fun s => do
   state.motto ≔ s
 
-def getMotto : Method := .returning "motto" [] .string state.motto.load
+def getMotto : Method .unit := .returning "motto" [] .string state.motto.load
 
-def setScore : Method := .procedure "setScore" [.string, .u256] fun who score => do
+def setScore : Method .unit := .procedure "setScore" [.string, .u256] fun who score => do
   state.scores[who] ≔ score
 
-def score : Method := .returning "score" [.string] .u256 fun who => state.scores[who].load
+def score : Method .unit := .returning "score" [.string] .u256 fun who => state.scores[who].load
 
-def same : Method := .returning "same" [.string, .string] .bool fun a b => pure (Expr.eq a b)
+def same : Method .unit := .returning "same" [.string, .string] .bool fun a b => pure (Expr.eq a b)
 
 end Method
 
@@ -371,7 +371,7 @@ namespace ZeroWidth
 
 def units : EventDecl := { name := "Units", params := [.array .unit], indexed := [false] }
 
-def send : Method :=
+def send : Method .unit :=
   .procedure "send" [] (emitEvent units (.const [(), (), ()], ()))
 
 def contract : Contract := (Module.ofMethods [send]).deployed "ZeroWidth"
@@ -442,36 +442,37 @@ abbrev tagged : Ty := .tuple [.u8, .string]
 
 namespace Method
 
-def total : Method := .returning "total" [.array .u256] .u256 fun xs =>
+def total : Method .unit := .returning "total" [.array .u256] .u256 fun xs =>
   forRange xs.count 0 fun i sum => pure (sum + xs.item i)
 
-def pick : Method := .returning "pick" [.array .address, .u256] .address fun xs i =>
+def pick : Method .unit := .returning "pick" [.array .address, .u256] .address fun xs i =>
   pure (xs.item i)
 
-def flags : Method := .returning "flags" [.array .bool] .u256 fun xs => pure xs.count
+def flags : Method .unit := .returning "flags" [.array .bool] .u256 fun xs => pure xs.count
 
-def echoAll : Method := .returning "echoAll" [.array .string] (.array .string) fun xs => pure xs
+def echoAll : Method .unit :=
+  .returning "echoAll" [.array .string] (.array .string) fun xs => pure xs
 
-def nest : Method :=
+def nest : Method .unit :=
   .returning "nest" [.array (.array .u256)] (.array (.array .u256)) fun xs => pure xs
 
-def pairs : Method :=
+def pairs : Method .unit :=
   .returning "pairs" [.array tagged, .u256] tagged fun xs i => pure (xs.item i)
 
-def append : Method :=
+def append : Method .unit :=
   .returning "append" [.array .u256, .u256] (.array .u256) fun xs x => pure (xs.push x)
 
-def appendName : Method :=
+def appendName : Method .unit :=
   .returning "appendName" [.array .string, .string] (.array .string) fun xs x =>
     pure (xs.push x)
 
-def sameAll : Method :=
+def sameAll : Method .unit :=
   .returning "sameAll" [.array tagged, .array tagged] .bool fun xs ys => pure (Expr.eq xs ys)
 
-def primes : Method :=
+def primes : Method .unit :=
   .returning "primes" [] (.array .u256) (pure (.const [2, 3, 5, 7]))
 
-def names : Method :=
+def names : Method .unit :=
   .returning "names" [] (.array .string)
     (pure (.const [utf8 "a", utf8 "a name of more than thirty-two bytes, to span"]))
 

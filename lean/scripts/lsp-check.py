@@ -6,7 +6,8 @@ sum's constructors in code and the arms of its case analysis, the methods
 left to implement of an interface and the methods of a handle,
 go-to-definition on them lands on the author's declarations, an
 implemented method and a handle's method on the interface's field, and
-hover shows a type.
+hover shows a type.  The value a constructor installed, read with
+`immutable`, completes and resolves to its record's fields.
 
 Usage: lsp-check.py DIRECTORY [TIMEOUT]
 
@@ -58,7 +59,7 @@ inductive Error where
   | Closed
   deriving Errors
 
-variable {V : Ty → Type}
+variable {V : Ty → Type} {ι : Operand}
 
 def state : StoreOf State := Store.root State
 
@@ -80,7 +81,7 @@ inductive Status where
 
 def fillNow (o : Order.Expr V) : Status.Expr V := .filled o timestamp
 
-def standing (s : Status.Expr V) : Code V (Expr V .u256) :=
+def standing (s : Status.Expr V) : Code V ι (Expr V .u256) :=
   s.cases
     { pending := pure 0, filled := fun o t => pure (o.price + t),
       cancelled := fun _ => pure 1 }
@@ -104,7 +105,35 @@ def bank : IBank.Impl where
     let _ ← asset.transferFrom caller caller amount
     state.balances[caller] += amount
 
-def peek (b : IBank.Handle V) : Code V (Expr V .u256) := b.held caller
+def peek (b : IBank.Handle V) : Code V ι (Expr V .u256) := b.held caller
+
+/-- What the bank fixes when it deploys. -/
+structure Terms where
+  /-- Who may close the bank. -/
+  keeper : Address
+  /-- The most the bank holds. -/
+  cap : U256
+  deriving Value
+
+def setup : Constructor [Address, U256] Terms := fun keeper cap => do
+  return .mk keeper cap
+
+/-- The fixed terms as callers read them. -/
+structure IKeeper where
+  /-- Who may close the bank. -/
+  keeper : View Address
+  /-- What the bank can still take. -/
+  room (held : U256) : View U256
+  deriving Interface
+
+def kept : IKeeper.Impl.Given Terms where
+  keeper := return (← immutable).keeper
+  room held := do
+    let t ← immutable
+    return t.cap - held
+
+def deployedBank : Contract :=
+  (bank.module ++ kept.module).deployed "Bank" setup
 
 mutual
   inductive Council where
@@ -252,7 +281,9 @@ def main():
         arms = "      cancelled := fun _ => pure 1 }"
         held = "  held account := state.balances[account].load"
         call = "    let _ ← asset.transferFrom caller caller amount"
-        peek = "def peek (b : IBank.Handle V) : Code V (Expr V .u256) := b.held caller"
+        peek = "def peek (b : IBank.Handle V) : Code V ι (Expr V .u256) := b.held caller"
+        keeper = "  keeper := return (← immutable).keeper"
+        room = "    return t.cap - held"
         erc20 = {"totalSupply", "balanceOf", "allowance", "transfer", "approve", "transferFrom"}
         # Each probe replaces a line by one or more and asks at the end of its
         # marker in the last.
@@ -272,6 +303,11 @@ def main():
             (arms, "      c }", "c", {"cancelled"}),
             (first, "    { pending := pure 0, ", ", ", {"filled", "cancelled"}),
             ("  committee found := pure found", "  comm", "comm", {"committee"}),
+            # What the constructor installed keeps its record's fields, and
+            # the handlers that read it complete as any others.
+            (room, "    return t.", ".", {"keeper", "cap"}),
+            (keeper, "  keeper := return (← immutable).", ".", {"keeper", "cap"}),
+            (keeper, keeper + "\n  r", "r", {"room"}),
             (last, "  Event.emit (.)", ".", None),
         ]
         for k, (target, probe, marker, expected) in enumerate(probes):
@@ -338,6 +374,24 @@ def main():
             ("definition of `transferFrom` in `asset.transferFrom`",
              ("asset.transferFrom", "transferFrom", False), "  transferFrom («from» : Address)",
              "Moves tokens of `from`", "Omegyu/Std/ERC/Interfaces/ERC20.lean"),
+            ("definition of `immutable`", ("let t ← immutable", "immutable", False),
+             "def immutable {R", "The value the contract's constructor returned",
+             "Omegyu/Dsl/Code.lean"),
+            ("definition of `cap` in `t.cap`", ("return t.cap - held", "cap", False),
+             "  cap : U256", "The most the bank holds."),
+            ("definition of `keeper` in `(← immutable).keeper`",
+             ("(← immutable).keeper", "keeper", False), "  keeper : Address",
+             "Who may close the bank."),
+            ("definition of `Constructor`", ("def setup : Constructor", "Constructor", False),
+             "abbrev Constructor", "What runs once to set a contract up",
+             "Omegyu/Dsl/Code.lean"),
+            ("definition of `IKeeper.Impl.Given`", ("def kept : IKeeper.Impl.Given", "Given", False),
+             "structure IKeeper where", None),
+            ("definition of the implemented `room`", ("  room held := do", "room", False),
+             "  room (held : U256)", "What the bank can still take."),
+            ("definition of `deployed`", ("kept.module).deployed", "deployed", False),
+             "def deployed (m : Module ι)", "Deploy behind a constructor",
+             "Omegyu/Dsl/Code.lean"),
         ]
         for name, (line, column, after), target, doc, *source in definitions:
             here = position(SAMPLE, line, column, after)

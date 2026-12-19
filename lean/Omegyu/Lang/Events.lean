@@ -1,3 +1,4 @@
+import Omegyu.Lang.Derived
 import Omegyu.Lang.Value
 import Omegyu.Lang.Abi
 import Omegyu.Lang.State
@@ -118,10 +119,35 @@ instance : (d : Declared) → (es : List ErrorDecl) → Decidable (d.Raises es)
   | .inferred, _ => isTrue trivial
   | .pinned _ errors, raised => inferInstanceAs (Decidable (∀ e ∈ raised, e ∈ errors))
 
+/-- What a default proof reports about an event the code emits and the
+contract does not declare. -/
+@[explains Declared.Emits] def Emits.problem : Declared → List EventDecl → String
+  | .inferred, _ => ""
+  | .pinned events _, emitted =>
+    match emitted.find? (· ∉ events) with
+    | some e =>
+      s!"The code of this contract emits `{e.name}`, which is not among the events it \
+        declares. Add the event to the declared ones, or leave `declared` out to declare \
+        what the code emits."
+    | none => ""
+
+/-- What a default proof reports about an error the code raises and the
+contract does not declare. -/
+@[explains Declared.Raises] def Raises.problem : Declared → List ErrorDecl → String
+  | .inferred, _ => ""
+  | .pinned _ errors, raised =>
+    match raised.find? (· ∉ errors) with
+    | some e =>
+      s!"The code of this contract can revert with `{e.name}`, which is not among the errors \
+        it declares. Add the error to the declared ones, or leave `declared` out to declare \
+        what the code raises."
+    | none => ""
+
 end Declared
 
 /-- Proves that what code emits or raises is declared: at once when the
 contract infers it, by evaluating the code against the pinned list
 otherwise. -/
-macro "declared_proof" : tactic => `(tactic| first | exact True.intro | decide +kernel)
+macro "declared_proof" : tactic =>
+  `(tactic| derived first | exact True.intro | decide +kernel)
 end Omegyu

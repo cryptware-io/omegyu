@@ -19,11 +19,11 @@ structure IVerifier where
   verifyProof (proof : Proof .bls12381) (signals : Vector U256 2) : View Bool
   deriving Interface
 
-def setup : Action [Key .bls12381 2] (Key .bls12381 2) := fun key => pure key
+def setup : Constructor [Key .bls12381 2] (Key .bls12381 2) := fun key => pure key
 
-def impl : IVerifier.Impl where
+def impl : IVerifier.Impl.Given (Key .bls12381 2) where
   verifyProof proof signals := do
-    let key ← immutable (Key .bls12381 2)
+    let key ← immutable
     verifier .bls12381 key proof signals
 
 def contract : RestrictedContract :=

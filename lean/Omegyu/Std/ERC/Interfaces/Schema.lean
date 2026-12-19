@@ -28,6 +28,10 @@ structure Schema where
   errors : List ErrorDecl := []
   flat : List FlatFunction := []
   pureMethods : Interface := []
-  distinct : methods.Distinct := by decide
+  distinct : methods.Distinct := by
+    derived first
+      | decide
+      | refuse "Two methods of this schema have the same name and parameters, so one \
+          selector would name both. Give each method its own."
 
 end Omegyu.Std.ERC

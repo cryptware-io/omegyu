@@ -39,32 +39,24 @@ example : guarded.All (Lock.Refused Lock.default) :=
   Lock.contract_all_refused Lock.default _ _ _ _ _
 
 /-! A handler that writes, or that emits an event, is not a view: the proof
-a view carries stops at the statement that is not read-only. -/
+a view carries stops at the statement that is not read-only, and the error
+says what that statement does. -/
 
 /--
-error: could not synthesize default value for parameter 'reads' using tactics
----
-error: unsolved goals
-case a
-a✝ : Mutability.view = Mutability.view
-x✝ : Ty.u256.denote
-⊢ (Stmt.store (ERC20.State.At.totalSupply ERC20.state) (Expr.var x✝)).ReadOnly
+error: This method is a view, so its code can only read, but it writes storage. Declare the
+method as a `Call`, or move that to a method that is one.
 -/
-#guard_msgs (whitespace := lax) in
-example : Method := .view "set" [.u256] .bool fun amount => open Omegyu.Dsl in do
+#guard_msgs in
+example : Method .unit := .view "set" [.u256] .bool fun amount => open Omegyu.Dsl in do
   ERC20.state.totalSupply ≔ amount
   return true
 
 /--
-error: could not synthesize default value for parameter 'reads' using tactics
----
-error: unsolved goals
-case a
-a✝ : Mutability.view = Mutability.view
-⊢ (Stmt.emit Pausable.Event.Paused.decl (caller, ())).ReadOnly
+error: This method is a view, so its code can only read, but it emits an event. Declare the
+method as a `Call`, or move that to a method that is one.
 -/
 #guard_msgs in
-example : Method := .view "ping" [] .bool (open Omegyu.Dsl in do
+example : Method .unit := .view "ping" [] .bool (open Omegyu.Dsl in do
   Pausable.Event.emit (.Paused caller)
   return true)
 

@@ -34,7 +34,8 @@ private theorem owed_get (s : Omegyu.State) (holder : Address) :
 theorem routes :
     contract.methods.map Method.sig =
       [IWrapped.balanceOf.sig, IWrapped.totalSupply.sig, IWrapped.deposit.sig, IWrapped.withdraw.sig] ∧
-    contract.receive = some ((Receiver.ofCode impl.deposit).around Lock.all) ∧ contract.calls = [] :=
+    contract.receive = (Receiver.ofCode impl.deposit).map (·.around Lock.all) ∧
+    contract.calls = [] :=
   ⟨rfl, rfl, by decide +kernel⟩
 
 /-- The installed withdrawal has one call site. Its explicit operand
@@ -140,20 +141,22 @@ theorem isolated {o o' : Oracle} (c : Context) (keeps : o.Keeps c.self (Lock.Hel
         m.call args (c.within o') s
           = m.call args (c.within o) s := by
   refine Contract.all_around ?_
-  intro m installed writes args s free
-  change m ∈ impl.module.methods ++ [(Receiver.ofCode impl.deposit).method] at installed
+  intro (m : Method .unit) installed writes args s free
+  change m ∈ entered impl.module.methods (Receiver.ofCode impl.deposit) at installed
   refine Lock.call_isolated Lock.default Lock.all rfl m writes ?_ c keeps agree args s free
-  simp only [IWrapped.Impl.module, IWrapped.Impl.handlers, Interface.Handlers.module,
-    Interface.Handlers.methods, List.cons_append, List.nil_append, List.mem_cons,
-    List.not_mem_nil, or_false] at installed
-  rcases installed with rfl | rfl | rfl | rfl | rfl
-  · exact absurd rfl writes
-  · exact absurd rfl writes
-  · simp only [Sig.implement, Sig.body, Sig.Out.fn, Fn.All]
-    avoids_root
-  · simp only [Sig.implement, Sig.body, Sig.Out.fn, Fn.All]
-    avoids_root
-  · simp only [Receiver.method, Receiver.ofCode, Fn.All]
+  rcases List.mem_append.mp installed with method | receiver
+  · simp only [IWrapped.Impl.Given.module, IWrapped.Impl.Given.handlers,
+      Interface.Handlers.module, Interface.Handlers.methods, List.mem_cons, List.not_mem_nil,
+      or_false] at method
+    rcases method with rfl | rfl | rfl | rfl
+    · exact absurd rfl writes
+    · exact absurd rfl writes
+    · simp only [Sig.implement, Sig.body, Sig.Out.fn, Fn.All]
+      avoids_root
+    · simp only [Sig.implement, Sig.body, Sig.Out.fn, Fn.All]
+      avoids_root
+  · obtain rfl : m = _ := List.mem_singleton.mp receiver
+    simp only [Receiver.method, Fn.All]
     avoids_root
 
 /-- Installing Wrapped in the world discharges lock preservation. -/

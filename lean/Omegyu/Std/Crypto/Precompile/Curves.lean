@@ -14,7 +14,7 @@ namespace Omegyu.Std.Precompile
 
 open Omegyu.Dsl Internal
 
-variable {V : Ty → Type}
+variable {ι : Operand} {V : Ty → Type}
 
 structure Point (F : Type) where
   x : F
@@ -36,7 +36,7 @@ def combine : Nat → List (Expr V .bytes) → Expr V .bytes
 
 def join (xs : List (Expr V .bytes)) := combine xs.length xs
 
-def truth (t : Target) (data : Expr V .bytes) (terms : Nat := 1) : Code V (Expr V .bool) := do
+def truth (t : Target) (data : Expr V .bytes) (terms : Nat := 1) : Code V ι (Expr V .bool) := do
   let w ← readWord t data terms
   require w ≤ 1 else malformed t
   return w == 1
@@ -68,16 +68,17 @@ def encodePair (pair : G1 V × G2 V) :=
   encode pair.1 ++ ((q.x.imaginary.packBE ++ q.x.real.packBE) ++
                     (q.y.imaginary.packBE ++ q.y.real.packBE))
 
-def readPoint (t : Target) (data : Expr V .bytes) : Code V (G1 V) := do
+def readPoint (t : Target) (data : Expr V .bytes) : Code V ι (G1 V) := do
   let out ← exactBytes t data 64
   return ⟨out.chunk 0, out.chunk 1⟩
 
-def add (p q : G1 V) := readPoint .bn254Add (encode p ++ encode q)
-def mul (p : G1 V) (scalar : Expr V .u256) := readPoint .bn254Mul (encode p ++ scalar.packBE)
+def add (p q : G1 V) := readPoint (ι := ι) .bn254Add (encode p ++ encode q)
+def mul (p : G1 V) (scalar : Expr V .u256) :=
+  readPoint (ι := ι) .bn254Mul (encode p ++ scalar.packBE)
 
 /-- EIP-197 defines the empty product as true. -/
 def pairing (pairs : List (G1 V × G2 V)) :=
-  truth .bn254Pairing (join (pairs.map encodePair)) pairs.length
+  truth (ι := ι) .bn254Pairing (join (pairs.map encodePair)) pairs.length
 
 end BN254
 
@@ -113,34 +114,34 @@ def pairArgs {α β : Ty} : (xs : List (Expr V α × Expr V β)) →
 def encodePairs {α β : Ty} (xs : List (Expr V α × Expr V β)) : Expr V .bytes :=
   abiEncode (ts := (List.replicate xs.length [α, β]).flatten) (pairArgs xs)
 
-def readFp (t : Target) (out : Expr V .bytes) (i : Fin 7) : Code V (Fp V) := do
+def readFp (t : Target) (out : Expr V .bytes) (i : Fin 7) : Code V ι (Fp V) := do
   let hi ← out.chunk (.const (BitVec.ofNat 256 i.val))
   require hi < 0x100000000000000000000000000000000 else malformed t
   return Field.Expr.mk hi.resize (out.chunk (.const (BitVec.ofNat 256 (i.val + 1))))
 
-def readPoint1 (t : Target) (data : Expr V .bytes) (terms : Nat := 1) : Code V (G1 V) := do
+def readPoint1 (t : Target) (data : Expr V .bytes) (terms : Nat := 1) : Code V ι (G1 V) := do
   let out ← exactBytes t data 128 terms
   return Point.Expr.mk (← readFp t out 0) (← readFp t out 2)
 
-def readPoint2 (t : Target) (data : Expr V .bytes) (terms : Nat := 1) : Code V (G2 V) := do
+def readPoint2 (t : Target) (data : Expr V .bytes) (terms : Nat := 1) : Code V ι (G2 V) := do
   let out ← exactBytes t data 256 terms
   return Point.Expr.mk (Extension.Expr.mk (← readFp t out 0) (← readFp t out 2))
     (Extension.Expr.mk (← readFp t out 4) (← readFp t out 6))
 
-def mapFp (a : Fp V) := readPoint1 .mapFp (ABI.encode a)
-def mapFp2 (a : Fp2 V) := readPoint2 .mapFp2 (ABI.encode a)
-def g1Add (p q : G1 V) := readPoint1 .g1Add (encodePairs [(p, q)])
-def g2Add (p q : G2 V) := readPoint2 .g2Add (encodePairs [(p, q)])
+def mapFp (a : Fp V) := readPoint1 (ι := ι) .mapFp (ABI.encode a)
+def mapFp2 (a : Fp2 V) := readPoint2 (ι := ι) .mapFp2 (ABI.encode a)
+def g1Add (p q : G1 V) := readPoint1 (ι := ι) .g1Add (encodePairs [(p, q)])
+def g2Add (p q : G2 V) := readPoint2 (ι := ι) .g2Add (encodePairs [(p, q)])
 
 /-- EIP-2537 rejects empty multi-scalar multiplications and pairings. -/
 def g1Msm (xs : List (G1 V × Expr V .u256)) (_ : xs ≠ [] := by simp) :=
-  readPoint1 .g1Msm (encodePairs xs) xs.length
+  readPoint1 (ι := ι) .g1Msm (encodePairs xs) xs.length
 
 def g2Msm (xs : List (G2 V × Expr V .u256)) (_ : xs ≠ [] := by simp) :=
-  readPoint2 .g2Msm (encodePairs xs) xs.length
+  readPoint2 (ι := ι) .g2Msm (encodePairs xs) xs.length
 
 def pairing (xs : List (G1 V × G2 V)) (_ : xs ≠ [] := by simp) :=
-  truth .blsPairing (encodePairs xs) xs.length
+  truth (ι := ι) .blsPairing (encodePairs xs) xs.length
 
 end BLS12381
 end Omegyu.Std.Precompile

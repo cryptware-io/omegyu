@@ -33,11 +33,11 @@ def Within (flow : Shares.Flow) (request limit x y : U256) : Prop :=
   | .pay => if request = 0 then x ≤ limit else limit ≤ y
   | .receive => if request = 0 then limit ≤ x else y ≤ limit
 
-variable {ledger : Ledger} {c : Context} {price : U256} {s post : State}
-  {ρ : Ty} {k : Unit → Stmt Ty.denote ρ} {z : ρ.denote}
+variable {ι : Operand} {ledger : Ledger} {c : Context} {price : U256} {s post : State}
+  {ρ : Ty} {k : Unit → Stmt Ty.denote ι ρ} {z : ρ.denote}
 
 theorem borrowTotals {ρ : Ty} {z : ρ.denote}
-    {k : Expr Ty.denote .u256 → Expr Ty.denote .u256 → Stmt Ty.denote ρ}
+    {k : Expr Ty.denote .u256 → Expr Ty.denote .u256 → Stmt Ty.denote ι ρ}
     (h : (book.borrowAssets.load ρ fun a => book.borrowShares.load ρ (k a)).run c s =
       .ok (z, post)) :
     (k (.var (read s).borrowAssets) (.var (read s).borrowShares)).run c s =
@@ -68,6 +68,7 @@ section
 attribute [-evm_simp] received
 
 theorem solvent_ok (trust : Trusted ledger c price) {who : Address}
+    {k : Unit → Stmt Ty.denote Parameters ρ}
     (ok : (solvent (.var who) ρ k).run c s = .ok (z, post)) :
     Healthy (params c) price (read s) who ∧ (k ()).run c s = .ok (z, post) := by
   simp only [solvent, bind] at ok

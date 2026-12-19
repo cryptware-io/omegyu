@@ -25,15 +25,14 @@ def options : ERC20.Options where
   metadata := some ⟨"Managed Token", "MGT", 18⟩
   mint := some (.owner Ownable.state)
 
-def plan : Initializable.Plan [Address, U256] where
-  parts := [
-    ERC20.issued options,
-    Ownable.twoStep.on fun admin _ => admin,
-    Pausable.controlled (Ownable.onlyOwner Ownable.state) ]
+/-- The token, its owner and its pause switch, set up together: the owner
+receives the supply. The same part deploys directly and behind a proxy. -/
+def token : Part [Address, U256] Unit :=
+  (ERC20.issued options ++ Ownable.twoStep ++ Pausable.controlled (Ownable.onlyOwner Ownable.state))
+    |>.on [Address, U256] fun admin supply => (admin, supply, admin)
 
 def contract : RestrictedContract :=
-  plan.api.deployed "ManagedToken" plan.constructor
-    |>.restrict
+  token.deployed "ManagedToken" |>.restrict
 
 def limits : List Resources.Cap := [
   .method IERC20.transfer.sig (.total 49_000),

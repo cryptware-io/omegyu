@@ -23,6 +23,10 @@ the method's mutability and result (`Unit` for none):
 * `IERC20.transfer.Handler` and `IERC20.transfer.On State`, the method’s type
   for a separate definition, optionally taking a store before its parameters.
   Both retain the source types of parameters and replies for field notation.
+* `IERC20.Impl.Given Terms`, `IERC20.transfer.Handler.Given Terms` and
+  `IERC20.transfer.On.Given Terms State`, the same types for code that reads
+  with `immutable` the `Terms` that its contract's constructor installs.  The
+  plain types are code for every contract, which reads no installed value.
 * `IERC20.Impl`, a structure with a field for each method holding its code,
   a Lean function of an expression for each parameter (`C.Expr V` for a
   type `C` deriving `Value`) to code of an expression of its result, and,
@@ -64,10 +68,6 @@ structure Call (α : Type) : Type
 /-- The result of a method that may change state and takes ether, which
 returns an `α`. -/
 structure Payable (α : Type) : Type
-
-/-- Proves the code of a view read-only, one statement at a time. -/
-macro "reads_proof" : tactic =>
-  `(tactic| (simp only [Omegyu.Fn.All]; repeat' (first | intro _ | constructor)))
 
 namespace Deriving
 
@@ -190,30 +190,44 @@ def Entry.out (e : Entry) (V : Ident) : MacroM Term := do
   if e.unit then `(Unit) else e.result.codeType V
 
 /-- The type of a method's code: a function of its parameters' expressions,
-`C.Expr V` for a type `C` deriving `Value`, to code of its result. -/
-def codeType (e : Entry) (V : Ident) : MacroM Term := do
-  let mut t ← `(Omegyu.Code $V $(← e.out V))
+`C.Expr V` for a type `C` deriving `Value`, to code of its result, in a
+contract whose constructor installs a value of `ι`. -/
+def codeType (e : Entry) (V ι : Ident) : MacroM Term := do
+  let mut t ← `(Omegyu.Code $V $ι $(← e.out V))
   for p in e.params.reverse do
     let pt ← p.codeType V
     t ← if p.name.isAnonymous then `($pt → $t) else `(($(mkIdent p.name) : $pt) → $t)
   return t
 
+/-- The name for code that reads what a given constructor installs. -/
+def given (n : Name) : Name := n ++ `Given
+
 /-- The structure of the code of each method, the handlers it is and the
-module it makes. -/
-def implementation (S : Name) (es : Array Entry) (V : Ident) : MacroM (Array Command) := do
+module it makes. Each type has two forms: the plain one is code for every
+contract, and `Given T` is code that reads the `T` its constructor
+installs. -/
+def implementation (S : Name) (es : Array Entry) (V ι : Ident) : MacroM (Array Command) := do
   let mut fields : Array (TSyntax ``Parser.Command.structExplicitBinder) := #[]
   let mut types : Array Command := #[]
   for e in es do
     let f := mkIdent e.field
-    let handler := global (S ++ e.field ++ `Handler)
-    let body ← codeType e V
+    let handler := global (given (S ++ e.field ++ `Handler))
+    let on := global (given (S ++ e.field ++ `On))
+    let body ← codeType e V ι
     types := types.push (← `(command|
-      abbrev $handler : Type 1 := {$V : Omegyu.Ty → Type} → $body))
+      abbrev $handler ($ι : Omegyu.Operand) : Type 1 := {$V : Omegyu.Ty → Type} → $body))
+    types := types.push (← `(command|
+      abbrev $(global (S ++ e.field ++ `Handler)) : Type 1 :=
+        {$ι : Omegyu.Operand} → $handler $ι))
+    types := types.push (← `(command|
+      abbrev $on ($ι : Omegyu.Operand) (α : Type) {σ : Omegyu.Shape}
+          {T : (Omegyu.Ty → Type) → Type} [Omegyu.Storable α σ T] : Type 1 :=
+        {$V : Omegyu.Ty → Type} → Omegyu.Store $V α → $body))
     types := types.push (← `(command|
       abbrev $(global (S ++ e.field ++ `On)) (α : Type) {σ : Omegyu.Shape}
           {T : (Omegyu.Ty → Type) → Type} [Omegyu.Storable α σ T] : Type 1 :=
-        {$V : Omegyu.Ty → Type} → Omegyu.Store $V α → $body))
-    fields := fields.push (← `(Parser.Command.structExplicitBinder| ($f : $handler)))
+        {$ι : Omegyu.Operand} → $on $ι α))
+    fields := fields.push (← `(Parser.Command.structExplicitBinder| ($f : $handler $ι)))
     if e.mutability == .view then
       fields := fields.push (← `(Parser.Command.structExplicitBinder|
         ($(mkIdent (readsName e.field)) :
@@ -230,18 +244,22 @@ def implementation (S : Name) (es : Array Entry) (V : Ident) : MacroM (Array Com
         `(fun _ => $impl.$(mkIdent (readsName e.field)):ident)
       else `(fun h => nomatch h)
     reads ← `(⟨$read, $reads⟩)
+  let Impl := global (given (S ++ `Impl))
   return types ++ #[
-    ← `(command| structure $(global (S ++ `Impl)) : Type 1 where
+    ← `(command| structure $Impl ($ι : Omegyu.Operand) : Type 1 where
           $[$fields:structExplicitBinder]*),
-    ← `(command| def $(global (S ++ `Impl ++ `handlers)) ($impl : $(global (S ++ `Impl))) :
-          Omegyu.Interface.Handlers $(global (S ++ `interface)) := $handlers),
-    ← `(command| def $(global (S ++ `Impl ++ `module)) ($impl : $(global (S ++ `Impl))) :
-          Omegyu.Module :=
-        Omegyu.Interface.Handlers.module ($(global (S ++ `Impl ++ `handlers)) $impl) $reads)]
+    ← `(command| abbrev $(global (S ++ `Impl)) : Type 1 := {$ι : Omegyu.Operand} → $Impl $ι),
+    ← `(command| def $(global (given (S ++ `Impl) ++ `handlers)) {$ι : Omegyu.Operand}
+          ($impl : $Impl $ι) : Omegyu.Interface.Handlers $ι $(global (S ++ `interface)) :=
+        $handlers),
+    ← `(command| def $(global (given (S ++ `Impl) ++ `module)) {$ι : Omegyu.Operand}
+          ($impl : $Impl $ι) : Omegyu.Module $ι :=
+        Omegyu.Interface.Handlers.module
+          ($(global (given (S ++ `Impl) ++ `handlers)) $impl) $reads)]
 
 /-- The handle, a function for each method and, when one is payable, the
 handle with ether. -/
-def handles (S : Name) (es : Array Entry) (V : Ident) : MacroM (Array Command) := do
+def handles (S : Name) (es : Array Entry) (V ι : Ident) : MacroM (Array Command) := do
   let H := global (S ++ `Handle)
   let P := global (S ++ `Handle ++ `Paying)
   let mut cmds := #[
@@ -273,14 +291,16 @@ def handles (S : Name) (es : Array Entry) (V : Ident) : MacroM (Array Command) :
     let call := if e.unit then mkCIdent ``Sig.Options.exec else mkCIdent ``Sig.Options.invoke
     let opts ← `(Omegyu.Sig.withGas $sig $gas)
     cmds := cmds.push (← `(command|
-      @[evm_simp] def $(global (S ++ `Handle ++ e.field)) {$V : Omegyu.Ty → Type} ($h : $H $V)
-          $binders* ($gas : Omegyu.CallGas := .all) : Omegyu.Code $V $out :=
+      @[evm_simp] def $(global (S ++ `Handle ++ e.field)) {$V : Omegyu.Ty → Type}
+          {$ι : Omegyu.Operand} ($h : $H $V)
+          $binders* ($gas : Omegyu.CallGas := .all) : Omegyu.Code $V $ι $out :=
         $(apply call (#[opts, address] ++ args))))
     if e.mutability == .payable then
       let paying ← `(Omegyu.Sig.paying $sig $(mkIdent (hName ++ `amount)) $gas)
       cmds := cmds.push (← `(command|
         @[evm_simp] def $(global (S ++ `Handle ++ `Paying ++ e.field)) {$V : Omegyu.Ty → Type}
-            ($h : $P $V) $binders* ($gas : Omegyu.CallGas := .all) : Omegyu.Code $V $out :=
+            {$ι : Omegyu.Operand} ($h : $P $V) $binders* ($gas : Omegyu.CallGas := .all) :
+            Omegyu.Code $V $ι $out :=
           $(apply call (#[paying, address] ++ args))))
   return cmds
 where
@@ -293,18 +313,24 @@ def signatureLinks (S : Name) (es : Array Entry) : Array Link :=
 
 /-- The implementation, at the fields it stands for. -/
 def implementationLinks (S : Name) (es : Array Entry) : Array Link := Id.run do
+  let Impl := given (S ++ `Impl)
   let mut links := #[
-    link (S ++ `Impl) S (some s!"An implementation of `{S}`: the code of each method, and the \
-      proof that each view only reads."),
-    link (S ++ `Impl ++ `handlers) S (some s!"The code of each method of `{S}`, in order."),
-    link (S ++ `Impl ++ `module) S (some s!"The part of a contract an implementation of `{S}` \
+    link Impl S (some s!"An implementation of `{S}` that reads what its contract's \
+      constructor installs: the code of each method, and the proof that each view only reads."),
+    link (S ++ `Impl) S (some s!"An implementation of `{S}` for every contract: the code of \
+      each method, and the proof that each view only reads. It reads nothing a constructor \
+      installs; `{S}.Impl.Given T` reads a `T`."),
+    link (Impl ++ `handlers) S (some s!"The code of each method of `{S}`, in order."),
+    link (Impl ++ `module) S (some s!"The part of a contract an implementation of `{S}` \
       is: its methods, in order, built to implement `{S}.interface`.")]
   for e in es do
     links := links.push (link (S ++ e.field ++ `Handler) (S ++ e.field))
+    links := links.push (link (given (S ++ e.field ++ `Handler)) (S ++ e.field))
     links := links.push (link (S ++ e.field ++ `On) (S ++ e.field))
-    links := links.push (link (S ++ `Impl ++ e.field) (S ++ e.field))
+    links := links.push (link (given (S ++ e.field ++ `On)) (S ++ e.field))
+    links := links.push (link (Impl ++ e.field) (S ++ e.field))
     if e.mutability == .view then
-      links := links.push (link (S ++ `Impl ++ readsName e.field) (S ++ e.field)
+      links := links.push (link (Impl ++ readsName e.field) (S ++ e.field)
         (some s!"The proof that `{e.field}`, a view, only reads, which `reads_proof` finds."))
   return links
 
@@ -332,6 +358,7 @@ def interfaceHandler (declNames : Array Name) : CommandElabM Bool := do
     let es ← liftTermElabM (readInterface S)
     let taken := es.flatMap fun e => e.params.map (·.name)
     let V := mkIdent (freshAmong `V taken)
+    let ι := mkIdent (freshAmong `ι taken)
     elabLinked (signatureLinks S es) (← liftMacroM (signatures S es))
     let sels ← liftTermElabM (selectorsOf (S ++ `interface))
     for i in [0:es.size] do
@@ -339,8 +366,8 @@ def interfaceHandler (declNames : Array Name) : CommandElabM Bool := do
         if sels[i]! == sels[j]! then
           throwError "Interface: `{S}.{es[i]!.field}` and `{S}.{es[j]!.field}` have one \
             selector, {hex8 sels[i]!}, so a call cannot tell them apart"
-    elabLinked (implementationLinks S es) (← liftMacroM (implementation S es V))
-    elabLinked (handleLinks S es) (← liftMacroM (handles S es V))
+    elabLinked (implementationLinks S es) (← liftMacroM (implementation S es V ι))
+    elabLinked (handleLinks S es) (← liftMacroM (handles S es V ι))
   return true
 
 initialize registerDerivingHandler ``Omegyu.Interface interfaceHandler

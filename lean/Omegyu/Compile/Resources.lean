@@ -85,7 +85,7 @@ theorem classify_mem (c : Contract) (data : ByteArray) : classify c data ∈ rou
   split
   · rename_i m hit
     exact List.mem_append_left _ (List.mem_append_left _
-      (List.mem_map_of_mem (f := fun m : Method => Route.method m.sig)
+      (List.mem_map_of_mem (f := fun m : Method c.immutables => Route.method m.sig)
         (List.mem_of_find?_eq_some hit)))
   · simp [routes]
 

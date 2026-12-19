@@ -22,11 +22,11 @@ inductive Error where
   | InvalidSignature
   deriving Errors
 
-variable {V : Ty → Type}
+variable {ι : Operand} {V : Ty → Type}
 
 namespace Internal
 
-def malformed (t : Target) : Code V Empty :=
+def malformed (t : Target) : Code V ι Empty :=
   Error.revert (.MalformedResponse (.const t.address))
 
 open Evm.Prague.Precompile in
@@ -49,22 +49,22 @@ def grant (t : Target) (terms : Nat) : CallGas :=
   | .mapFp2 => priced mapFp2Cost
   | .ecRecover | .sha256 | .ripemd160 | .identity | .modExp | .blake2f | .p256Verify => .all
 
-def fetch (t : Target) (data : Expr V .bytes) (terms : Nat := 1) : Code V (Expr V .bytes) := do
+def fetch (t : Target) (data : Expr V .bytes) (terms : Nat := 1) : Code V ι (Expr V .bytes) := do
   let (ok, out) ← staticCall (.const t.address) data (grant t terms)
   require ok else Error.revert (.PrecompileFailed (.const t.address) out)
   return out
 
 def exactBytes (t : Target) (data : Expr V .bytes) (size : Expr V .u256)
-    (terms : Nat := 1) : Code V (Expr V .bytes) := do
+    (terms : Nat := 1) : Code V ι (Expr V .bytes) := do
   let out ← fetch t data terms
   require out.length == size else malformed t
   return out
 
-def readWord (t : Target) (data : Expr V .bytes) (terms : Nat := 1) : Code V (Expr V .u256) := do
+def readWord (t : Target) (data : Expr V .bytes) (terms : Nat := 1) : Code V ι (Expr V .u256) := do
   let out ← exactBytes t data 32 terms
   out.chunk 0
 
-def read160 (t : Target) (word : Expr V .u256) : Code V (Expr V .u160) := do
+def read160 (t : Target) (word : Expr V .u256) : Code V ι (Expr V .u160) := do
   require word < 0x10000000000000000000000000000000000000000 else malformed t
   val word.resize
 

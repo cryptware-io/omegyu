@@ -351,6 +351,7 @@ private def boxedCode (g info : Info) (nested : Bool) : MacroM (Array Command) :
   let τ ← `(Omegyu.Ty.of $node)
   let layout ← nodeFormat info τ
   let V := mkIdent `V
+  let ι := unusedOperand g
   let C := mkIdent `Child
   let R := mkIdent `Result
   let x := mkIdent `value
@@ -362,11 +363,12 @@ private def boxedCode (g info : Info) (nested : Bool) : MacroM (Array Command) :
   let mut checks : Array (TSyntax ``Parser.Term.structInstField) := #[]
   for ctor in info.ctors do
     let short := mkIdent (info.label ctor)
-    let mut t ← `(Omegyu.Code $V $R)
+    let mut t ← `(Omegyu.Code $V $ι $R)
     for f in ctor.fields.reverse do
       let ft ← match f.position with
         | .payload => f.codeType V
-        | .nested id => pure (apply (global (id ++ `View)) (info.args ++ #[(V : Term), C]))
+        | .nested id =>
+          pure (apply (global (id ++ `View)) (info.args ++ #[(V : Term), (ι : Term), C]))
       t ← `($ft → $t)
     fields := fields.push (← `(Parser.Command.structExplicitBinder| ($short : $t)))
     let xs := (Array.range ctor.fields.size).map (nth "arg")
@@ -396,7 +398,8 @@ private def boxedCode (g info : Info) (nested : Bool) : MacroM (Array Command) :
         else `(fun _ => $check)
     arms := arms.push (← `(Parser.Term.structInstField| $short:ident := $body))
     checks := checks.push (← `(Parser.Term.structInstField| $short:ident := $check))
-  let armsOf := fun (c r : Term) => apply (info.within `Arms) (info.args ++ #[(V : Term), c, r])
+  let armsOf := fun (c r : Term) =>
+    apply (info.within `Arms) (info.args ++ #[(V : Term), (ι : Term), c, r])
   let unpack := info.within `unpack
   let mut dispatch : Term := info.within (`Node ++ `Expr ++ `cases)
   for (id, _) in info.params do
@@ -404,39 +407,49 @@ private def boxedCode (g info : Info) (nested : Bool) : MacroM (Array Command) :
   let validate := info.within `checkNode
   let mut cmds := #[layout,
     ← `(command| structure $(info.within `Arms) $expl* $opens* ($V : Omegyu.Ty → Type)
-        ($C $R : Type) where
+        ($ι : Omegyu.Operand) ($C $R : Type) where
       $(armsCtor info):ident ::
       $[$fields:structExplicitBinder]*),
-    ← `(command| def $unpack $impl* $opens* {$V : Omegyu.Ty → Type} {$C $R : Type}
-        [Omegyu.Joins $V $R] ($a : $(armsOf C R)) ($limit : Omegyu.Box.Scope $V)
+    ← `(command| def $unpack $impl* $opens* {$V : Omegyu.Ty → Type} {$ι : Omegyu.Operand}
+        {$C $R : Type}
+        [Omegyu.Joins $V $R] ($a : $(armsOf C R)) ($limit : Omegyu.Box.Scope $V $ι)
         ($x : Omegyu.Expr $V $τ)
-        ($get : Omegyu.Expr $V .u256 → Omegyu.Code $V $C) : Omegyu.Code $V $R :=
+        ($get : Omegyu.Expr $V .u256 → Omegyu.Code $V $ι $C) : Omegyu.Code $V $ι $R :=
       $dispatch $x { $arms:structInstField,* }),
-    ← `(command| def $validate $impl* $opens* {$V : Omegyu.Ty → Type}
-        ($limit : Omegyu.Box.Scope $V) ($x : Omegyu.Expr $V $τ) : Omegyu.Code $V Unit :=
+    ← `(command| def $validate $impl* $opens* {$V : Omegyu.Ty → Type} {$ι : Omegyu.Operand}
+        ($limit : Omegyu.Box.Scope $V $ι) ($x : Omegyu.Expr $V $τ) : Omegyu.Code $V $ι Unit :=
       $dispatch $x { $checks:structInstField,* })]
   unless nested do
+    -- A fold written apart from its use has two forms, like an action: the
+    -- plain one runs in every contract, and `Given T` reads the installed `T`.
     let result ← `(Omegyu.Operand.expr result $V)
+    let given := info.within (`Fold ++ `Given)
     cmds := cmds.push (← `(command|
-      abbrev $(info.within `Fold) $expl* $opens* (result : Omegyu.Operand)
+      abbrev $given $expl* $opens* ($ι : Omegyu.Operand) (result : Omegyu.Operand)
           (params : List Omegyu.Operand := []) : Type 1 :=
         {$V : Omegyu.Ty → Type} →
           Omegyu.Operand.arrows $V $(armsOf result result) params))
+    cmds := cmds.push (← `(command|
+      abbrev $(info.within `Fold) $expl* $opens* (result : Omegyu.Operand)
+          (params : List Omegyu.Operand := []) : Type 1 :=
+        {$ι : Omegyu.Operand} →
+          $(apply given (info.args ++ #[(ι : Term), ← `(result), ← `(params)]))))
   if nested then
-    let view := apply (info.within `View) (info.args ++ #[(V : Term), C])
+    let view := apply (info.within `View) (info.args ++ #[(V : Term), (ι : Term), C])
     cmds := cmds ++ #[
       ← `(command| structure $(info.within `View) $expl* $opens* ($V : Omegyu.Ty → Type)
-          ($C : Type) where
-        bound : Omegyu.Box.Scope $V
+          ($ι : Omegyu.Operand) ($C : Type) where
+        bound : Omegyu.Box.Scope $V $ι
         label : Omegyu.Expr $V $τ
-        resolve : Omegyu.Expr $V .u256 → Omegyu.Code $V $C),
+        resolve : Omegyu.Expr $V .u256 → Omegyu.Code $V $ι $C),
       ← `(command| def $(info.within `openItem) $impl* $opens*
-          {$V : Omegyu.Ty → Type} {$C : Type} ($limit : Omegyu.Box.Scope $V)
-          ($x : Omegyu.Expr $V $τ) ($get : Omegyu.Expr $V .u256 → Omegyu.Code $V $C) :
-          Omegyu.Code $V $view := pure ⟨$limit, $x, $get⟩),
+          {$V : Omegyu.Ty → Type} {$ι : Omegyu.Operand} {$C : Type}
+          ($limit : Omegyu.Box.Scope $V $ι)
+          ($x : Omegyu.Expr $V $τ) ($get : Omegyu.Expr $V .u256 → Omegyu.Code $V $ι $C) :
+          Omegyu.Code $V $ι $view := pure ⟨$limit, $x, $get⟩),
       ← `(command| def $(info.within (`View ++ `cases)) $impl* $opens*
-          {$V : Omegyu.Ty → Type} {$C $R : Type} [Omegyu.Joins $V $R]
-          ($x : $view) ($a : $(armsOf C R)) : Omegyu.Code $V $R :=
+          {$V : Omegyu.Ty → Type} {$ι : Omegyu.Operand} {$C $R : Type} [Omegyu.Joins $V $R]
+          ($x : $view) ($a : $(armsOf C R)) : Omegyu.Code $V $ι $R :=
         $unpack $a ($x).bound ($x).label ($x).resolve),
       ← `(command| def $(info.within `Build) $expl* $opens* ($V : Omegyu.Ty → Type) : Type :=
         Omegyu.Box.Layer (Omegyu.Expr $V $τ) (Omegyu.Box.Builder $V $root)),
@@ -467,6 +480,7 @@ private def fieldCode (g : Info) (p : Fragment) : MacroM (Array Command) := do
   let expl ← g.explicits
   let opens ← g.values
   let V := mkIdent `V
+  let ι := unusedOperand g
   let C := mkIdent `Child
   let s := mkIdent `scope
   let x := mkIdent `x
@@ -475,7 +489,8 @@ private def fieldCode (g : Info) (p : Fragment) : MacroM (Array Command) := do
   let root ← `(Omegyu.Ty.of $(apply (g.within `Node) g.args))
   let τ ← `(Omegyu.Ty.of $(apply (info.within `Node) info.args))
   let build := fun name => apply (global (name ++ `Build)) (g.args.push V)
-  let view := fun name => apply (global (name ++ `View)) (g.args ++ #[(V : Term), C])
+  let view := fun name =>
+    apply (global (name ++ `View)) (g.args ++ #[(V : Term), (ι : Term), C])
   let collection := fun (arr : Bool) (t : Term) => if arr then `(Array $t) else `(List $t)
   let toList := fun (arr : Bool) => if arr then `(Array.toList $a) else pure (a : Term)
   let (fmt, builder, make, value, expose, test) ← match p.shape with
@@ -496,14 +511,14 @@ private def fieldCode (g : Info) (p : Fragment) : MacroM (Array Command) := do
       let test ← `(Bind.bind (Omegyu.Box.Scope.group $s $(quote i) $x (fun _ => pure ()))
         (fun _ => pure ()))
       pure (← `(Omegyu.Std.Packing.Measured.children), b, make,
-        ← `(Omegyu.Box.Children $V $C), expose, test)
+        ← `(Omegyu.Box.Children $V $ι $C), expose, test)
     | .series arr id => do
       let fmt ← `(Omegyu.Std.Packing.Measured.array $(← g.specialize (id ++ `nodeFormat)))
       let b ← collection arr (build id)
       let make ← `(Omegyu.Box.Layer.repeated $(← g.specialize (id ++ `buildLayer)) $(← toList arr))
       let test ← `(Omegyu.Box.Children.validate $x ($(← g.specialize (id ++ `checkNode)) $s))
       let getItem ← `(fun v => $(← g.specialize (id ++ `openItem)) $s v $get)
-      pure (fmt, b, make, ← `(Omegyu.Box.Children $V $(view id)),
+      pure (fmt, b, make, ← `(Omegyu.Box.Children $V $ι $(view id)),
         ← `(pure (Omegyu.Box.Children.labels $x $getItem)), test)
     | .constructors cs => return ← boxedCode g { info with ctors := cs } true
   return #[
@@ -514,15 +529,18 @@ private def fieldCode (g : Info) (p : Fragment) : MacroM (Array Command) := do
     ← `(command| def $(info.within `buildLayer) $impl* $opens* {$V : Omegyu.Ty → Type}
         ($a : $(build p.name)) : Omegyu.Box.Layer (Omegyu.Expr $V $τ) (Omegyu.Box.Builder $V $root) :=
       $make),
-    ← `(command| abbrev $(info.within `View) $expl* $opens* ($V : Omegyu.Ty → Type) ($C : Type) :=
+    ← `(command| abbrev $(info.within `View) $expl* $opens* ($V : Omegyu.Ty → Type)
+        ($ι : Omegyu.Operand) ($C : Type) :=
       $value),
-    ← `(command| def $(info.within `openItem) $impl* $opens* {$V : Omegyu.Ty → Type} {$C : Type}
-        ($s : Omegyu.Box.Scope $V) ($x : Omegyu.Expr $V $τ)
-        ($get : Omegyu.Expr $V .u256 → Omegyu.Code $V $C) :
-        Omegyu.Code $V $(view p.name) := $expose),
+    ← `(command| def $(info.within `openItem) $impl* $opens* {$V : Omegyu.Ty → Type}
+        {$ι : Omegyu.Operand} {$C : Type}
+        ($s : Omegyu.Box.Scope $V $ι) ($x : Omegyu.Expr $V $τ)
+        ($get : Omegyu.Expr $V .u256 → Omegyu.Code $V $ι $C) :
+        Omegyu.Code $V $ι $(view p.name) := $expose),
     ← `(command| def $(info.within `checkNode) $impl* $opens* {$V : Omegyu.Ty → Type}
-        ($s : Omegyu.Box.Scope $V) ($x : Omegyu.Expr $V $τ) :
-        Omegyu.Code $V Unit := $test)]
+        {$ι : Omegyu.Operand}
+        ($s : Omegyu.Box.Scope $V $ι) ($x : Omegyu.Expr $V $τ) :
+        Omegyu.Code $V $ι Unit := $test)]
 
 /-- Constructor membership is a compile-time choice over the flat sum.
 A one-sort family needs no tag test on its edges. -/
@@ -569,6 +587,7 @@ private def rootCode (g : Info) (v : Vertex) (i : Nat) : MacroM (Array Command) 
   let σ ← `(Omegyu.Std.Packing.Indexed.storage $codec)
   let test ← g.specialize (g.name ++ `classifier)
   let V := mkIdent `V
+  let ι := unusedOperand g
   let R := mkIdent `Result
   let α := mkIdent `resultType
   let p := mkIdent `pos
@@ -576,8 +595,9 @@ private def rootCode (g : Info) (v : Vertex) (i : Nat) : MacroM (Array Command) 
   let x := mkIdent `value
   let a := mkIdent `arms
   let ofV := fun name => apply (info.within name) (info.args.push V)
-  let armsOf := fun (c r : Term) => apply (g.within `Arms) (info.args ++ #[(V : Term), c, r])
-  let cursor := ofV `Cursor
+  let armsOf := fun (c r : Term) =>
+    apply (g.within `Arms) (info.args ++ #[(V : Term), (ι : Term), c, r])
+  let cursor := apply (info.within `Cursor) (info.args ++ #[(V : Term), (ι : Term)])
   let code := ofV `Expr
   let stored := ofV `At
   let unpack ← g.specialize (g.name ++ `unpack)
@@ -595,25 +615,30 @@ private def rootCode (g : Info) (v : Vertex) (i : Nat) : MacroM (Array Command) 
       ← info.asExpr T code V,
       ← `(command| def $(info.within `At) $expl* $opens* ($V : Omegyu.Ty → Type) : Type :=
         Omegyu.Ref $V (.list $σ)),
-      ← `(command| def $(info.within `Cursor) $expl* $opens* ($V : Omegyu.Ty → Type) : Type :=
-        Omegyu.Box.Cursor $V $τ),
+      ← `(command| def $(info.within `Cursor) $expl* $opens* ($V : Omegyu.Ty → Type)
+          ($ι : Omegyu.Operand) : Type :=
+        Omegyu.Box.Cursor $V $ι $τ),
       ← `(command| instance $(info.within `instStorable):ident $impl* $opens* :
           Omegyu.Storable $T (.list $σ) $(apply (info.within `At) info.args) :=
         ⟨{ ofShape := fun v => Omegyu.ofVal (Omegyu.Std.Packing.Indexed.decode $codec v)
            store := fun r => r
            info := Omegyu.Std.Packing.Indexed.info $codec }⟩),
-      ← `(command| def $cases $impl* $opens* {$V : Omegyu.Ty → Type} {$R : Type}
-          [Omegyu.Joins $V $R] ($q : $cursor) ($a : $(armsOf cursor R)) : Omegyu.Code $V $R := do
-        let $p : Omegyu.Box.Cursor $V $τ := $q
+      ← `(command| def $cases $impl* $opens* {$V : Omegyu.Ty → Type} {$ι : Omegyu.Operand}
+          {$R : Type}
+          [Omegyu.Joins $V $R] ($q : $cursor) ($a : $(armsOf cursor R)) :
+          Omegyu.Code $V $ι $R := do
+        let $p : Omegyu.Box.Cursor $V $ι $τ := $q
         ($unpack $a (Omegyu.Box.Source.scope (Omegyu.Box.Cursor.source $p) $test
           (Omegyu.Box.Cursor.index $p)) (← Omegyu.Box.Source.read (Omegyu.Box.Cursor.source $p)
           (Omegyu.Box.Cursor.index $p)) (Omegyu.Box.Cursor.child $p))),
-      ← `(command| def $fold $impl* $opens* {$V : Omegyu.Ty → Type} {$α : Omegyu.Ty}
-          ($s : Omegyu.Box.Source $V $τ) ($a : $(armsOf result result)) :
-          Omegyu.Code $V $result :=
+      ← `(command| def $fold $impl* $opens* {$V : Omegyu.Ty → Type} {$ι : Omegyu.Operand}
+          {$α : Omegyu.Ty}
+          ($s : Omegyu.Box.Source $V $ι $τ) ($a : $(armsOf result result)) :
+          Omegyu.Code $V $ι $result :=
         Omegyu.Box.Source.fold $s (fun j => $unpack $a (Omegyu.Box.Source.scope $s $test j))),
       ← `(command| def $(info.within (`At ++ `set)) $impl* $opens* {$V : Omegyu.Ty → Type}
-          ($s : $stored) ($x : $code) : Omegyu.Code $V Unit :=
+          {$ι : Omegyu.Operand}
+          ($s : $stored) ($x : $code) : Omegyu.Code $V $ι Unit :=
         Omegyu.Box.install $format $s $x $test $(quote i) $validate)]
   if info.params.isEmpty then
     cmds := cmds.push (← `(command| instance $(info.within `instNamed):ident :
@@ -622,28 +647,33 @@ private def rootCode (g : Info) (v : Vertex) (i : Nat) : MacroM (Array Command) 
     ← `(command| def $(info.within (`Expr ++ `make)) $impl* $opens* {$V : Omegyu.Ty → Type}
         ($x : $build) : $code := Omegyu.Box.build (Omegyu.Box.TypedBuilder.plan $x)),
     ← `(command| def $(info.within (`At ++ `build)) $impl* $opens* {$V : Omegyu.Ty → Type}
-        ($s : $stored) ($x : $build) : Omegyu.Code $V Unit :=
+        {$ι : Omegyu.Operand}
+        ($s : $stored) ($x : $build) : Omegyu.Code $V $ι Unit :=
       $(info.within (`At ++ `set)) $s (Omegyu.Box.build (Omegyu.Box.TypedBuilder.plan $x)))]
   for (name, receiver) in [(`Expr, code), (`At, stored)] do
     let src ← if name == `Expr then `(pure (Omegyu.Box.memory $x)) else `(Omegyu.Box.stored $format $x)
     let access := info.within (name ++ `nodes)
     cmds := cmds ++ #[
-      ← `(command| def $access $impl* $opens* {$V : Omegyu.Ty → Type} ($x : $receiver) :
-          Omegyu.Code $V (Omegyu.Box.Source $V $τ) := do
+      ← `(command| def $access $impl* $opens* {$V : Omegyu.Ty → Type} {$ι : Omegyu.Operand}
+          ($x : $receiver) :
+          Omegyu.Code $V $ι (Omegyu.Box.Source $V $ι $τ) := do
         Omegyu.Box.Source.expect (← ($src)) $test $(quote i)),
       ← `(command| def $(info.within (name ++ `cases)) $impl* $opens* {$V : Omegyu.Ty → Type}
+          {$ι : Omegyu.Operand}
           {$R : Type} [Omegyu.Joins $V $R] ($x : $receiver) ($a : $(armsOf cursor R)) :
-          Omegyu.Code $V $R := do
+          Omegyu.Code $V $ι $R := do
         ($cases (← Omegyu.Box.Source.root (← ($access $x))) $a)),
       ← `(command| def $(info.within (name ++ `fold)) $impl* $opens* {$V : Omegyu.Ty → Type}
+          {$ι : Omegyu.Operand}
           {$R : Type} ($x : $receiver) ($a : $(armsOf R R)) {$α : Omegyu.Ty}
-          [w : Omegyu.Expression $V $R $α] : Omegyu.Code $V $R :=
+          [w : Omegyu.Expression $V $R $α] : Omegyu.Code $V $ι $R :=
         match w.exact with
         | .same => do ($fold (← ($access $x)) $a)),
       ← `(command| def $(info.within (name ++ `walk)) $impl* $opens* {$V : Omegyu.Ty → Type}
+          {$ι : Omegyu.Operand}
           {$R : Type} ($x : $receiver) ($init : $R)
-          ($body : $R → $cursor → Omegyu.Code $V $R) {$α : Omegyu.Ty}
-          [Omegyu.Expression $V $R $α] : Omegyu.Code $V $R := do
+          ($body : $R → $cursor → Omegyu.Code $V $ι $R) {$α : Omegyu.Ty}
+          [Omegyu.Expression $V $R $α] : Omegyu.Code $V $ι $R := do
         Omegyu.Box.Source.walk (← ($access $x)) $init $body)]
   return cmds
 
@@ -703,7 +733,8 @@ def deriveBox (info : Info) : CommandElabM Unit := do
     match p.shape with
     | .constructors cs => armLinks { info with name := p.name, ctors := cs }
     | _ => #[]
-  let family := #[link (name ++ `Arms) name, link (name ++ `Fold) name, link (name ++ `Node) name]
+  let family := #[link (name ++ `Arms) name, link (name ++ `Fold) name,
+    link (name ++ `Fold ++ `Given) name, link (name ++ `Node) name]
   elabLinked (links ++ family ++ armLinks info ++ inner) cmds
 
 end Omegyu.Deriving

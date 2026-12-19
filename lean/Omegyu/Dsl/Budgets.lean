@@ -62,7 +62,7 @@ private def ProposalData.program (data : ProposalData) : TacticM (TSyntax `term)
   `(({ runtime := $code, creation := $init,
        nonempty := by decide +kernel, allowed := by decide +kernel } : Compiled))
 
-elab "certify_budgets" : tactic => withMainContext do
+elab "certify_budgets" : tactic => Derived.guard <| withMainContext do
   let target ← instantiateMVars (← getMainTarget)
   unless target.isAppOfArity ``BudgetImage 5 do
     throwError "expected a resource declaration"

@@ -4,7 +4,7 @@ import Omegyu.Std.Crypto.Merkle.PathLaw
 
 namespace Omegyu.Std.Merkle.MountainRange
 
-variable {hash : Hash} {join : Join} {c : Context} {s : State}
+variable {ι : Operand} {hash : Hash} {join : Join} {c : Context} {s : State}
 
 private theorem splitCount (n : Nat) : peakCount n = n%2 + peakCount (n/2) := by
   rw [peakCount.eq_def]
@@ -40,11 +40,11 @@ private theorem xor_peak (a b : Nat) (same : a + 1 = b) (odd : b % 2 = 1) :
 
 private def step (hash : Hash) (c : Context) (xs : List U256)
     (i : Nat) (p : (Ty.of Peaks).denote × State) :=
-  (addLeft hash (.var xs) (.var (asIndex i)) (.var p.1)).toStmt.run c p.2
+  (addLeft (ι := ι) hash (.var xs) (.var (asIndex i)) (.var p.1)).toStmt.run c p.2
 
 private theorem move (ok : Computes hash join) (xs : List U256) (i : Nat)
     (left acc n : U256) (fits : i < 2^256) (atIndex : xs[i]? = some left) (live : n ≠ 0) :
-    step hash c xs i ((n, acc, ()), s) =
+    step (ι := ι) hash c xs i ((n, acc, ()), s) =
       .ok ((n &&& (n-1), join left acc, ()), s) := by
   let p : Peaks.Expr Ty.denote := .var (n, acc, ())
   have seen : p.remaining.eval c = .ok n := rfl
@@ -64,7 +64,7 @@ private theorem move (ok : Computes hash join) (xs : List U256) (i : Nat)
 private theorem bag_loop (ok : Computes hash join) (xs : List U256) (fits : xs.length < 2^256)
     (rest : List U256) (i : Nat) (acc n : U256)
     (size : rest.length = peakCount n.toNat) (below : xs.drop i = rest) :
-    iterate (step hash c xs) rest.length i ((n, acc, ()), s) =
+    iterate (step (ι := ι) hash c xs) rest.length i ((n, acc, ()), s) =
       .ok ((0, rest.foldl (fun r l => join l r) acc, ()), s) := by
   induction rest generalizing i acc n with
   | nil =>
@@ -128,7 +128,7 @@ private theorem alignment (p : Proof) (index leaves : U256) (valid : p.valid lea
 recovered from the leaf, its peak, the other peaks and the leaf count. -/
 theorem verify_run (ok : Computes hash join) (root leaves index : U256) (p : Proof)
     (valid : p.valid leaves.toNat index) (width : p.left.length < 2^256) :
-    (verify hash (.var root) (.var leaves) (.var index) (.var p.leaf) (.var p.siblings)
+    (verify (ι := ι) hash (.var root) (.var leaves) (.var index) (.var p.leaf) (.var p.siblings)
       (.var (p.right.getD 0)) (.var p.left)).toStmt.run c s =
         .ok (decide (p.recover leaves.toNat index join = root), s) := by
   obtain ⟨height, peak, bagged, left⟩ := alignment p index leaves valid
@@ -146,7 +146,7 @@ theorem verify_run (ok : Computes hash join) (root leaves index : U256) (p : Pro
       p.right.isSome := by simpa only [decide_not, ne_eq] using bagged
   let leaf := rebuild join index 0 p.leaf p.siblings
   let top := leaves >>> p.siblings.length
-  have ran := bag_loop (s := s) (c := c) ok p.left width p.left 0
+  have ran := bag_loop (ι := ι) (s := s) (c := c) ok p.left width p.left 0
     (addPeak join p.right leaf) (top >>> 1) left (List.drop_zero ..)
   have pair := ok (c := c) (l := .var leaf) (r := .var (p.right.getD 0))
     (x := leaf) (y := p.right.getD 0) rfl rfl
@@ -158,7 +158,7 @@ theorem verify_run (ok : Computes hash join) (root leaves index : U256) (p : Pro
         let a ← (Expr.asWord (V := Ty.denote) (.var (p.right.getD 0))).eval c
         pure (decide (a = 0#256)))) = Except.ok true := by
     cases p.right <;> rfl
-  have includeRight (k : Expr Ty.denote .bytes32 → Stmt Ty.denote .bool) :
+  have includeRight (k : Expr Ty.denote .bytes32 → Stmt Ty.denote ι .bool) :
       (branch (.var p.right.isSome)
         (val (hash (.var leaf) (.var (p.right.getD 0)))) (val (.var leaf)) .bool k).run c s =
       (k (.var (addPeak join p.right leaf))).run c s := by

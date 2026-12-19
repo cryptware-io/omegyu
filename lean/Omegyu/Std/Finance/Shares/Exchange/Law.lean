@@ -50,12 +50,12 @@ theorem no_gain {a' b' z : U256} (paid : Quoted v .pay a b A S x y)
   refine Nat.le_trans received.receive (Nat.le_trans ?_ cost)
   exact Nat.div_le_div_right (Nat.le_add_right _ _)
 
-variable {c : Context} {s post : State} {ρ : Ty}
-  {k : Amounts.Expr Ty.denote → Stmt Ty.denote ρ} {r : ρ.denote}
+variable {ι : Operand} {c : Context} {s post : State} {ρ : Ty}
+  {k : Amounts.Expr Ty.denote → Stmt Ty.denote ι ρ} {r : ρ.denote}
 
 theorem inconsistent (flow : Flow) (A S : U256)
     (invalid : a = 0 ↔ b = 0) (c : Context) (s : State) (ρ : Ty)
-    (k : Amounts.Expr Ty.denote → Stmt Ty.denote ρ) :
+    (k : Amounts.Expr Ty.denote → Stmt Ty.denote ι ρ) :
     (fill flow (.var a) (.var b) (.var A) (.var S) ρ k).run c s =
       .error (.error Error.InconsistentInput.decl []) := by
   change a = 0#256 ↔ b = 0#256 at invalid

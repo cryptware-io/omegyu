@@ -30,7 +30,7 @@ Isolated well-typed mutations with a passing control
 
 namespace Omegyu.Std.Handshake
 
-variable (h : Handshake) {s s' : State} {c : Context} {τ : Ty}
+variable (h : Handshake) {ι : Operand} {s s' : State} {c : Context} {τ : Ty}
 
 def invite (a : Address) : U256 := BitVec.ofNat 256 (2 ^ 160) ||| a.setWidth 256
 
@@ -71,38 +71,39 @@ theorem ticket_eval {e : Expr Ty.denote .address} {a : Address}
 
 theorem reject (t : U256)
     (wrong : h.status s ≠ invite c.caller) :
-    (h.callback (.var t)).toStmt.run c s = .error (.error Error.UnauthorizedCallback.decl []) := by
+    (h.callback (ι := ι) (.var t)).toStmt.run c s =
+      .error (.error Error.UnauthorizedCallback.decl []) := by
   simp only [callback, ticket_eval (c := c) (e := .env .caller) (a := c.caller) rfl,
     status, frame, evm_simp] at wrong ⊢
   simp only [wrong, decide_false, Bool.false_eq_true, ↓reduceIte]
 
 theorem wrong_terms (t : U256)
     (peer : h.status s = invite c.caller) (wrong : t ≠ h.data s) :
-    (h.callback (.var t)).toStmt.run c s = .error (.error Error.WrongTerms.decl []) := by
+    (h.callback (ι := ι) (.var t)).toStmt.run c s = .error (.error Error.WrongTerms.decl []) := by
   simp only [callback, ticket_eval (c := c) (e := .env .caller) (a := c.caller) rfl,
     status, data, frame, evm_simp] at peer wrong ⊢
   simp [peer, wrong, evm_simp]
 
 theorem admitted (t : U256)
     (peer : h.status s = invite c.caller) (same : t = h.data s) :
-    (h.callback (.var t)).toStmt.run c s =
-      ((h.settle (.var t)).toStmt.run c (h.mark s 1)).map
+    (h.callback (ι := ι) (.var t)).toStmt.run c s =
+      ((h.settle (ι := ι) (.var t)).toStmt.run c (h.mark s 1)).map
         (fun r => (r.1, h.record r.2 2 r.1)) := by
   simp only [callback, ticket_eval (c := c) (e := .env .caller) (a := c.caller) rfl,
     status, data, frame, mark, record, evm_simp] at peer same ⊢
   simp [peer, same, evm_simp]
-  cases (h.settle (.var (s.read .transient h.id [.snd] .u256))).toStmt.run c
+  cases (h.settle (ι := ι) (.var (s.read .transient h.id [.snd] .u256))).toStmt.run c
     (s.write .transient h.id [.fst] .u256 1) <;> rfl
 
 /-- An installed channel accounts for every entry, including a receiver. -/
 structure Installed (h : Handshake) (C : Contract) where
-  placed : h.frame.decl ∈ C.layout.decls := by decide +kernel
+  placed : h.frame.decl ∈ C.layout.decls := by derived decide +kernel
   owner : h.reservation ∈ C.claims := by
-    repeat' first | apply List.Mem.head | apply List.Mem.tail
+    derived repeat' first | apply List.Mem.head | apply List.Mem.tail
 
 variable {h} {C : Contract}
 
-theorem busy (h : Handshake) (m : Method) (args : Values m.params)
+theorem busy (h : Handshake) (m : Method ι) (args : Values m.params)
     (active : h.status s ≠ 0) :
     (m.around h.idle).call args c s = .error (.error Error.Busy.decl []) := by
   rw [Method.call_around]
@@ -118,18 +119,18 @@ def Issued (h : Handshake) (peer : Address) (terms result : U256)
   ∃ (ctx : Context) (before after : State), ctx.caller = peer ∧
     before.storage = initial ∧ after.storage = final ∧
     h.status before = 1 ∧ h.data before = terms ∧
-    (h.settle (.var terms)).toStmt.run ctx before = .ok (result, after)
+    (h.settle (ι := ι) (.var terms)).toStmt.run ctx before = .ok (result, after)
 
 def Pending (h : Handshake) (peer : Address) (terms : U256) (initial : Loc → U256)
     (s : State) : Prop :=
   h.status s = invite peer ∧ h.data s = terms ∧ s.storage = initial ∨
-  h.status s = 2 ∧ h.Issued peer terms (h.data s) initial s.storage
+  h.status s = 2 ∧ h.Issued (ι := ι) peer terms (h.data s) initial s.storage
 
 private theorem pending_entry (h : Handshake) (peer : Address) (t : U256)
     (prior : Loc → U256) (actual : U256) {c : Context} {s s' : State} {r : U256}
-    (initial : h.Pending peer t prior s)
-    (ok : (h.callback (.var actual)).toStmt.run c s = .ok (r, s')) :
-    h.Pending peer t prior s' := by
+    (initial : h.Pending (ι := ι) peer t prior s)
+    (ok : (h.callback (ι := ι) (.var actual)).toStmt.run c s = .ok (r, s')) :
+    h.Pending (ι := ι) peer t prior s' := by
   by_cases allowed : h.status s = invite c.caller
   · by_cases same : actual = h.data s
     · rw [h.admitted actual allowed same] at ok
@@ -137,7 +138,7 @@ private theorem pending_entry (h : Handshake) (peer : Address) (t : U256)
       · have fromPeer := invite_inj (allowed.symm.trans armed)
         have correct := same.trans terms
         subst actual
-        cases done : (h.settle (.var (h.data s))).toStmt.run c (h.mark s 1) with
+        cases done : (h.settle (ι := ι) (.var (h.data s))).toStmt.run c (h.mark s 1) with
         | error e => rw [done] at ok; contradiction
         | ok pair =>
           obtain ⟨x, post⟩ := pair
@@ -157,13 +158,13 @@ private theorem pending_entry (h : Handshake) (peer : Address) (t : U256)
 
 /-- The contract carries the access proof for each actual invocation,
 including receiver entry, regardless of the order of composition. -/
-theorem admitted_entry (proof : h.Installed C) (m : Method) (mem : m ∈ C.entries)
+theorem admitted_entry (proof : h.Installed C) (m : Method C.immutables) (mem : m ∈ C.entries)
     (args : Values m.params) : h.Admission (Fn.apply m.body args) :=
   C.permitted proof.owner m mem args
 
-private theorem active_callback {τ} {st : Stmt Ty.denote τ} (safe : h.Admission st)
+private theorem active_callback {τ} {st : Stmt Ty.denote ι τ} (safe : h.Admission st)
     (active : h.status s ≠ 0) {v : τ.denote} (ok : st.run c s = .ok (v, s')) :
-    ∃ t result, (h.callback (.var t)).toStmt.run c s = .ok (result, s') := by
+    ∃ t result, (h.callback (ι := ι) (.var t)).toStmt.run c s = .ok (result, s') := by
   induction safe with
   | callback t => exact ⟨t, v, ok⟩
   | guarded body safe =>
@@ -182,9 +183,10 @@ can justify a sealed receipt, at any nesting depth. -/
 theorem pending_world (proof : h.Installed C) (w : World) (contracts : w.Contracts)
     {a : Address} (atHost : w.code a = some C.respond) (peer : Address) (t : U256)
     (prior : Loc → U256) (depth : Nat) :
-    (w.oracle depth).Keeps a (h.Pending peer t prior) := by
+    (w.oracle depth).Keeps a (h.Pending (ι := C.immutables) peer t prior) := by
   refine World.oracle_keeps w contracts atHost
-    (Q := fun acct => h.Pending peer t prior { toAccount := acct }) (fun _ _ held => held) ?_ depth
+    (Q := fun acct => h.Pending (ι := C.immutables) peer t prior { toAccount := acct })
+    (fun _ _ held => held) ?_ depth
   intro m mem args c s v s' _ active ok
   change h.Pending peer t prior s at active
   have ne : h.status s ≠ 0 := by
@@ -207,7 +209,7 @@ theorem spent (proof : h.Installed C) {v : U256} (phase : v = 1 ∨ v = 2) :
     obtain ⟨x, post⟩ := pair
     have ne : h.status s ≠ 0 := by rw [atPhase]; rcases phase with rfl | rfl <;> decide
     obtain ⟨actual, _, done⟩ := active_callback (admitted_entry proof m mem args) ne (Method.call_ok ok)
-    have refused := h.reject (c := c) (s := s) actual (by
+    have refused := h.reject (ι := C.immutables) (c := c) (s := s) actual (by
       rw [atPhase]
       rcases phase with rfl | rfl
       · exact Ne.symm (reserved c.caller).2.1
@@ -242,15 +244,15 @@ Changing external answers outside that phase cannot affect settlement. -/
 theorem settlement_isolated (proof : h.Installed C) (w : World) (contracts : w.Contracts)
     (atHost : w.code c.self = some C.respond) (depth : Nat) (t : U256)
     (o : Oracle) (agree : (w.oracle depth).AgreeOn o c.self (fun s => h.status s = 1)) :
-    (h.settle (.var t)).toStmt.run (c.within o) (h.mark s 1) =
-      (h.settle (.var t)).toStmt.run (c.within (w.oracle depth)) (h.mark s 1) :=
+    (h.settle (ι := ι) (.var t)).toStmt.run (c.within o) (h.mark s 1) =
+      (h.settle (ι := ι) (.var t)).toStmt.run (c.within (w.oracle depth)) (h.mark s 1) :=
   ((h.separate t).frame (framed h fun phase _ => phase = 1) c
     (spent_world proof w contracts atHost (.inl rfl) depth) agree _ (h.marked s 1)).1
 
 variable (h)
 
 theorem opening {t : Expr Ty.denote .u256} {terms : U256} (ok : t.eval c = .ok terms)
-    (peer : Address) (k : Unit → Stmt Ty.denote τ) :
+    (peer : Address) (k : Unit → Stmt Ty.denote ι τ) :
     (h.openFor (.var peer) t τ k).run c s =
       if h.status s = 0 then (k ()).run c (h.record s (invite peer) terms)
       else .error (.error Error.Busy.decl []) := by
@@ -258,7 +260,7 @@ theorem opening {t : Expr Ty.denote .u256} {terms : U256} (ok : t.eval c = .ok t
     status, frame, record, mark, evm_simp, ok, decide_eq_true_eq]
   rfl
 
-theorem completion (reply : U256) (k : Expr Ty.denote .u256 → Stmt Ty.denote τ) :
+theorem completion (reply : U256) (k : Expr Ty.denote .u256 → Stmt Ty.denote ι τ) :
     (h.finish (.var reply) τ k).run c s =
       if h.status s = 2 then
         if h.data s = reply then (k (.var reply)).run c (h.record s 0 0)
@@ -295,11 +297,11 @@ private theorem request_sound (proof : h.Installed C) (w : World) (contracts : w
     {t : Expr Ty.denote .u256} {terms : U256} (expected : t.eval c = .ok terms)
     (sig : Sig) (args : Args Ty.denote sig.params)
     (word : sig.result = .u256) (writes : sig.view = false)
-    (k : Expr Ty.denote .u256 → Stmt Ty.denote τ) {v : τ.denote}
+    (k : Expr Ty.denote .u256 → Stmt Ty.denote ι τ) {v : τ.denote}
     (ok : (h.request target t sig args word writes τ k).run c s = .ok (v, s')) :
     h.status s = 0 ∧ ∃ receipt cleared,
       h.Contacted c peer terms sig args receipt ∧
-      h.Issued peer terms receipt s.storage cleared.storage ∧
+      h.Issued (ι := C.immutables) peer terms receipt s.storage cleared.storage ∧
       h.status cleared = 0 ∧ h.data cleared = 0 ∧
       (k (.var receipt)).run c cleared = .ok (v, s') := by
   obtain ⟨name, params, result, mode, names⟩ := sig
@@ -320,14 +322,14 @@ private theorem request_sound (proof : h.Installed C) (w : World) (contracts : w
     · next sealed =>
       split at done
       · next same =>
-        have keeps : c.oracle.Keeps c.self (h.Pending peer terms s.storage) := by
+        have keeps : c.oracle.Keeps c.self (h.Pending (ι := C.immutables) peer terms s.storage) := by
           rw [callee]
           exact pending_world proof w contracts atHost peer terms s.storage depth
         let opened := h.record s (invite peer) terms
-        have init : h.Pending peer terms s.storage opened :=
+        have init : h.Pending (ι := C.immutables) peer terms s.storage opened :=
           .inl ⟨(h.recorded _ _ _).1, (h.recorded _ _ _).2, rfl⟩
         have interaction : h.Contacted c peer terms ⟨name, params, .u256, mode, names⟩ args reply ∧
-            h.Pending peer terms s.storage post := by
+            h.Pending (ι := C.immutables) peer terms s.storage post := by
           simp only [Sig.view] at writes
           simp only [Stmt.run, Expr.eval, Ether.eval, Except.pure_eq, Except.ok_bind,
             State.calling, State.pay, Sig.view, writes, Bool.false_eq_true, ↓reduceIte] at sent
@@ -354,11 +356,11 @@ theorem run_sound (proof : h.Installed C) (w : World) (contracts : w.Contracts)
     {t : Expr Ty.denote .u256} {terms : U256} (expected : t.eval c = .ok terms)
     (sig : Sig) (args : Args Ty.denote sig.params)
     (word : sig.result = .u256) (writes : sig.view = false)
-    (k : Expr Ty.denote .u256 → Stmt Ty.denote τ) {v : τ.denote}
+    (k : Expr Ty.denote .u256 → Stmt Ty.denote ι τ) {v : τ.denote}
     (ok : (h.run target t sig args word writes τ k).run c s = .ok (v, s')) :
     h.status s = 0 ∧ ∃ receipt cleared,
       h.Contacted c peer terms sig args receipt ∧
-      h.Issued peer terms receipt s.storage cleared.storage ∧
+      h.Issued (ι := C.immutables) peer terms receipt s.storage cleared.storage ∧
       h.status cleared = 0 ∧ h.data cleared = 0 ∧
       (k (.var receipt)).run c cleared = .ok (v, s') := by
   rw [run, Code.block_expr, Code.stmt, Stmt.run] at ok

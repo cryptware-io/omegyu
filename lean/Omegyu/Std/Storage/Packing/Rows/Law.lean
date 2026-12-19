@@ -48,16 +48,16 @@ theorem item_bound {V : Ty → Type} (base : Ref V (.list (.value .u256))) (i : 
     (Storable.store (Array α) base).item i =
       b.bind (.lane lane i (base.item (lane.index i))) := rfl
 
-variable {t ρ τ : Ty} {l : Lane.Total t} {a : Rows Ty.denote l S}
+variable {ι : Operand} {t ρ τ : Ty} {l : Lane.Total t} {a : Rows Ty.denote l S}
   {c : Context} {p s} {i : Expr Ty.denote .u256} {j : U256}
 
 theorem at_run (base : a.data.base.eval c = .ok p) (idx : i.eval c = .ok j)
-    (below : j.toNat < (contents l.toLane p s).length) (k : S Ty.denote → Stmt Ty.denote ρ) :
+    (below : j.toNat < (contents l.toLane p s).length) (k : S Ty.denote → Stmt Ty.denote ι ρ) :
     (a.at i ρ k).run c s = (k (a.item (.var j))).run c s :=
   Sequence.at_run base idx below (fun e => k (a.bind e.focus))
 
 theorem at_outOfRange (base : a.data.base.eval c = .ok p) (idx : i.eval c = .ok j)
-    (above : (contents l.toLane p s).length ≤ j.toNat) (k : S Ty.denote → Stmt Ty.denote ρ) :
+    (above : (contents l.toLane p s).length ≤ j.toNat) (k : S Ty.denote → Stmt Ty.denote ι ρ) :
     (a.at i ρ k).run c s = .error (.panic 0x32) :=
   Sequence.at_outOfRange base idx above (fun e => k (a.bind e.focus))
 
@@ -72,7 +72,7 @@ write through it preserves the length and all other decoded rows. -/
 def Members (lane : Lane.Total t) (items : β → List α) (member : Binding.Law α S) :
     Binding.Law β (fun V => Rows V lane S) :=
   fun c rows get keep => ∀ ⦃i : Expr Ty.denote .u256⦄ ⦃j : U256⦄, i.eval c = .ok j →
-    (∀ (s : State) (ρ : Ty) (k : S Ty.denote → Stmt Ty.denote ρ),
+    (∀ (ι : Operand) (s : State) (ρ : Ty) (k : S Ty.denote → Stmt Ty.denote ι ρ),
       (rows.at i ρ k).run c s =
         if j.toNat < (items (get s)).length then (k (rows.item (.var j))).run c s
         else .error (.panic 0x32)) ∧
@@ -95,7 +95,7 @@ theorem access {b : Binding α S} {member : Binding.Law α S} (law : b.Satisfies
   simp only [Members, roundtrip, decode_view, List.length_map]
   intro i j idx
   constructor
-  · intro s ρ k
+  · intro ι s ρ k
     split
     · next h => exact at_run (a := rows) base idx h k
     · next h => exact at_outOfRange (a := rows) base idx (Nat.le_of_not_gt h) k
@@ -117,18 +117,18 @@ theorem access {b : Binding α S} {member : Binding.Law α S} (law : b.Satisfies
 end
 
 theorem grow_run (base : a.data.base.eval c = .ok p)
-    (room : (s.get p.count).toNat + 1 < 2 ^ 256) (k : S Ty.denote → Stmt Ty.denote ρ) :
+    (room : (s.get p.count).toNat + 1 < 2 ^ 256) (k : S Ty.denote → Stmt Ty.denote ι ρ) :
     (a.grow ρ k).run c s =
       (k (a.item (.var (s.get p.count)))).run c (s.set p.count (s.get p.count + 1)) :=
   Sequence.grow_run base room (fun e => k (a.bind e.focus))
 
 theorem fold_run (base : a.data.base.eval c = .ok p) {init : Expr Ty.denote τ} {v : τ.denote}
     (hinit : init.eval c = .ok v)
-    {body : S Ty.denote → Expr Ty.denote τ → Code Ty.denote (Expr Ty.denote τ)}
+    {body : S Ty.denote → Expr Ty.denote τ → Code Ty.denote ι (Expr Ty.denote τ)}
     (f : τ.denote → Nat → τ.denote)
     (step : ∀ (i : Nat) (acc : τ.denote), i < (s.get p.count).toNat →
       (body (a.item (.var (BitVec.ofNat 256 i))) (.var acc)).toStmt.run c s = .ok (f acc i, s))
-    (k : Expr Ty.denote τ → Stmt Ty.denote ρ) :
+    (k : Expr Ty.denote τ → Stmt Ty.denote ι ρ) :
     (a.fold init body ρ k).run c s =
       (k (.var ((List.range (s.get p.count).toNat).foldl f v))).run c s :=
   Sequence.fold_run base hinit (body := fun e => body (a.bind e.focus)) f step k

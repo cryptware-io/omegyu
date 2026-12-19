@@ -7,8 +7,8 @@ namespace Omegyu.Std.Lending
 
 open Dsl
 
-def impl : IMarket.Impl where
-  params := immutable Parameters
+def impl : IMarket.Impl.Given Parameters where
+  params := immutable
   market := market
   position := position
   isAuthorized owner delegate := book.grants[owner][delegate].load
@@ -23,11 +23,10 @@ def impl : IMarket.Impl where
   withdrawCollateral := withdrawCollateral
   liquidate := liquidate
 
-set_option maxHeartbeats 8000000 in
 def contract : RestrictedContract :=
   impl.module.deployed "Lending" init
     |>.around Lock.all
-    |>.restrict fun (p : Parameters) =>
+    |>.restrict fun p =>
       .methods p.oracle [IOracle.price.sig] ∪ Settlement.surface [p.loanToken, p.collateralToken]
 
 def certified := certify_contract contract [

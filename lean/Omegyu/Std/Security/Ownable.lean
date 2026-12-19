@@ -76,7 +76,7 @@ def impl (o : StoreOf State) : IOwnable.Impl where
   acceptOwnership := acceptOwnership o
   renounceOwnership := renounceOwnership o
 
-def module (o : StoreOf State) : Module := (impl o).module
+def module {ι : Operand} (o : StoreOf State) : Module ι := (impl o).module
 
 end Ownable
 end Omegyu.Std

@@ -5,12 +5,14 @@ import Omegyu.Std.ERC.ERC20.Initializable
 
 namespace Omegyu.Std.Token
 
-def plan (info : ERC20.Metadata) : Initializable.Plan [Address, U256] where
-  parts := [ERC20.issued { metadata := some info }]
+/-- A fixed-supply token as a part: its constructor mints the supply to a
+recipient. -/
+def minted (info : ERC20.Metadata) : Part [Address, U256] Unit :=
+  ERC20.issued { metadata := some info }
 
 def proxy (info : ERC20.Metadata) : Contract :=
   let token := Layout.For.namespaced [(Root.of ERC20.State).decl]
-  ((plan info).module.deployed "TokenImpl"
+  ((minted info).proxied "TokenImpl"
     (layout := .use (Initializable.layout.append token.layout))).restrict
 
 def certifiedProxy := certify_contract (proxy ⟨"Token", "TKN", 18⟩) [

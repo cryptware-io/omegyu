@@ -65,23 +65,25 @@ abbrev Behaviour := Request → Context → State → Except Failure (List U256 
 /-- A linked fallback sees the whole request in calldata and returns
 no data. Its body is an ordinary statement, subject to the same frame
 laws as a dispatched method. -/
-def Behaviour.fallback (body : Stmt Ty.denote .unit) : Behaviour :=
+def Behaviour.fallback {ι : Operand} (body : Stmt Ty.denote ι .unit) : Behaviour :=
   fun request c s => (body.run { c with input := request.data } s).map fun r => ([], r.2)
 
 /-- A DSL constructor paired with its dispatcher or an explicitly
-linked fallback. Agreement with deployed bytes is checked separately. -/
+linked fallback. The fallback reads what that constructor installs.
+Agreement with deployed bytes is checked separately. -/
 structure ContractImage where
   deploy : Context → State → Except Failure State
   run : Behaviour
   contract : ∃ (C : Contract) (args : ByteArray),
     deploy = (fun ctx s => C.deploy ctx args s) ∧
-      (run = C.respond ∨ ∃ body, run = Behaviour.fallback body)
+      (run = C.respond ∨
+        ∃ body : Stmt Ty.denote C.immutables .unit, run = Behaviour.fallback body)
 
 def ContractImage.ofContract (C : Contract) (args : ByteArray) : ContractImage :=
   ⟨fun ctx s => C.deploy ctx args s, C.respond, C, args, rfl, .inl rfl⟩
 
-def ContractImage.withFallback (C : Contract) (args : ByteArray) (body : Stmt Ty.denote .unit) :
-    ContractImage :=
+def ContractImage.withFallback (C : Contract) (args : ByteArray)
+    (body : Stmt Ty.denote C.immutables .unit) : ContractImage :=
   ⟨fun ctx s => C.deploy ctx args s, Behaviour.fallback body, C, args, rfl, .inr ⟨body, rfl⟩⟩
 
 /-- The code installed directly on a chain and the meanings of known

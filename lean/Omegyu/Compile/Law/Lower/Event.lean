@@ -99,13 +99,14 @@ theorem World.log {l : Layout} {used : Slot.Footprint} {st : State} {m m' : Ir.M
 
 namespace Setting
 
-variable {S : Setting}
+variable {S : Setting} {ι : Operand}
 
 /-- The code of an event logs it. -/
 theorem emits_ok :
   ∀ {Γ : Pairs Ty.denote Words} (e : EventDecl) {xs₁ : Args Ty.denote e.params}
     {xs₂ : Args Words e.params}, Args.Related Γ xs₁ xs₂ →
-    ∀ Γ', (∀ p ∈ Γ, p ∈ Γ') → ∀ tail, S.StmtOk Γ' (.emit e xs₁) (.emit e xs₂) tail := by
+    ∀ Γ', (∀ p ∈ Γ, p ∈ Γ') → ∀ tail,
+      S.StmtOk (ι := ι) Γ' (.emit e xs₁) (.emit e xs₂) tail := by
   intro Γ e xs₁ xs₂ rel Γ' sub tail g use P K ready below ok
   simp only [stmt]
   refine (args_sat rel Γ' sub g _

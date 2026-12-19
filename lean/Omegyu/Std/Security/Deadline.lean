@@ -19,26 +19,26 @@ inductive Error where
   | Expired
   deriving Errors
 
-variable {V : Ty → Type}
+variable {ι : Operand} {V : Ty → Type}
 
 /-- Goes on only until the deadline. -/
-def before (deadline : Expr V .u256) : Code V Unit := do
+def before (deadline : Expr V .u256) : Code V ι Unit := do
   require timestamp ≤ deadline else Error.revert .Expired
 
 /-- The method with a deadline after its parameters.  A view stays one. -/
-def method (m : Method) : Method := m.withParam .u256 fun _ deadline => before deadline
+def method (m : Method ι) : Method ι := m.withParam .u256 fun _ deadline => before deadline
 
 /-- A method that may write, checked by `check` and given a deadline after
 its parameters, which the call meets before the check runs. -/
-def guarded (check : (m : Method) → {V : Ty → Type} → Args V m.params → Code V Unit)
-    (m : Method) (writes : m.mutability ≠ .view) : Method :=
+def guarded (check : (m : Method ι) → {V : Ty → Type} → Args V m.params → Code V ι Unit)
+    (m : Method ι) (writes : m.mutability ≠ .view) : Method ι :=
   (m.guard (check m) fun view => absurd view writes).withParam .u256
     (fun _ deadline => before deadline) fun view => absurd view writes
 
 /-- Every method of a module that may write, checked by `check` and given a
 deadline; the views as they are.  It knows nothing of the module. -/
-def protect (check : (m : Method) → {V : Ty → Type} → Args V m.params → Code V Unit)
-    (M : Module) : Module :=
+def protect (check : (m : Method ι) → {V : Ty → Type} → Args V m.params → Code V ι Unit)
+    (M : Module ι) : Module ι :=
   M.mapMethods (Method.onWriting (guarded check))
 
 end Omegyu.Std.Deadline

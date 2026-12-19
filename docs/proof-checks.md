@@ -592,7 +592,7 @@ their controls beside the theorem.
 | Changed behavior | Proof that failed |
 | --- | --- |
 | Encode an empty argument list or drop the selector | `ABI.encode_ok`, `ABI.calldata_ok` |
-| Skip the projected setup action | `Part.invoke_on` |
+| Run a part's constructor twice when its arguments come from others | `Part.setup_on` |
 | Reject the last valid leaf or reject every opening | `Inclusion.verified`, `Perfect.can_prove` |
 | Store the successor of the supplied word | `Perfect.replace_leaf` |
 | Add a stack word to the expected height or classify JUMP as JUMPI | `height_unbounded`, `control` |
@@ -603,7 +603,34 @@ their controls beside the theorem.
 | --- | --- |
 | Set the caller to zero or replace a supplied argument with the default | `Method.run_eq`, `Fn.apply_mapResult` |
 | Remove parameter names or rename the receiver | `Module.find_handler`, `Contract.receiver_installed` |
-| Remove the installed initializer | `Plan.installed` |
+| Put the initializer after the part's methods | `Initializable.installed` |
 | Read the parent for every height | `History.blockHash_zero` |
 | Omit the transaction gas floor | `Receipt.budget` |
 | Clear the store on failure or discard the sum of ceilings | `Throughout.finish` |
+
+## Installed values and parts
+
+Each row was checked against a changed copy of the defining module, with
+an unchanged copy as the control. The law modules keep the same records.
+
+| Change | Proof that failed |
+| --- | --- |
+| Drop a storage write or run a loop zero times when code moves to another installed value | `Stmt.run_given` |
+| Keep the installed words in `Context.withInstalled` | `Stmt.run_given` |
+| Run the second constructor first when both parts install a value | `Part.run_join_pair` |
+| Drop the constructor of a part that installs nothing | `Part.run_join_right`, `Part.run_join_none` |
+| Run the second constructor first when it installs nothing | `Part.run_join_left` |
+| Put the second part's methods or cells first | `Part.methods_append`, `Part.cells_append` |
+| Drop a part's cells when its arguments come from others | `Part.module_on` |
+| Run the function's code twice in `Fn.operands` or in a copy of `Fn.invoke` | `Fn.apply_operands`, `Fn.run_invoke` |
+| Run the constructor twice or drop the methods in `Contract.part` | `Contract.run_part`, `Contract.part_module` |
+| Skip the test for code in the initializer | `Initializable.initialized`, `Kept.init_frame` |
+| Drop the part's cells behind a proxy | `Initializable.inventory` |
+| Accept any two cells under one root in a copy of `Part.Cell.Distinct` | `Initializable.separate` |
+| Read zero in place of the stored value in a kept method | `Kept.call` |
+| Store nothing in a kept constructor | `Kept.setup` |
+| Drop the claim on the stored value or keep no method | `Kept.reserved`, `Kept.inventory` |
+| Run `initialize` without the proxy check | `UUPS.launched` |
+| Put the part's methods before `initialize` | `UUPS.launches` |
+| Validate the authority after the part's constructor | `AccessManaged.setup_managed` |
+| Drop the authority's cell from a managed part | `AccessManaged.managed_parts` |

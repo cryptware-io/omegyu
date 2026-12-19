@@ -32,7 +32,7 @@ theorem vote (digest : U256)
     active post c.caller = digest ∧
     (∀ who, who ≠ c.caller → active post who = active s who) ∧
     post.logs = ⟨Event.Approval.decl, (c.caller, digest, ())⟩ :: s.logs := by
-  have quiet (k : Expr Ty.denote .u256 → Stmt Ty.denote .unit) :
+  have quiet (k : Expr Ty.denote .u256 → Stmt Ty.denote .unit .unit) :
       Stmt.ReadsTo (fun x : U256 => k (.var x))
         (Ballot.store.policy.fold (seats caller) .unit k) := by
     repeat' first | exact .done _ | intro _ | constructor

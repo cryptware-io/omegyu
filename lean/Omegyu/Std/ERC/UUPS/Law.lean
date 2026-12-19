@@ -1,4 +1,5 @@
-import Omegyu.Std.ERC.UUPS
+import Omegyu.Std.ERC.UUPS.Custom
+import Omegyu.Std.Immutable
 import Omegyu.Std.ERC.ERC1967Proxy.Law
 import Omegyu.Std.Security.Initializable.Law
 import Omegyu.Logic.Abi
@@ -23,6 +24,10 @@ the caller broke `initialized` again. Omitting the active-proxy check or
 using unrestricted authority broke `migrated`. Omitting the version
 reservation broke `reservations`. Skipping the custom hook or checking
 the caller as candidate broke `checked` with a passing control.
+
+On 2026-12-19, in a copy of `UUPS/Custom.lean` beside an unchanged copy
+that passed: running `initialize` without the proxy check broke `launched`.
+Putting the part's methods before `initialize` broke `launches`.
 -/
 
 namespace Omegyu.Std.UUPS
@@ -30,7 +35,7 @@ namespace Omegyu.Std.UUPS
 open Dsl
 
 def location := Roles.Roots.ownership.place
-def addressOf (c : Context) : Address := Ty.address.decode c.immutables
+def addressOf (c : Context) : Address := (c.immutable Self).address
 
 def Delegated (c : Context) (s : State) : Prop :=
   c.self ≠ addressOf c ∧ ERC1967Proxy.active s = addressOf c
@@ -41,6 +46,23 @@ def supportsSlot (c : Context) (s : State) (a : Address) : Prop :=
     received sig.result out = .ok uuid
 
 variable (c : Context) (s : State)
+
+private theorem here_eval :
+    (Self.Expr.address (V := Ty.denote) (.var ((Ty.of Self).decode c.immutables))).eval c =
+      .ok (addressOf c) := rfl
+
+/-- Code behind the guard runs only through a proxy that selects this
+implementation. -/
+private theorem guarded {ρ : Ty} {k : Unit → Stmt Ty.denote Self ρ} {out : ρ.denote × State}
+    (ok : (onlyProxy ρ k).run c s = .ok out) : Delegated c s ∧ (k ()).run c s = .ok out := by
+  simp [evm_simp, onlyProxy, immutable, here_eval] at ok
+  by_cases same : c.self = addressOf c
+  · simp [same] at ok
+  · by_cases live : s.read Region.persistent "Omegyu.Std.ERC1967Proxy.Slots.implementation" []
+        Ty.address = addressOf c
+    · simp [same, live] at ok
+      exact ⟨⟨same, live⟩, ok⟩
+    · simp [same, live] at ok
 
 theorem routes : module.methods =
     [{ IInitializeOwner.«initialize».sig.implement init with claims },
@@ -56,7 +78,7 @@ theorem direct :
     (module.handler IERC1822Proxiable.proxiableUUID.sig).run c s = if c.self = addressOf c then .ok (uuid, s)
       else .error (.error Error.UUPSUnauthorizedCallContext.decl []) := by
   change (IERC1822Proxiable.proxiableUUID.sig.implement proxiableUUID).call () _ _ = _
-  simp [evm_simp, proxiableUUID, immutable, addressOf]
+  simp [evm_simp, proxiableUUID, immutable, here_eval]
   rfl
 
 theorem initialized (admin : Address) (post : State) (fresh : s.get location.snd = 0)
@@ -68,13 +90,13 @@ theorem initialized (admin : Address) (post : State) (fresh : s.get location.snd
       ⟨Ownable.Event.OwnershipTransferred.decl, (0, admin, ())⟩ :: s.logs ∧
     ∀ {τ} (q : Place (.value τ)), ¬q.Within location →
       ¬q.Within Initializable.version.place → post.get q = s.get q := by
-  change (init (.var admin)).toUnit.run c s = .ok ((), post) at ok
-  simp [evm_simp, init, onlyProxy, immutable] at ok
-  obtain ⟨⟨apart, active⟩, ⟨⟩, done⟩ := ok
-  obtain ⟨freshCode, zero, mid, ran, rfl⟩ := Initializable.began done
+  change (onlyProxy _ fun _ => (Code.block
+    (Initializable.start (Ownable.init roles.ownership (.var admin)).toUnit)).toUnit).run c s = _ at ok
+  obtain ⟨through, done⟩ := guarded c s ok
+  obtain ⟨freshCode, zero, mid, ran, rfl⟩ := Initializable.began (Code.block_ok done)
   simp [evm_simp, Ownable.init, roles] at ran
   obtain ⟨valid, rfl⟩ := ran
-  refine ⟨⟨apart, active⟩, freshCode, valid, zero, Initializable.completed_version _ _,
+  refine ⟨through, freshCode, valid, zero, Initializable.completed_version _ _,
     ?_, ?_, rfl, ?_⟩
   · simp [Initializable.completed, Initializable.version, location, evm_simp]
   · simpa [Initializable.completed, Initializable.version, location, evm_simp] using fresh
@@ -85,18 +107,53 @@ theorem initialized (admin : Address) (post : State) (fresh : s.get location.snd
       simp [Initializable.version, location, evm_simp] at h j <;>
       simp [Initializable.completed, Initializable.version, evm_simp, h, j]
 
-theorem migrated (m : Initializable.Migration) (body : Stmt Ty.denote .unit) (post : State)
+theorem migrated (m : Initializable.Migration) (body : Stmt Ty.denote Self .unit) (post : State)
     (ok : (transition m body).toUnit.run c s = .ok ((), post)) :
     Delegated c s ∧ Ownable.entitled c.caller (s.get location.fst) ∧
     s.get Initializable.version.place = m.prior.setWidth 256 ∧
     post.get Initializable.version.place = m.next.setWidth 256 ∧
     ∃ mid, body.run c (s.set Initializable.version.place Initializable.busy) = .ok ((), mid) ∧
       post = Initializable.completed mid m.next := by
-  simp [evm_simp, transition, onlyProxy, immutable] at ok
-  obtain ⟨⟨apart, active⟩, ⟨⟩, ran⟩ := ok
-  obtain ⟨auth, prior, next, _, done⟩ := Initializable.advanced m _ ran
-  refine ⟨⟨apart, active⟩, ?_, prior, next, done⟩
+  change (onlyProxy _ fun _ => (Code.block
+    (Initializable.migrate m (.owner roles.ownership) body)).toUnit).run c s = _ at ok
+  obtain ⟨through, ran⟩ := guarded c s ok
+  obtain ⟨auth, prior, next, _, done⟩ := Initializable.advanced m _ (Code.block_ok ran)
+  refine ⟨through, ?_, prior, next, done⟩
   simpa [location, roles, evm_simp] using (Authority.owner_allows roles.ownership c s).mp auth
+
+/-- A successful `initialize` of a part behind a UUPS proxy came through a
+proxy that selects this implementation, on an account without code at
+version zero. It ran the part's constructor once, in the busy state, and
+completed the first version. -/
+theorem launched {params : List Operand} (check : Action [Address] Unit) (p : Part params .unit)
+    (args : Values (params.map Operand.ty)) (post : State)
+    (ok : (entry check p).call args c s = .ok ((), post)) :
+    Delegated c s ∧ c.oracle.hasCode c.self (s.account c.self c.self) = false ∧
+    s.get Initializable.version.place = 0 ∧ post.get Initializable.version.place = 1 ∧
+    ∃ mid, (Fn.apply (p.setup (κ := Self)) args).indexed.run c
+        (s.set Initializable.version.place Initializable.busy) = .ok ((), mid) ∧
+      post = Initializable.completed mid 1 := by
+  change (Fn.apply (Fn.map (fun body => (launch body).toUnit) (p.setup (κ := Self))) args).indexed.run
+    c s = _ at ok
+  rw [Fn.apply_map] at ok
+  change (onlyProxy _ fun _ => (Code.block
+    (Initializable.start (Fn.apply (p.setup (κ := Self)) args).indexed)).toUnit).run c s = _ at ok
+  obtain ⟨through, done⟩ := guarded c s ok
+  obtain ⟨fresh, zero, mid, ran, rfl⟩ := Initializable.began (Code.block_ok done)
+  exact ⟨through, fresh, zero, Initializable.completed_version _ _, mid, ran, rfl⟩
+
+/-- The implementation of a part answers `initialize` with that entry,
+ahead of the upgrade interface and the part's own methods. -/
+theorem launches {params : List Operand} (check : Action [Address] Unit) (p : Part params .unit) :
+    (customModule check p).methods.find? (Initializable.sig params).reaches =
+      some (entry check p) ∧
+    (entry check p).sig = Initializable.sig params := by
+  have reaches : (Initializable.sig params).reaches (entry check p) = true := by
+    change decide ("initialize" = "initialize" ∧
+      params.map Operand.ty = params.map Operand.ty) = true
+    simp
+  change (entry check p :: _).find? (Initializable.sig params).reaches = _ ∧ _
+  exact ⟨by rw [List.find?_cons, reaches], rfl⟩
 
 section
 attribute [-evm_simp] received
@@ -104,14 +161,15 @@ attribute [-evm_simp] received
 theorem checked (authorizeUpgrade : Action [Address] Unit) (a : Address) (data : Bytes)
     (post : State) (small : data.length < 2 ^ 256)
     (ok : ((upgrades authorizeUpgrade).handler IUUPS.upgradeToAndCall.sig).run a data c s = .ok ((), post)) :
-    Delegated c s ∧ ∃ prior, (authorizeUpgrade (.var a)).toUnit.run c s = .ok ((), prior) ∧
+    Delegated c s ∧
+    ∃ prior, (authorizeUpgrade (ι := Self) (.var a)).toUnit.run c s = .ok ((), prior) ∧
     supportsSlot c prior a ∧
     c.oracle.hasCode a (prior.account c.self a) ∧ ERC1967Proxy.active post = a ∧
     ((data = [] ∧ c.callvalue = 0 ∧ post = ERC1967Proxy.upgraded prior a) ∨
       (data ≠ [] ∧ ERC1967Proxy.migrated c prior a data = .ok post)) := by
   change (IUUPS.upgradeToAndCall.sig.implement (upgrade authorizeUpgrade)).call (a, data, ()) c s = _ at ok
   have ok := Method.call_ok ok
-  simp [evm_simp, upgrade, onlyProxy, immutable] at ok
+  simp [evm_simp, upgrade, onlyProxy, immutable, here_eval] at ok
   split at ok <;> simp [evm_simp] at ok
   split at ok <;> try contradiction
   obtain ⟨⟨_, before⟩, allowed, rest⟩ := (Except.bind_eq_ok _ _ _).mp ok
@@ -172,7 +230,7 @@ theorem reservations :
     claims = [reserve ERC1967Proxy.Slots.Roots.implementation.decl,
       reserve Roles.Roots.ownership.decl, reserve Initializable.version.decl] ∧
     ∀ r, (reserve r).single = true ∧
-      ∀ {τ} (st : Stmt Ty.denote τ), ¬(reserve r).initial st ∧
+      ∀ {κ : Operand} {τ} (st : Stmt Ty.denote κ τ), ¬(reserve r).initial st ∧
         ((reserve r).entry st ↔ Stmt.Protected r Access st) :=
   ⟨rfl, fun _ => ⟨rfl, fun _ => ⟨fun h => h, Iff.rfl⟩⟩⟩
 

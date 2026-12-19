@@ -59,93 +59,93 @@ def scratch : StoreOf Scratch := Store.root _ .transient
 
 namespace Method
 
-def deposit : Method := .procedure "deposit" [.address, .u256] fun who amount => do
+def deposit : Method .unit := .procedure "deposit" [.address, .u256] fun who amount => do
   state.positions[who].balance += amount
   state.total += amount
 
-def balanceOf : Method := .view "balanceOf" [.address] .u256 fun who =>
+def balanceOf : Method .unit := .view "balanceOf" [.address] .u256 fun who =>
   state.positions[who].balance.load
 
-def totalOf : Method := .view "total" [] .u256 state.total.load
+def totalOf : Method .unit := .view "total" [] .u256 state.total.load
 
-def note : Method := .procedure "note" [.address, .string] fun who text =>
+def note : Method .unit := .procedure "note" [.address, .string] fun who text =>
   state.positions[who].notes.push text
 
-def noteAt : Method := .view "noteAt" [.address, .u256] .string fun who i =>
+def noteAt : Method .unit := .view "noteAt" [.address, .u256] .string fun who i =>
   state.positions[who].notes.getAt i
 
-def noteCount : Method := .view "noteCount" [.address] .u256 fun who =>
+def noteCount : Method .unit := .view "noteCount" [.address] .u256 fun who =>
   state.positions[who].notes.length
 
-def approve : Method := .procedure "approve" [.address, .address] fun who spender => do
+def approve : Method .unit := .procedure "approve" [.address, .address] fun who spender => do
   state.positions[who].approved[spender] ≔ true
 
-def isApproved : Method := .view "isApproved" [.address, .address] .bool fun who spender =>
+def isApproved : Method .unit := .view "isApproved" [.address, .address] .bool fun who spender =>
   state.positions[who].approved[spender].load
 
-def addRow : Method := .procedure "addRow" [] do
+def addRow : Method .unit := .procedure "addRow" [] do
   let _ ← state.grid.grow
   pure ()
 
-def put : Method := .procedure "put" [.u256, .u256] fun row x => do
+def put : Method .unit := .procedure "put" [.u256, .u256] fun row x => do
   (← state.grid.at row).push x
 
-def cell : Method := .view "cell" [.u256, .u256] .u256 fun row col => do
+def cell : Method .unit := .view "cell" [.u256, .u256] .u256 fun row col => do
   (← state.grid.at row).getAt col
 
-def rowLength : Method := .view "rowLength" [.u256] .u256 fun row => do
+def rowLength : Method .unit := .view "rowLength" [.u256] .u256 fun row => do
   (← state.grid.at row).length
 
-def dropRow : Method := .procedure "dropRow" [] state.grid.shrink
+def dropRow : Method .unit := .procedure "dropRow" [] state.grid.shrink
 
-def openLedger : Method := .procedure "openLedger" [] do
+def openLedger : Method .unit := .procedure "openLedger" [] do
   let _ ← state.ledgers.grow
   pure ()
 
-def credit : Method := .procedure "credit" [.u256, .address, .u256] fun i who amount => do
+def credit : Method .unit := .procedure "credit" [.u256, .address, .u256] fun i who amount => do
   (← state.ledgers.at i)[who] += amount
 
-def ledger : Method := .view "ledger" [.u256, .address] .u256 fun i who => do
+def ledger : Method .unit := .view "ledger" [.u256, .address] .u256 fun i who => do
   (← state.ledgers.at i)[who].load
 
-def pickNumber : Method := .procedure "pickNumber" [.u256] fun x => do
+def pickNumber : Method .unit := .procedure "pickNumber" [.u256] fun x => do
   (← state.choice.select Choice.number.alt) ≔ x
 
-def pickPair : Method := .procedure "pickPair" [.address, .u256] fun a x => do
+def pickPair : Method .unit := .procedure "pickPair" [.address, .u256] fun a x => do
   let pair := (← state.choice.select Choice.pair.alt).as Choice.pair.Payload
   pair.who ≔ a
   pair.amount ≔ x
 
-def pickList : Method := .procedure "pickList" [.u256] fun x => do
+def pickList : Method .unit := .procedure "pickList" [.u256] fun x => do
   (← state.choice.select Choice.list.alt).push x
 
-def useNumber : Method := .procedure "useNumber" [] do
+def useNumber : Method .unit := .procedure "useNumber" [] do
   let _ ← state.choice.select Choice.number.alt
   pure ()
 
-def usePair : Method := .procedure "usePair" [] do
+def usePair : Method .unit := .procedure "usePair" [] do
   let _ ← state.choice.select Choice.pair.alt
   pure ()
 
 /-- Writes the tag itself, as no alternative's selection does. -/
-def setTag : Method := .procedure "setTag" [.u256] fun t => do
+def setTag : Method .unit := .procedure "setTag" [.u256] fun t => do
   state.choice.tag ≔ t
 
-def chosen : Method := .view "chosen" [] .u256 <|
+def chosen : Method .unit := .view "chosen" [] .u256 <|
   state.choice.cases
     (fun n => n.load, fun p => (p.as Choice.pair.Payload).amount.load, fun l => l.length, ())
 
 /-- Pushes two numbers to the transient list, counts the pushes and names
 the sum of all the list holds. -/
-def scratchSum : Method := .returning "scratchSum" [.u256, .u256] .u256 fun a b => do
+def scratchSum : Method .unit := .returning "scratchSum" [.u256, .u256] .u256 fun a b => do
   scratch.numbers.push a
   scratch.numbers.push b
   scratch.pushes += 2
   scratch.numbers.fold 0 fun x acc => do return acc + (← x.load)
 
-def scratchLength : Method := .view "scratchLength" [] .u256 scratch.numbers.length
+def scratchLength : Method .unit := .view "scratchLength" [] .u256 scratch.numbers.length
 
-def scratchPushes : Method := .view "scratchPushes" [] .u256 scratch.pushes.load
+def scratchPushes : Method .unit := .view "scratchPushes" [] .u256 scratch.pushes.load
 
 end Method
 
@@ -313,10 +313,10 @@ def saved : StoreOf Buffers := Store.root _
 def scratch : StoreOf Buffers := Store.root _ .transient
 
 /-- Stage a payload for another frame in this transaction. -/
-def stage : Method := .procedure "stage" [.bytes] fun bs => do scratch.payload ≔ bs
+def stage : Method .unit := .procedure "stage" [.bytes] fun bs => do scratch.payload ≔ bs
 
 /-- A later frame copies the staged payload and clears the temporary slot. -/
-def commit : Method := .returning "commit" [] .bytes do
+def commit : Method .unit := .returning "commit" [] .bytes do
   saved.payload ≔ (← scratch.payload.load)
   scratch.payload ≔ .const []
   saved.payload.load
@@ -353,10 +353,10 @@ def saved : StoreOf Table := Store.root _
 def scratch : StoreOf Table := Store.root _ .transient
 
 /-- Stage pairs for a later frame. -/
-def stage : Method := .procedure "stage" [Rows] fun xs => do scratch.rows ≔ xs
+def stage : Method .unit := .procedure "stage" [Rows] fun xs => do scratch.rows ≔ xs
 
 /-- Consume and clear the staging area, then read the committed pairs. -/
-def commit : Method := .returning "commit" [] Rows do
+def commit : Method .unit := .returning "commit" [] Rows do
   saved.rows ≔ (← scratch.rows.load)
   scratch.rows ≔ .const []
   saved.rows.load

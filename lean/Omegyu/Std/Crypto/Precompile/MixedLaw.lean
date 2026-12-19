@@ -124,7 +124,7 @@ end Endian
 
 open Endian
 
-variable {c : Context} {st : State}
+variable {ι : Operand} {c : Context} {st : State}
 
 structure Block where
   rounds : U32
@@ -192,7 +192,7 @@ theorem lane_ok (u v : U256) {out : Expr Ty.denote .bytes}
 
 theorem blake2f_ok (b : Block) (u v : U256)
     (reply : c.oracle.staticCall c.toEnv 9 b.bytes st = (true, Bytes.unpack [u, v])) :
-    Returns c st (blake2f b.expr) (fun result => ∀ i : Fin 8, ∃ x,
+    Returns c st (blake2f (ι := ι) b.expr) (fun result => ∀ i : Fin 8, ∃ x,
       result[i].eval c = .ok x ∧ Lane (if i.val < 4 then u else v) i x) := by
   refine (exactWords (terms := 1) (t := .blake2f) (size := 64) (block_bytes b) reply rfl).bind
     fun out value => Returns.pure ?_
@@ -225,7 +225,7 @@ private theorem width : (256 : Fin 257).val = 256 := rfl
 /-- Both words are required, even on a successful native call. -/
 theorem pointEvaluation_run (o : Opening) (count prime : U256)
     (reply : c.oracle.staticCall ⟨c.toEnv, grant .pointEvaluation 1⟩ 10 o.bytes st =
-      (true, Bytes.unpack [count, prime])) (ρ : Ty) (k : Unit → Stmt Ty.denote ρ) :
+      (true, Bytes.unpack [count, prime])) (ρ : Ty) (k : Unit → Stmt Ty.denote ι ρ) :
     (pointEvaluation o.expr ρ k).run c st =
       if count = 4096 ∧ prime =
           0x73eda753299d7d483339d80809a1d80553bda402fffe5bfeffffffff00000001

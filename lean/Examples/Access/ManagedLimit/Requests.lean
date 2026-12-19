@@ -25,13 +25,13 @@ inductive Event where
 def impl : IRequests.Impl where
   requestLimit value := Event.emit (.LimitRequested caller value)
 
-def plan : Initializable.Plan [Address] where
-  parts := [AccessManaged.managed (ManagedLimit.impl.module ++ impl.module) {
+/-- The limit and its requests under a manager. Requests stay public. -/
+def requests : Part [Address] Unit :=
+  AccessManaged.managed (ManagedLimit.impl.module ++ impl.module).behind {
     restricted := [ILimit.setLimit.sig]
-    publicWrites := [IRequests.requestLimit.sig] }]
+    publicWrites := [IRequests.requestLimit.sig] }
 
-def contract : Contract :=
-  plan.api.deployed "LimitRequests" plan.constructor
+def contract : Contract := requests.deployed "LimitRequests"
 
 def certified := certify_equations contract [
   .method ILimit.limit.sig (.total 2_300),

@@ -165,7 +165,7 @@ contract alike where the property holds, and it ends where the property
 holds. -/
 theorem Avoids.frame {region : Region} {name : String} {I : State → Prop}
     (framed : Framed region name I) {o o' : Oracle} (c : Context) (keeps : o.Keeps c.self I)
-    (agree : o.AgreeOn o' c.self I) {τ : Ty} {st : Stmt Ty.denote τ}
+    (agree : o.AgreeOn o' c.self I) {ι : Operand} {τ : Ty} {st : Stmt Ty.denote ι τ}
     (avoids : st.Avoids region name) :
     ∀ (s : State), I s →
       st.run (c.within o') s = st.run (c.within o) s ∧
@@ -319,7 +319,7 @@ theorem Avoids.frame {region : Region} {name : String} {I : State → Prop}
       simp only [Except.ok_bind, agree.1 ⟨c.toEnv, gas⟩ _ made rfl kept]
       exact ⟨trivial, fun _ _ ok => CallStatus.keeps holds
         (fun out h => keeps ⟨c.toEnv, gas⟩ _ out made _ rfl kept h) ok⟩
-  | immutable _ | calldata =>
+  | immutable | calldata =>
     intro s holds
     refine ⟨rfl, fun v s' ok => ?_⟩
     simp only [run, Except.ok.injEq, Prod.mk.injEq] at ok

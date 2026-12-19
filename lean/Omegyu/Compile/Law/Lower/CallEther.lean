@@ -35,14 +35,14 @@ def sentNext (gas : CallGas) (ctx : Context) (to : Address) (sent : U256) (s : S
   let i : Interaction := ⟨to, sent, .ether⟩
   status.finish s (s.calling false ctx.self i gas >>= ctx.oracle.respond ⟨ctx.toEnv, gas⟩ i)
 
-theorem run_transfer {gas : CallGas} {status : CallStatus} (ctx : Context) (t : Expr Ty.denote .address) (a : Expr Ty.denote .u256)
-    (s : State) :
-    (Stmt.transfer t a gas status).run ctx s =
+theorem run_transfer {ι : Operand} {gas : CallGas} {status : CallStatus} (ctx : Context)
+    (t : Expr Ty.denote .address) (a : Expr Ty.denote .u256) (s : State) :
+    (Stmt.transfer (ι := ι) t a gas status).run ctx s =
       (t.eval ctx).bind fun to => (a.eval ctx).bind fun sent => sentNext gas ctx to sent s status := rfl
 
 namespace Setting
 
-variable {S : Setting}
+variable {S : Setting} {ι : Operand}
 
 /-- CALL leaves one on the stack in the only case that proceeds in
 bubble mode. Flag mode retains the exact result. -/
@@ -121,7 +121,7 @@ theorem transfer_ok {gas : CallGas} {status : CallStatus} {Γ : Pairs Ty.denote 
     {t₂ : Expr Words .address} {a₁ : Expr Ty.denote .u256} {a₂ : Expr Words .u256}
     (rt : Expr.Related Γ t₁ t₂) (ra : Expr.Related Γ a₁ a₂)
     (Γ' : Pairs Ty.denote Words) (sub : ∀ p ∈ Γ, p ∈ Γ') (tail : Bool) :
-    S.StmtOk Γ' (.transfer t₁ a₁ gas status) (.transfer t₂ a₂ gas status) tail := by
+    S.StmtOk (ι := ι) Γ' (.transfer t₁ a₁ gas status) (.transfer t₂ a₂ gas status) tail := by
   intro g use P K ready below ok
   simp only [stmt]
   refine (seq_ok (fun Γ'' sub' => expr_ok rt Γ'' fun p mem => sub' p (sub p mem))
@@ -167,7 +167,7 @@ theorem transfer_ok {gas : CallGas} {status : CallStatus} {Γ : Pairs Ty.denote 
 theorem balance_ok {Γ : Pairs Ty.denote Words} {a₁ : Expr Ty.denote .address}
     {a₂ : Expr Words .address} (ra : Expr.Related Γ a₁ a₂)
     (Γ' : Pairs Ty.denote Words) (sub : ∀ p ∈ Γ, p ∈ Γ') (tail : Bool) :
-    S.StmtOk Γ' (.balance a₁) (.balance a₂) tail := by
+    S.StmtOk (ι := ι) Γ' (.balance a₁) (.balance a₂) tail := by
   intro g use P K ready below ok
   simp only [stmt]
   refine (expr_ok ra Γ' sub g _ (fun x st => P (st.holds S.ctx.self x) st)

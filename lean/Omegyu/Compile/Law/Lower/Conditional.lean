@@ -26,11 +26,11 @@ namespace Omegyu.Compile.Sim.Setting
 
 open LowerM
 
-variable {S : Setting}
+variable {S : Setting} {ι : Operand}
 
 theorem run_ite_ret {τ : Ty} (c : Expr Ty.denote .bool) (t e : Expr Ty.denote τ)
     (ctx : Context) (st : State) :
-    (Stmt.ite c (.ret t) (.ret e)).run ctx st =
+    (Stmt.ite (ι := ι) c (.ret t) (.ret e)).run ctx st =
       ((Expr.ite c t e).eval ctx).bind fun v => .ok (v, st) := by
   simp only [Stmt.run, Expr.eval]
   cases c.eval ctx with
@@ -53,7 +53,7 @@ theorem choose_ok {Γ : Pairs Ty.denote Words} {τ : Ty}
     S.ExprOk Γ x₁ x₂ := by
   intro g use P K tail ready below ok
   rw [code, meaning]
-  refine (branch_sat (tail := tail) label (Γ := Γ)
+  refine (branch_sat (ι := .unit) (tail := tail) label (Γ := Γ)
     okc (fun _ _ _ Γ' sub => ret_ok (okt _ Γ' sub) true)
     (fun _ _ _ Γ' sub => ret_ok (oke _ Γ' sub) true) Γ (fun _ m => m) ready below ok).mono
       fun code g' runs => runs.conv ?_ ?_

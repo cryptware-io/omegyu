@@ -28,7 +28,7 @@ end Omegyu
 
 namespace Omegyu.Std.Packing
 
-variable {V : Ty → Type} {t : Ty}
+variable {V : Ty → Type} {ι : Operand} {t : Ty}
 
 abbrev sideSchema (t : Ty) := (Change.ofType t).use
 
@@ -38,10 +38,10 @@ structure Mixed (V : Ty → Type) (t : Ty) where
 
 namespace Mixed
 
-def load (p : Mixed V t) : Code V (Expr V t) := do
+def load (p : Mixed V t) : Code V ι (Expr V t) := do
   val (Inline.assemble (t := t) (← p.bits.load) (← p.side.load))
 
-def set (p : Mixed V t) (e : Expr V t) : Code V Unit := do
+def set (p : Mixed V t) (e : Expr V t) : Code V ι Unit := do
   let x ← val e
   p.bits.set (Inline.project x)
   p.side.set ((layout t).keep x)

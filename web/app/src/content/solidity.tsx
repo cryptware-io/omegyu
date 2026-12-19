@@ -32,7 +32,7 @@ export const Solidity = [
       <Listing name="Escrow" from="def held" to="def impl" />
       <p>
         In <code>fun token seller expiry =&gt;</code>, the three names are parameters. Lean infers
-        their types from <code>Action</code>. The constructor takes the buyer's address from{' '}
+        their types from <code>Constructor</code>. The constructor takes the buyer's address from{' '}
         <code>caller</code>, the equivalent of Solidity's <code>msg.sender</code>.
       </p>
     </>,

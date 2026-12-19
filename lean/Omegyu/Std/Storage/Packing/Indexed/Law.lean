@@ -12,7 +12,7 @@ that observation, including on the last element of a partial word.
 
 namespace Omegyu.Std.Packing
 
-variable {t ρ : Ty} {c : Context} {s : State}
+variable {ι : Operand} {t ρ : Ty} {c : Context} {s : State}
 
 namespace Lane
 
@@ -23,7 +23,7 @@ variable (l : Lane t) {p : Base} {xs : Ref Ty.denote (.list (.value .u256))}
     {e : Expr Ty.denote t} {x : t.denote}
 
 theorem push_refused (i word : U256) (invalid : ¬l.format.Fits x) (input : e.eval c = .ok x)
-    (k : Expr Ty.denote .u256 → Stmt Ty.denote ρ) :
+    (k : Expr Ty.denote .u256 → Stmt Ty.denote ι ρ) :
     (l.pushWord xs count (.var i) (.var word) e ρ k).run c s = .error (.panic 0x11) := by
   obtain ⟨b, ok, iff⟩ := l.format.check.predicate_eval (c := c) (x := x) (e := .var x) rfl
   rw [Bool.eq_false_iff.mpr (mt iff.mp invalid)] at ok
@@ -38,7 +38,7 @@ def advance (p : Base) (n i : Nat) (x : t.denote) (word : U256) (s : State) :
 
 theorem push_run (place : xs.eval c = .ok p) (size : count.eval c = .ok n)
     (i word : U256) (below : i.toNat < n.toNat) (fits : l.format.Fits x)
-    (input : e.eval c = .ok x) (k : Expr Ty.denote .u256 → Stmt Ty.denote ρ) :
+    (input : e.eval c = .ok x) (k : Expr Ty.denote .u256 → Stmt Ty.denote ι ρ) :
     (l.pushWord xs count (.var i) (.var word) e ρ k).run c s =
       let result := l.advance p n.toNat i.toNat x word s
       (k (.var result.1)).run c result.2 := by
@@ -148,7 +148,8 @@ all descendants of preceding items in separate storage subtrees. -/
 theorem step_run (law : f.Correct) (place : xs.eval c = .ok p) (size : count.eval c = .ok n)
     (i : Nat) (a : f.Stage) (below : i < n.toNat) (v : Nat → t.denote)
     (fits : f.Fits (v i)) (sized : f.Sized (v i)) :
-    ∃ b, (f.step xs count (.var (BitVec.ofNat 256 i)) (.var a.1) (.var (v i))).toStmt.run c a.2 =
+    ∃ b, (f.step (ι := ι) xs count (.var (BitVec.ofNat 256 i)) (.var a.1)
+      (.var (v i))).toStmt.run c a.2 =
       .ok b ∧ State.Kept p a.2 b.2 ∧ b.2.get p.count = a.2.get p.count ∧
       ((∀ j, j < i → f.observe p n.toNat i a j = v j) →
         ∀ j, j < i + 1 → f.observe p n.toNat (i + 1) b j = v j) := by
@@ -158,7 +159,7 @@ theorem step_run (law : f.Correct) (place : xs.eval c = .ok p) (size : count.eva
   cases f with
   | shared l =>
     have run := l.push_run (s := a.2) place size (BitVec.ofNat 256 i) a.1 (by omega)
-      fits (e := .var (v i)) rfl (ρ := .u256) Stmt.ret
+      fits (e := .var (v i)) rfl (ι := ι) (ρ := .u256) Stmt.ret
     rw [idx] at run
     refine ⟨l.advance p n.toNat i (v i) a.1 a.2, run, ?_, ?_, l.prefix_step below n.isLt a v fits⟩
     · simp only [Lane.advance]
@@ -172,7 +173,7 @@ theorem step_run (law : f.Correct) (place : xs.eval c = .ok p) (size : count.eva
   | whole r =>
     change r.Correct at law
     obtain ⟨u, run, read, keep⟩ := law.write (item_eval place
-      (i := .var (BitVec.ofNat 256 i)) rfl) (e := .var (v i)) rfl sized fits a.2
+      (i := .var (BitVec.ofNat 256 i)) rfl) (e := .var (v i)) rfl sized fits a.2 ι
     refine ⟨((), u), ?_, keep.lift (p.within_item _), ?_, ?_⟩
     · simp only [step, block, Code.toStmt, Code.bind_apply]
       rw [run]
@@ -197,7 +198,7 @@ theorem step_run (law : f.Correct) (place : xs.eval c = .ok p) (size : count.eva
 
 theorem step_refused (law : f.Correct) (place : xs.eval c = .ok p) (i : U256)
     (a : f.Stage) (invalid : ¬f.Fits x) (sized : f.Sized x) (input : e.eval c = .ok x)
-    (k : Expr Ty.denote f.buffer → Stmt Ty.denote ρ) :
+    (k : Expr Ty.denote f.buffer → Stmt Ty.denote ι ρ) :
     (f.step xs count (.var i) (.var a.1) e ρ k).run c a.2 = .error (.panic 0x11) := by
   cases f with
   | shared l => exact l.push_refused i a.1 invalid input k
@@ -221,7 +222,7 @@ theorem decode_committed (p : f.Base) (a : f.Stage) (n : U256) (count : a.2.get 
 
 theorem read_run (law : f.Correct) (place : xs.eval c = .ok p)
     {i : Expr Ty.denote .u256} {j : U256} (idx : i.eval c = .ok j)
-    (k : Expr Ty.denote t → Stmt Ty.denote ρ) :
+    (k : Expr Ty.denote t → Stmt Ty.denote ι ρ) :
     (f.read xs i ρ k).run c s =
       (k (.var (f.observe p 0 0 (f.buffer.zero, s) j.toNat))).run c s := by
   cases f with
@@ -245,7 +246,7 @@ theorem decoded_length (p : f.Base) (s : State) :
 theorem read_at (law : f.Correct) (place : xs.eval c = .ok p)
     {i : Expr Ty.denote .u256} {j : U256} (idx : i.eval c = .ok j)
     (below : j.toNat < (f.decode (s.view p)).length)
-    (k : Expr Ty.denote t → Stmt Ty.denote ρ) :
+    (k : Expr Ty.denote t → Stmt Ty.denote ι ρ) :
     (f.read xs i ρ k).run c s = (k (.var (f.decode (s.view p))[j.toNat])).run c s := by
   rw [f.read_run law place idx]
   suffices f.observe p 0 0 (f.buffer.zero, s) j.toNat = (f.decode (s.view p))[j.toNat] by rw [this]
@@ -278,24 +279,24 @@ private theorem visit {body : Nat → f.Stage → Except Failure f.Stage}
     exact ⟨b, done, frame.trans kept, after.trans preserved, obs⟩
 
 private def runStep (xs : Ref Ty.denote (.list f.storage)) (count : Expr Ty.denote .u256)
-    (get : Expr Ty.denote .u256 → Code Ty.denote (Expr Ty.denote t)) (c : Context)
+    (get : Expr Ty.denote .u256 → Code Ty.denote ι (Expr Ty.denote t)) (c : Context)
     (i : Nat) (a : f.Stage) : Except Failure f.Stage :=
   ((do
     let index := Expr.var (V := Ty.denote) (τ := .u256) (BitVec.ofNat 256 i)
     f.step xs count index (.var a.1) (← get index) :
-      Code Ty.denote (Expr Ty.denote f.buffer)).toStmt.run c a.2)
+      Code Ty.denote ι (Expr Ty.denote f.buffer)).toStmt.run c a.2)
 
 /-- An arbitrary logical sequence, including checked fields and dynamic
 components. The producer computes each validated input without a state
 change. The codec's range and EVM length premises hold elementwise. -/
 theorem install_run (law : f.Correct) (place : xs.eval c = .ok p) (size : count.eval c = .ok n)
-    (get : Expr Ty.denote .u256 → Code Ty.denote (Expr Ty.denote t))
+    (get : Expr Ty.denote .u256 → Code Ty.denote ι (Expr Ty.denote t))
     (v : Nat → t.denote)
-    (produce : ∀ i, i < n.toNat → ∀ st (next : Expr Ty.denote t → Stmt Ty.denote f.buffer),
+    (produce : ∀ i, i < n.toNat → ∀ st (next : Expr Ty.denote t → Stmt Ty.denote ι f.buffer),
       (get (.var (BitVec.ofNat 256 i)) f.buffer next).run c st = (next (.var (v i))).run c st)
     (valid : ∀ i, i < n.toNat → f.Fits (v i) ∧ f.Sized (v i))
     (s : State) :
-    ∃ s', (∀ (ρ : Ty) (k : Unit → Stmt Ty.denote ρ),
+    ∃ s', (∀ (ρ : Ty) (k : Unit → Stmt Ty.denote ι ρ),
       (f.install xs count get ρ k).run c s = (k ()).run c s') ∧
       f.decode (s'.view p) = (List.range n.toNat).map v ∧ State.Kept p s s' := by
   let body := f.runStep xs count get c
@@ -321,12 +322,12 @@ theorem install_run (law : f.Correct) (place : xs.eval c = .ok p) (size : count.
 /-- Failure of the first unrepresentable element ends the entire write,
 even after one or more complete words have been emitted. -/
 theorem install_refused (law : f.Correct) (place : xs.eval c = .ok p) (size : count.eval c = .ok n)
-    (get : Expr Ty.denote .u256 → Code Ty.denote (Expr Ty.denote t))
+    (get : Expr Ty.denote .u256 → Code Ty.denote ι (Expr Ty.denote t))
     (v : Nat → t.denote) (bad : Nat) (inside : bad < n.toNat)
-    (produce : ∀ i, i ≤ bad → ∀ st (next : Expr Ty.denote t → Stmt Ty.denote f.buffer),
+    (produce : ∀ i, i ≤ bad → ∀ st (next : Expr Ty.denote t → Stmt Ty.denote ι f.buffer),
       (get (.var (BitVec.ofNat 256 i)) f.buffer next).run c st = (next (.var (v i))).run c st)
     (sizes : ∀ i, i ≤ bad → f.Sized (v i)) (previous : ∀ i, i < bad → f.Fits (v i))
-    (invalid : ¬f.Fits (v bad)) (k : Unit → Stmt Ty.denote ρ) :
+    (invalid : ¬f.Fits (v bad)) (k : Unit → Stmt Ty.denote ι ρ) :
     (f.install xs count get ρ k).run c s = .error (.panic 0x11) := by
   let body := f.runStep xs count get c
   have stops (m i : Nat) (sum : i + m = n.toNat) (le : i ≤ bad) (a : f.Stage) :
@@ -336,7 +337,8 @@ theorem install_refused (law : f.Correct) (place : xs.eval c = .ok p) (size : co
     | succ m ih =>
       rw [iterate]
       have extract : body i a =
-          (f.step xs count (.var (BitVec.ofNat 256 i)) (.var a.1) (.var (v i))).toStmt.run c a.2 := by
+          (f.step (ι := ι) xs count (.var (BitVec.ofNat 256 i)) (.var a.1)
+            (.var (v i))).toStmt.run c a.2 := by
         simp only [body, runStep, Code.toStmt, Code.bind_apply, produce i le]
       rw [extract]
       by_cases last : i = bad
@@ -367,12 +369,12 @@ private theorem enumerate (items : List t.denote) :
     simp [item_eq h]
 
 private theorem array_read (law : f.Correct) (place : xs.eval c = .ok p)
-    (s : State) (k : Expr Ty.denote (.array t) → Stmt Ty.denote ρ) :
+    (s : State) (k : Expr Ty.denote (.array t) → Stmt Ty.denote ι ρ) :
     (f.array.read xs ρ k).run c s = (k (.var (f.decode (s.view p)))).run c s := by
   let items := f.decode (s.view p)
   have len : items.length = (s.get p.count).toNat := f.decoded_length p s
   let body := fun (i : Expr Ty.denote .u256) (acc : Expr Ty.denote (.array t)) => do
-    return Expr.bin .snoc acc (← f.read xs i)
+    return Expr.bin .snoc acc (← f.read (ι := ι) xs i)
   have step (i : Nat) (acc : List t.denote) (below : i < (s.get p.count).toNat) :
       (body (.var (BitVec.ofNat 256 i)) (.var acc)).toStmt.run c s =
         .ok (acc ++ [item items i], s) := by
@@ -394,11 +396,11 @@ private theorem array_read (law : f.Correct) (place : xs.eval c = .ok p)
   rfl
 
 private def source (items : List t.denote) (i : Expr Ty.denote .u256) :
-    Code Ty.denote (Expr Ty.denote t) :=
+    Code Ty.denote ι (Expr Ty.denote t) :=
   val (.bin .item (.var items) i)
 
 private theorem source_run {items : List t.denote} (small : items.length < 2 ^ 256)
-    (i : Nat) (below : i < items.length) (s : State) (k : Expr Ty.denote t → Stmt Ty.denote ρ) :
+    (i : Nat) (below : i < items.length) (s : State) (k : Expr Ty.denote t → Stmt Ty.denote ι ρ) :
     (source items (.var (BitVec.ofNat 256 i)) ρ k).run c s =
       (k (.var (item items i))).run c s := by
   simp only [source, evm_simp, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (Nat.lt_trans below small),
@@ -420,10 +422,10 @@ private theorem first_bad {P : Nat → Prop} (n : Nat) (bad : ¬∀ i, i < n →
 
 theorem array_correct (law : f.Correct) : f.array.Correct where
   read := by
-    intro c xs p place s ρ k
+    intro c xs p place s ι ρ k
     exact f.array_read law place s k
   write := by
-    intro c xs p e items place input size fits s
+    intro c xs p e items place input size fits s ι
     let n := BitVec.ofNat 256 items.length
     have len : n.toNat = items.length := (BitVec.toNat_ofNat _ _).trans (Nat.mod_eq_of_lt size.1)
     have valid (i : Nat) (lt : i < n.toNat) :
@@ -431,7 +433,7 @@ theorem array_correct (law : f.Correct) : f.array.Correct where
       rw [len] at lt
       rw [item_eq lt]
       exact ⟨fits _ (List.getElem_mem lt), size.2 _ (List.getElem_mem lt)⟩
-    obtain ⟨u, run, read, keep⟩ := f.install_run law place
+    obtain ⟨u, run, read, keep⟩ := f.install_run (ι := ι) law place
       (count := .un .count (.var items)) (n := n) rfl (source items) (item items)
       (fun i lt => source_run size.1 i (by omega)) valid s
     rw [len, enumerate] at read
@@ -441,7 +443,7 @@ theorem array_correct (law : f.Correct) : f.array.Correct where
       Except.ok_bind]
     exact run ρ k
   refused := by
-    intro c xs p e items place input size invalid s ρ k
+    intro c xs p e items place input size invalid s ι ρ k
     let n := BitVec.ofNat 256 items.length
     have len : n.toNat = items.length := (BitVec.toNat_ofNat _ _).trans (Nat.mod_eq_of_lt size.1)
     have bad : ¬∀ i, i < items.length → f.Fits (item items i) := by
@@ -500,7 +502,7 @@ the value it observes in the same place. -/
 theorem Whole.load_decode {α : Type} {t : Ty} (f : Whole t) (decode : t.denote → α)
     {xs : Ref Ty.denote f.schema.access.storage} {p : Place f.schema.access.storage}
     (place : xs.eval c = .ok p) (s : State) :
-    ∃ x : t.denote, (∀ (ρ : Ty) (k : Expr Ty.denote t → Stmt Ty.denote ρ),
+    ∃ x : t.denote, (∀ (ρ : Ty) (k : Expr Ty.denote t → Stmt Ty.denote ι ρ),
       (((f.data decode).store xs).load ρ k).run c s = (k (.var x)).run c s) ∧
       (f.data decode).ofShape (s.view p) = decode x :=
   ⟨_, fun _ k => f.schema.correct.read place s k, rfl⟩
@@ -512,10 +514,10 @@ theorem Whole.set_decode {α : Type} {t : Ty} (f : Whole t) (decode : t.denote �
     {p : Place f.schema.access.storage} {e : Expr Ty.denote t} {x : t.denote}
     (place : xs.eval c = .ok p) (input : e.eval c = .ok x)
     (size : f.schema.access.Sized x) (s : State) :
-    ∃ s', (∀ (ρ : Ty) (k : Unit → Stmt Ty.denote ρ),
+    ∃ s', (∀ (ρ : Ty) (k : Unit → Stmt Ty.denote ι ρ),
       (((f.data decode).store xs).set e ρ k).run c s = (k ()).run c s') ∧
       (f.data decode).ofShape (s'.view p) = decode x ∧ State.Kept p s s' := by
-  obtain ⟨s', run, stored, frame⟩ := f.schema.correct.write place input size (f.total x) s
+  obtain ⟨s', run, stored, frame⟩ := f.schema.correct.write place input size (f.total x) s ι
   exact ⟨s', run, congrArg decode stored, frame⟩
 
 end Omegyu.Std.Packing

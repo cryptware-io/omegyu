@@ -36,23 +36,24 @@ def failed (a : Address) (reason : Bytes) : Failure :=
 def malformedAt (a : Address) : Failure :=
   .error Error.MalformedResponse.decl [a.toWord]
 
-variable {c : Context} {st : State} {payload : Expr Ty.denote .bytes} {input out : Bytes}
+variable {ι : Operand} {c : Context} {st : State} {payload : Expr Ty.denote .bytes}
+  {input out : Bytes}
 
-theorem fetch_failed {terms : Nat} {t : Target} {ρ : Ty} (k : Expr Ty.denote .bytes → Stmt Ty.denote ρ)
+theorem fetch_failed {terms : Nat} {t : Target} {ρ : Ty} (k : Expr Ty.denote .bytes → Stmt Ty.denote ι ρ)
     (arg : payload.eval c = .ok input)
     (reply : c.oracle.staticCall ⟨c.toEnv, grant t terms⟩ t.address input st = (false, out)) :
     (fetch t payload terms ρ k).run c st = .error (failed t.address out) := by
   simp [fetch, evm_simp, arg, reply, Values.get]
   rfl
 
-theorem fetch_ok {terms : Nat} {t : Target} {ρ : Ty} (k : Expr Ty.denote .bytes → Stmt Ty.denote ρ)
+theorem fetch_ok {terms : Nat} {t : Target} {ρ : Ty} (k : Expr Ty.denote .bytes → Stmt Ty.denote ι ρ)
     (arg : payload.eval c = .ok input)
     (reply : c.oracle.staticCall ⟨c.toEnv, grant t terms⟩ t.address input st = (true, out)) :
     ∃ data, data.eval c = .ok out ∧ (fetch t payload terms ρ k).run c st = (k data).run c st := by
   refine ⟨.get (.there .here) (.var (τ := .tuple [.bool, .bytes]) (true, out, ())), rfl, ?_⟩
   simp [fetch, evm_simp, arg, reply, Values.get]
 
-theorem exactBytes_ok {terms : Nat} {t : Target} {ρ : Ty} (k : Expr Ty.denote .bytes → Stmt Ty.denote ρ)
+theorem exactBytes_ok {terms : Nat} {t : Target} {ρ : Ty} (k : Expr Ty.denote .bytes → Stmt Ty.denote ι ρ)
     {size : Expr Ty.denote .u256} (arg : payload.eval c = .ok input)
     (reply : c.oracle.staticCall ⟨c.toEnv, grant t terms⟩ t.address input st = (true, out))
     (len : size.eval c = .ok (BitVec.ofNat 256 out.length)) :
@@ -62,7 +63,7 @@ theorem exactBytes_ok {terms : Nat} {t : Target} {ρ : Ty} (k : Expr Ty.denote .
   obtain ⟨data, value, eq⟩ := fetch_ok (terms := terms) _ arg reply (ρ := ρ)
   exact ⟨data, value, by rw [eq]; simp [evm_simp, Expr.length, value, len]⟩
 
-theorem wrong_size {terms : Nat} {t : Target} {ρ : Ty} (k : Expr Ty.denote .bytes → Stmt Ty.denote ρ)
+theorem wrong_size {terms : Nat} {t : Target} {ρ : Ty} (k : Expr Ty.denote .bytes → Stmt Ty.denote ι ρ)
     {size : Expr Ty.denote .u256} {n : U256} (arg : payload.eval c = .ok input)
     (reply : c.oracle.staticCall ⟨c.toEnv, grant t terms⟩ t.address input st = (true, out))
     (len : size.eval c = .ok n) (bad : BitVec.ofNat 256 out.length ≠ n) :
@@ -70,7 +71,7 @@ theorem wrong_size {terms : Nat} {t : Target} {ρ : Ty} (k : Expr Ty.denote .byt
   simp [exactBytes, fetch, malformed, evm_simp, Expr.length, Values.get, arg, reply, len, bad]
   rfl
 
-theorem readWord_ok {terms : Nat} {t : Target} {ρ : Ty} (k : Expr Ty.denote .u256 → Stmt Ty.denote ρ)
+theorem readWord_ok {terms : Nat} {t : Target} {ρ : Ty} (k : Expr Ty.denote .u256 → Stmt Ty.denote ι ρ)
     {w : U256} (arg : payload.eval c = .ok input)
     (reply : c.oracle.staticCall ⟨c.toEnv, grant t terms⟩ t.address input st = (true, Bytes.ofWord w)) :
     (readWord t payload terms ρ k).run c st = (k (.var w)).run c st := by
@@ -80,19 +81,19 @@ theorem readWord_ok {terms : Nat} {t : Target} {ρ : Ty} (k : Expr Ty.denote .u2
 
 theorem sha256_ok {digest : U256} (arg : payload.eval c = .ok input)
     (reply : c.oracle.staticCall c.toEnv 2 input st = (true, Bytes.ofWord digest)) :
-    (sha256 payload).toStmt.run c st = .ok (digest, st) := by
+    (sha256 (ι := ι) payload).toStmt.run c st = .ok (digest, st) := by
   unfold sha256 Code.toStmt
   rw [Code.bind_apply, readWord_ok (t := .sha256) (terms := 1) _ arg reply]
   rfl
 
 theorem identity_ok (arg : payload.eval c = .ok input)
     (reply : c.oracle.staticCall c.toEnv 4 input st = (true, input)) :
-    (identity payload).toStmt.run c st = .ok (input, st) := by
+    (identity (ι := ι) payload).toStmt.run c st = .ok (input, st) := by
   obtain ⟨data, value, eq⟩ := exactBytes_ok (t := .identity) (terms := 1) (size := payload.length)
     Stmt.ret arg reply (by simp [Expr.length, evm_simp, arg])
   exact eq.trans (by simp [evm_simp, value])
 
-theorem read160_ok {t : Target} {ρ : Ty} (k : Expr Ty.denote .u160 → Stmt Ty.denote ρ)
+theorem read160_ok {t : Target} {ρ : Ty} (k : Expr Ty.denote .u160 → Stmt Ty.denote ι ρ)
     {word : Expr Ty.denote .u256} {v : BitVec 160} (arg : word.eval c = .ok (v.setWidth 256)) :
     (read160 t word ρ k).run c st = (k (.var v)).run c st := by
   simp [read160, evm_simp, arg]
@@ -108,13 +109,13 @@ theorem read160_ok {t : Target} {ρ : Ty} (k : Expr Ty.denote .u160 → Stmt Ty.
 theorem ripemd160_ok {digest : BitVec 160} (arg : payload.eval c = .ok input)
     (reply : c.oracle.staticCall c.toEnv 3 input st =
       (true, Bytes.ofWord (digest.setWidth 256))) :
-    (ripemd160 payload).toStmt.run c st = .ok (digest, st) := by
+    (ripemd160 (ι := ι) payload).toStmt.run c st = .ok (digest, st) := by
   unfold ripemd160 Code.toStmt
   rw [Code.bind_apply, readWord_ok (t := .ripemd160) (terms := 1) _ arg reply,
     read160_ok _ (v := digest) rfl]
   rfl
 
-theorem read160_reject {t : Target} {ρ : Ty} (k : Expr Ty.denote .u160 → Stmt Ty.denote ρ)
+theorem read160_reject {t : Target} {ρ : Ty} (k : Expr Ty.denote .u160 → Stmt Ty.denote ι ρ)
     {word : Expr Ty.denote .u256} {w : U256} (arg : word.eval c = .ok w)
     (dirty : 2 ^ 160 ≤ w.toNat) :
     (read160 t word ρ k).run c st = .error (malformedAt t.address) := by
@@ -127,7 +128,7 @@ theorem modExp_ok (b e m : Bytes)
       (Bytes.unpack [BitVec.ofNat 256 b.length, BitVec.ofNat 256 e.length,
         BitVec.ofNat 256 m.length] ++ b ++ e ++ m) st = (true, out))
     (size : out.length = m.length) :
-    (modExp (.var b) (.var e) (.var m)).toStmt.run c st = .ok (out, st) := by
+    (modExp (ι := ι) (.var b) (.var e) (.var m)).toStmt.run c st = .ok (out, st) := by
   simp [Bytes.unpack] at reply
   simp [modExp, exactBytes, fetch, grant, evm_simp, Expr.length, Expr.packBE, Values.get, size,
     Target.address, reply]
@@ -136,7 +137,7 @@ theorem modExp_failed (b e m : Bytes)
     (reply : c.oracle.staticCall c.toEnv 5
       (Bytes.unpack [BitVec.ofNat 256 b.length, BitVec.ofNat 256 e.length,
         BitVec.ofNat 256 m.length] ++ b ++ e ++ m) st = (false, out)) :
-    (modExp (.var b) (.var e) (.var m)).toStmt.run c st = .error (failed 5 out) := by
+    (modExp (ι := ι) (.var b) (.var e) (.var m)).toStmt.run c st = .error (failed 5 out) := by
   simp [Bytes.unpack] at reply
   simp [modExp, exactBytes, fetch, grant, evm_simp, Expr.length, Expr.packBE, Values.get,
     Target.address, reply]
@@ -148,7 +149,8 @@ theorem ecRecover_ok (digest r s : U256) (odd : Bool) {who : Address} (nz : who 
     (reply : c.oracle.staticCall c.toEnv 1
       (Bytes.unpack [digest, if odd then 28 else 27, r, s]) st =
         (true, Bytes.ofWord who.toWord)) :
-    (ecRecover (.var digest) (.var odd) (.var r) (.var s)).toStmt.run c st = .ok (who, st) := by
+    (ecRecover (ι := ι) (.var digest) (.var odd) (.var r) (.var s)).toStmt.run c st =
+      .ok (who, st) := by
   have size : (Bytes.ofWord who.toWord).length = 32 := by simp [Bytes.ofWord]
   cases odd <;> simp [Bytes.unpack] at reply <;>
     simp [ecRecover, fetch, grant, evm_simp, Expr.length, Values.get, Expr.asWord, Expr.packBE,
@@ -160,7 +162,7 @@ theorem ecRecover_ok (digest r s : U256) (odd : Bool) {who : Address} (nz : who 
 theorem p256Verify_ok (digest r s x y : U256) (valid : Bool)
     (reply : c.oracle.staticCall c.toEnv 256 (Bytes.unpack [digest, r, s, x, y]) st =
       (true, if valid then Bytes.ofWord 1 else [])) :
-    (p256Verify (.var digest) (.var r) (.var s) (.var x) (.var y)).toStmt.run c st =
+    (p256Verify (ι := ι) (.var digest) (.var r) (.var s) (.var x) (.var y)).toStmt.run c st =
       .ok (valid, st) := by
   cases valid <;>
     simp [Bytes.unpack] at reply <;>
@@ -172,7 +174,7 @@ theorem ecRecover_reject (digest r s : U256) (odd : Bool)
     (reply : c.oracle.staticCall c.toEnv 1
       (Bytes.unpack [digest, if odd then 28 else 27, r, s]) st = (true, out))
     (bad : out = [] ∨ out = Bytes.ofWord 0) :
-    (ecRecover (.var digest) (.var odd) (.var r) (.var s)).toStmt.run c st =
+    (ecRecover (ι := ι) (.var digest) (.var odd) (.var r) (.var s)).toStmt.run c st =
       .error (.error Error.InvalidSignature.decl []) := by
   rcases bad with rfl | rfl <;> cases odd <;> simp [Bytes.unpack] at reply <;>
     simp [ecRecover, fetch, grant, evm_simp, Expr.length, Values.get, Expr.asWord, Expr.packBE,
@@ -185,7 +187,7 @@ theorem ecRecover_reject (digest r s : U256) (odd : Bool)
 theorem p256Verify_reject (digest r s x y w : U256) (bad : w ≠ 1)
     (reply : c.oracle.staticCall c.toEnv 256 (Bytes.unpack [digest, r, s, x, y]) st =
       (true, Bytes.ofWord w)) :
-    (p256Verify (.var digest) (.var r) (.var s) (.var x) (.var y)).toStmt.run c st =
+    (p256Verify (ι := ι) (.var digest) (.var r) (.var s) (.var x) (.var y)).toStmt.run c st =
       .error (malformedAt 256) := by
   simp [Bytes.unpack] at reply
   simp [p256Verify, fetch, grant, malformed, evm_simp, Expr.length, Values.get, Expr.asWord, Expr.packBE,

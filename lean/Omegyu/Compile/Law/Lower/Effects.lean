@@ -29,7 +29,7 @@ theorem run_revertEmpty (c : Ir.Context) (s : Ir.Scope) (m : Ir.Machine) :
     Bool.false_eq_true, ↓reduceIte]
   rfl
 
-variable {S : Setting}
+variable {S : Setting} {ι : Operand}
 
 /-- The code of arguments computes them in order and hands on their words,
 each a source variable's. -/
@@ -115,7 +115,7 @@ theorem reverts_ok :
   ∀ {Γ : Pairs Ty.denote Words} {τ : Ty} (e : ErrorDecl) {xs₁ : Args Ty.denote e.params}
     {xs₂ : Args Words e.params}, Args.Related Γ xs₁ xs₂ →
     ∀ Γ', (∀ p ∈ Γ, p ∈ Γ') → ∀ tail,
-      S.StmtOk Γ' (.revert (τ := τ) e xs₁) (.revert e xs₂) tail := by
+      S.StmtOk Γ' (.revert (ι := ι) (τ := τ) e xs₁) (.revert e xs₂) tail := by
   intro Γ τ e xs₁ xs₂ rel Γ' sub tail g use P K ready below ok
   simp only [stmt]
   refine (args_sat rel Γ' sub g _ (fun _ _ => True)

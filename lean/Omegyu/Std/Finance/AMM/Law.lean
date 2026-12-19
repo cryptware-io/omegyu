@@ -74,8 +74,8 @@ theorem Removed.backed {book c s post l x y} (change : Removed book c s post l x
     trust.apart, trust.apart.symm, trust.outside.symm] at money covered ⊢ <;> omega
 
 /-- Even delegated LP transfers leave supply, reserves and external balances intact. -/
-theorem shares_only (m : Method) (installed : m ∈ liquidity.methods) (args : Values m.params)
-    (c : Context) (s post : State) (v : m.result.denote)
+theorem shares_only {ι : Operand} (m : Method ι) (installed : m ∈ liquidity.methods)
+    (args : Values m.params) (c : Context) (s post : State) (v : m.result.denote)
     (ok : (m.around Lock.all).call args c s = .ok (v, post)) :
     post.others = s.others ∧ supply post = supply s ∧ ∀ d, reserve post d = reserve s d := by
   by_cases view : m.mutability = .view
@@ -84,8 +84,9 @@ theorem shares_only (m : Method) (installed : m ∈ liquidity.methods) (args : V
     exact ⟨rfl, rfl, fun _ => rfl⟩
   obtain ⟨_, _, mid, ran, rfl⟩ := Lock.all_write Lock.default m view ok
   obtain ⟨unchangedAccounts, localOnly⟩ :=
-    Token.ledger_only ⟨"Pool Share", "LP", 18⟩ m installed args c _ mid v ran
-  have keeps := Token.supply_constant ⟨"Pool Share", "LP", 18⟩ m installed args c _ mid v ran
+    Token.module_ledger_only ⟨"Pool Share", "LP", 18⟩ m installed args c _ mid v ran
+  have keeps :=
+    Token.module_supply_constant ⟨"Pool Share", "LP", 18⟩ m installed args c _ mid v ran
   refine ⟨unchangedAccounts, keeps, ?_⟩
   intro d
   have unchanged := localOnly d.reserve.place
@@ -218,16 +219,17 @@ theorem Traded.balanced {book d c s post input minimum deadline depth amount out
     exact ⟨(prior d.other).1.smaller (by omega), by omega⟩
 
 theorem backed {book : Ledger} (c : Context) (trust : Trusted book c)
-    (m : Method) (installed : m ∈ contract.entries) (args : Values m.params)
+    (m : Method contract.immutables) (installed : m ∈ contract.entries) (args : Values m.params)
     (s post : State) (v : m.result.denote) (prior : Backed book c s)
     (ok : m.call args c s = .ok (v, post)) :
     Backed book c post ∧ (Balanced c s → Balanced c post) := by
   by_cases view : m.mutability = .view
   · rw [m.view_state view ok]
     exact ⟨prior, id⟩
-  rw [routes.1, List.map_append, List.mem_append] at installed
-  rcases installed with pool | lp
-  · simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at pool
+  rw [routes.1] at installed
+  obtain ⟨method, mem, rfl⟩ := List.mem_map.mp installed
+  rcases List.mem_append.mp mem with pool | lp
+  · simp only [List.mem_cons, List.not_mem_nil, or_false] at pool
     rcases pool with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     all_goals try exact absurd rfl view
     · obtain ⟨x, y, deadline, _⟩ := args
@@ -248,8 +250,7 @@ theorem backed {book : Ledger} (c : Context) (trust : Trusted book c)
     · obtain ⟨input, minimum, deadline, ⟨depth, amount, _⟩, _⟩ := args
       have trade := traded .y c s post input minimum deadline depth amount v trust ok
       exact ⟨trade.backed trust prior, trade.balanced⟩
-  · obtain ⟨method, mem, rfl⟩ := List.mem_map.mp lp
-    have localOnly := shares_only method mem args c s post v ok
+  · have localOnly := shares_only method lp args c s post v ok
     constructor
     · intro d
       rw [localOnly.2.2, localOnly.1]

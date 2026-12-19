@@ -91,7 +91,7 @@ inductive Error where
   deriving Errors
 
 /-- Every word argument at most `cap`, whatever the method's parameters. -/
-def capped (cap : Expr V .u256) : {τs : List Ty} → Args V τs → Code V Unit
+def capped {ι : Operand} (cap : Expr V .u256) : {τs : List Ty} → Args V τs → Code V ι Unit
   | [], () => pure ()
   | τ :: _, (x, xs) => do
     if same : τ = .u256 then
@@ -135,28 +135,29 @@ def forward : IRelay.relay.Handler := fun amount => do
 def relay : Contract :=
   let ctor : Action [Address] Unit := fun counter => do
     Relay.state.target ≔ counter
-  IRelay.Impl.module { relay := forward } |>.deployed "Relay" ctor
+  IRelay.Impl.Given.module { relay := forward } |>.deployed "Relay" ctor
 
 /-! ## Calls through handles -/
 
 /-- What the handles of `ICounter` and `IERC20` call: a statement for a
 method without a result, the call named otherwise, and dropped by
 `discard`.  -/
-example (counter : ICounter.Handle V) (token : IERC20.Handle V) (x : Expr V .u256) :
-    counter.add x = Sig.exec ICounter.add.sig counter.address x
-      ∧ token.transfer counter.address x = Sig.invoke IERC20.transfer.sig token.address
+example {ι : Operand} (counter : ICounter.Handle V) (token : IERC20.Handle V)
+    (x : Expr V .u256) :
+    counter.add (ι := ι) x = Sig.exec ICounter.add.sig counter.address x
+      ∧ token.transfer (ι := ι) counter.address x = Sig.invoke IERC20.transfer.sig token.address
           counter.address x
-      ∧ discard (token.transfer counter.address x)
+      ∧ discard (token.transfer (ι := ι) counter.address x)
           = Code.discard (.call token.address IERC20.transfer.sig .none
               (counter.address, x, ())) :=
   ⟨rfl, rfl, rfl⟩
 
 /-- Forwarding is per invocation and independent of the return type. -/
-example (counter : ICounter.Handle V) (token : IERC20.Handle V) (x : Expr V .u256)
-    (gas : CallGas) :
-    counter.add x (gas := gas) =
+example {ι : Operand} (counter : ICounter.Handle V) (token : IERC20.Handle V)
+    (x : Expr V .u256) (gas : CallGas) :
+    counter.add (ι := ι) x (gas := gas) =
       Code.discard (.call counter.address ICounter.add.sig .none (x, ()) gas)
-    ∧ token.transfer counter.address x (gas := gas) =
+    ∧ token.transfer (ι := ι) counter.address x (gas := gas) =
       Code.stmt (.call token.address IERC20.transfer.sig .none (counter.address, x, ()) gas) :=
   ⟨rfl, rfl⟩
 
@@ -178,8 +179,10 @@ def lockedToken : Contract :=
     (declared := .of ERC20.Event LockedError)
 
 /-- The lock is around the methods ERC-20 names and no other. -/
-example : ((ERC20.module token tokenOptions).aroundOn IERC20.interface Lock.all).methods
-    = ((ERC20.module token tokenOptions).mapOn IERC20.interface (·.around Lock.all)).methods := rfl
+example {ι : Operand} :
+    ((ERC20.module (ι := ι) token tokenOptions).aroundOn IERC20.interface Lock.all).methods
+      = ((ERC20.module token tokenOptions).mapOn IERC20.interface (·.around Lock.all)).methods :=
+  rfl
 
 /-! ## Runs -/
 
@@ -298,9 +301,9 @@ example : IERC20.Impl where
 error: Type mismatch
   supply.load
 has type
-  Code ?m.19 (Expr ?m.19 Ty.u256)
+  Code ?m.23 ?m.24 (Expr ?m.23 Ty.u256)
 but is expected to have type
-  Code V✝ (Expr V✝ Ty.bool)
+  Code V✝ ι✝ (Expr V✝ Ty.bool)
 -/
 #guard_msgs in
 example : IERC20.Impl where
@@ -313,15 +316,10 @@ example : IERC20.Impl where
 
 -- A view that writes.
 /--
-error: could not synthesize default value for field 'decimals_reads' of
-'Omegyu.Std.IERC20Metadata.Impl' using tactics
----
-error: unsolved goals
-case a
-V : Ty → Type
-⊢ (Stmt.store supply 0).ReadOnly
+error: `decimals` is a view, so its code can only read, but it writes storage. Declare the
+method as a `Call`, or move that to a method that is one.
 -/
-#guard_msgs (whitespace := lax) in
+#guard_msgs in
 example : IERC20Metadata.Impl where
   name := pure "Test"
   symbol := pure "TST"
@@ -361,7 +359,7 @@ an expression
 of type `IERC20.Handle V`
 -/
 #guard_msgs (whitespace := lax) in
-example (token : IERC20.Handle V) : Code V Unit := discard <| token.decimals
+example {ι : Operand} (token : IERC20.Handle V) : Code V ι Unit := discard <| token.decimals
 
 /-- A `transfer` with another result. -/
 structure IShadow where
@@ -371,19 +369,16 @@ structure IShadow where
 -- A module that answers `transfer` otherwise, put before the token: the
 -- token's claim to `IERC20` no longer holds.
 /--
-error: could not synthesize default value for parameter 'conforms' using tactics
----
-error: Tactic `decide` proved that the proposition
-  IERC20.transfer.sig.AnsweredBy
-    ({ transfer := fun {V} x x_1 => pure () }.module ++ ERC20.module fun {V} => token).methods
-is false
+error: A call of `transfer` reaches a method with another result than its interface declares.
+The first method with that name and those parameters answers every call: give it the declared
+signature, or rename it.
 -/
 #guard_msgs in
 example : Contract :=
-  (IShadow.Impl.module { transfer _ _ := pure () } ++ ERC20.module token).deployed "Shadowed"
+  (IShadow.Impl.Given.module { transfer _ _ := pure () } ++ ERC20.module token).deployed "Shadowed"
 
 /-- A token's methods without `approve`, each built from its signature. -/
-def partial_ : Module :=
+def partial_ : Module .unit :=
   .ofMethods
     [ IERC20.totalSupply.sig.implement supply.load,
       IERC20.balanceOf.sig.implement fun _ => supply.load,
@@ -393,52 +388,32 @@ def partial_ : Module :=
 
 -- A claim to an interface the methods do not implement, made by hand.
 /--
-error: could not synthesize default value for parameter 'conforms' using tactics
----
-error: Tactic `decide` proved that the proposition
-  IERC20.approve.sig.AnsweredBy
-    (let __src := partial_;
-      { methods := __src.methods, interfaces := [IERC20.interface] }).methods
-is false
+error: No method of this module answers `approve`, which the interface declares. Implement the
+method, or leave the interface out.
 -/
 #guard_msgs in
 example : Contract := { partial_ with interfaces := [IERC20.interface] }.deployed "Partial"
 
 /--
-error: could not synthesize default value for parameter '_implemented' using tactics
----
-error: Tactic `decide` proved that the proposition
-  IERC20.approve.sig.AnsweredBy partial_.methods
-is false
+error: No method of this module answers `approve`, which the interface declares. Implement the
+method, or leave the interface out.
 -/
 #guard_msgs in
-example : Module := partial_.aroundOn IERC20.interface Lock.all
+example : Module .unit := partial_.aroundOn IERC20.interface Lock.all
 
 /--
-error: could not synthesize default value for parameter '_writes' using tactics
----
-error: Tactic `decide` proved that the proposition
-  (IERC20.totalSupply.sig.implement (fun {V} => supply.load) ⋯).mutability ≠ Mutability.view
-is false
+error: A view takes no ether, because a call through its signature is static. Make a method
+that changes state payable.
 -/
 #guard_msgs in
-example : Method := (IERC20.totalSupply.sig.implement supply.load).makePayable
+example : Method .unit := (IERC20.totalSupply.sig.implement supply.load).makePayable
 
 /--
-error: could not synthesize default value for parameter 'quiet' using tactics
----
-error: unsolved goals
-case a
-V : Ty → Type
-a✝ : (IERC20.totalSupply.sig.implement (fun {V} => supply.load) ⋯).mutability = Mutability.view
-xs✝ : Args Ty.denote (IERC20.totalSupply.sig.implement (fun {V} => supply.load) ⋯).params
-x✝¹ : Ty
-x✝ : Unit → Stmt Ty.denote x✝¹
-follows✝ : ∀ (u : Unit), (x✝ u).ReadOnly
-⊢ (Stmt.store supply 0).ReadOnly
+error: The code added to this view runs as part of it, so its code can only read, but it writes
+storage. Declare the method as a `Call`, or move that to a method that is one.
 -/
 #guard_msgs in
-example : Method :=
+example : Method .unit :=
   (IERC20.totalSupply.sig.implement supply.load).guard fun _ => do supply ≔ 0
 
 end Tests.Derive

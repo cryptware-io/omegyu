@@ -36,25 +36,25 @@ example : Action [Stats] U256 := fun seed => do
 
 namespace Method
 
-def length : Method := .view "length" [] .u256 state.numbers.length
+def length : Method .unit := .view "length" [] .u256 state.numbers.length
 
-def get : Method := .view "get" [.u256] .u256 fun i => state.numbers.getAt i
+def get : Method .unit := .view "get" [.u256] .u256 fun i => state.numbers.getAt i
 
-def set : Method := .procedure "set" [.u256, .u256] fun i x => state.numbers.setAt i x
+def set : Method .unit := .procedure "set" [.u256, .u256] fun i x => state.numbers.setAt i x
 
-def push : Method := .procedure "push" [.u256] fun x => state.numbers.push x
+def push : Method .unit := .procedure "push" [.u256] fun x => state.numbers.push x
 
-def pop : Method := .returning "pop" [] .u256 state.numbers.pop
+def pop : Method .unit := .returning "pop" [] .u256 state.numbers.pop
 
-def all : Method := .view "all" [] (.array .u256) state.numbers.toArray
+def all : Method .unit := .view "all" [] (.array .u256) state.numbers.toArray
 
-def addName : Method := .procedure "addName" [.string] fun x => state.names.push x
+def addName : Method .unit := .procedure "addName" [.string] fun x => state.names.push x
 
-def name : Method := .view "name" [.u256] .string fun i => state.names.getAt i
+def name : Method .unit := .view "name" [.u256] .string fun i => state.names.getAt i
 
-def popName : Method := .returning "popName" [] .string state.names.pop
+def popName : Method .unit := .returning "popName" [] .string state.names.pop
 
-def allNames : Method := .view "names" [] (.array .string) state.names.toArray
+def allNames : Method .unit := .view "names" [] (.array .string) state.names.toArray
 
 end Method
 

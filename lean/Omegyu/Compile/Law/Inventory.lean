@@ -14,7 +14,7 @@ broke the escrow and delegation inventories.
 
 namespace Omegyu.Compile
 
-private theorem dispatch_keys (ms : List Method) {g g' : Lowering}
+private theorem dispatch_keys {ι : Operand} (ms : List (Method ι)) {g g' : Lowering}
     {ps : List (U256 × Ir.Code)} (ok : (dispatchTable ms).run g = .ok (ps, g')) :
     ps.map Prod.fst = ms.map Method.selector := by
   induction ms generalizing g ps with

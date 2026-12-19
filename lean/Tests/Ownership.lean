@@ -23,10 +23,10 @@ def pricing : Std.Handshake where
 
 def ports := [channel.port ICallback.accept.sig, pricing.port IQuote.quote.sig]
 
-def combined : IHost.Impl where
+def combined : IHost.Impl.Given Address where
   start
   twice terms := do
-    let target ← immutable Address
+    let target ← immutable
     let amount ← start terms
     pricing.run target amount IPeer.reenter.sig (amount, ())
   credit := ledger.credit.load
@@ -80,13 +80,13 @@ def scenario : Test :=
 private def aliasFrame : Root (.prod (.value .u256) (.value .u256)) :=
   { name := "example.credit", region := .transient }
 
-private def installedWith (extra : Method) : Module :=
+private def installedWith (extra : Method Address) : Module Address :=
   channel.install ICallback.accept.sig (ordinary.module ++ .ofMethods [extra])
 
-private def corrupt : Method :=
+private def corrupt : Method Address :=
   .procedure "corrupt" [] (aliasFrame.ref.fst.set 1)
 
-private def locked : Module := ordinary.module.around Lock.all
+private def locked : Module Address := ordinary.module.around Lock.all
 
 -- Two independently constructed owners of the same slot cannot be
 -- merged by method append, even when the shapes are identical.
@@ -95,7 +95,7 @@ example : True := by
     have := Std.Handshake.installAll
       [channel.port ICallback.accept.sig, channel.port IQuote.quote.sig] combined.module
   fail_if_success
-    have := (Module.ofMethods [channel.entry ICallback.accept.sig,
+    have := (Module.ofMethods (ι := .unit) [channel.entry ICallback.accept.sig,
       channel.entry IQuote.quote.sig]).deployed "Duplicate"
   fail_if_success
     have := (installedWith (.returning "afterRequest" [.u256] .u256 (fun t => do
@@ -119,12 +119,12 @@ example : True := by
       "Appended" init
   fail_if_success
     have := (channel.install ICallback.accept.sig ordinary.module).deployed "BadInit"
-      (show Action [Address] Address from fun a => do
+      (show Constructor [Address] Address from fun a => do
         aliasFrame.ref.snd ≔ 1
         pure a)
   fail_if_success
     have := (channel.install ICallback.accept.sig ordinary.module).deployed "BadReceiver" init
-      (receive := some (.ofCode (aliasFrame.ref.fst.set 1)))
+      (receive := Receiver.ofCode (aliasFrame.ref.fst.set 1))
   fail_if_success
     have := (locked ++ .ofMethods [.procedure "unlock" []
       (Lock.default.ref.set (.const false))]).deployed "Unlock" init

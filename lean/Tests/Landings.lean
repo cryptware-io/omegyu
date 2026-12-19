@@ -16,12 +16,12 @@ open Omegyu Omegyu.Dsl Omegyu.Check
 
 abbrev Row : Ty := .vector .u256 20
 
-def selectRow : Method :=
+def selectRow : Method .unit :=
   .view "selectRow" [.bool, Row, Row, .u256] Row fun choose x y z => do
     let row ← branch choose (pure x) (pure y)
     return row.update 9 (row.index 9 + z)
 
-def turnRows : Method :=
+def turnRows : Method .unit :=
   .view "turnRows" [Row, .u256, .u256] Row fun xs n bias => do
     let row ← forRange n xs fun i row => do
       let a ← val (row.index 19 + i)
@@ -29,7 +29,7 @@ def turnRows : Method :=
       return (row.update 0 a).update 19 b
     return row.update 10 (row.index 10 + bias)
 
-def divide : Method :=
+def divide : Method .unit :=
   .view "divide" [.wide 6, .wide 6] (.wide 6) fun x y => pure (x / y)
 
 def contract : Contract :=

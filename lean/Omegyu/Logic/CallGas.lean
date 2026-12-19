@@ -12,12 +12,12 @@ for any available gas and any behavior of the recipient.
 namespace Omegyu
 
 /-- The five source forms that lower to an opcode with a gas operand. -/
-def Stmt.callGas : {τ : Ty} → Stmt Blank τ → List CallGas
+def Stmt.callGas {ι : Operand} : {τ : Ty} → Stmt Blank ι τ → List CallGas
   | _, .call _ _ _ _ gas | _, .transfer _ _ gas _ | _, .rawCall _ gas
   | _, .staticCall _ gas | _, .delegateCall _ gas => [gas]
   | _, _ => []
 
-def Method.callGas (m : Method) : List CallGas :=
+def Method.callGas {ι : Operand} (m : Method ι) : List CallGas :=
   Stmt.gather Stmt.callGas (Fn.blank m.body)
 
 namespace CallGas

@@ -14,24 +14,25 @@ namespace Tests.ManagedToken
 
 open Omegyu Omegyu.Check Omegyu.Std
 
-private def control : Initializable.Part [Address] := Ownable.twoStep
+private def control : Part [Address] Unit := Ownable.twoStep
 
 /-- A repeated instance cannot silently acquire two setup hooks. -/
 example : True := by
   fail_if_success
-    have : Initializable.Plan [Address] := { parts := [control, control] }
+    have : ((control ++ control).on [Address] fun admin => (admin, admin)).cells.Pairwise
+      Part.Cell.Distinct := by distinct_proof
   trivial
 
 /-- Independent instances of the same component are valid. Deploying
 them together also requires distinct public selectors. -/
-example : Initializable.Plan [Address] where
-  parts := [control, Ownable.twoStep (Store.named "tests.second-owner")]
+example : ((control ++ Ownable.twoStep (Store.named "tests.second-owner")).on [Address]
+    fun admin => (admin, admin)).cells.Pairwise Part.Cell.Distinct := by distinct_proof
 
 /-- A well-typed extra selector must still respect both reservations. -/
-private def reset : Method := .procedure "reset" []
+private def reset : Method .unit := .procedure "reset" []
   (Initializable.version.ref.set (.const 0))
 
-private def replace : Method := .procedure "replace" []
+private def replace : Method .unit := .procedure "replace" []
   (ERC1967Proxy.Slots.store.implementation.set (.const 0))
 
 example : True := by

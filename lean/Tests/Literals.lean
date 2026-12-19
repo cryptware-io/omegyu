@@ -111,13 +111,13 @@ Hint: Type class instance resolution failures can be inspected with the
 example (x : Expr V Ty.u8) : Expr V Ty.u8 := x + 256
 
 /-- The least `int8` negated: a constant, so not folded, but an overflow. -/
-def negLeast : Method :=
+def negLeast : Method .unit :=
   .returning "negLeast" [] Ty.i8 do
     let least : Expr _ Ty.i8 := -128
     pure (-least)
 
 /-- The greatest negated twice, folded. -/
-def twice : Method := .returning "twice" [] Ty.i8 (pure (-(-127)))
+def twice : Method .unit := .returning "twice" [] Ty.i8 (pure (-(-127)))
 
 def contract : Contract := (Module.ofMethods [negLeast, twice]).deployed "Literals"
 

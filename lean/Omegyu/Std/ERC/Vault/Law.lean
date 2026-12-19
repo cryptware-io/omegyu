@@ -68,8 +68,8 @@ theorem supply_get (s : Omegyu.State) :
 
 theorem assets_get (s : Omegyu.State) : assets s = s.get (Root.of State).place.snd := rfl
 
-private theorem asset_apply (ρ : Ty) (k : Expr Ty.denote .address → Stmt Ty.denote ρ) :
-    asset ρ k = (Stmt.immutable (Ty.of Config)).bind fun x => k (Config.Expr.asset (.var x)) := rfl
+private theorem asset_apply (ρ : Ty) (k : Expr Ty.denote .address → Stmt Ty.denote Config ρ) :
+    asset ρ k = Stmt.immutable.bind fun x => k (Config.Expr.asset (.var x)) := rfl
 
 private theorem var_eval (c : Context) (x : U256) :
     (Expr.var x : Expr Ty.denote .u256).eval c = .ok x := by
@@ -106,7 +106,8 @@ theorem calls : contract.calls = [.method IERC20Metadata.decimals.sig,
 
 /-- Across all installed entries, including reverting paths, the vault
 cannot distinguish worlds that agree on its two permitted asset calls. -/
-theorem payment_frame (m : Method) (installed : m ∈ contract.entries) (args : Values m.params)
+theorem payment_frame (m : Method contract.immutables) (installed : m ∈ contract.entries)
+    (args : Values m.params)
     (c : Context) {o o' : Oracle} (agree : (Surface.methods (underlying c)
       [IERC20.transferFrom.sig, IERC20.transfer.sig]).Agree c o o') (s : Omegyu.State) :
     m.call args (c.within o') s = m.call args (c.within o) s :=
@@ -403,13 +404,13 @@ theorem room_fits (s : Omegyu.State) (bound : Bounded s) :
 def available (s : Omegyu.State) : U256 :=
   BitVec.ofNat 256 (virtual.sharesDown (cap - assets s).toNat (assets s).toNat (supply s).toNat)
 
-private theorem limits_of_quote (v : Shares.Virtual) (s : Omegyu.State) (c : Context)
-    (r : Address) (amount : U256) (bound : Bounded s)
+private theorem limits_of_quote {ι : Operand} (v : Shares.Virtual) (s : Omegyu.State)
+    (c : Context) (r : Address) (amount : U256) (bound : Bounded s)
     (priced : (Shares.toSharesDown v (.var (cap - assets s)) (.var (assets s))
       (.var (supply s))).eval c = .ok amount) :
-    (IERC4626.maxDeposit.sig.implement (capacity v false)).call (r, ()) c s =
+    (IERC4626.maxDeposit.sig.implement (ι := ι) (capacity v false)).call (r, ()) c s =
       .ok ((if r = 0 ∨ amount = 0 then (0 : U256) else cap - assets s), s) ∧
-    (IERC4626.maxMint.sig.implement (capacity v true)).call (r, ()) c s =
+    (IERC4626.maxMint.sig.implement (ι := ι) (capacity v true)).call (r, ()) c s =
       .ok ((if r = 0 then (0 : U256) else amount), s) := by
   simp only [capacity, state, evm_simp]
   simp
@@ -437,10 +438,10 @@ private theorem limits_of_quote (v : Shares.Virtual) (s : Omegyu.State) (c : Con
       · rfl⟩
 
 /-- No token call or approval is needed to compute the two inbound limits. -/
-theorem limits (s : Omegyu.State) (c : Context) (r : Address) (bound : Bounded s) :
-    (IERC4626.maxDeposit.sig.implement (capacity virtual false)).call (r, ()) c s =
+theorem limits {ι : Operand} (s : Omegyu.State) (c : Context) (r : Address) (bound : Bounded s) :
+    (IERC4626.maxDeposit.sig.implement (ι := ι) (capacity virtual false)).call (r, ()) c s =
       .ok ((if r = 0 ∨ available s = 0 then (0 : U256) else cap - assets s), s) ∧
-    (IERC4626.maxMint.sig.implement (capacity virtual true)).call (r, ()) c s =
+    (IERC4626.maxMint.sig.implement (ι := ι) (capacity virtual true)).call (r, ()) c s =
       .ok ((if r = 0 then (0 : U256) else available s), s) := by
   obtain ⟨enough, fitA⟩ := room_fits s bound
   have fitS := Nat.lt_of_le_of_lt (Nat.le_add_right _ _) enough
@@ -530,7 +531,7 @@ theorem withdraw_no_reentry (c : Context) (s s' : Omegyu.State)
 
 /-- Every installed body leaves the entry lock to the policy. -/
 private theorem avoids (v : Shares.Virtual) :
-    Every (fun m : Method => Fn.All (Stmt.Avoids Lock.default.region Lock.default.name)
+    Every (fun m : Method Config => Fn.All (Stmt.Avoids Lock.default.region Lock.default.name)
       (m.body (V := Ty.denote))) (module v).methods := by
   repeat' first | exact Or.inl (show Region.persistent ≠ .transient by decide)
                 | intro _ | constructor!

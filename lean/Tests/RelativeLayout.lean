@@ -108,7 +108,8 @@ structure Direct where
 
 def init : Action [] Unit := do Direct.store.duringSetup ≔ 1
 
-def entries := Module.ofMethods [.procedure "touch" [] (do Direct.store.scratch ≔ 1)]
+def entries : Module .unit :=
+  .ofMethods [.procedure "touch" [] (do Direct.store.scratch ≔ 1)]
 
 def direct := entries.deployed "Direct" init
 

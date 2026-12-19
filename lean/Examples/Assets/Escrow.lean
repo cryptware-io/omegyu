@@ -46,16 +46,16 @@ inductive Event where
 
 def held : Root (.value U256) := { name := "Escrow.held" }
 
-def setup : Action [Address, Address, U256] Terms := fun token seller expiry => do
+def setup : Constructor [Address, Address, U256] Terms := fun token seller expiry => do
   require token != 0 && seller != 0 && seller != self && timestamp < expiry else
     Error.revert .InvalidTerms
   return .mk token caller seller expiry
 
-def impl : IEscrow.Impl where
-  terms := immutable Terms
+def impl : IEscrow.Impl.Given Terms where
+  terms := immutable
   balance := held.ref.load
   fund amount := do
-    let t ← immutable Terms
+    let t ← immutable
     require caller == t.buyer else Error.revert .NotBuyer
     require timestamp < t.expiry else Error.revert .Expired
     require amount != 0 else Error.revert .ZeroAmount
@@ -63,7 +63,7 @@ def impl : IEscrow.Impl where
     Settlement.collect t.token amount
     Event.emit (.Funded amount)
   settle := do
-    let t ← immutable Terms
+    let t ← immutable
     let expired := t.expiry ≤ timestamp
     require expired || caller == t.buyer else Error.revert .NotBuyer
     let amount ← held.ref.load
@@ -76,7 +76,7 @@ def impl : IEscrow.Impl where
 def contract : RestrictedContract :=
   impl.module.deployed "Escrow" setup
     |>.around Lock.mutations
-    |>.restrict fun (terms : Terms) =>
+    |>.restrict fun terms =>
       .methods terms.token [IERC20.transferFrom.sig, IERC20.transfer.sig]
 
 -- For r reply words, fund costs at most 29,053 + 3r, memory expansion and child gas.

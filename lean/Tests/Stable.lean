@@ -9,7 +9,7 @@ namespace Tests.Stable
 open Omegyu Omegyu.Std.AMM.Stable
 
 private def accepts (a sx sy input x y d out : U256) : Bool :=
-  match (verify (.var a) (.var sx) (.var sy) (.var input) (.var x) (.var y)
+  match (verify (ι := .unit) (.var a) (.var sx) (.var sy) (.var input) (.var x) (.var y)
       (.var d) (.var out)).toUnit.run default {} with
   | .ok _ => true
   | .error _ => false

@@ -31,7 +31,8 @@ theorem covers_simple (debt rate elapsed : Nat) :
   exact Nat.div_le_div_right (Nat.mul_le_mul_left _ (Nat.le_trans
     (Nat.le_add_right _ _) (Nat.le_add_right _ _)))
 
-variable {c : Context} {s post : State} {ρ : Ty} {k : Expr Ty.denote .u256 → Stmt Ty.denote ρ}
+variable {ι : Operand} {c : Context} {s post : State} {ρ : Ty}
+  {k : Expr Ty.denote .u256 → Stmt Ty.denote ι ρ}
   {debt rate elapsed : U256} {r : ρ.denote}
 
 theorem compounded_ok (ok : (compounded (.var rate) (.var elapsed) ρ k).run c s = .ok (r, post)) :

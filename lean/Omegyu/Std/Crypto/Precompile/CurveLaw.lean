@@ -32,15 +32,17 @@ namespace Omegyu.Std.Precompile
 
 open Internal
 
+variable {ι : Operand}
+
 /-- A continuation receives a result satisfying the postcondition with
 the same state. This also covers records with several DSL expressions. -/
-def Returns {α : Type} (c : Context) (st : State) (act : Code Ty.denote α) (post : α → Prop) :=
-  ∀ ρ (k : α → Stmt Ty.denote ρ), ∃ a, post a ∧ (act ρ k).run c st = (k a).run c st
+def Returns {α : Type} (c : Context) (st : State) (act : Code Ty.denote ι α) (post : α → Prop) :=
+  ∀ ρ (k : α → Stmt Ty.denote ι ρ), ∃ a, post a ∧ (act ρ k).run c st = (k a).run c st
 
 variable {c : Context} {st : State} {t : Target} {data : Expr Ty.denote .bytes} {bs : Bytes}
 
-theorem Returns.bind {α β : Type} {act : Code Ty.denote α} {post : α → Prop}
-    {next : α → Code Ty.denote β} {result : β → Prop} (first : Returns c st act post)
+theorem Returns.bind {α β : Type} {act : Code Ty.denote ι α} {post : α → Prop}
+    {next : α → Code Ty.denote ι β} {result : β → Prop} (first : Returns c st act post)
     (thenRun : ∀ a, post a → Returns c st (next a) result) :
     Returns c st (act >>= next) result := by
   intro ρ k
@@ -49,10 +51,10 @@ theorem Returns.bind {α β : Type} {act : Code Ty.denote α} {post : α → Pro
   exact ⟨b, hb, run.trans done⟩
 
 theorem Returns.pure {α : Type} {a : α} {post : α → Prop} (h : post a) :
-    Returns c st (pure a) post := fun _ _ => ⟨a, h, rfl⟩
+    Returns (ι := ι) c st (pure a) post := fun _ _ => ⟨a, h, rfl⟩
 
-theorem Returns.run {s : State} {α : Type} {act : Code Ty.denote α} {post : α → Prop}
-    {ρ : Ty} {k : α → Stmt Ty.denote ρ} {result : Except Failure (ρ.denote × State)}
+theorem Returns.run {s : State} {α : Type} {act : Code Ty.denote ι α} {post : α → Prop}
+    {ρ : Ty} {k : α → Stmt Ty.denote ι ρ} {result : Except Failure (ρ.denote × State)}
     (first : Returns c s act post) (rest : ∀ a, post a → (k a).run c s = result) :
     (act ρ k).run c s = result := by
   obtain ⟨a, h, next⟩ := first ρ k
@@ -75,13 +77,14 @@ theorem chunk_at {ws : List U256} (value : data.eval c = .ok (Bytes.unpack ws))
 theorem exactWords {terms : Nat} {ws : List U256} {size : Expr Ty.denote .u256}
     (arg : data.eval c = .ok bs) (reply : c.oracle.staticCall ⟨c.toEnv, grant t terms⟩ t.address bs st =
       (true, Bytes.unpack ws)) (len : size.eval c = .ok (BitVec.ofNat 256 (32 * ws.length))) :
-    Returns c st (exactBytes t data size terms) (fun out => out.eval c = .ok (Bytes.unpack ws)) :=
+    Returns c st (exactBytes (ι := ι) t data size terms)
+      (fun out => out.eval c = .ok (Bytes.unpack ws)) :=
   fun _ k => exactBytes_ok (terms := terms) k arg reply (by rwa [Bytes.length_unpack])
 
 theorem truth_ok {terms : Nat} {yes : Bool} (arg : data.eval c = .ok bs)
     (reply : c.oracle.staticCall ⟨c.toEnv, grant t terms⟩ t.address bs st =
       (true, Bytes.ofWord (if yes then 1 else 0))) :
-    (truth t data terms).toStmt.run c st = .ok (yes, st) := by
+    (truth (ι := ι) t data terms).toStmt.run c st = .ok (yes, st) := by
   unfold truth Code.toStmt
   rw [Code.bind_apply, readWord_ok (terms := terms) _ arg reply]
   cases yes <;> rfl
@@ -89,7 +92,7 @@ theorem truth_ok {terms : Nat} {yes : Bool} (arg : data.eval c = .ok bs)
 theorem truth_reject {terms : Nat} {w : U256} (arg : data.eval c = .ok bs)
     (reply : c.oracle.staticCall ⟨c.toEnv, grant t terms⟩ t.address bs st = (true, Bytes.ofWord w))
     (invalid : 1 < w.toNat) :
-    (truth t data terms).toStmt.run c st = .error (malformedAt t.address) := by
+    (truth (ι := ι) t data terms).toStmt.run c st = .error (malformedAt t.address) := by
   unfold truth Code.toStmt
   rw [Code.bind_apply, readWord_ok (terms := terms) _ arg reply]
   simp [evm_simp, malformed]
@@ -168,20 +171,20 @@ def IsPoint (c : Context) (p : Base) (q : G1 Ty.denote) : Prop :=
 
 theorem point_ok {p : Base} (arg : data.eval c = .ok bs)
     (reply : c.oracle.staticCall ⟨c.toEnv, grant t 1⟩ t.address bs st = (true, Bytes.unpack [p.x, p.y])) :
-    Returns c st (readPoint t data) (IsPoint c p) := by
+    Returns c st (readPoint (ι := ι) t data) (IsPoint c p) := by
   refine (exactWords (size := 64) (terms := 1) arg reply rfl).bind fun out value => Returns.pure ?_
   exact ⟨chunk_at value (i := 0) (by simp) (by decide),
     chunk_at value (i := 1) (by simp) (by decide)⟩
 
 theorem add_ok (a b p : Base) (reply : c.oracle.staticCall ⟨c.toEnv, grant .bn254Add 1⟩ 6
     (Bytes.unpack [a.x, a.y, b.x, b.y]) st = (true, Bytes.unpack [p.x, p.y])) :
-    Returns c st (add (g1 a) (g1 b)) (IsPoint c p) := by
+    Returns c st (add (ι := ι) (g1 a) (g1 b)) (IsPoint c p) := by
   refine point_ok ?_ reply
   simp [encode, g1, evm_simp, Expr.packBE, Bytes.unpack]
 
 theorem mul_ok (a p : Base) (k : U256) (reply : c.oracle.staticCall ⟨c.toEnv, grant .bn254Mul 1⟩ 7
     (Bytes.unpack [a.x, a.y, k]) st = (true, Bytes.unpack [p.x, p.y])) :
-    Returns c st (mul (g1 a) (.var k)) (IsPoint c p) := by
+    Returns c st (mul (ι := ι) (g1 a) (.var k)) (IsPoint c p) := by
   refine point_ok ?_ reply
   simp [encode, g1, evm_simp, Expr.packBE, Bytes.unpack]
 
@@ -191,7 +194,7 @@ theorem pairing_ok (xs : List (Base × Twist)) (yes : Bool)
       (Bytes.unpack (xs.flatMap fun (a, b) =>
         [a.x, a.y, b.x.imaginary, b.x.real, b.y.imaginary, b.y.real])) st =
       (true, Bytes.ofWord (if yes then 1 else 0))) :
-    (pairing (xs.map fun (a, b) => (g1 a, g2 b))).toStmt.run c st = .ok (yes, st) := by
+    (pairing (ι := ι) (xs.map fun (a, b) => (g1 a, g2 b))).toStmt.run c st = .ok (yes, st) := by
   refine truth_ok ?_ (by simpa only [List.length_map, Target.address] using reply)
   rw [List.map_map]
   apply join_map
@@ -214,7 +217,7 @@ def IsG2 (c : Context) (p : Twist) (q : G2 Ty.denote) : Prop := q.eval c = .ok (
 theorem field_ok {i : Fin 7} {a : Field}
     (hi : (data.chunk (.const (BitVec.ofNat 256 i.val))).eval c = .ok (a.high.setWidth 256))
     (lo : (data.chunk (.const (BitVec.ofNat 256 (i.val + 1)))).eval c = .ok a.low) :
-    Returns c st (readFp t data i) (IsField c a) := by
+    Returns c st (readFp (ι := ι) t data i) (IsField c a) := by
   intro ρ k
   refine ⟨Field.Expr.mk ((.var (a.high.setWidth 256) : Expr Ty.denote .u256).resize)
       (data.chunk (.const (BitVec.ofNat 256 (i.val + 1)))), ?_, ?_⟩
@@ -232,7 +235,7 @@ theorem field_ok {i : Fin 7} {a : Field}
     rw [BitVec.toNat_setWidth_of_le (by decide)] at bad
     exact absurd bad (Nat.not_le_of_lt a.high.isLt)
 
-theorem field_reject {i : Fin 7} {w : U256} {ρ : Ty} (k : Fp Ty.denote → Stmt Ty.denote ρ)
+theorem field_reject {i : Fin 7} {w : U256} {ρ : Ty} (k : Fp Ty.denote → Stmt Ty.denote ι ρ)
     (hi : (data.chunk (.const (BitVec.ofNat 256 i.val))).eval c = .ok w)
     (dirty : 2 ^ 128 ≤ w.toNat) :
     (readFp t data i ρ k).run c st = .error (malformedAt t.address) := by
@@ -243,7 +246,7 @@ theorem field_reject {i : Fin 7} {w : U256} {ρ : Ty} (k : Fp Ty.denote → Stmt
 theorem point1_ok {terms : Nat} {p : Base} (arg : data.eval c = .ok bs)
     (reply : c.oracle.staticCall ⟨c.toEnv, grant t terms⟩ t.address bs st =
       (true, Bytes.unpack (baseWords p))) :
-    Returns c st (readPoint1 t data terms) (IsG1 c p) := by
+    Returns c st (readPoint1 (ι := ι) t data terms) (IsG1 c p) := by
   refine (exactWords (size := 128) (terms := terms) arg reply rfl).bind fun out value => ?_
   have get := fun (i : Fin 4) => chunk_at value (i := i.val)
     (show i.val < (baseWords p).length from i.isLt) (by omega)
@@ -257,7 +260,7 @@ theorem point1_ok {terms : Nat} {p : Base} (arg : data.eval c = .ok bs)
 theorem point2_ok {terms : Nat} {p : Twist} (arg : data.eval c = .ok bs)
     (reply : c.oracle.staticCall ⟨c.toEnv, grant t terms⟩ t.address bs st =
       (true, Bytes.unpack (twistWords p))) :
-    Returns c st (readPoint2 t data terms) (IsG2 c p) := by
+    Returns c st (readPoint2 (ι := ι) t data terms) (IsG2 c p) := by
   refine (exactWords (size := 256) (terms := terms) arg reply rfl).bind fun out value => ?_
   have get := fun (i : Fin 8) => chunk_at value (i := i.val)
     (show i.val < (twistWords p).length from i.isLt) (by omega)
@@ -323,24 +326,24 @@ end
 
 theorem mapFp_ok (a : Field) (p : Base) (reply : c.oracle.staticCall ⟨c.toEnv, grant .mapFp 1⟩ 16
     (Bytes.unpack a.words) st = (true, Bytes.unpack (baseWords p))) :
-    Returns c st (mapFp (.var (toVal a))) (IsG1 c p) :=
+    Returns c st (mapFp (ι := ι) (.var (toVal a))) (IsG1 c p) :=
   point1_ok rfl reply
 
 theorem mapFp2_ok (a : Extension) (p : Twist) (reply : c.oracle.staticCall ⟨c.toEnv, grant .mapFp2 1⟩ 17
     (Bytes.unpack a.words) st = (true, Bytes.unpack (twistWords p))) :
-    Returns c st (mapFp2 (.var (toVal a))) (IsG2 c p) :=
+    Returns c st (mapFp2 (ι := ι) (.var (toVal a))) (IsG2 c p) :=
   point2_ok rfl reply
 
 theorem g1Add_ok (a b p : Base) (reply : c.oracle.staticCall ⟨c.toEnv, grant .g1Add 1⟩ 11
     (Bytes.unpack (baseWords a ++ baseWords b)) st = (true, Bytes.unpack (baseWords p))) :
-    Returns c st (g1Add (.var (toVal a)) (.var (toVal b))) (IsG1 c p) :=
+    Returns c st (g1Add (ι := ι) (.var (toVal a)) (.var (toVal b))) (IsG1 c p) :=
   point1_ok rfl reply
 
 theorem g1Msm_ok (xs : List (Base × U256)) (ne : xs ≠ []) (p : Base)
     (reply : c.oracle.staticCall ⟨c.toEnv, grant .g1Msm xs.length⟩ 12
       (Bytes.unpack (xs.flatMap fun (a, k) => baseWords a ++ [k])) st =
         (true, Bytes.unpack (baseWords p))) :
-    Returns c st (g1Msm (xs.map fun (a, k) => (.var (toVal a), .var k)) (by simpa using ne))
+    Returns c st (g1Msm (ι := ι) (xs.map fun (a, k) => (.var (toVal a), .var k)) (by simpa using ne))
       (IsG1 c p) := by
   refine point1_ok ?_ (by simpa only [List.length_map, Target.address] using reply)
   apply PairWords.encoded _ rfl rfl
@@ -348,14 +351,14 @@ theorem g1Msm_ok (xs : List (Base × U256)) (ne : xs ≠ []) (p : Base)
 
 theorem g2Add_ok (a b p : Twist) (reply : c.oracle.staticCall ⟨c.toEnv, grant .g2Add 1⟩ 13
     (Bytes.unpack (twistWords a ++ twistWords b)) st = (true, Bytes.unpack (twistWords p))) :
-    Returns c st (g2Add (.var (toVal a)) (.var (toVal b))) (IsG2 c p) :=
+    Returns c st (g2Add (ι := ι) (.var (toVal a)) (.var (toVal b))) (IsG2 c p) :=
   point2_ok rfl reply
 
 theorem g2Msm_ok (xs : List (Twist × U256)) (ne : xs ≠ []) (p : Twist)
     (reply : c.oracle.staticCall ⟨c.toEnv, grant .g2Msm xs.length⟩ 14
       (Bytes.unpack (xs.flatMap fun (a, k) => twistWords a ++ [k])) st =
         (true, Bytes.unpack (twistWords p))) :
-    Returns c st (g2Msm (xs.map fun (a, k) => (.var (toVal a), .var k)) (by simpa using ne))
+    Returns c st (g2Msm (ι := ι) (xs.map fun (a, k) => (.var (toVal a), .var k)) (by simpa using ne))
       (IsG2 c p) := by
   refine point2_ok ?_ (by simpa only [List.length_map, Target.address] using reply)
   apply PairWords.encoded _ rfl rfl
@@ -365,7 +368,7 @@ theorem pairing_ok (xs : List (Base × Twist)) (ne : xs ≠ []) (yes : Bool)
     (reply : c.oracle.staticCall ⟨c.toEnv, grant .blsPairing xs.length⟩ 15
       (Bytes.unpack (xs.flatMap fun (a, b) =>
       baseWords a ++ twistWords b)) st = (true, Bytes.ofWord (if yes then 1 else 0))) :
-    (pairing (xs.map fun (a, b) => (.var (toVal a), .var (toVal b)))
+    (pairing (ι := ι) (xs.map fun (a, b) => (.var (toVal a), .var (toVal b)))
       (by simpa using ne)).toStmt.run c st = .ok (yes, st) := by
   refine truth_ok ?_ (by simpa only [List.length_map, Target.address] using reply)
   apply PairWords.encoded _ rfl rfl

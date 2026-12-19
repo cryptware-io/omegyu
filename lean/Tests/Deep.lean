@@ -31,13 +31,13 @@ inductive Error where
   | TooBig (first kept : U256)
   deriving Errors
 
-variable {V : Ty → Type}
+variable {V : Ty → Type} {ι : Operand}
 
 def state : StoreOf State := Store.root _
 
 /-- Names `n` values, each the one before plus a step, and gives them all.
 The names are made when the contract is defined, not when it runs. -/
-def chain : Nat → Expr V .u256 → Expr V .u256 → Code V (List (Expr V .u256))
+def chain : Nat → Expr V .u256 → Expr V .u256 → Code V ι (List (Expr V .u256))
   | 0, _, _ => pure []
   | n + 1, x, step => do
     let next ← val (x + step)
@@ -48,13 +48,13 @@ def sum (xs : List (Expr V .u256)) : Expr V .u256 := xs.foldl (· + ·) 0
 abbrev eighteen : List Ty := List.replicate 18 .u256
 
 /-- Eighteen parameters, the first used from under the others. -/
-def wide : Method :=
+def wide : Method .unit :=
   .view "wide" eighteen .u256 fun a b c d e f g h i j k l m n o p q r => do
     return a + b + c + d + e + f + g + h + i + j + k + l + m + n + o + p + q + r
 
 /-- Twenty named values and a pair under them, used after memory served as
 scratch for a hash, an event and, when the amount is too big, a revert. -/
-def locals : Method :=
+def locals : Method .unit :=
   .returning "locals" [.u256, .u256] .u256 fun x y => do
     let both ← (x, y)
     let xs ← chain 20 x y
@@ -69,7 +69,7 @@ def locals : Method :=
 
 /-- A loop whose index and value are used from under seventeen values
 named in its body, itself under seventeen named outside it. -/
-def looped : Method :=
+def looped : Method .unit :=
   .view "looped" [.u256, .u256] .u256 fun count x => do
     let outer ← chain 17 x 1
     let result ← forRange count (0 : Expr _ .u256) fun index value => do
@@ -77,16 +77,17 @@ def looped : Method :=
       return inner.getLastD 0 + index + value + outer.headD 0
     return result + outer.getLastD 0 + x
 
-def kept : Method := .view "kept" [.u256] .u256 fun key => state.book[key].load
+def kept : Method .unit := .view "kept" [.u256] .u256 fun key => state.book[key].load
 
-def module : Module :=
+def module : Module .unit :=
   .ofMethods [wide, locals, looped, kept, .view "total" [] .u256 state.total.load]
 
 /-- The constructor takes eighteen arguments too; they come from memory,
 which is scratch, so one out of reach is moved to a cell of its own. -/
 def contract : Contract :=
-  let init : Sig.Action eighteen .unit := fun a b c d e f g h i j k l m n o p q r => do
-    state.total ≔ a + b + c + d + e + f + g + h + i + j + k + l + m + n + o + p + q + r
+  let init : Constructor (eighteen.map Operand.of) Unit :=
+    fun a b c d e f g h i j k l m n o p q r => do
+      state.total ≔ a + b + c + d + e + f + g + h + i + j + k + l + m + n + o + p + q + r
   module.deployed "Deep" init (declared := .of Event Error)
 
 def word (n : Nat) : U256 := BitVec.ofNat 256 n

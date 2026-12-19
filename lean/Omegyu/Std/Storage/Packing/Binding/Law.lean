@@ -44,20 +44,20 @@ theorem select {m : Members α S} (path : Member t decode m get handle put)
   induction path generalizing keep with
   | here => exact valid
   | left _ ih =>
-    intro s ρ
-    obtain ⟨load, set⟩ := ih valid.1 s ρ
+    intro ι s ρ
+    obtain ⟨load, set⟩ := ih valid.1 ι s ρ
     refine ⟨load, fun e x value k => ?_⟩
     obtain ⟨u, run, same, kept, rest⟩ := set e x value k
     exact ⟨u, run, Prod.ext same rest, kept⟩
   | right _ ih =>
-    intro s ρ
-    obtain ⟨load, set⟩ := ih valid.2 s ρ
+    intro ι s ρ
+    obtain ⟨load, set⟩ := ih valid.2 ι s ρ
     refine ⟨load, fun e x value k => ?_⟩
     obtain ⟨u, run, same, kept, rest⟩ := set e x value k
     exact ⟨u, run, Prod.ext rest same, kept⟩
   | @record _ _ _ _ ctor _ _ _ _ _ _ ih =>
-    intro s ρ
-    obtain ⟨load, set⟩ := ih valid.2 s ρ
+    intro ι s ρ
+    obtain ⟨load, set⟩ := ih valid.2 ι s ρ
     refine ⟨load, fun e x value k => ?_⟩
     obtain ⟨u, run, same, kept⟩ := set e x value k
     exact ⟨u, run, (valid.1 u).symm.trans (congrArg ctor same), kept⟩

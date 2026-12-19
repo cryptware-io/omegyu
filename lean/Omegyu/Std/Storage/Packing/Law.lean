@@ -34,11 +34,11 @@ theorem layout_roundtrip (t : Ty) (x : t.denote) :
   (layout t).decode_encode (layout_total t x)
 
 variable {n : Fin 257} {s : Member Ty.denote n} {loc : Place (.value .u256)}
-  {c : Context} {st : State} {ρ : Ty}
+  {c : Context} {st : State} {ι : Operand} {ρ : Ty}
 
 /-- A load passes the selected bits to the continuation without changing state. -/
 theorem load_run (atWord : s.word.eval c = .ok loc)
-    (k : Expr Ty.denote (.uint n) → Stmt Ty.denote ρ) :
+    (k : Expr Ty.denote (.uint n) → Stmt Ty.denote ι ρ) :
     (s.load ρ k).run c st = (k (.var (s.field.read (st.get loc)))).run c st := by
   obtain ⟨path, hpath, rfl⟩ := Ref.eval_ok atWord
   have bound : s.field.offset < 2 ^ 256 := by have := s.field.fits; omega
@@ -52,7 +52,7 @@ theorem load_run (atWord : s.word.eval c = .ok loc)
 /-- A write updates just the word containing the field. -/
 theorem set_run (atWord : s.word.eval c = .ok loc)
     {e : Expr Ty.denote (.uint n)} {x : BitVec n.val} (value : e.eval c = .ok x)
-    (k : Unit → Stmt Ty.denote ρ) :
+    (k : Unit → Stmt Ty.denote ι ρ) :
     (s.set e ρ k).run c st = (k ()).run c (st.set loc (s.field.put (st.get loc) x)) := by
   obtain ⟨path, hpath, rfl⟩ := Ref.eval_ok atWord
   have bound : s.field.offset < 2 ^ 256 := by have := s.field.fits; omega
@@ -68,7 +68,7 @@ theorem set_run (atWord : s.word.eval c = .ok loc)
 /-- The updated field and every other projection of the word, after the write. -/
 theorem set_fields (atWord : s.word.eval c = .ok loc)
     {e : Expr Ty.denote (.uint n)} {x : BitVec n.val} (value : e.eval c = .ok x)
-    (k : Unit → Stmt Ty.denote ρ) :
+    (k : Unit → Stmt Ty.denote ι ρ) :
     ∃ st', (s.set e ρ k).run c st = (k ()).run c st' ∧
       s.field.read (st'.get loc) = x ∧
       ∀ {m} (g : s.plan.Field m), s.field.index ≠ g.index →

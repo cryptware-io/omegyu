@@ -44,7 +44,7 @@ def withJoin {τ : Ty} (P : τ.denote → State → Prop)
   S.rescope (fun J N m => S.scope J N m ∧ S.Joins P K (J j) m) (j + 1) fun J J' N m agree held =>
     ⟨S.bounded J J' N m (fun k lt => agree k (by omega)) held.1, agree j (by omega) ▸ held.2⟩
 
-variable {S}
+variable {S} {ι : Operand}
 
 /-- A jump to the join point with the words of a value goes on as the join
 point's continuation does with the value. -/
@@ -115,7 +115,7 @@ theorem merge_sat {τ : Ty} {tail : Bool}
 either statement, each going on to the continuation. -/
 theorem branch_sat (label : String) {Γ : Pairs Ty.denote Words} {τ : Ty} {tail : Bool}
     {c₁ : Expr Ty.denote .bool} {c₂ : Expr Words .bool}
-    {t₁ e₁ : Stmt Ty.denote τ} {t₂ e₂ : Stmt Words τ}
+    {t₁ e₁ : Stmt Ty.denote ι τ} {t₂ e₂ : Stmt Words ι τ}
     (okc : ∀ Γ', (∀ p ∈ Γ, p ∈ Γ') → S.ExprOk Γ' c₁ c₂)
     (okt : ∀ scope joins bounded Γ', (∀ p ∈ Γ, p ∈ Γ') →
       (S.rescope scope joins bounded).StmtOk Γ' t₁ t₂ true)
@@ -170,7 +170,7 @@ theorem branch_sat (label : String) {Γ : Pairs Ty.denote Words} {τ : Ty} {tail
 
 theorem ite_ok {Γ : Pairs Ty.denote Words} {τ : Ty} {tail : Bool}
     {c₁ : Expr Ty.denote .bool} {c₂ : Expr Words .bool}
-    {t₁ e₁ : Stmt Ty.denote τ} {t₂ e₂ : Stmt Words τ}
+    {t₁ e₁ : Stmt Ty.denote ι τ} {t₂ e₂ : Stmt Words ι τ}
     (okc : ∀ Γ', (∀ p ∈ Γ, p ∈ Γ') → S.ExprOk Γ' c₁ c₂)
     (okt : ∀ scope joins bounded Γ', (∀ p ∈ Γ, p ∈ Γ') →
       (S.rescope scope joins bounded).StmtOk Γ' t₁ t₂ true)

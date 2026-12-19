@@ -27,7 +27,7 @@ namespace Tests.Outline
 
 open Omegyu Omegyu.Dsl Omegyu.Check
 
-variable {V : Ty → Type}
+variable {V : Ty → Type} {ι : Operand}
 
 def word (n : Nat) : U256 := BitVec.ofNat 256 n
 
@@ -84,13 +84,13 @@ structure Directory.State where
 
 def Directory.state : StoreOf Directory.State := Store.root _
 
-def register : Method := .procedure "register" [.string, .u256] fun who n => do
+def register : Method .unit := .procedure "register" [.string, .u256] fun who n => do
   Directory.state.names[who] ≔ n
 
-def lookup : Method := .returning "lookup" [.string] .u256 fun who =>
+def lookup : Method .unit := .returning "lookup" [.string] .u256 fun who =>
   Directory.state.names[who].load
 
-def forget : Method := .procedure "forget" [.string] fun who => do
+def forget : Method .unit := .procedure "forget" [.string] fun who => do
   Directory.state.names[who] ≔ 0
 
 def directory : Contract :=
@@ -143,26 +143,26 @@ def Ledger.state : StoreOf Ledger.State := Store.root _
 open Ledger (state) in
 /-- Takes an amount from an account's funds, or reverts with the account,
 the amount and what it holds. -/
-def take (account amount : Expr V .u256) : Code V Unit := do
+def take (account amount : Expr V .u256) : Code V ι Unit := do
   let held ← state.funds[account].load
   require amount ≤ held else Ledger.Error.revert (.Short account amount held)
   state.funds[account] ≔ held - amount
 
-def fund : Method := .procedure "fund" [.u256, .u256] fun account amount => do
+def fund : Method .unit := .procedure "fund" [.u256, .u256] fun account amount => do
   Ledger.state.funds[account] += amount
 
-def withdraw : Method := .procedure "withdraw" [.u256, .u256] fun account amount => do
+def withdraw : Method .unit := .procedure "withdraw" [.u256, .u256] fun account amount => do
   take account amount
 
-def burn : Method := .procedure "burn" [.u256, .u256] fun account amount => do
+def burn : Method .unit := .procedure "burn" [.u256, .u256] fun account amount => do
   take account amount
   Ledger.state.spent += amount
 
-def move : Method := .procedure "move" [.u256, .u256, .u256] fun account amount to => do
+def move : Method .unit := .procedure "move" [.u256, .u256, .u256] fun account amount to => do
   take account amount
   Ledger.state.funds[to] += amount
 
-def balance : Method := .view "balance" [.u256] .u256 fun account =>
+def balance : Method .unit := .view "balance" [.u256] .u256 fun account =>
   Ledger.state.funds[account].load
 
 def ledger : Contract :=
@@ -211,7 +211,7 @@ open Tally (state) in
 /-- Adds to an entry of the tally, to the count, the total and the sum of
 squares, and records the amount: a run long enough to pay for a call at
 each turn of a loop. -/
-def add (key amount : Expr V .u256) : Code V Unit := do
+def add (key amount : Expr V .u256) : Code V ι Unit := do
   state.tally[key] += amount
   state.last[key] ≔ amount
   state.count += 1
@@ -220,21 +220,21 @@ def add (key amount : Expr V .u256) : Code V Unit := do
   let n ← state.count.load
   Tally.Event.emit (.Added key amount n)
 
-def once : Method := .procedure "once" [.u256, .u256] fun key amount => add key amount
+def once : Method .unit := .procedure "once" [.u256, .u256] fun key amount => add key amount
 
-def scaled : Method := .procedure "scaled" [.u256, .u256, .u256] fun key amount factor => do
+def scaled : Method .unit := .procedure "scaled" [.u256, .u256, .u256] fun key amount factor => do
   add key (amount * factor)
 
-def shifted : Method := .procedure "shifted" [.u256, .u256] fun key amount => do
+def shifted : Method .unit := .procedure "shifted" [.u256, .u256] fun key amount => do
   add (key + 7) amount
 
-def times : Method := .procedure "times" [.u256, .u256, .u256] fun key amount n => do
+def times : Method .unit := .procedure "times" [.u256, .u256, .u256] fun key amount n => do
   let _ ← forRange n (0 : Expr _ .u256) fun i acc => do
     add (key + i) amount
     return acc
   pure ()
 
-def entry : Method := .view "entry" [.u256] .u256 fun key => Tally.state.tally[key].load
+def entry : Method .unit := .view "entry" [.u256] .u256 fun key => Tally.state.tally[key].load
 
 def tallied : Contract :=
   (Module.ofMethods [once, scaled, shifted, times, entry]).deployed "Tally"
@@ -273,25 +273,25 @@ structure Shop.State where
 def Shop.state : StoreOf Shop.State := Store.root _
 
 /-- The price and the stock of an item, which must be on sale. -/
-def item (key : Expr V .u256) : Code V (Expr V .u256 × Expr V .u256) := do
+def item (key : Expr V .u256) : Code V ι (Expr V .u256 × Expr V .u256) := do
   let price ← Shop.state.prices[key].load
   let stock ← Shop.state.stocks[key].load
   require 0 < price else panicWith 0x32
   return (price, stock)
 
-def stockValue : Method := .view "value" [.u256] .u256 fun key => do
+def stockValue : Method .unit := .view "value" [.u256] .u256 fun key => do
   let (price, stock) ← item key
   return price * stock
 
-def spare : Method := .view "spare" [.u256, .u256] .u256 fun key want => do
+def spare : Method .unit := .view "spare" [.u256, .u256] .u256 fun key want => do
   let (price, stock) ← item key
   return stock - want / price
 
-def afford : Method := .view "afford" [.u256, .u256] .bool fun key budget => do
+def afford : Method .unit := .view "afford" [.u256, .u256] .bool fun key budget => do
   let (price, stock) ← item key
   return budget / price ≤ stock
 
-def stock : Method := .procedure "stock" [.u256, .u256, .u256] fun key price amount => do
+def stock : Method .unit := .procedure "stock" [.u256, .u256, .u256] fun key price amount => do
   Shop.state.prices[key] ≔ price
   Shop.state.stocks[key] ≔ amount
 

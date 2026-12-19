@@ -37,7 +37,7 @@ inductive Error where
   | ExpectedPause
   deriving Errors
 
-variable {V : Ty → Type}
+variable {ι : Operand} {V : Ty → Type}
 
 /-- Goes on only while the flag at `p` says the contract is not paused. -/
 def whenNotPaused : Action.On Bool [] Unit := fun p => do
@@ -50,14 +50,14 @@ def whenPaused : Action.On Bool [] Unit := fun p => do
   require stopped else Error.revert .ExpectedPause
 
 /-- Pauses, when `auth` lets the caller. -/
-def pause (p : Store V Bool) (auth : Code V Unit) : Code V Unit := do
+def pause (p : Store V Bool) (auth : Code V ι Unit) : Code V ι Unit := do
   auth
   whenNotPaused p
   p ≔ true
   Event.emit (.Paused caller)
 
 /-- Resumes, when `auth` lets the caller. -/
-def unpause (p : Store V Bool) (auth : Code V Unit) : Code V Unit := do
+def unpause (p : Store V Bool) (auth : Code V ι Unit) : Code V ι Unit := do
   auth
   whenPaused p
   p ≔ false
@@ -72,7 +72,7 @@ def impl (p : StoreOf Bool) (auth : Action [] Unit) :
 
 /-- The pause's methods, with the flag at `p`, guarded by `auth`. -/
 def module (p : StoreOf Bool) (auth : Action [] Unit) :
-    Module :=
+    Module ι :=
   (impl p auth).module
 
 end Omegyu.Std.Pausable

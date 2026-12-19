@@ -101,7 +101,7 @@ end
 
 namespace Setting
 
-variable {S : Setting}
+variable {S : Setting} {ι : Operand}
 
 /-- Reading an installed image yields the value at the source path. -/
 theorem loadAt_ok {Γ : Pairs Ty.denote Words} {τ : Ty} (law : Fetches τ)
@@ -186,7 +186,8 @@ theorem storeAt_ok {Γ : Pairs Ty.denote Words} {τ : Ty} (law : Saves τ)
 theorem loads_stored {Γ : Pairs Ty.denote Words} {τ : Ty} {r₁ : Ref Ty.denote (.value τ)}
     {r₂ : Ref Words (.value τ)} (rel : Ref.Related Γ r₁ r₂)
     (decl : r₁.rootDecl ∈ S.l.decls) (Γ' : Pairs Ty.denote Words)
-    (sub : ∀ p ∈ Γ, p ∈ Γ') (tail : Bool) : S.StmtOk Γ' (.load r₁) (.load r₂) tail := by
+    (sub : ∀ p ∈ Γ, p ∈ Γ') (tail : Bool) :
+    S.StmtOk (ι := ι) Γ' (.load r₁) (.load r₂) tail := by
   intro g use P K ready below ok
   cases rel with
   | mk region name top relp =>
@@ -240,7 +241,7 @@ theorem stores_stored {Γ : Pairs Ty.denote Words} {τ : Ty} {r₁ : Ref Ty.deno
     (rel : Ref.Related Γ r₁ r₂) (relv : Expr.Related Γ v₁ v₂)
     (decl : r₁.rootDecl ∈ S.l.decls) (Γ' : Pairs Ty.denote Words)
     (sub : ∀ p ∈ Γ, p ∈ Γ') (tail : Bool) :
-    S.StmtOk Γ' (.store r₁ v₁) (.store r₂ v₂) tail := by
+    S.StmtOk (ι := ι) Γ' (.store r₁ v₁) (.store r₂ v₂) tail := by
   intro g use P K ready below ok
   cases rel with
   | mk region name top relp =>

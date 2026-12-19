@@ -114,9 +114,9 @@ theorem atUsage_iff {arg : Omegyu.Expr Ty.denote .u256} (hx : arg.eval c = .ok x
     refine ⟨_, ⟨f, rfl⟩, g, BitVec.eq_of_toNat_eq ?_⟩
     erw [BitVec.toNat_add, Nat.mod_eq_of_lt g, sum, h]
 
-variable {s post : State} {ρ : Ty} {z : ρ.denote} {supply debt : U256}
+variable {ι : Operand} {s post : State} {ρ : Ty} {z : ρ.denote} {supply debt : U256}
 
-theorem validate_iff (hp : raw.eval c = .ok (toVal p)) (k : Unit → Stmt Ty.denote ρ) :
+theorem validate_iff (hp : raw.eval c = .ok (toVal p)) (k : Unit → Stmt Ty.denote ι ρ) :
     (validate raw ρ k).run c s = .ok (z, post) ↔ p.Valid ∧ (k ()).run c s = .ok (z, post) := by
   simp only [validate, Expr.target, Expr.slope, Expr.jump, evm_simp, hp, Values.get]
   simp
@@ -132,7 +132,7 @@ theorem validate_iff (hp : raw.eval c = .ok (toVal p)) (k : Unit → Stmt Ty.den
   rfl
 
 theorem rate_ok (hp : raw.eval c = .ok (toVal p))
-    {k : Omegyu.Expr Ty.denote .u256 → Stmt Ty.denote ρ}
+    {k : Omegyu.Expr Ty.denote .u256 → Stmt Ty.denote ι ρ}
     (ok : (rate raw (.var supply) (.var debt) ρ k).run c s =
       .ok (z, post)) :
     debt ≤ supply ∧ ∃ r : U256, r.toNat = p.quote (utilization supply.toNat debt.toNat) ∧
@@ -152,7 +152,7 @@ theorem rate_ok (hp : raw.eval c = .ok (toVal p))
 utilization, including an empty market and a fully borrowed market. -/
 theorem rate_total (hp : raw.eval c = .ok (toVal p)) (valid : p.Valid)
     (funded : debt ≤ supply) (s : State) :
-    ∃ r : U256, (rate raw (.var supply) (.var debt)).toStmt.run c s = .ok (r, s) ∧
+    ∃ r : U256, (rate (ι := ι) raw (.var supply) (.var debt)).toStmt.run c s = .ok (r, s) ∧
       r.toNat = p.quote (utilization supply.toNat debt.toNat) := by
   let u := utilization supply.toNat debt.toNat
   have le := BitVec.le_def.mp funded

@@ -25,11 +25,11 @@ structure IReader where
   balances (token owner : Address) : View Balances
   deriving Interface
 
-def setup : Action [Address] Address := fun token => pure token
+def setup : Constructor [Address] Address := fun token => pure token
 
-def impl : IReader.Impl where
+def impl : IReader.Impl.Given Address where
   balance owner := do
-    let token ← immutable Address
+    let token ← immutable
     (IERC20.Handle.mk token).balanceOf owner
   spendable token owner spender := do
     let asset := IERC20.Handle.mk token
@@ -37,14 +37,14 @@ def impl : IReader.Impl where
     let allowance ← asset.allowance owner spender
     return if balance < allowance then balance else allowance
   balances token owner := do
-    let primary ← immutable Address
+    let primary ← immutable
     let a ← (IERC20.Handle.mk primary).balanceOf owner
     let b ← (IERC20.Handle.mk token).balanceOf owner
     return .mk a b
 
 def contract : RestrictedContract :=
   impl.module.deployed "TokenReader" setup
-    |>.restrict (fun (token : Address) => .methods token [IERC20.balanceOf.sig])
+    |>.restrict (fun token => .methods token [IERC20.balanceOf.sig])
       (rules := [
         .on IReader.spendable.sig fun _ token _ _ =>
           .methods token [IERC20.balanceOf.sig, IERC20.allowance.sig],

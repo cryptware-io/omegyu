@@ -180,7 +180,7 @@ def token : StoreOf ERC20.State := Store.root _
 
 def rest : StoreOf Rest := Store.root _
 
-def module : Module :=
+def module : Module .unit :=
   ERC20.module token {
     hooks := { beforeTransfer := fun _ _ _ => Pausable.whenNotPaused rest.paused }
     metadata := some ⟨"Managed Token", "MGT", 18⟩
@@ -215,7 +215,7 @@ def explicitSlots : Test :=
       expect "slot 0, which nothing is placed at" (d.world.sload d.address 0) (word 0) }
 
 /-- The call data of a call to a method. -/
-def calling (m : Method) (args : Values m.params) : ByteArray :=
+def calling (m : Method .unit) (args : Values m.params) : ByteArray :=
   calldata m.sig.name m.params (Values.encode m.params args)
 
 /-- What Solidity keeps at the slot of a byte string of more than 31 bytes:

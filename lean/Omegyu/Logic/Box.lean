@@ -36,16 +36,16 @@ theorem decode_snoc {α β : Type} (step : Array α → β → Option α) (nodes
   funext xs
   cases step xs x <;> simp
 
-variable {τ ρ σ : Ty} {s : Source Ty.denote τ} {c : Context} {st : State}
-  {p : Cursor Ty.denote τ} {i : Expr Ty.denote .u256} {a b : U256}
+variable {ι : Operand} {τ ρ σ : Ty} {s : Source Ty.denote ι τ} {c : Context} {st : State}
+  {p : Cursor Ty.denote ι τ} {i : Expr Ty.denote .u256} {a b : U256}
 
 theorem child_run (parent : p.index.eval c = .ok a) (child : i.eval c = .ok b)
-    (k : Cursor Ty.denote τ → Stmt Ty.denote ρ) :
+    (k : Cursor Ty.denote ι τ → Stmt Ty.denote ι ρ) :
     (p.child i ρ k).run c st =
       if b < a then (k ⟨p.source, i⟩).run c st else .error (.panic invalidTag) := by
   simp only [Cursor.child, evm_simp, parent, child, decide_eq_true_eq]
 
-theorem root_run (size : s.count.eval c = .ok a) (k : Cursor Ty.denote τ → Stmt Ty.denote ρ) :
+theorem root_run (size : s.count.eval c = .ok a) (k : Cursor Ty.denote ι τ → Stmt Ty.denote ι ρ) :
     (s.root ρ k).run c st =
       if 0 < a then (k ⟨s, .var (a - 1)⟩).run c st else .error (.panic invalidTag) := by
   simp only [Source.root, evm_simp, size, decide_eq_true_eq]
@@ -61,10 +61,10 @@ theorem root_run (size : s.count.eval c = .ok a) (k : Cursor Ty.denote τ → St
 theorem Source.expect_run {test : Nat → Expr Ty.denote τ → Expr Ty.denote .bool}
     {target : Nat} {v : τ.denote} {expected : Bool} {n : U256}
     (count : s.count.eval c = .ok n) (pos : 0 < n)
-    (read : ∀ next : Expr Ty.denote τ → Stmt Ty.denote ρ,
+    (read : ∀ next : Expr Ty.denote τ → Stmt Ty.denote ι ρ,
       (s.read (.var (n - 1)) ρ next).run c st = (next (.var v)).run c st)
     (accepts : (test target (.var v)).eval c = .ok expected)
-    (k : Source Ty.denote τ → Stmt Ty.denote ρ) :
+    (k : Source Ty.denote ι τ → Stmt Ty.denote ι ρ) :
     (s.expect (some test) target ρ k).run c st =
       if expected then (k s).run c st else .error (.panic invalidTag) := by
   simp only [Source.expect, Code.bind_apply]
@@ -77,7 +77,7 @@ variable (m : Std.Packing.Measured τ) {xs : Ref Ty.denote (.list m.indexed.stor
     {loc : m.indexed.Base} {nodes : List τ.denote} {value : Expr Ty.denote (.array τ)}
 
 private theorem memory_read {j : U256} (below : j.toNat < nodes.length)
-    (k : Expr Ty.denote τ → Stmt Ty.denote ρ) :
+    (k : Expr Ty.denote τ → Stmt Ty.denote ι ρ) :
     ((memory (τ := τ) (.var nodes)).read (.var j) ρ k).run c st =
       (k (.var nodes[j.toNat])).run c st := by
   simp only [memory, evm_simp, List.getElem?_eq_getElem below]
@@ -88,18 +88,18 @@ state. Range and length obligations belong to the selected codec. -/
 theorem install_run (place : xs.eval c = .ok loc) (input : value.eval c = .ok nodes)
     (present : nodes ≠ []) (small : nodes.length < 2 ^ 256)
     (test : Classifier Ty.denote τ) (target : Nat)
-    (validate : Scope Ty.denote → Expr Ty.denote τ → Code Ty.denote Unit)
+    (validate : Scope Ty.denote ι → Expr Ty.denote τ → Code Ty.denote ι Unit)
     (root : ∀ accepts, test = some accepts →
       (accepts target (.var (nodes.getLast present))).eval c = .ok true)
     (checked : ∀ (i : Nat) (hi : i < nodes.length) (s : State)
-      (next : Unit → Stmt Ty.denote m.indexed.buffer),
+      (next : Unit → Stmt Ty.denote ι m.indexed.buffer),
       (validate ((memory (.var nodes)).scope test (.var (BitVec.ofNat 256 i)))
         (.var nodes[i]) m.indexed.buffer next).run c s = (next ()).run c s)
     (valid : ∀ x ∈ nodes, m.indexed.Fits x ∧ m.indexed.Sized x) (s : State) :
-    ∃ s', (∀ (ρ : Ty) (k : Unit → Stmt Ty.denote ρ),
+    ∃ s', (∀ (ρ : Ty) (k : Unit → Stmt Ty.denote ι ρ),
       (install m xs value test target validate ρ k).run c s = (k ()).run c s') ∧
       m.indexed.decode (s'.view loc) = nodes ∧ State.Kept loc s s' := by
-  let src := memory (τ := τ) (V := Ty.denote) (.var nodes)
+  let src := memory (τ := τ) (V := Ty.denote) (ι := ι) (.var nodes)
   let n := BitVec.ofNat 256 nodes.length
   have len : n.toNat = nodes.length := (BitVec.toNat_ofNat _ _).trans (Nat.mod_eq_of_lt small)
   have size : src.count.eval c = .ok n := rfl
@@ -112,7 +112,7 @@ theorem install_run (place : xs.eval c = .ok loc) (input : value.eval c = .ok no
   have atIndex (i : Nat) (h : i < nodes.length) : v i = nodes[i] := by
     simp [v, h]
   have produce (i : Nat) (h : i < n.toNat) (st : State)
-      (next : Expr Ty.denote τ → Stmt Ty.denote m.indexed.buffer) :
+      (next : Expr Ty.denote τ → Stmt Ty.denote ι m.indexed.buffer) :
       (get (.var (BitVec.ofNat 256 i)) m.indexed.buffer next).run c st =
         (next (.var (v i))).run c st := by
     rw [len] at h
@@ -128,7 +128,7 @@ theorem install_run (place : xs.eval c = .ok loc) (input : value.eval c = .ok no
   obtain ⟨s', run, decode, frame⟩ := m.indexed.install_run m.indexed_correct place size get v produce fits s
   refine ⟨s', ?_, ?_, frame⟩
   · intro ρ k
-    have expect (next : Source Ty.denote τ → Stmt Ty.denote ρ) :
+    have expect (next : Source Ty.denote ι τ → Stmt Ty.denote ι ρ) :
         (src.expect test target ρ next).run c s = (next src).run c s := by
       cases test with
       | none => rfl
@@ -137,7 +137,7 @@ theorem install_run (place : xs.eval c = .ok loc) (input : value.eval c = .ok no
           rw [BitVec.toNat_sub_of_le (show (1 : U256) ≤ n from pos), len]
           rfl
         have lt := List.length_pos_iff.mpr present
-        have read (k : Expr Ty.denote τ → Stmt Ty.denote ρ) :
+        have read (k : Expr Ty.denote τ → Stmt Ty.denote ι ρ) :
             (src.read (.var (n - 1)) ρ k).run c s = (k (.var (nodes.getLast present))).run c s := by
           unfold src
           rw [memory_read (by omega), List.getLast_eq_getElem]
@@ -157,7 +157,7 @@ irrespective of whether the physical word is shared. -/
 theorem stored_at (place : xs.eval c = .ok loc) {j : U256}
     (idx : i.eval c = .ok j)
     (below : j.toNat < (m.indexed.decode (st.view loc)).length)
-    (k : Expr Ty.denote τ → Stmt Ty.denote ρ) :
+    (k : Expr Ty.denote τ → Stmt Ty.denote ι ρ) :
     ((do (← stored m xs).read i) ρ k).run c st =
       (k (.var (m.indexed.decode (st.view loc))[j.toNat])).run c st := by
   have get := m.indexed.read_at m.indexed_correct place idx below k
@@ -169,11 +169,11 @@ end Storage
 
 theorem walk_run (size : s.count.eval c = .ok a)
     {init : Expr Ty.denote σ} {v : σ.denote} (start : init.eval c = .ok v)
-    {body : Expr Ty.denote σ → Cursor Ty.denote τ → Code Ty.denote (Expr Ty.denote σ)}
+    {body : Expr Ty.denote σ → Cursor Ty.denote ι τ → Code Ty.denote ι (Expr Ty.denote σ)}
     (f : σ.denote → Nat → σ.denote)
     (step : ∀ i x, i < a.toNat →
       (body (.var x) ⟨s, .var (BitVec.ofNat 256 i)⟩).toStmt.run c st = .ok (f x i, st))
-    (k : Expr Ty.denote σ → Stmt Ty.denote ρ) :
+    (k : Expr Ty.denote σ → Stmt Ty.denote ι ρ) :
     (s.walk init body ρ k).run c st =
       (k (.var ((List.range a.toNat).foldl f v))).run c st := by
   simp only [Source.walk, evm_simp, size, start]
@@ -194,21 +194,21 @@ private theorem iterate_history {α : Type} {f : Nat → α × State → Except 
 the structural fold returns the last node's result. The step may inspect
 its arguments, but must preserve the state. -/
 theorem fold_run (size : s.count.eval c = .ok a) (positive : 0 < a.toNat)
-    {step : Expr Ty.denote .u256 → Expr Ty.denote τ → (Expr Ty.denote .u256 → Code Ty.denote (Expr Ty.denote σ)) →
-      Code Ty.denote (Expr Ty.denote σ)}
+    {step : Expr Ty.denote .u256 → Expr Ty.denote τ → (Expr Ty.denote .u256 → Code Ty.denote ι (Expr Ty.denote σ)) →
+      Code Ty.denote ι (Expr Ty.denote σ)}
     (result : Nat → σ.denote)
-    (computes : ∀ i, i < a.toNat → ∀ k : Expr Ty.denote σ → Stmt Ty.denote (.array σ),
+    (computes : ∀ i, i < a.toNat → ∀ k : Expr Ty.denote σ → Stmt Ty.denote ι (.array σ),
       ((do
         let node ← s.read (.var (BitVec.ofNat 256 i))
         step (.var (BitVec.ofNat 256 i)) node fun j => val (.bin .item (.var ((List.range i).map result)) j))
         (.array σ) k).run c st = (k (.var (result i))).run c st)
-    (k : Expr Ty.denote σ → Stmt Ty.denote ρ) :
+    (k : Expr Ty.denote σ → Stmt Ty.denote ι ρ) :
     (s.fold step ρ k).run c st = (k (.var (result (a.toNat - 1)))).run c st := by
   let history : Nat → List σ.denote := fun i => (List.range i).map result
   have steps (i : Nat) (h : i < a.toNat) :
       ((do
         let x ← step (.var (BitVec.ofNat 256 i)) (← s.read (.var (BitVec.ofNat 256 i))) fun j => val (.bin .item (.var (history i)) j)
-        return Expr.bin .snoc (.var (history i)) x : Code Ty.denote (Expr Ty.denote (.array σ))).toStmt.run c st) = .ok (history (i + 1), st) := by
+        return Expr.bin .snoc (.var (history i)) x : Code Ty.denote ι (Expr Ty.denote (.array σ))).toStmt.run c st) = .ok (history (i + 1), st) := by
     specialize computes i h (fun x => .ret (.bin .snoc (.var (history i)) x))
     simp only [Code.toStmt, Code.bind_apply, Code.pure_apply]
     refine (computes).trans ?_
@@ -221,7 +221,7 @@ theorem fold_run (size : s.count.eval c = .ok a) (positive : 0 < a.toNat)
   erw [iterate_history (history := history) (st := st) (stop := a.toNat)
     (f := fun i x => (do
       let y ← step (.var (BitVec.ofNat 256 i)) (← s.read (.var (BitVec.ofNat 256 i))) fun j => val (.bin .item (.var x.1) j)
-      return Expr.bin .snoc (.var x.1) y : Code Ty.denote (Expr Ty.denote (.array σ))).toStmt.run c x.2)
+      return Expr.bin .snoc (.var x.1) y : Code Ty.denote ι (Expr Ty.denote (.array σ))).toStmt.run c x.2)
     steps a.toNat 0 (by omega)]
   have last : (a - 1).toNat = a.toNat - 1 := by
     rw [BitVec.toNat_sub_of_le (show (1 : U256) ≤ a from positive)]

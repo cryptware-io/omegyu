@@ -43,7 +43,7 @@ structure Hooks where
   /-- Runs before tokens move from one holder to another. -/
   beforeTransfer : Action [Address, Address, U256] Unit := fun _ _ _ => pure ()
 
-variable {V : Ty → Type}
+variable {ι : Operand} {V : Ty → Type}
 
 /-- Moves tokens between holders. -/
 def move (hooks : Hooks) : Action.On State [Address, Address, U256] Unit :=
@@ -139,10 +139,10 @@ def burnOwn (t : StoreOf State) (authority : Authority) : IBurn.burn.Handler :=
   authority.authorize
   burn t caller amount
 
-def module (t : StoreOf State) (options : Options := {}) : Module :=
+def module (t : StoreOf State) (options : Options := {}) : Module ι :=
   (impl t options.hooks).module
     ++ Module.optional options.metadata (fun info => (metadata info).module)
-    ++ Module.optional options.mint (fun a => IMint.Impl.module { mint := mintTo t a })
-    ++ Module.optional options.burn (fun a => IBurn.Impl.module { burn := burnOwn t a })
+    ++ Module.optional options.mint (fun a => IMint.Impl.Given.module { mint := mintTo t a })
+    ++ Module.optional options.burn (fun a => IBurn.Impl.Given.module { burn := burnOwn t a })
 
 end Omegyu.Std.ERC20

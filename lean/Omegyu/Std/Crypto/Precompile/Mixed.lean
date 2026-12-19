@@ -10,7 +10,7 @@ compressed 48-byte strings, without the BLS field padding.
 
 namespace Omegyu
 
-variable {V : Ty → Type}
+variable {ι : Operand} {V : Ty → Type}
 
 /-- Reverse eight bytes by exchanging adjacent bytes, halfwords and words. -/
 def Expr.swap64 (x : Expr V .u64) : Expr V .u64 :=
@@ -40,7 +40,7 @@ def Blake.lane (out : Expr V .bytes) (i : Fin 8) : Expr V .u64 :=
   let shift := 64 * (3 - i.val % 4)
   ((w >>> .const (BitVec.ofNat 256 shift)).resize : Expr V .u64).swap64
 
-def blake2f (b : Blake V) : Code V (Vector (Expr V .u64) 8) := do
+def blake2f (b : Blake V) : Code V ι (Vector (Expr V .u64) 8) := do
   let out ← exactBytes .blake2f b.encode 64
   return Vector.ofFn (Blake.lane out)
 
@@ -64,7 +64,7 @@ def Kzg.encode (k : Kzg V) :=
 
 /-- Continue only when the native proof succeeds and both EIP-4844
 constants match the expected chain parameters. -/
-def pointEvaluation (k : Kzg V) : Code V Unit := do
+def pointEvaluation (k : Kzg V) : Code V ι Unit := do
   let out ← exactBytes .pointEvaluation k.encode 64
   require out.chunk 0 == 4096 &&
       out.chunk 1 == 0x73eda753299d7d483339d80809a1d80553bda402fffe5bfeffffffff00000001 else

@@ -10,7 +10,7 @@ A pop clears the removed item's heads. Shrinking alone retains the item.
 
 namespace Omegyu.Std.Packing
 
-variable {t ρ : Ty} {c : Context} {s : State}
+variable {ι : Operand} {t ρ : Ty} {c : Context} {s : State}
 
 mutual
 private theorem zero_fits : (t : Ty) → t.Fits t.zero
@@ -34,7 +34,7 @@ private theorem zeros_fit : (ts : List Ty) → Values.Fits ts (Values.zero ts)
 end
 
 private theorem clear_count {σ : Shape} {xs : Ref Ty.denote (.list σ)}
-    {p : Place (.list σ)} (base : xs.eval c = .ok p) (k : Unit → Stmt Ty.denote ρ) :
+    {p : Place (.list σ)} (base : xs.eval c = .ok p) (k : Unit → Stmt Ty.denote ι ρ) :
     ∃ u, (xs.count.set (.const 0) ρ k).run c s = (k ()).run c u ∧
       u.view p = [] ∧ State.Kept p s u := by
   refine ⟨s.set p.count 0, ?_, ?_, State.kept_write p s (List.prefix_refl _) _ _⟩
@@ -45,7 +45,7 @@ private theorem clear_count {σ : Shape} {xs : Ref Ty.denote (.list σ)}
     rfl
 
 theorem Schema.clear_run (f : Schema t) {xs : Ref Ty.denote f.access.storage}
-    {p : Place f.access.storage} (base : xs.eval c = .ok p) (k : Unit → Stmt Ty.denote ρ) :
+    {p : Place f.access.storage} (base : xs.eval c = .ok p) (k : Unit → Stmt Ty.denote ι ρ) :
     ∃ u, (f.clear xs ρ k).run c s = (k ()).run c u ∧
       u.view p = f.access.storage.blank ∧ State.Kept p s u := by
   induction f generalizing s k with
@@ -92,27 +92,27 @@ theorem length_contents : (contents f p s).length = (s.get p.count).toNat := by
 variable {f p s} {a : Cells Ty.denote f}
     {i : Expr Ty.denote .u256} {j : U256} {e : Expr Ty.denote t} {x : t.denote}
 
-theorem length_run (base : a.base.eval c = .ok p) (k : Expr Ty.denote .u256 → Stmt Ty.denote ρ) :
+theorem length_run (base : a.base.eval c = .ok p) (k : Expr Ty.denote .u256 → Stmt Ty.denote ι ρ) :
     (a.length ρ k).run c s = (k (.var (BitVec.ofNat 256 (contents f p s).length))).run c s := by
   rw [length_contents]
   obtain ⟨path, resolved, rfl⟩ := Ref.eval_ok base
   simp only [length, Ref.length, evm_simp, resolved, BitVec.ofNat_toNat, BitVec.setWidth_eq]
 
 theorem at_run (base : a.base.eval c = .ok p) (idx : i.eval c = .ok j)
-    (below : j.toNat < (contents f p s).length) (k : Cell Ty.denote f → Stmt Ty.denote ρ) :
+    (below : j.toNat < (contents f p s).length) (k : Cell Ty.denote f → Stmt Ty.denote ι ρ) :
     (a.at i ρ k).run c s = (k (a.item (.var j))).run c s := by
   rw [length_contents] at below
   exact Std.List.at_run base idx (BitVec.lt_def.mpr below) k
 
 theorem grow_run (base : a.base.eval c = .ok p)
-    (room : (contents f p s).length + 1 < 2 ^ 256) (k : Cell Ty.denote f → Stmt Ty.denote ρ) :
+    (room : (contents f p s).length + 1 < 2 ^ 256) (k : Cell Ty.denote f → Stmt Ty.denote ι ρ) :
     (a.grow ρ k).run c s =
       (k (a.item (.var (s.get p.count)))).run c (s.set p.count (s.get p.count + 1)) := by
   rw [length_contents] at room
   exact Std.List.grow_run base room k
 
 theorem shrink_run (base : a.base.eval c = .ok p) (nonempty : s.get p.count ≠ 0)
-    (k : Unit → Stmt Ty.denote ρ) :
+    (k : Unit → Stmt Ty.denote ι ρ) :
     (a.shrink ρ k).run c s = (k ()).run c (s.set p.count (s.get p.count - 1)) :=
   Std.List.shrink_run base nonempty k
 
@@ -137,7 +137,7 @@ private theorem view_count (v i : U256) :
   omega
 
 theorem getAt_run (base : a.base.eval c = .ok p) (idx : i.eval c = .ok j)
-    (below : j.toNat < (contents f p s).length) (k : Expr Ty.denote t → Stmt Ty.denote ρ) :
+    (below : j.toNat < (contents f p s).length) (k : Expr Ty.denote t → Stmt Ty.denote ι ρ) :
     (a.getAt i ρ k).run c s = (k (.var (contents f p s)[j.toNat])).run c s := by
   rw [getAt, Code.bind_apply, at_run base idx below, at_item below]
   simp only [BitVec.ofNat_toNat, BitVec.setWidth_eq]
@@ -152,11 +152,11 @@ private theorem index_ne {i : Nat} (small : i < 2 ^ 256) (ne : i ≠ j.toNat) :
 
 theorem setAt_run (base : a.base.eval c = .ok p) (idx : i.eval c = .ok j)
     (arg : e.eval c = .ok x) (fits : f.access.Fits x) (size : f.access.Sized x)
-    (below : j.toNat < (contents f p s).length) (k : Unit → Stmt Ty.denote ρ) :
+    (below : j.toNat < (contents f p s).length) (k : Unit → Stmt Ty.denote ι ρ) :
     ∃ s', (a.setAt i e ρ k).run c s = (k ()).run c s' ∧
       contents f p s' = (contents f p s).set j.toNat x ∧ State.Kept p s s' := by
   obtain ⟨u, run, read, frame⟩ := f.correct.write
-    (Indexed.item_eval base (i := .var j) rfl) arg size fits s
+    (Indexed.item_eval base (i := .var j) rfl) arg size fits s ι
   refine ⟨u, ?_, ?_, frame.lift (p.within_item _)⟩
   · rw [setAt, Code.bind_apply, at_run base idx below]
     exact run ρ k
@@ -175,12 +175,12 @@ theorem setAt_run (base : a.base.eval c = .ok p) (idx : i.eval c = .ok j)
 
 theorem push_run (base : a.base.eval c = .ok p) (arg : e.eval c = .ok x)
     (fits : f.access.Fits x) (size : f.access.Sized x)
-    (room : (contents f p s).length + 1 < 2 ^ 256) (k : Unit → Stmt Ty.denote ρ) :
+    (room : (contents f p s).length + 1 < 2 ^ 256) (k : Unit → Stmt Ty.denote ι ρ) :
     ∃ s', (a.push e ρ k).run c s = (k ()).run c s' ∧
       contents f p s' = contents f p s ++ [x] ∧ State.Kept p s s' := by
   let n := s.get p.count
   obtain ⟨u, run, read, frame⟩ := f.correct.write
-    (Indexed.item_eval base (i := .var n) rfl) arg size fits (s.set p.count (n + 1))
+    (Indexed.item_eval base (i := .var n) rfl) arg size fits (s.set p.count (n + 1)) ι
   refine ⟨u, ?_, ?_, (State.kept_write p s (List.prefix_refl _) .u256 _).trans
     (frame.lift (p.within_item _))⟩
   · rw [push, Code.bind_apply, grow_run base room]
@@ -206,7 +206,7 @@ theorem push_run (base : a.base.eval c = .ok p) (arg : e.eval c = .ok x)
         exact (congrArg (fun i => f.access.decode (u.view (p.item i))) (BitVec.setWidth_eq n)).trans read
 
 theorem pop_empty (base : a.base.eval c = .ok p) (empty : contents f p s = [])
-    (k : Expr Ty.denote t → Stmt Ty.denote ρ) :
+    (k : Expr Ty.denote t → Stmt Ty.denote ι ρ) :
     (a.pop ρ k).run c s = .error (.panic 0x31) := by
   rw [pop, Code.bind_apply, length_run base, empty]
   rfl
@@ -214,7 +214,7 @@ theorem pop_empty (base : a.base.eval c = .ok p) (empty : contents f p s = [])
 /-- Removing an item returns its previous contents, drops it from the
 decoded sequence and clears every head in its former location. -/
 theorem pop_run (base : a.base.eval c = .ok p) (nonempty : contents f p s ≠ [])
-    (k : Expr Ty.denote t → Stmt Ty.denote ρ) :
+    (k : Expr Ty.denote t → Stmt Ty.denote ι ρ) :
     ∃ s', (a.pop ρ k).run c s = (k (.var ((contents f p s).getLast nonempty))).run c s' ∧
       contents f p s' = (contents f p s).dropLast ∧
       s'.view (p.item (s.get p.count - 1)) = f.access.storage.blank ∧ State.Kept p s s' := by
@@ -255,7 +255,7 @@ theorem pop_run (base : a.base.eval c = .ok p) (nonempty : contents f p s ≠ []
       rw [kept.view _ (Indexed.items_apart p (index_ne (Nat.lt_trans before last.isLt)
         (Nat.ne_of_lt before)))]
 
-theorem toArray_run (base : a.base.eval c = .ok p) (k : Expr Ty.denote (.array t) → Stmt Ty.denote ρ) :
+theorem toArray_run (base : a.base.eval c = .ok p) (k : Expr Ty.denote (.array t) → Stmt Ty.denote ι ρ) :
     (a.toArray ρ k).run c s = (k (.var (contents f p s))).run c s :=
   ((Indexed.whole f.access).array_correct f.correct).read base s k
 

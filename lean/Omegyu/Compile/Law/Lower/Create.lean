@@ -18,7 +18,7 @@ namespace Omegyu.Compile.Sim.Setting
 
 open LowerM
 
-variable {S : Setting}
+variable {S : Setting} {ι : Operand}
 
 /-- Only an input accepted by the size check needs a constructor reply. -/
 def CreationPre (S : Setting) (req : CreationRequest) (P : Address → State → Prop)
@@ -99,7 +99,7 @@ theorem createContract_sat {Γ' Γ'' : Pairs Ty.denote Words} {g g₁ : Lowering
 theorem create_ok {Γ : Pairs Ty.denote Words} {xs₁ : Args Ty.denote [.bytes, .u256]}
     {xs₂ : Args Words [.bytes, .u256]} (rel : Args.Related Γ xs₁ xs₂)
     (Γ' : Pairs Ty.denote Words) (sub : ∀ p ∈ Γ, p ∈ Γ') (tail : Bool) :
-    S.StmtOk Γ' (.create xs₁) (.create xs₂) tail := by
+    S.StmtOk (ι := ι) Γ' (.create xs₁) (.create xs₂) tail := by
   intro g use P K ready below ok
   simp only [stmt]
   refine (args_sat rel Γ' sub g _
@@ -130,7 +130,7 @@ theorem create_ok {Γ : Pairs Ty.denote Words} {xs₁ : Args Ty.denote [.bytes, 
 theorem create2_ok {Γ : Pairs Ty.denote Words} {xs₁ : Args Ty.denote [.bytes, .u256, .u256]}
     {xs₂ : Args Words [.bytes, .u256, .u256]} (rel : Args.Related Γ xs₁ xs₂)
     (Γ' : Pairs Ty.denote Words) (sub : ∀ p ∈ Γ, p ∈ Γ') (tail : Bool) :
-    S.StmtOk Γ' (.create2 xs₁) (.create2 xs₂) tail := by
+    S.StmtOk (ι := ι) Γ' (.create2 xs₁) (.create2 xs₂) tail := by
   intro g use P K ready below ok
   simp only [stmt]
   refine (args_sat rel Γ' sub g _

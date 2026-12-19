@@ -34,14 +34,14 @@ inductive Event where
 
 namespace Method
 
-def named : Method :=
+def named : Method .unit :=
   .procedure "named" [.string, .u256] fun s n => Event.emit (.Named s n)
-def listed : Method :=
+def listed : Method .unit :=
   .procedure "listed" [.array .u256, .u256] fun xs n => Event.emit (.Listed xs n)
-def noted : Method := .procedure "noted" [Note, .u256] fun x n => Event.emit (.Noted x n)
-def texts : Method := .procedure "texts" [.array .string] fun xs => Event.emit (.Texts xs)
-def rows : Method := .procedure "rows" [.array (.array .u256)] fun xs => Event.emit (.Rows xs)
-def units : Method :=
+def noted : Method .unit := .procedure "noted" [Note, .u256] fun x n => Event.emit (.Noted x n)
+def texts : Method .unit := .procedure "texts" [.array .string] fun xs => Event.emit (.Texts xs)
+def rows : Method .unit := .procedure "rows" [.array (.array .u256)] fun xs => Event.emit (.Rows xs)
+def units : Method .unit :=
   .procedure "units" [.array .unit, .vector .string 2] fun xs p => Event.emit (.Units xs p)
 
 end Method
@@ -94,7 +94,7 @@ def compiled : Test :=
   { name := "topics: compiled code emits the topics of every type as the meaning"
     check := do
       let net ← Net.new.deploy contract 0xa11ce 0x70 ()
-      let call (m : Method) (args : Values m.params) := (m.sig, Values.encode m.params args)
+      let call (m : Method .unit) (args : Values m.params) := (m.sig, Values.encode m.params args)
       let _ ← emitted net
         [ call Method.named (utf8 "hello", 1, ()), call Method.named ([], 2, ()),
           call Method.named (utf8 long, 3, ()), call Method.listed ([1, 2], 4, ()),

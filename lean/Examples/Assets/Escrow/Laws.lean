@@ -164,7 +164,8 @@ theorem reject_stranger (early : c.timestamp < (c.immutable Terms).expiry)
 
 /-- Changing any other external response leaves every installed method's
 outcome unchanged, including reverts. -/
-theorem payment_frame (m : Method) (installed : m ∈ contract.entries) (args : Values m.params)
+theorem payment_frame (m : Method contract.immutables) (installed : m ∈ contract.entries)
+    (args : Values m.params)
     {o o' : Oracle} (agree : (Surface.methods (c.immutable Terms).token
       [IERC20.transferFrom.sig, IERC20.transfer.sig]).Agree c o o') :
     m.call args (c.within o') s = m.call args (c.within o) s :=

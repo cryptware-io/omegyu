@@ -15,11 +15,13 @@ broke `parameters`, required by `bootstrapped`.
 
 namespace Omegyu.Std.UUPS
 
-def start : Method := module.handler IInitializeOwner.«initialize».sig
+def start : Method Self := module.handler IInitializeOwner.«initialize».sig
 
 theorem parameters (admin : Address) :
     request admin = .method start.sig [admin.toWord] := rfl
 
+/-- The contract installs its own address and routes `initialize(address)`
+to the UUPS initializer alone. -/
 def Routes (C : Contract) : Prop := ERC1967Proxy.Routed C start
 
 open ERC1967Proxy

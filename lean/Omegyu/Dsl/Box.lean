@@ -11,7 +11,7 @@ in storage. A fold evaluates the algebra once per node, in dependency order.
 
 namespace Omegyu.Box
 
-variable {V : Ty → Type} {τ σ : Ty}
+variable {V : Ty → Type} {ι : Operand} {τ σ : Ty}
 
 /-- A DSL constructor appends its children and then the node itself.
 Flatten once at elaboration time. Dynamic payloads remain expressions. -/
@@ -27,37 +27,37 @@ def build (builder : Builder V τ) : Expr V (.array τ) :=
 
 /-- A source supports random access. The bound is the number of valid
 nodes at the time the traversal starts. -/
-structure Source (V : Ty → Type) (τ : Ty) where
+structure Source (V : Ty → Type) (ι : Operand) (τ : Ty) where
   count : Expr V .u256
-  read : Expr V .u256 → Code V (Expr V τ)
+  read : Expr V .u256 → Code V ι (Expr V τ)
 
-def memory (xs : Expr V (.array τ)) : Source V τ :=
+def memory (xs : Expr V (.array τ)) : Source V ι τ :=
   ⟨.un .count xs, fun i => val (.bin .item xs i)⟩
 
 /-- Traversals use logical indices even when multiple nodes share a word. -/
 def stored (m : Std.Packing.Measured τ) (xs : Ref V (.list m.indexed.storage)) :
-    Code V (Source V τ) := do
+    Code V ι (Source V ι τ) := do
   return ⟨← xs.count.load, m.indexed.read xs⟩
 
 /-- A cursor points to one node in a particular source. -/
-structure Cursor (V : Ty → Type) (τ : Ty) where
-  source : Source V τ
+structure Cursor (V : Ty → Type) (ι : Operand) (τ : Ty) where
+  source : Source V ι τ
   index : Expr V .u256
 
-def Source.root (s : Source V τ) : Code V (Cursor V τ) := do
+def Source.root (s : Source V ι τ) : Code V ι (Cursor V ι τ) := do
   requireElse (.bin .lt (.const 0) s.count) (panicWith invalidTag)
   return ⟨s, ← val (.bin .sub s.count (.const 1))⟩
 
-def Cursor.child (p : Cursor V τ) (i : Expr V .u256) : Code V (Cursor V τ) := do
+def Cursor.child (p : Cursor V ι τ) (i : Expr V .u256) : Code V ι (Cursor V ι τ) := do
   requireElse (.bin .lt i p.index) (panicWith invalidTag)
   return ⟨p.source, i⟩
 
 /-- A checked half-open range into the prefix of a fold or a cursor.
 The accessor chooses the observation, a subtree or its folded result. -/
-structure Children (V : Ty → Type) (X : Type) where
+structure Children (V : Ty → Type) (ι : Operand) (X : Type) where
   first : Expr V .u256
   length : Expr V .u256
-  get : Expr V .u256 → Code V X
+  get : Expr V .u256 → Code V ι X
 
 abbrev Span := Ty.tuple [.u256, .u256]
 
@@ -68,20 +68,20 @@ variable {X : Type}
 /-- Check both ends before handing the children to an algebra. An
 unused malformed range must still fail, including an empty one. -/
 def checked (limit : Expr V .u256) (bounds : Expr V Span)
-    (get : Expr V .u256 → Code V X) : Code V (Children V X) := do
+    (get : Expr V .u256 → Code V ι X) : Code V ι (Children V ι X) := do
   let first ← val (.get .here bounds)
   let stop ← val (.get (.there .here) bounds)
   requireElse (.bin .le first stop) (panicWith invalidTag)
   requireElse (.bin .le stop limit) (panicWith invalidTag)
   return ⟨first, ← val (.bin .sub stop first), get⟩
 
-def «at» (xs : Children V X) (index : Expr V .u256) : Code V X := do
+def «at» (xs : Children V ι X) (index : Expr V .u256) : Code V ι X := do
   let i ← val index
   requireElse (.bin .lt i xs.length) (panicWith 0x32)
   xs.get (← val (.bin .add xs.first i))
 
-def fold (xs : Children V X) (init : α) (body : X → α → Code V α)
-    {σ} [Expression V α σ] : Code V α :=
+def fold (xs : Children V ι X) (init : α) (body : X → α → Code V ι α)
+    {σ} [Expression V α σ] : Code V ι α :=
   forRange xs.length init fun i acc => do
     let child ← xs.get (← val (.bin .add xs.first i))
     body child acc
@@ -122,19 +122,19 @@ end Owners
 /-- A recursive edge has two obligations. Its target is already in the
 prefix, and the constructor at that index belongs to the target sort.
 The latter is vacuous for a one-sort signature. -/
-structure Scope (V : Ty → Type) where
+structure Scope (V : Ty → Type) (ι : Operand) where
   limit : Expr V .u256
-  check : Option (Nat → Expr V .u256 → Code V Unit)
+  check : Option (Nat → Expr V .u256 → Code V ι Unit)
 
 namespace Scope
 
-def edge (s : Scope V) (target : Nat) (i : Expr V .u256) : Code V Unit := do
+def edge (s : Scope V ι) (target : Nat) (i : Expr V .u256) : Code V ι Unit := do
   requireElse (.bin .lt i s.limit) (panicWith invalidTag)
   if let some check := s.check then check target i
 
 /-- Validate every member, including an interval ignored by the consumer. -/
-def group {X : Type} (s : Scope V) (target : Nat) (bounds : Expr V Span)
-    (get : Expr V .u256 → Code V X) : Code V (Children V X) := do
+def group {X : Type} (s : Scope V ι) (target : Nat) (bounds : Expr V Span)
+    (get : Expr V .u256 → Code V ι X) : Code V ι (Children V ι X) := do
   let xs ← Children.checked s.limit bounds get
   if let some check := s.check then
     let _ ← forRange xs.length (Expr.const (τ := .unit) ()) fun j _ => do
@@ -155,28 +155,28 @@ def Owners.certified {ts : List Ty} {ns : List String} {l : String} {X : Type}
     (_ : ∀ x base, o.ownerOf (label x base) = some (kind x)) :
     Classifier V (.sum ts ns l) := some o.accepts
 
-def Source.scope (s : Source V τ) (test : Classifier V τ) (i : Expr V .u256) :
-    Scope V :=
+def Source.scope (s : Source V ι τ) (test : Classifier V τ) (i : Expr V .u256) :
+    Scope V ι :=
   ⟨i, test.map fun accepts target j => do
     requireElse (accepts target (← s.read j)) (panicWith invalidTag)⟩
 
-def Source.expect (s : Source V τ) (test : Classifier V τ) (target : Nat) :
-    Code V (Source V τ) := do
+def Source.expect (s : Source V ι τ) (test : Classifier V τ) (target : Nat) :
+    Code V ι (Source V ι τ) := do
   if let some accepts := test then
     let p ← s.root
     requireElse (accepts target (← s.read p.index)) (panicWith invalidTag)
   return s
 
 /-- One loop and constant auxiliary space for a streaming traversal. -/
-def Source.walk (s : Source V τ) (init : α) (body : α → Cursor V τ → Code V α)
-    {σ} [Expression V α σ] : Code V α :=
+def Source.walk (s : Source V ι τ) (init : α) (body : α → Cursor V ι τ → Code V ι α)
+    {σ} [Expression V α σ] : Code V ι α :=
   forRange s.count init fun i acc => body acc ⟨s, i⟩
 
 /-- Structural recursion with a result for each preceding node. Selecting
 a child outside the result prefix fails before the algebra runs. -/
-def Source.fold (s : Source V τ)
-    (step : Expr V .u256 → Expr V τ → (Expr V .u256 → Code V (Expr V σ)) → Code V (Expr V σ)) :
-    Code V (Expr V σ) := do
+def Source.fold (s : Source V ι τ)
+    (step : Expr V .u256 → Expr V τ → (Expr V .u256 → Code V ι (Expr V σ)) → Code V ι (Expr V σ)) :
+    Code V ι (Expr V σ) := do
   let last ← s.root
   let results ← s.walk (Expr.const (τ := .array σ) []) fun acc p => do
     let x ← step p.index (← s.read p.index) fun i => val (.bin .item acc i)
@@ -188,7 +188,7 @@ rolls back all preceding nodes. -/
 def install (m : Std.Packing.Measured τ) (xs : Ref V (.list m.indexed.storage))
     (value : Expr V (.array τ))
     (test : Classifier V τ) (target : Nat)
-    (validate : Scope V → Expr V τ → Code V Unit) : Code V Unit := do
+    (validate : Scope V ι → Expr V τ → Code V ι Unit) : Code V ι Unit := do
   let source := memory (← val value)
   let _ ← source.root
   let _ ← source.expect test target

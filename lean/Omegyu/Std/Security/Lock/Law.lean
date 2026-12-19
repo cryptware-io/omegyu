@@ -43,10 +43,10 @@ namespace Omegyu.Std.Lock
 
 open Omegyu
 
-variable {τ : Ty} (lock : Root (.value .bool))
+variable {ι : Operand} {τ : Ty} (lock : Root (.value .bool))
 
 /-- While the lock is held, code that holds it reverts with `Reentered`. -/
-theorem holding_held (body : Stmt Ty.denote τ) (c : Context) (s : State)
+theorem holding_held (body : Stmt Ty.denote ι τ) (c : Context) (s : State)
     (held : s.get lock.place = true) :
     ((Wrap.ofCode (holding lock)).apply body).run c s
       = .error (.error Error.Reentered.decl []) := by
@@ -55,7 +55,7 @@ theorem holding_held (body : Stmt Ty.denote τ) (c : Context) (s : State)
 
 /-- While the lock is free, code that holds it runs with the lock held and
 ends with the lock free. -/
-theorem holding_free (body : Stmt Ty.denote τ) (c : Context) (s : State)
+theorem holding_free (body : Stmt Ty.denote ι τ) (c : Context) (s : State)
     (free : s.get lock.place = false) :
     ((Wrap.ofCode (holding lock)).apply body).run c s
       = (body.run c (s.set lock.place true)).map
@@ -66,7 +66,7 @@ theorem holding_free (body : Stmt Ty.denote τ) (c : Context) (s : State)
 
 /-- While the lock is held, code that needs it free reverts with
 `Reentered`. -/
-theorem unheld_held (body : Stmt Ty.denote τ) (c : Context) (s : State)
+theorem unheld_held (body : Stmt Ty.denote ι τ) (c : Context) (s : State)
     (held : s.get lock.place = true) :
     ((Wrap.ofCode (unheld lock)).apply body).run c s
       = .error (.error Error.Reentered.decl []) := by
@@ -75,7 +75,7 @@ theorem unheld_held (body : Stmt Ty.denote τ) (c : Context) (s : State)
 
 /-- While the lock is free, code that needs it free runs as it would
 alone. -/
-theorem unheld_free (body : Stmt Ty.denote τ) (c : Context) (s : State)
+theorem unheld_free (body : Stmt Ty.denote ι τ) (c : Context) (s : State)
     (free : s.get lock.place = false) :
     ((Wrap.ofCode (unheld lock)).apply body).run c s = body.run c s := by
   simp only [Wrap.ofCode, unheld, whenFree, Root.ref, Root.place, evm_simp] at free ⊢
@@ -85,13 +85,13 @@ theorem unheld_free (body : Stmt Ty.denote τ) (c : Context) (s : State)
 /-! ## Every method under the policies -/
 
 /-- What a call does while the lock is held: it reverts with `Reentered`. -/
-def Refused (m : Method) : Prop :=
+def Refused (m : Method ι) : Prop :=
   ∀ (args : Values m.params) (c : Context) (s : State), s.get lock.place = true →
     m.call args c s = .error (.error Error.Reentered.decl [])
 
 /-- Under `all`, a method wrapped by the policy is refused while the lock
 is held, whatever the method. -/
-theorem all_refused (m : Method) : Refused lock (m.around (all lock)) := by
+theorem all_refused (m : Method ι) : Refused lock (m.around (all lock)) := by
   intro args c s held
   refine (Method.call_around (all lock) m args c s).trans ?_
   cases mutability : m.mutability
@@ -101,7 +101,7 @@ theorem all_refused (m : Method) : Refused lock (m.around (all lock)) := by
 
 /-- Under `mutations`, a method that may write is refused while the lock is
 held. -/
-theorem mutations_refused (m : Method) (writes : m.mutability ≠ .view) :
+theorem mutations_refused (m : Method ι) (writes : m.mutability ≠ .view) :
     Refused lock (m.around (mutations lock)) := by
   intro args c s held
   refine (Method.call_around (mutations lock) m args c s).trans ?_
@@ -113,7 +113,7 @@ theorem mutations_refused (m : Method) (writes : m.mutability ≠ .view) :
 /-- While the lock is free, a method that may write, under either policy,
 does what it does alone from the state with the lock held, and ends with
 the lock free. -/
-theorem holding_call (p : Policy) (held : p.write = .ofCode (holding lock)) (m : Method)
+theorem holding_call (p : Policy ι) (held : p.write = .ofCode (holding lock)) (m : Method ι)
     (writes : m.mutability ≠ .view) (args : Values m.params) (c : Context) (s : State)
     (free : s.get lock.place = false) :
     (m.around p).call args c s
@@ -126,7 +126,7 @@ theorem holding_call (p : Policy) (held : p.write = .ofCode (holding lock)) (m :
   · simp only [Policy.wrap, held]; exact holding_free lock _ c s free
 
 /-- Invert a successful installed write without assuming entry was free. -/
-theorem all_write (m : Method) (writes : m.mutability ≠ .view)
+theorem all_write (m : Method ι) (writes : m.mutability ≠ .view)
     {args : Values m.params} {c : Context} {s post : State} {value : m.result.denote}
     (ok : (m.around (all lock)).call args c s = .ok (value, post)) :
     s.get lock.place = false ∧ post.get lock.place = false ∧
@@ -143,7 +143,7 @@ theorem all_write (m : Method) (writes : m.mutability ≠ .view)
   · rw [all_refused lock m args c s free] at ok
     contradiction
 
-theorem all_view (m : Method) (view : m.mutability = .view)
+theorem all_view (m : Method ι) (view : m.mutability = .view)
     (args : Values m.params) (c : Context) (s : State) (free : s.get lock.place = false) :
     (m.around (all lock)).call args c s = m.call args c s := by
   rw [Method.call_around]
@@ -171,7 +171,8 @@ theorem held_framed : Framed lock.region lock.name (Held lock) where
 same in any two worlds that keep the lock held and answer alike while it is
 held.  What a world does to a contract whose lock is free, entering it
 again among other things, does not matter to code under the lock. -/
-theorem holding_isolated (body : Stmt Ty.denote τ) (avoids : body.Avoids lock.region lock.name)
+theorem holding_isolated (body : Stmt Ty.denote ι τ)
+    (avoids : body.Avoids lock.region lock.name)
     {o o' : Oracle} (c : Context) (keeps : o.Keeps c.self (Held lock))
     (agree : o.AgreeOn o' c.self (Held lock)) (s : State) (free : s.get lock.place = false) :
     ((Wrap.ofCode (holding lock)).apply body).run (c.within o') s
@@ -183,7 +184,7 @@ theorem holding_isolated (body : Stmt Ty.denote τ) (avoids : body.Avoids lock.r
 
 /-- The same for a method that may write, under a policy that holds the
 lock around it. -/
-theorem call_isolated (p : Policy) (held : p.write = .ofCode (holding lock)) (m : Method)
+theorem call_isolated (p : Policy ι) (held : p.write = .ofCode (holding lock)) (m : Method ι)
     (writes : m.mutability ≠ .view)
     (avoids : Fn.All (Stmt.Avoids lock.region lock.name) (m.body (V := Ty.denote)))
     {o o' : Oracle} (c : Context) (keeps : o.Keeps c.self (Held lock))
@@ -200,11 +201,11 @@ theorem call_isolated (p : Policy) (held : p.write = .ofCode (holding lock)) (m 
     exact holding_isolated lock _ (avoids.apply args).indexed c keeps agree s free
 
 /-- No method of a module under `all` runs while the lock is held. -/
-theorem module_all_refused (M : Module) : (M.around (all lock)).All (Refused lock) :=
+theorem module_all_refused (M : Module ι) : (M.around (all lock)).All (Refused lock) :=
   Module.all_around fun m _ => all_refused lock m
 
 /-- No method of a contract under `all` runs while the lock is held. -/
-theorem contract_all_refused (C : Contract) {emits raises bound uniform ownership}
+theorem contract_all_refused (C : Contract) {emits raises uniform ownership}
     (extra : Layout.For (all lock).fields)
     (fresh : ∀ a ∈ C.layout.placed, ∀ b ∈ extra.layout.placed, a.Distinct b)
     (apart : ∀ a ∈ C.layout.placed, ∀ b ∈ extra.layout.placed, a.Apart b)
@@ -212,33 +213,33 @@ theorem contract_all_refused (C : Contract) {emits raises bound uniform ownershi
         (Omegyu.entered (C.methods.map (·.around (all lock)))
           (C.receive.map (·.around (all lock)))),
       root ∈ (C.layout.append extra.layout apart fresh).decls) :
-    (C.around (all lock) extra fresh apart placed emits raises bound uniform ownership).All
+    (C.around (all lock) extra fresh apart placed emits raises uniform ownership).All
       (Refused lock) :=
   Contract.all_around fun m _ => all_refused lock m
 
 /-- No method of a module under `mutations` that may write runs while the
 lock is held. -/
-theorem module_mutations_refused (M : Module) :
+theorem module_mutations_refused (M : Module ι) :
     (M.around (mutations lock)).All fun m => m.mutability ≠ .view → Refused lock m :=
   Module.all_around fun m _ writes => mutations_refused lock m writes
 
 /-! ## In a world of contracts -/
 
 /-- A method refused while the lock is held keeps the lock held. -/
-theorem refused_keeps (m : Method) (refused : Refused lock m) : m.Keeps (Held lock) := by
+theorem refused_keeps (m : Method ι) (refused : Refused lock m) : m.Keeps (Held lock) := by
   intro args c s v s' _ held ok
   rw [refused args c s held] at ok
   cases ok
 
 /-- Every method under `mutations` keeps the lock held: one that may write
 is refused, and a view changes nothing. -/
-theorem mutations_keeps (m : Method) : (m.around (mutations lock)).Keeps (Held lock) := by
+theorem mutations_keeps (m : Method ι) : (m.around (mutations lock)).Keeps (Held lock) := by
   by_cases view : m.mutability = .view
   · exact Method.keeps_view _ view
   · exact refused_keeps lock _ (mutations_refused lock m view)
 
 /-- Every way into a contract under `all` keeps the lock held. -/
-theorem contract_all_keeps (C : Contract) {emits raises bound uniform ownership}
+theorem contract_all_keeps (C : Contract) {emits raises uniform ownership}
     (extra : Layout.For (all lock).fields)
     (fresh : ∀ a ∈ C.layout.placed, ∀ b ∈ extra.layout.placed, a.Distinct b)
     (apart : ∀ a ∈ C.layout.placed, ∀ b ∈ extra.layout.placed, a.Apart b)
@@ -246,7 +247,7 @@ theorem contract_all_keeps (C : Contract) {emits raises bound uniform ownership}
         (Omegyu.entered (C.methods.map (·.around (all lock)))
           (C.receive.map (·.around (all lock)))),
       root ∈ (C.layout.append extra.layout apart fresh).decls) :
-    (C.around (all lock) extra fresh apart placed emits raises bound uniform ownership).All
+    (C.around (all lock) extra fresh apart placed emits raises uniform ownership).All
       fun m => m.Keeps (Held lock) :=
   Contract.all_around fun m _ => refused_keeps lock _ (all_refused lock m)
 

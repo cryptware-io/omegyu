@@ -20,10 +20,14 @@ namespace Examples.ManagedToken
 
 open Omegyu Omegyu.Dsl Omegyu.Std
 
-def start : Method := proxy.handler plan.sig
+/-- The signature of the method that sets a proxy up:
+`initialize(address,uint256)`, the arguments of the token's constructor. -/
+abbrev init : Sig := Initializable.sig [Address, U256]
+
+def start : Method .unit := proxy.handler init
 
 theorem proxy_routes : proxy.entries = start :: contract.entries ∧ proxy.receive = none ∧
-    start.sig = plan.sig ∧ proxy.calls = [] := ⟨rfl, rfl, rfl, rfl⟩
+    start.sig = init ∧ proxy.calls = [] := ⟨rfl, rfl, rfl, rfl⟩
 
 def Fresh (s : Omegyu.State) (a : Address) : Prop :=
   (s.root Ownable.State).pendingOwner = 0 ∧ (s.root ERC20.State).totalSupply = 0 ∧
@@ -38,9 +42,8 @@ theorem configured {admin : Address} {amount : U256} {c : Context} {s post : Sta
     (fresh : Fresh s admin) (ok : start.run admin amount c s = .ok ((), post)) :
     c.oracle.hasCode c.self (s.account c.self c.self) = false ∧
     s.get Initializable.version.place = 0 ∧ Issued post admin amount := by
-  let body := Fn.apply contract.ctor (admin, amount, ())
-  change (Initializable.start body).toUnit.run c s = .ok ((), post) at ok
-  obtain ⟨dead, zero, mid, done, rfl⟩ := Initializable.began ok
+  obtain ⟨dead, zero, _, mid, done, rfl⟩ :=
+    Initializable.initialized (κ := .unit) token (admin, amount, ()) ok
   have ready : Fresh (s.set Initializable.version.place Initializable.busy) admin := by
     simp only [Fresh, token_eq, ← ERC20.supply_eq_view, ← ERC20.balance_eq_view, pending_get,
       ERC20.supply, ERC20.balance, ERC20.balancesAt, tokenAt, Initializable.version,
@@ -58,7 +61,7 @@ open ERC1967Proxy
 
 def data (admin : Address) (amount : U256) := input start (admin, amount, ())
 
-theorem routed : Routed proxy start := ⟨rfl, by decide +kernel⟩
+theorem routed : Routed proxy start := ⟨rfl, rfl, by decide +kernel⟩
 
 theorem bootstrapped {admin target : Address} {amount : U256}
     {c : Context} {s post : State} {w : World} {depth : Nat}
@@ -102,20 +105,20 @@ theorem issued (image : Image) (c : Context) (s post : State) (id amount : U256)
     Create3.Deployment c s (initBytes image (Ty.address.decode c.immutables) c.caller amount)
       (key c.caller id) 0 a post := by
   let target := Ty.address.decode c.immutables
-  let args : Args Ty.denote plan.sig.params := (caller, .var amount, ())
-  let init := image.blueprint.initCode (.var target, plan.sig.calldata args, ())
-  have call : (plan.sig.calldata args).eval c = .ok (data c.caller amount).data.toList := by
+  let args : Args Ty.denote init.params := (caller, .var amount, ())
+  let code := image.blueprint.initCode (.var target, init.calldata args, ())
+  have call : (init.calldata args).eval c = .ok (data c.caller amount).data.toList := by
     rw [Sig.calldata_ok]
     rfl
-  have encoded : init.eval c = .ok (initBytes image target c.caller amount) := by
-    unfold init
+  have encoded : code.eval c = .ok (initBytes image target c.caller amount) := by
+    unfold code
     erw [Blueprint.initCode_ok]
     change ((do
-      let bytes ← (plan.sig.calldata args).eval c
+      let bytes ← (init.calldata args).eval c
       pure (target, bytes, ()) : Except Failure (Values [.address, .bytes])).map _) = _
     rw [call]
     rfl
-  change (create3 init (salt caller (.var id)) (.const 0)).toStmt.run c s = .ok (a, post) at ok
+  change (create3 code (salt caller (.var id)) (.const 0)).toStmt.run c s = .ok (a, post) at ok
   obtain ⟨_, _, dep, tail⟩ := Create3.deployed encoded (salt_ok c id)
     (v := .const 0) rfl (use := Stmt.ret) ok
   cases tail

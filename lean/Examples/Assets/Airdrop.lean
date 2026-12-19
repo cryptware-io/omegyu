@@ -42,7 +42,7 @@ inductive Event where
 
 def claims : StoreOf Bitmap := Store.root _
 
-def setup : Action [Address, Bytes32] Config := fun token root => do
+def setup : Constructor [Address, Bytes32] Config := fun token root => do
   require token != 0 else Error.revert .InvalidToken
   return .mk token root
 
@@ -61,10 +61,10 @@ def distribution? (rows : Array (U256 × Address × U256)) : Option Merkle.Binar
     seen := seen.insert index
   Merkle.Binary.ofArray? (rows.map fun (i, who, amount) => entitlement i who amount)
 
-def impl : IAirdrop.Impl where
+def impl : IAirdrop.Impl.Given Config where
   claim index account amount proof := do
     require !(← claims.get index) else Error.revert .AlreadyClaimed
-    let cfg ← immutable Config
+    let cfg ← immutable
     let leaf := allocation index account amount
     require (← Merkle.binary Merkle.keccak cfg.root leaf proof) else Error.revert .InvalidProof
     claims.set index
@@ -72,16 +72,16 @@ def impl : IAirdrop.Impl where
     Event.emit (.Claimed index account amount)
   isClaimed index := claims.get index
   token := do
-    let cfg ← immutable Config
+    let cfg ← immutable
     return cfg.token
   merkleRoot := do
-    let cfg ← immutable Config
+    let cfg ← immutable
     return cfg.root
 
 def contract : RestrictedContract :=
   impl.module.deployed "Airdrop" setup
     |>.around Lock.mutations
-    |>.restrict fun (cfg : Config) => .methods cfg.token [IERC20.transfer.sig]
+    |>.restrict fun cfg => .methods cfg.token [IERC20.transfer.sig]
 
 -- Bound every claim with up to 32 siblings. Add the token's gas separately.
 def certified := certify_equations contract [

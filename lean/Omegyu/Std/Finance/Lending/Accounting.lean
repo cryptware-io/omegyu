@@ -20,7 +20,7 @@ structure Accounts where
 
 def book : StoreOf Accounts := Store.root _
 
-def init : Action [Parameters] Parameters := fun p => do
+def init : Constructor [Parameters] Parameters := fun p => do
   require p.loanToken != p.collateralToken else Error.revert .InvalidMarket
   require p.loanToken != 0 && p.collateralToken != 0 && p.oracle != 0 else Error.revert .InvalidMarket
   require 0 < p.lltv && p.lltv < Interest.wad else Error.revert .InvalidMarket
@@ -61,17 +61,17 @@ def maxShares : U256 := BitVec.ofNat 256 (2 ^ 256 - 1 - 1000000)
 def available : Action [U256, U256] Unit := fun supplied borrowed => do
   require borrowed ≤ supplied else Interest.Kink.Error.revert .InsufficientLiquidity
 
-def borrowRate : IMarket.borrowRate.Handler := do
-  let p ← immutable Parameters
+def borrowRate : IMarket.borrowRate.Handler.Given Parameters := do
+  let p ← immutable
   Interest.Kink.rate p.curve (← book.supplyAssets.load) (← book.borrowAssets.load)
 
 /-- Entire gross interest goes to suppliers. The time and utilization
 are both observed before the user action changes either balance. -/
-def accrue : IMarket.accrueInterest.Handler := do
+def accrue : IMarket.accrueInterest.Handler.Given Parameters := do
   let last ← book.lastUpdate.load
   if last != timestamp then
     let elapsed ← timestamp - last
-    let p ← immutable Parameters
+    let p ← immutable
     let supplied ← book.supplyAssets.load
     let borrowed ← book.borrowAssets.load
     let rate ← Interest.Kink.rate p.curve supplied borrowed
@@ -96,10 +96,10 @@ def protect (flow : Shares.Flow) : Action [U256, U256, Shares.Amounts] Unit :=
 
 /-- Price only live liabilities. A borrower can recover unencumbered
 collateral even during an oracle outage. -/
-def solvent : Action [Address] Unit := fun owner => do
+def solvent : Action.Given Parameters [Address] Unit := fun owner => do
   let shares ← book.debts[owner].load
   if shares != 0 then
-    let p ← immutable Parameters
+    let p ← immutable
     let liability ← Risk.owed shares (← book.borrowAssets.load) (← book.borrowShares.load)
     let price ← (IOracle.Handle.mk p.oracle).price
     Risk.check false (← book.pledges[owner].load) price p.lltv liability

@@ -42,8 +42,9 @@ def Acknowledged (p : Payment) (c : Context) (s post : State) : Prop :=
 section
 attribute [-evm_simp] received
 
-@[evm_simp] theorem pay_ok (src : Source) (asset recipient : Expr Ty.denote .address)
-    (amount : Expr Ty.denote .u256) (ρ : Ty) (k : Unit → Stmt Ty.denote ρ)
+@[evm_simp] theorem pay_ok {ι : Operand} (src : Source)
+    (asset recipient : Expr Ty.denote .address)
+    (amount : Expr Ty.denote .u256) (ρ : Ty) (k : Unit → Stmt Ty.denote ι ρ)
     (c : Context) (s post : State) (v : ρ.denote) :
     (pay src asset recipient amount ρ k).run c s = .ok (v, post) ↔
     ∃ a r n after, asset.eval c = .ok a ∧ recipient.eval c = .ok r ∧ amount.eval c = .ok n ∧
@@ -59,8 +60,9 @@ attribute [-evm_simp] received
     · rintro ⟨after, ⟨out, response, yes⟩, ran⟩
       exact ⟨out, after, response, yes, ran⟩
 
-theorem collect_ok (asset : Address) (amount : U256) (c : Context) (s post : State) :
-    (collect (.var asset) (.var amount)).toUnit.run c s = .ok ((), post) ↔
+theorem collect_ok {ι : Operand} (asset : Address) (amount : U256) (c : Context)
+    (s post : State) :
+    (collect (ι := ι) (.var asset) (.var amount)).toUnit.run c s = .ok ((), post) ↔
     Acknowledged ⟨.caller, asset, c.self, amount⟩ c s post := by
   unfold collect Code.toUnit
   rw [pay_ok]

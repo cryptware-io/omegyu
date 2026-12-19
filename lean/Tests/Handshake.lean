@@ -47,18 +47,18 @@ def channel : Std.Handshake where
     ledger.credit += terms
     ledger.credit.load
 
-def start : IHost.start.Handler := fun terms => do
-  let peer ← immutable Address
+def start : IHost.start.Handler.Given Address := fun terms => do
+  let peer ← immutable
   channel.run peer terms IPeer.request.sig (terms, ())
 
-def ordinary : IHost.Impl where
+def ordinary : IHost.Impl.Given Address where
   start
   twice terms := do
     let _ ← start terms
     start terms
   credit := ledger.credit.load
 
-def init : Action [Address] Address := fun peer => pure peer
+def init : Constructor [Address] Address := fun peer => pure peer
 
 def host : Contract :=
   (channel.install ICallback.accept.sig ordinary.module).deployed "HandshakeHost" init
@@ -72,13 +72,13 @@ def relay : RestrictedContract :=
   (forwarding.module.deployed "HandshakeRelay").restrict (rules := [
     .on IRelay.forward.sig fun _ target _ => .methods target [ICallback.accept.sig] ])
 
-def remote : IPeer.Impl where
+def remote : IPeer.Impl.Given Address where
   reenter terms := (ICallback.Handle.mk caller).accept terms
   request terms := do
     let reply := (ICallback.Handle.mk caller).accept
     branch (Expr.eq terms 1) (pure 42) do
       whenever (Expr.eq terms 7) do
-        let other ← immutable Address
+        let other ← immutable
         let _ ← (IRelay.Handle.mk other).forward caller terms
         pure ()
       whenever (Expr.eq terms 8) do
@@ -98,9 +98,9 @@ def nesting : Std.Handshake where
   settle terms := branch (Expr.eq terms 9)
     ((IPeer.Handle.mk caller).reenter terms) (pure terms)
 
-def nested : IHost.Impl where
+def nested : IHost.Impl.Given Address where
   start terms := do
-    let target ← immutable Address
+    let target ← immutable
     nesting.run target terms IPeer.request.sig (terms, ())
   twice terms := pure terms
   credit := ordinary.credit

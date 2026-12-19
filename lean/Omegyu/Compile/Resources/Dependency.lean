@@ -50,7 +50,7 @@ private def literal {τ} : Expr Blank τ → Option τ.denote
 private def bonus (amount : Expr Blank .u256) : Nat :=
   if (literal amount).getD 0 = 0 then 0 else 2300
 
-def offers : {τ : Ty} → Stmt Blank τ → List Offer
+def offers {ι : Operand} : {τ : Ty} → Stmt Blank ι τ → List Offer
   | _, .call to sig value _ gas =>
     let extra := match value with
       | .none => 0

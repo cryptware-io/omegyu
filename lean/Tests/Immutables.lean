@@ -7,6 +7,10 @@ The same init program can install different constants. The immutable
 configuration includes constructor arguments, the creator and the
 endowment. The counter is separate mutable state.
 
+The installed value has one type. A read at another type, in code for
+every contract or behind a constructor that returns another value is an
+error that names both types.
+
 Isolated mutations with passing controls
 
 | Change | Rejected at |
@@ -69,19 +73,19 @@ example : ICopy.copy.Handler := fun c => do
 example : ICopy.copy.On Count := fun s c => do
   return .mk c.owner c.seed (c.total + (← s.count.load))
 
-def settings : IConfig.Impl where
-  config := immutable Config
+def settings : IConfig.Impl.Given Config where
+  config := immutable
   restore := do
-    let c ← immutable Config
+    let c ← immutable
     state.count ≔ c.total
 
-def configure : Action [U256] Config := fun seed => do
+def configure : Constructor [U256] Config := fun seed => do
   state.count += seed
   return .mk caller seed (seed + callvalue)
 
 -- At each boundary Lean needs the source name to resolve field notation.
-example : Action.On Count [Config] U256 := fun s c => do
-  let installed ← immutable Config
+example : Action.On.Given Config Count [Config] U256 := fun s c => do
+  let installed ← immutable
   let initial ← configure c.seed
   let chosen ← if caller == c.owner then pure installed else pure initial
   let saved ← chosen.withSeed c.seed
@@ -89,7 +93,7 @@ example : Action.On Count [Config] U256 := fun s c => do
   s.count ≔ final.seed
   return final.total
 
-example (other : IConfig.Handle V) : Code V (Expr V .address) := do
+example {ι : Operand} (other : IConfig.Handle V) : Code V ι (Expr V .address) := do
   let t ← other.config
   return t.owner
 
@@ -98,8 +102,8 @@ example : Action [] U256 := do
   return c.total
 
 -- A raw statement must run once even when its result is discarded.
-example (x : Stmt V .u256) (step : Stmt V .unit) :
-    (show Code V (Expr V .u256) from do
+example {ι : Operand} (x : Stmt V ι .u256) (step : Stmt V ι .unit) :
+    (show Code V ι (Expr V .u256) from do
       let a ← x
       step
       let _ ← x
@@ -110,7 +114,7 @@ example (x : Stmt V .u256) (step : Stmt V .unit) :
       let _ ← Code.stmt x
       return a + a) := rfl
 
-example (x : Stmt V .u256) : Code V (Expr V .u256) := x
+example {ι : Operand} (x : Stmt V ι .u256) : Code V ι (Expr V .u256) := x
 example : Action [] Bytes4 := do 0xffffffff
 example : Action [U256] U256 := fun x => do
   (if x == 0 then 0 else x - 1)
@@ -137,11 +141,11 @@ inductive Source where
   | supplied (config : Config)
   deriving Value
 
-example : Action [Source] U256 := fun src => do
+example : Action.Given Config [Source] U256 := fun src => do
   let policy ← src
   policy.cases {
     installed := do
-      let c ← immutable Config
+      let c ← immutable
       pure c.seed
     supplied := fun c => pure c.total }
 
@@ -287,23 +291,171 @@ theorem installed_config {used : Slot.Footprint} {ctx : Context} {s : State}
     | returned data => exact .inr (.inr (.inr (congrArg Evm.Outcome.returned success.1)))
     | _ => exact False.elim success
 
-/-- A dynamic result would install memory pointers into the runtime. -/
-example : True := by
-  fail_if_success
-    have : Contract := counting.module.deployed "Invalid" (show Action [] Bytes from pure (raw []))
-  trivial
+/-! ## The installed value has one type
 
-/-- A mismatched runtime read and even a correctly typed read before
-installation are rejected when constructing the contract. -/
-example : True := by
-  fail_if_success
-    have : Contract := settings.module.deployed "WrongType" (show Action [] U256 from pure 0)
-  fail_if_success
-    have : Contract := counting.module.deployed "TooEarly" (show Action [] U256 from immutable U256)
-  fail_if_success
-    have : Contract := counting.module.deployed "BadReceiver" (show Action [] U256 from pure 7)
-      (receive := some ⟨.bind (.immutable .address) fun _ => .ret (.const ()), []⟩)
-  trivial
+`immutable` takes no type. It has the type that the surrounding code
+declares, and deployment accepts that code only behind a constructor that
+returns it. A read of another type does not compile. -/
+
+structure Other where
+  owner : Address
+  seed : U256
+  total : U256
+  deriving Value
+
+structure Fee where
+  rate : U256
+  deriving Value
+
+/-- The helpers of a contract that installs a `Config`. -/
+def seedOf : Action.Given Config [] U256 := do return (← immutable).seed
+
+-- An annotation cannot read the value as another type.
+/--
+error: `immutable` is the `Config` that this contract's constructor returns, but this code
+reads it as `Fee`. The installed value has no other type: read it as it is, with
+`let terms ← immutable`.
+-/
+#guard_msgs in
+example : IConfig.Impl.Given Config where
+  config := immutable
+  restore := do
+    let fee : Fee.Expr _ ← immutable
+    state.count ≔ fee.rate
+
+/--
+error: `immutable` is the `Config` that this contract's constructor returns, but this code
+reads it as `U256`. The installed value has no other type: read it as it is, with
+`let terms ← immutable`.
+-/
+#guard_msgs in
+example : IConfig.Impl.Given Config where
+  config := immutable
+  restore := do
+    let word : Expr _ .u256 ← immutable
+    state.count ≔ word
+
+-- A method returns the installed value only when the value is of the method's type.
+/--
+error: `immutable` is the `Fee` that this contract's constructor returns, but this code
+reads it as `Config`. The installed value has no other type: read it as it is, with
+`let terms ← immutable`.
+-/
+#guard_msgs in
+example : IConfig.Impl.Given Fee where
+  config := immutable
+  restore := pure ()
+
+-- Two records with the same fields are one type of the language, as two
+-- structs with the same members are one ABI type. A contract still installs
+-- one of them by name: code of one contract does not run in another.
+example : IConfig.Impl.Given Config where
+  config := immutable
+  restore := do
+    let other : Other.Expr _ ← immutable
+    state.count ≔ other.total
+
+/--
+error: Type mismatch
+  seedOf
+has type
+  Code V Config (Expr V Ty.u256)
+but is expected to have type
+  Code V Other (Expr V Ty.u256)
+-/
+#guard_msgs in
+example : Action.Given Other [] U256 := @fun V => @seedOf V
+
+-- Code for every contract has no installed value, and neither has a constructor.
+/--
+error: `immutable` reads the value that this contract's constructor installed, but this code is
+written for every contract, so there is no such value to read. Give the code the type of one
+contract's: `IFoo.Impl.Given T` for handlers or `Action.Given T [A] R` for a helper, where the
+constructor returns `T`. A constructor runs before any value is installed and can't read one.
+-/
+#guard_msgs in
+example : IConfig.Impl where
+  config := immutable
+  restore := pure ()
+
+/--
+error: `immutable` reads the value that this contract's constructor installed, but this code is
+written for every contract, so there is no such value to read. Give the code the type of one
+contract's: `IFoo.Impl.Given T` for handlers or `Action.Given T [A] R` for a helper, where the
+constructor returns `T`. A constructor runs before any value is installed and can't read one.
+-/
+#guard_msgs in
+example : Constructor [] U256 := do
+  let early ← immutable
+  return early
+
+/-! ## The constructor returns what the code reads -/
+
+/--
+error: The constructor returns `U256`, but this code reads `immutable` as `Config`. Return what
+the code reads, or write the code for the type that the constructor returns.
+-/
+#guard_msgs in
+example : Contract :=
+  settings.module.deployed "WrongType" (show Constructor [] U256 from pure 0)
+
+-- The fields agree, and the name does not.
+/--
+error: The constructor returns `Other`, but this code reads `immutable` as `Config`. Return
+what the code reads, or write the code for the type that the constructor returns.
+-/
+#guard_msgs in
+example : Contract :=
+  settings.module.deployed "OtherRecord"
+    (show Constructor [] Other from return .mk caller 0 0)
+
+/--
+error: This code reads `immutable` as `Config`, the value that its constructor installs. Pass a
+constructor that returns `Config`.
+-/
+#guard_msgs in
+example : Contract := settings.module.deployed "NoConstructor"
+
+/--
+error: The constructor returns `U256`, but this code reads `immutable` as `Address`. Return
+what the code reads, or write the code for the type that the constructor returns.
+-/
+#guard_msgs in
+example : Contract :=
+  counting.module.deployed "BadReceiver" (show Constructor [] U256 from pure 7)
+    (receive := Receiver.ofCode (ι := Address) do
+      let _ ← immutable
+      pure ())
+
+-- A dynamic result would install memory pointers into the runtime.
+/--
+error: The constructor returns `Bytes`, whose size is not fixed. What a constructor returns is
+kept in a fixed number of words: return a value of fixed size, and keep the rest in storage.
+-/
+#guard_msgs in
+example : Contract :=
+  counting.module.deployed "Invalid" (show Constructor [] Bytes from pure (raw []))
+
+/-! ## The value is read at its own type, whatever its shape -/
+
+structure IShapes where
+  whole : View Config
+  owner : View Address
+  pair : View (Address × U256)
+  deriving Interface
+
+example : IShapes.Impl.Given Config where
+  whole := immutable
+  owner := return (← immutable).owner
+  pair := do
+    let c ← immutable
+    return (c.owner, c.seed)
+
+example : IShapes.owner.Handler.Given Address := immutable
+
+example : IShapes.pair.Handler.Given (Address × U256) := immutable
+
+example : Action.Given Address [] Address := immutable
 
 structure IHost where
   reset : Call U256
@@ -311,22 +463,22 @@ structure IHost where
 
 /-- Delegation is restricted to the installed implementation and the
 restore method. Both implementations place the counter at the same slot. -/
-def host : IHost.Impl where
+def host : IHost.Impl.Given Address where
   reset := do
-    let target ← immutable Address
+    let target ← immutable
     let data := selectorBytes IConfig.restore.sig.name IConfig.restore.sig.params
     let ok ← delegateCall target (raw data.data.toList)
     requireElse ok (panicWith 0x01)
     state.count.load
 
-def implementation : Action [Address] Address := fun target => pure target
+def implementation : Constructor [Address] Address := fun target => pure target
 
 def proxy : Contract := host.module.deployed "CounterHost" implementation
 
 /-- The result alone fills the entire EIP-170 limit. -/
 def tooLarge : Contract :=
   (Module.ofMethods []).deployed "TooLarge"
-    (show Action [] (Vector U256 768) from
+    (show Constructor [] (Vector U256 768) from
       pure (.const ⟨List.replicate 768 0, List.length_replicate⟩))
 
 def installations : Test :=

@@ -5,9 +5,9 @@ import Omegyu.Logic.AbiEncode
 
 namespace Omegyu
 
-variable {V : Ty → Type} {α : Type} {ts : List Ty}
+variable {V : Ty → Type} {ι : Operand} {α : Type} {ts : List Ty}
 
-theorem Curried.apply_ofArgs (f : Args V ts → Code V α) (args : Args V ts) :
+theorem Curried.apply_ofArgs (f : Args V ts → Code V ι α) (args : Args V ts) :
     Curried.apply (Handler.ofArgs f) args = f args := by
   induction ts with
   | nil => cases args; rfl

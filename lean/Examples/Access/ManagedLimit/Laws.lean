@@ -12,7 +12,8 @@ broke `changed`. Replacing the public getter with zero broke `routes`
 and `read`. Leaving the setter unguarded broke `routes`. Writing the
 reserved flag or authority directly from the constructor or setter
 failed the ownership check. Passing the caller to the setup hook broke
-`created` and `configured`. Adding a proxy method broke `proxy_routes`.
+`created` and `configured`. So did, on 2026-12-19, taking the authority
+from the caller with `Part.on`. Adding a proxy method broke `proxy_routes`.
 -/
 
 namespace Examples.ManagedLimit
@@ -40,31 +41,32 @@ theorem routes :
 theorem created (c : Context) (s : State) (a : Address) :
     let result := (Fn.apply contract.ctor (a, ())).run c s
     if valid c s a then Updated s a result else result = .error (rejected a) := by
-  have eq : (Fn.apply contract.ctor (a, ())).run c s = (init (.var a)).toUnit.run c s := by
-    change (Stmt.bind (τ := .unit) (init (.var a)).toUnit (fun _ => .ret (.const ()))).run c s = _
-    generalize (init (V := Ty.denote) (.var a)).toUnit = st
+  have eq : (Fn.apply contract.ctor (a, ())).run c s =
+      (init (ι := .unit) (.var a)).toUnit.run c s := by
+    change (Stmt.bind (τ := .unit) (init (ι := .unit) (.var a)).toUnit
+      (fun _ => .ret (.const ()))).run c s = _
+    generalize (init (V := Ty.denote) (ι := .unit) (.var a)).toUnit = st
     simp only [evm_simp]
     cases st.run c s <;> rfl
   rw [eq]
   exact initialized c s a
 
 theorem proxy_routes :
-    proxy.entries = plan.entry :: contract.entries ∧
+    proxy.entries = Initializable.entry limit :: contract.entries ∧
     proxy.receive = none ∧ proxy.calls = contract.calls := ⟨rfl, rfl, by decide +kernel⟩
 
 theorem configured (c : Context) (s post : State) (a : Address)
     (external : a ≠ c.self)
-    (ok : (proxy.handler plan.sig).run a c s = .ok ((), post)) :
+    (ok : (proxy.handler (Initializable.sig [Address])).run a c s = .ok ((), post)) :
     c.oracle.hasCode c.self (s.account c.self c.self) = false ∧
     s.get Initializable.version.place = 0 ∧ post.get Initializable.version.place = 1 ∧
     valid c s a ∧ current post = a := by
-  let args : Args Ty.denote [.address] := (.var a, ())
-  let body := (Initializable.run args plan.parts).toUnit
-  change (Initializable.start body).toUnit.run c s = .ok ((), post) at ok
-  obtain ⟨dead, zero, mid, done, rfl⟩ := Initializable.began ok
-  refine ⟨dead, zero, Initializable.completed_version _ _, ?_⟩
-  simp [body, plan, args, Initializable.run, AccessManaged.managed, init,
-    hasCode, Initializable.version, evm_simp] at done
+  obtain ⟨dead, zero, one, mid, done, rfl⟩ :=
+    Initializable.initialized (κ := .unit) limit (a, ()) ok
+  refine ⟨dead, zero, one, ?_⟩
+  change (Stmt.bind (τ := .unit) (init (.var a)).toUnit (fun _ => .ret (.const ()))).indexed.run
+    c _ = _ at done
+  simp [init, hasCode, Initializable.version, Stmt.indexed, evm_simp] at done
   obtain ⟨⟨nz, live⟩, rfl⟩ := done
   refine ⟨⟨nz, ?_⟩, ?_⟩
   · simpa [State.account, State.write, external] using live
@@ -79,7 +81,7 @@ the change, and the write preserves the authority and scheduling flag. -/
 theorem changed (c : Context) (s post : State) (x : U256)
     (success : (contract.handler ILimit.setLimit.sig).run x c s = .ok ((), post)) :
     post.get cap.place = x ∧
-    ∃ before, Authorized c s (ILimit.setLimit.sig.implement impl.setLimit) before ∧
+    ∃ before, Authorized c s (ILimit.setLimit.sig.implement (ι := .unit) impl.setLimit) before ∧
       current post = current before ∧ active post = active before := by
   obtain ⟨before, allowed, ran⟩ := authorized c s
     (ILimit.setLimit.sig.implement impl.setLimit) (by decide) (x, ()) () post success

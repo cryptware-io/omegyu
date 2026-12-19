@@ -10,7 +10,7 @@ value and preserves both the other bits and every outside subtree.
 
 namespace Omegyu.Std.Packing.Mixed
 
-variable {t : Ty} {c : Context} {p : Mixed Ty.denote t}
+variable {ι : Operand} {t : Ty} {c : Context} {p : Mixed Ty.denote t}
   {loc : Place (.value p.bits.block)} {head : Place (sideSchema t).access.storage}
   {read : p.bits.block.denote → (Inline.ofType t).denote} {put frame}
 
@@ -21,7 +21,7 @@ def observe (p : Mixed Ty.denote t) (read : p.bits.block.denote → (Inline.ofTy
 
 theorem load_run (model : p.bits.Models c read put frame)
     (place : p.bits.ref.eval c = .ok loc) (side : p.side.eval c = .ok head)
-    (s : State) {ρ : Ty} (k : Expr Ty.denote t → Stmt Ty.denote ρ) :
+    (s : State) {ρ : Ty} (k : Expr Ty.denote t → Stmt Ty.denote ι ρ) :
     (p.load ρ k).run c s = (k (.var (p.observe read loc head s))).run c s := by
   simp only [load, Cell.load, Code.bind_apply]
   rw [model.load_run place, (sideSchema t).correct.read side]
@@ -36,7 +36,7 @@ theorem set_run (model : p.bits.Models c read put frame)
     (apart : ¬loc.Within head) {x : t.denote} {e : Expr Ty.denote t}
     (value : e.eval c = .ok x)
     (sized : (sideSchema t).access.Sized ((layout t).save x)) (s : State) :
-    ∃ u, (∀ (ρ : Ty) (k : Unit → Stmt Ty.denote ρ),
+    ∃ u, (∀ (ρ : Ty) (k : Unit → Stmt Ty.denote ι ρ),
       (p.set e ρ k).run c s = (k ()).run c u) ∧
       p.observe read loc head u = x ∧ frame (s.get loc) (u.get loc) ∧
       (∀ {σ} (q : Place σ), State.Separate loc q → State.Separate head q → u.view q = s.view q) ∧
@@ -46,7 +46,7 @@ theorem set_run (model : p.bits.Models c read put frame)
   have projected := Inline.project_eval (t := t) (c := c) (e := .var x) rfl
   have saved := (layout t).keep_eval (c := c) (e := .var x) (layout_total t x) rfl
   obtain ⟨u, write, decoded, keep⟩ := (sideSchema t).correct.write side saved sized
-    (Change.ofType_total t _) v
+    (Change.ofType_total t _) v ι
   have first : State.Kept loc s v := State.kept_write loc s (List.prefix_refl _) _ _
   have updated : u.get loc = put (s.get loc) y :=
     (keep.places loc apart).trans (State.read_write_same _ _ _ _ _ _
@@ -137,12 +137,12 @@ variable {α : Type} {t : Ty}
 /-- The public field reads through its decoder and a sized assignment
 replaces that observation. The caller specifies what to keep. -/
 def Mixed.law (t : Ty) (decode : t.denote → α) : Binding.Law α (fun V => Mixed V t) :=
-  fun c h get keep => ∀ s,
-    (∃ x, decode x = get s ∧ ∀ ρ (k : Expr Ty.denote t → Stmt Ty.denote ρ),
+  fun c h get keep => ∀ (ι : Operand) s,
+    (∃ x, decode x = get s ∧ ∀ ρ (k : Expr Ty.denote t → Stmt Ty.denote ι ρ),
       (h.load ρ k).run c s = (k (.var x)).run c s) ∧
     ∀ (e : Expr Ty.denote t) (x : t.denote), e.eval c = .ok x →
       (sideSchema t).access.Sized ((layout t).save x) →
-      ∃ u, (∀ ρ (k : Unit → Stmt Ty.denote ρ), (h.set e ρ k).run c s = (k ()).run c u) ∧
+      ∃ u, (∀ ρ (k : Unit → Stmt Ty.denote ι ρ), (h.set e ρ k).run c s = (k ()).run c u) ∧
         get u = decode x ∧ keep s u
 
 namespace Generic
@@ -161,7 +161,7 @@ theorem Implements.mixed {σ : Shape} {block : Ty}
         lens.frame (s.get (bits.place p)) (u.get (bits.place p)) ∧
         ∀ {τ} (q : Place τ), State.Separate (bits.place p) q →
           State.Separate (side.place p) q → u.view q = s.view q) := by
-  intro c r p resolved R weaken s
+  intro c r p resolved R weaken ι s
   let h : Mixed Ty.denote t := ⟨lens.bind (bits.ref r), side.ref r⟩
   have focus : h.bits.Models c lens.read lens.put lens.frame := lens.valid _
   have loc : h.bits.ref.eval c = .ok (bits.place p) := bits.eval resolved

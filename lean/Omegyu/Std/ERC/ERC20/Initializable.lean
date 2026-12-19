@@ -12,10 +12,10 @@ namespace Omegyu.Std
 
 @[evm_simp] def ERC20.state : StoreOf ERC20.State := Store.root _
 
+/-- A token as a part: its constructor mints the supply to a recipient.
+The supply's cell names the instance. -/
 def ERC20.issued (options : ERC20.Options := {}) (t : StoreOf ERC20.State := ERC20.state) :
-    Initializable.Part [Address, U256] where
-  cell := t.totalSupply
-  api := ERC20.module t options
-  setup := ERC20.mint t
+    Part [Address, U256] Unit :=
+  (ERC20.module t options).behind (ERC20.mint t) |>.once t.totalSupply
 
 end Omegyu.Std

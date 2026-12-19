@@ -375,7 +375,8 @@ export const Types = [
       </p>
       <Listing name="Escrow" from="structure Terms" to="structure IEscrow" />
       <p>
-        <code>immutable Terms</code> reads that record from the deployed code. Once you give it the
+        The handlers have the type <code>IEscrow.Impl.Given Terms</code>, so <code>immutable</code>{' '}
+        reads the record that the constructor installed in the deployed code. Once you give it the
         name <code>t</code>, Lean knows the types of <code>t.buyer</code> and <code>t.expiry</code>.
         You can use a dot to select either field.
       </p>
@@ -479,6 +480,13 @@ export const Types = [
         <code>Action [Address] U256</code> can also read storage. When the interface already gives
         the signature, reuse it with <code>IERC4626.withdraw.Handler</code>. Use{' '}
         <code>IERC20.transfer.On State</code> for a helper that also takes a store.
+      </p>
+      <p>
+        These types describe code that runs in every contract. Code that reads the value its
+        contract's constructor installed names that value's type:{' '}
+        <code>Action.Given Config [Address] U256</code> or{' '}
+        <code>IERC4626.withdraw.Handler.Given Config</code>. Lean then accepts the code only in a
+        contract whose constructor returns a <code>Config</code>.
       </p>
     </>,
   ),
@@ -586,8 +594,8 @@ export const Composition = [
     <>
       <p>
         Anyone can read <code>limit</code>. To change it, the caller needs permission from the
-        access manager. The initialization plan applies this rule to <code>setLimit</code> when it
-        installs the handlers in <code>impl.module</code>.
+        access manager. <code>AccessManaged.managed</code> applies this rule to{' '}
+        <code>setLimit</code> when it installs the handlers in <code>impl.module</code>.
       </p>
       <Listing name="ManagedLimit" />
     </>,
@@ -596,10 +604,10 @@ export const Composition = [
     'Choose which writes to protect',
     <>
       <p>
-        Without a second argument, <code>AccessManaged.managed impl.module</code> protects all
-        writes, including methods you add later. The <code>restricted</code> list in this example
-        names the setter. The policy checks the original caller and selector with the authority
-        before that handler runs. Views stay public.
+        Without a second argument, <code>AccessManaged.managed impl.module.behind</code> protects
+        all writes, including methods you add later. The <code>restricted</code> list in this
+        example names the setter. The policy checks the original caller and selector with the
+        authority before that handler runs. Views stay public.
       </p>
       <p>
         To accept public requests too, add a second operation. This example reuses the first
@@ -627,22 +635,26 @@ export const Composition = [
     'Initialize once',
     <>
       <p>
-        The plan takes one authority address. For a direct deployment, <code>plan.constructor</code>{' '}
-        performs setup. The proxy implementation omits the constructor and reserves the proxy slots.
-        Initialize the proxy atomically at deployment. Implementation storage and proxy storage are
-        separate.
+        A part is a module behind the constructor that sets it up. The managed limit is a part that
+        takes one authority address. <code>limit.deployed</code> runs the setup in the contract's
+        constructor. <code>limit.proxied</code> installs the same setup as an initializer that runs
+        once, and reserves the proxy slots. Initialize the proxy atomically at deployment.
+        Implementation storage and proxy storage are separate.
       </p>
       <p>
-        When components share arguments, select the ones each component needs. Here, the token
-        receives the administrator and the initial supply. <code>Ownable</code> gets only the
-        administrator. The underscore ignores the supply.
+        Join parts with <code>++</code>. The joined constructor takes each part's arguments in
+        order. When parts share arguments, route them with <code>.on</code>. Here, the contract
+        takes the administrator and the initial supply once. The token receives both, and{' '}
+        <code>Ownable</code> receives the administrator.
       </p>
-      <Listing name="ManagedToken" from="def plan" to="end Examples.ManagedToken" />
+      <Listing name="ManagedToken" from="/-- The token, its owner" to="end Examples.ManagedToken" />
       <p>
-        Write a custom setup function with the same parameters as an ordinary handler. This upgrade
-        plan takes two addresses.
+        Write a custom constructor with the same parameters as an ordinary handler, and put a module
+        behind it. Name the cell that the constructor sets up with <code>.once</code>. A contract
+        then rejects a second part that is set up at the same cell. This approval takes two
+        addresses.
       </p>
-      <Listing name="Release" from="def plan" to="def authorizeUpgrade" />
+      <Listing name="Release" from="def approve" to="def authorizeUpgrade" />
       <p>
         Choose who can authorize an upgrade. Use <code>UUPS.owned</code> for an owner policy or
         supply your own authorization check. Before approving an upgrade, verify that the new

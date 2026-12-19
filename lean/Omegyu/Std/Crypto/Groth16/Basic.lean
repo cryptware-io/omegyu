@@ -28,12 +28,12 @@ structure Curve where
   twistValue : Value Twist twistTy
   order : U256
   admissible : Base → Bool
-  validate : {V : Ty → Type} → Expr V baseTy → Code V Unit
-  linear : {V : Ty → Type} → Expr V baseTy → List (Expr V baseTy × Expr V .u256) →
-    Code V (Expr V baseTy)
-  negate : {V : Ty → Type} → Expr V baseTy → Code V (Expr V baseTy)
-  pairing : {V : Ty → Type} → (pairs : List (Expr V baseTy × Expr V twistTy)) →
-    pairs ≠ [] → Code V (Expr V .bool)
+  validate : {ι : Operand} → {V : Ty → Type} → Expr V baseTy → Code V ι Unit
+  linear : {ι : Operand} → {V : Ty → Type} → Expr V baseTy →
+    List (Expr V baseTy × Expr V .u256) → Code V ι (Expr V baseTy)
+  negate : {ι : Operand} → {V : Ty → Type} → Expr V baseTy → Code V ι (Expr V baseTy)
+  pairing : {ι : Operand} → {V : Ty → Type} → (pairs : List (Expr V baseTy × Expr V twistTy)) →
+    pairs ≠ [] → Code V ι (Expr V .bool)
 
 instance (c : Curve) : Value c.Base c.baseTy := c.baseValue
 instance (c : Curve) : Value c.Twist c.twistTy := c.twistValue
@@ -57,7 +57,7 @@ structure Proof (curve : Curve) where
   c : curve.Base
   deriving Value
 
-variable {V : Ty → Type} {n : Nat}
+variable {ι : Operand} {V : Ty → Type} {n : Nat}
 
 abbrev KeyExpr (c : Curve) (n : Nat) [NeZero n] (V : Ty → Type) := KeyData.Expr c.Base c.Twist n V
 
@@ -74,7 +74,7 @@ def supplied (c : Curve) [NeZero n] (key : KeyExpr c n V) :
   ⟨key.alpha, key.beta, key.gamma, key.delta, key.offset,
    Vector.ofFn fun i => key.coefficients[.const (BitVec.ofNat 256 i.val)]⟩
 
-def checkSignals (order : U256) : List (Expr V .u256) → Code V Unit
+def checkSignals (order : U256) : List (Expr V .u256) → Code V ι Unit
   | [] => pure ()
   | x :: xs => do
     require x < order else Error.revert .InvalidSignal
@@ -87,7 +87,7 @@ def pairs (curve : Curve) (key : KeyFields curve n V) (proof : Proof.Expr curve 
 /-- Reject scalar aliases before doing any group arithmetic. The linear
 combination starts at the key's offset and uses every coefficient once. -/
 def verify (curve : Curve) (key : KeyFields curve n V) (proof : Proof.Expr curve V)
-    (inputs : Vector (Expr V .u256) n) : Code V (Expr V .bool) := do
+    (inputs : Vector (Expr V .u256) n) : Code V ι (Expr V .bool) := do
   curve.validate proof.a
   checkSignals curve.order inputs.toList
   let terms := List.ofFn fun i : Fin n => (key.coefficients[i], inputs[i])
@@ -102,7 +102,7 @@ def signals [NeZero n] (inputs : Expr V (Ty.of (Vector U256 n))) :
 /-- Verify with the key supplied at deployment. -/
 def verifier (curve : Curve) [NeZero n] (key : KeyExpr curve n V)
     (proof : Proof.Expr curve V) (inputs : Expr V (Ty.of (Vector U256 n))) :
-    Code V (Expr V .bool) :=
+    Code V ι (Expr V .bool) :=
   verify curve (supplied curve key) proof (signals inputs)
 
 /-- Embed a trusted key directly in the handler. With no public inputs,

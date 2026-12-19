@@ -25,11 +25,11 @@ structure Redeemed (a b : Accounts) (owner : Address) (x y : U256) : Prop where
     supplyShares := b.supplyShares
     deposits := Function.update a.deposits owner (b.deposits owner) }
 
-variable {ledger : Ledger} {c : Context} {price : U256} {s post : State}
+variable {ι : Operand} {ledger : Ledger} {c : Context} {price : U256} {s post : State}
   {assets shares limit x y : U256} {beneficiary owner receiver : Address}
 
 private theorem totals {ρ : Ty} {z : ρ.denote}
-    {k : Expr Ty.denote .u256 → Expr Ty.denote .u256 → Stmt Ty.denote ρ}
+    {k : Expr Ty.denote .u256 → Expr Ty.denote .u256 → Stmt Ty.denote ι ρ}
     (h : (book.supplyAssets.load ρ fun a => book.supplyShares.load ρ (k a)).run c s =
       .ok (z, post)) :
     (k (.var (read s).supplyAssets) (.var (read s).supplyShares)).run c s =

@@ -34,7 +34,8 @@ theorem Accrued.idle {c : Context} {a : Accounts} (same : a.lastUpdate = c.times
   exact ⟨by rw [same]; exact BitVec.le_refl _, same, by rw [zero, Nat.add_zero],
     by rw [zero, Nat.add_zero], by rw [← same]⟩
 
-variable {c : Context} {s post : State} {ρ : Ty} {k : Unit → Stmt Ty.denote ρ} {z : ρ.denote}
+variable {c : Context} {s post : State} {ρ : Ty} {k : Unit → Stmt Ty.denote Parameters ρ}
+  {z : ρ.denote}
 
 theorem accrue_ok
     (ok : (accrue ρ k).run c s = .ok (z, post)) :

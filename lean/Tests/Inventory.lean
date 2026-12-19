@@ -42,37 +42,42 @@ def book : StoreOf Book := Store.root _
 def impostor : StoreOf Book := Storable.store Book { name := Named.name Counter : Root _ }.ref
 
 /-- Reads the counter. -/
-def reader : Method := .view "read" [] .u256 counter.count.load
+def reader : Method .unit := .view "read" [] .u256 counter.count.load
 
 /-- Writes the book. -/
-def writer : Method := .procedure "write" [.address] fun holder => do book.owed[holder] ≔ 1
+def writer : Method .unit := .procedure "write" [.address] fun holder => do book.owed[holder] ≔ 1
 
 /-- Writes a book at the counter's root. -/
-def clash : Method := .procedure "clash" [.address] fun holder => do impostor.owed[holder] ≔ 1
+def clash : Method .unit := .procedure "clash" [.address] fun holder => do impostor.owed[holder] ≔ 1
 
 /-- Emits the counter's event. -/
-def announce : Method := .procedure "announce" [] (Event.emit (.Counted 1))
+def announce : Method .unit := .procedure "announce" [] (Event.emit (.Counted 1))
 
 /-- The layout places exactly the roots the code uses, in the order it
 first uses them, the constructor first. -/
 example :
     ((Module.ofMethods [reader, writer]).deployed "Placed"
-        (show Action [U256] Unit from fun start => do counter.count ≔ start)).layout.decls
+        (show Constructor [U256] Unit from fun start => do counter.count ≔ start)).layout.decls
       = [(Root.of Counter).decl, (Root.of Book).decl] := by
   decide +kernel
 
-/-- A layout chosen by hand that leaves a used root out. -/
-example : True := by
-  fail_if_success
-    have : Contract := (Module.ofMethods [reader, writer]).deployed "ByHand"
-      (layout := .use { placed := [⟨(Root.of Counter).decl, 0⟩] })
-  trivial
+-- A layout chosen by hand that leaves a used root out.
+/--
+error: The layout does not place `Tests.Inventory.Book`, which the code of this contract uses.
+Add the root to the layout. A layout passed as `.extend layout` in place of `.use layout` has
+the remaining roots placed for it.
+-/
+#guard_msgs in
+example : Contract := (Module.ofMethods [reader, writer]).deployed "ByHand"
+  (layout := .use { placed := [⟨(Root.of Counter).decl, 0⟩] })
 
-/-- Two roots of one name with different shapes. -/
-example : True := by
-  fail_if_success
-    have : Contract := (Module.ofMethods [reader, clash]).deployed "Clash"
-  trivial
+-- Two roots of one name with different shapes.
+/--
+error: Two storage roots of this contract are named `Tests.Inventory.Counter` and hold
+different data, so the code of one would read the other's. Give each root its own name.
+-/
+#guard_msgs in
+example : Contract := (Module.ofMethods [reader, clash]).deployed "Clash"
 
 /-- Left to inference, the events are those the code emits. -/
 example : ((Module.ofMethods [announce]).deployed "Announces").events
@@ -85,9 +90,10 @@ example : Contract :=
   (Module.ofMethods [announce]).deployed "Announces" (declared := .of Event Empty)
 
 /--
-error: could not synthesize default value for parameter 'emits' using tactics
+error: The code of this contract emits `Counted`, which is not among the events it declares.
+Add the event to the declared ones, or leave `declared` out to declare what the code emits.
 -/
-#guard_msgs (substring := true) in
+#guard_msgs in
 example : Contract :=
   (Module.ofMethods [announce]).deployed "Silent" (declared := .of Empty Empty)
 

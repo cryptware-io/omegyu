@@ -26,15 +26,16 @@ namespace Setting
 variable (S : Setting)
 
 /-- The statement has coverage and every success satisfies `P`. -/
-def Pre {τ : Ty} (s : Stmt Ty.denote τ) (P : τ.denote → State → Prop) (st : State) : Prop :=
+def Pre {ι : Operand} {τ : Ty} (s : Stmt Ty.denote ι τ) (P : τ.denote → State → Prop)
+    (st : State) : Prop :=
   s.Covered (Places S.l S.used)
     (Interacts (World S.l S.used S.models) S.ctx S.c.toChildren) S.ctx st ∧
   ∀ v st', s.run S.ctx st = .ok (v, st') → P v st'
 
 /-- The code of a statement runs as the statement does and goes on with its
 value. -/
-def StmtOk (Γ : Pairs Ty.denote Words) {τ : Ty} (s₁ : Stmt Ty.denote τ) (s₂ : Stmt Words τ)
-    (tail : Bool) : Prop :=
+def StmtOk (Γ : Pairs Ty.denote Words) {ι : Operand} {τ : Ty} (s₁ : Stmt Ty.denote ι τ)
+    (s₂ : Stmt Words ι τ) (tail : Bool) : Prop :=
   ∀ (g : Lowering) (use : Use) (P : τ.denote → State → Prop)
     (K : τ.denote → State → Except Failure (S.β × State)),
     S.Ready g → Below Γ g.nextVar → S.UseOk Γ g use P K →
@@ -42,7 +43,7 @@ def StmtOk (Γ : Pairs Ty.denote Words) {τ : Ty} (s₁ : Stmt Ty.denote τ) (s�
         S.Runs Γ g'.scratch code (S.Pre s₁ P) fun st =>
           (s₁.run S.ctx st).bind fun r => K r.1 r.2
 
-variable {S}
+variable {S} {ι : Operand}
 
 /-- Names each word of a source variable in turn. -/
 theorem namedAll_sat {σ : Ty} {v : σ.denote} {P : State → Prop}
@@ -77,7 +78,7 @@ theorem namedAll_sat {σ : Ty} {v : σ.denote} {P : State → Prop}
 /-- A value: the code of its expression. -/
 theorem ret_ok {Γ' : Pairs Ty.denote Words} {τ : Ty} {e₁ : Expr Ty.denote τ}
     {e₂ : Expr Words τ} (ok : S.ExprOk Γ' e₁ e₂) (tail : Bool) :
-    S.StmtOk Γ' (.ret e₁) (.ret e₂) tail := by
+    S.StmtOk (ι := ι) Γ' (.ret e₁) (.ret e₂) tail := by
   intro g use P K ready below cont
   simp only [stmt]
   refine (ok g use P K tail ready below cont).mono fun code g' runs => runs.conv ?_ ?_
@@ -89,15 +90,15 @@ theorem ret_ok {Γ' : Pairs Ty.denote Words} {τ : Ty} {e₁ : Expr Ty.denote τ
 
 /-- A panic: the code reverts with its data. -/
 theorem panic_ok {Γ : Pairs Ty.denote Words} {τ : Ty} (code : Nat) (tail : Bool) :
-    S.StmtOk Γ (.panic (τ := τ) code) (.panic code) tail := by
+    S.StmtOk Γ (.panic (ι := ι) (τ := τ) code) (.panic code) tail := by
   intro g use P K _ _ _
   simp only [stmt]
   exact Sat.pure' fun _ _ _ _ _ _ _ _ _ => final_panic _ _
 
 /-- A binder: the code of the bound statement, then, with its words named,
 the code of the rest. -/
-theorem bind_ok {Γ : Pairs Ty.denote Words} {σ τ : Ty} {s₁ : Stmt Ty.denote σ}
-    {s₂ : Stmt Words σ} {k₁ : σ.denote → Stmt Ty.denote τ} {k₂ : Words σ → Stmt Words τ}
+theorem bind_ok {Γ : Pairs Ty.denote Words} {σ τ : Ty} {s₁ : Stmt Ty.denote ι σ}
+    {s₂ : Stmt Words ι σ} {k₁ : σ.denote → Stmt Ty.denote ι τ} {k₂ : Words σ → Stmt Words ι τ}
     {tail : Bool}
     (oks : ∀ Γ', (∀ p ∈ Γ, p ∈ Γ') → S.StmtOk Γ' s₁ s₂ false)
     (okk : ∀ x y Γ', (∀ p ∈ (⟨σ, x, y⟩ :: Γ), p ∈ Γ') →

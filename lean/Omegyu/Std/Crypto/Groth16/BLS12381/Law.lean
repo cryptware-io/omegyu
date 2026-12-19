@@ -20,7 +20,7 @@ structure Arithmetic (GT : Type) where
   msm : List (Base × U256) → Option Base
   product : List (Base × Twist) → Option GT
 
-variable {GT : Type} [DecidableEq GT] {n : Nat} {ops : Arithmetic GT}
+variable {ι : Operand} {GT : Type} [DecidableEq GT] {n : Nat} {ops : Arithmetic GT}
   {c : Context} {s : State}
 
 def Arithmetic.model (ops : Arithmetic GT) : Groth16.Arithmetic .bls12381 GT where
@@ -54,7 +54,7 @@ private theorem encoded {A B : Type} {t u : Ty} [Value A t] [Value B u]
 private theorem msm_ok (oracle : Implements ops c s)
     {xs : List (G1 Ty.denote × Expr Ty.denote .u256)} {ts : List (Base × U256)}
     {p : Base} (ne : xs ≠ []) (terms : ReadsPairs c xs ts) (computed : ops.msm ts = some p) :
-    Returns c s (g1Msm xs ne) (IsG1 c p) := by
+    Returns c s (g1Msm (ι := ι) xs ne) (IsG1 c p) := by
   refine point1_ok (terms := xs.length) ((encoded terms).encoded rfl rfl) ?_
   rw [terms.length]
   exact oracle.msm computed

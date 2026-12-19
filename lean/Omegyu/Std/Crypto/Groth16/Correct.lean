@@ -24,7 +24,7 @@ structure Arithmetic (curve : Curve) (GT : Type) where
   inverse : curve.Base → Option curve.Base
   product : List (curve.Base × curve.Twist) → Option GT
 
-variable {curve : Curve} {GT : Type} [DecidableEq GT] {n : Nat}
+variable {ι : Operand} {curve : Curve} {GT : Type} [DecidableEq GT] {n : Nat}
   {ops : Arithmetic curve GT} {c : Context} {s : State}
 
 /-- Compare e(A, B) with e(α, β) · e(IC₀ + ∑ xᵢ ICᵢ, γ) · e(C, δ). -/
@@ -59,24 +59,25 @@ theorem ReadsPairs.length {A B : Type} {t u : Ty} [Value A t] [Value B u]
 /-- Laws for each primitive. The curve modules derive them from the native
 calls and their actual argument bytes. -/
 structure Correct (ops : Arithmetic curve GT) (c : Context) (s : State) : Prop where
-  validate : ∀ {a x}, curve.admissible a → Reads c x a →
-    Returns c s (curve.validate x) (fun _ => True)
-  linear : ∀ {a x xs ts sum}, Reads c x a → ReadsPairs c xs ts →
+  validate : ∀ {ι : Operand} {a x}, curve.admissible a → Reads c x a →
+    Returns c s (curve.validate (ι := ι) x) (fun _ => True)
+  linear : ∀ {ι : Operand} {a x xs ts sum}, Reads c x a → ReadsPairs c xs ts →
     ops.linear a ts = some sum →
-    Returns c s (curve.linear x xs) (fun v => Reads c v sum)
-  inverse : ∀ {a b x left}, curve.admissible a → Reads c x a →
+    Returns c s (curve.linear (ι := ι) x xs) (fun v => Reads c v sum)
+  inverse : ∀ {ι : Operand} {a b x left}, curve.admissible a → Reads c x a →
     ops.product [(a, b)] = some left →
-    ∃ neg, ops.inverse a = some neg ∧ Returns c s (curve.negate x) (fun y => Reads c y neg)
-  pairing : ∀ {a b neg ps left right xs} (ne : xs ≠ []),
+    ∃ neg, ops.inverse a = some neg ∧
+      Returns c s (curve.negate (ι := ι) x) (fun y => Reads c y neg)
+  pairing : ∀ {ι : Operand} {a b neg ps left right xs} (ne : xs ≠ []),
     ops.inverse a = some neg → ops.product [(a, b)] = some left →
     ops.product ps = some right → ReadsPairs c xs ((neg, b) :: ps) →
-    (curve.pairing xs ne).toStmt.run c s = .ok (decide (left = right), s)
+    (curve.pairing (ι := ι) xs ne).toStmt.run c s = .ok (decide (left = right), s)
 
 private theorem word (x : U256) : toVal x = x := rfl
 
-private theorem signal_ok (order : U256) {ι : Type} (f : ι → Expr Ty.denote .u256) (x : ι → U256)
-    (eval : ∀ i, (f i).eval c = .ok (x i)) (small : ∀ i, x i < order) (is : List ι) :
-    Returns c s (checkSignals order (is.map f)) (fun _ => True) := by
+private theorem signal_ok (order : U256) {κ : Type} (f : κ → Expr Ty.denote .u256) (x : κ → U256)
+    (eval : ∀ i, (f i).eval c = .ok (x i)) (small : ∀ i, x i < order) (is : List κ) :
+    Returns c s (checkSignals (ι := ι) order (is.map f)) (fun _ => True) := by
   induction is with
   | nil => exact Returns.pure trivial
   | cons i is ih =>
@@ -89,7 +90,7 @@ private theorem signal_ok (order : U256) {ι : Type} (f : ι → Expr Ty.denote 
 /-- Reject an alias before evaluating the continuation. -/
 theorem reject_alias (order : U256) {x : Expr Ty.denote .u256} {v : U256} (eval : x.eval c = .ok v)
     (large : ¬v < order) (rest : List (Expr Ty.denote .u256)) (ρ : Ty)
-    (k : Unit → Stmt Ty.denote ρ) :
+    (k : Unit → Stmt Ty.denote ι ρ) :
     (checkSignals order (x :: rest) ρ k).run c s = .error (.error Error.InvalidSignal.decl []) := by
   rw [checkSignals]
   simp [evm_simp, eval, large, word]
@@ -143,7 +144,7 @@ theorem verify_eq (ok : Correct ops c s) {k : KeyFields curve n Ty.denote}
     (ys : Vector (Expr Ty.denote .u256) n) (xs : Vector U256 n)
     (values : ∀ i : Fin n, ys[i].eval c = .ok xs[i]) {yes : Bool}
     (computed : equation ops key p xs = some yes) :
-    (verify curve k (.var (toVal p)) ys).toStmt.run c s = .ok (yes, s) := by
+    (verify (ι := ι) curve k (.var (toVal p)) ys).toStmt.run c s = .ok (yes, s) := by
   unfold equation at computed
   by_cases valid : curve.admissible p.a ∧ ∀ i : Fin n, xs[i] < curve.order
   · rw [guard, ite_eq_left valid, pure_bind] at computed
@@ -154,7 +155,7 @@ theorem verify_eq (ok : Correct ops c s) {k : KeyFields curve n Ty.denote}
     let q : Proof.Expr curve Ty.denote := .var (toVal p)
     have a : Reads c q.a p.a := rfl
     obtain ⟨neg, minus, invert⟩ := ok.inverse valid.1 a l
-    have checked := signal_ok curve.order (s := s) (fun i => ys[i]) (fun i => xs[i])
+    have checked := signal_ok (ι := ι) curve.order (s := s) (fun i => ys[i]) (fun i => xs[i])
       values valid.2 (List.ofFn id)
     simp only [List.map_ofFn, Function.comp_id] at checked
     rw [show (List.ofFn fun i : Fin n => ys[i]) = ys.toList by
@@ -179,7 +180,7 @@ theorem verify_eq (ok : Correct ops c s) {k : KeyFields curve n Ty.denote}
 theorem verifier_eq [NeZero n] (width : n ≤ 2^256) (ok : Correct ops c s)
     (key : Key curve n) (p : Proof curve) (xs : Vector U256 n) {yes : Bool}
     (computed : equation ops key p xs = some yes) :
-    (verifier curve (n := n) (.var (toVal key)) (.var (toVal p))
+    (verifier (ι := ι) curve (n := n) (.var (toVal key)) (.var (toVal p))
       (.var (toVal xs))).toStmt.run c s = .ok (yes, s) := by
   apply verify_eq ok _ p _ xs (scalars width xs) computed
   refine ⟨rfl, rfl, rfl, rfl, rfl, fun i => ?_⟩
@@ -191,7 +192,8 @@ theorem verifier_eq [NeZero n] (width : n ≤ 2^256) (ok : Correct ops c s)
 theorem fixed_eq [NeZero n] (width : n ≤ 2^256) (ok : Correct ops c s)
     (key : Key curve n) (p : Proof curve) (xs : Vector U256 n) {yes : Bool}
     (computed : equation ops key p xs = some yes) :
-    (fixed curve key (.var (toVal p)) (.var (toVal xs))).toStmt.run c s = .ok (yes, s) := by
+    (fixed (ι := ι) curve key (.var (toVal p)) (.var (toVal xs))).toStmt.run c s =
+      .ok (yes, s) := by
   apply verify_eq ok _ p _ xs (scalars width xs) computed
   refine ⟨rfl, rfl, rfl, rfl, rfl, fun i => ?_⟩
   simp only [embedded, Fin.getElem_fin, Vector.getElem_ofFn]

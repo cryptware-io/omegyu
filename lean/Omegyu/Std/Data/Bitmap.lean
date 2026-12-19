@@ -19,7 +19,7 @@ structure Bitmap where
 
 namespace Bitmap
 
-variable {V : Ty → Type}
+variable {ι : Operand} {V : Ty → Type}
 
 def bucket (i : Expr V .u256) : Expr V .u256 := .bin .shr i 8
 
@@ -36,16 +36,16 @@ def put (word i : Expr V .u256) (bit : Bool) : Expr V .u256 :=
   if bit then .bin .bitOr word mask
   else .bin .bitAnd word (.un (.complement (.uint 256)) mask)
 
-def At.get (s : At V) (i : Expr V .u256) : Code V (Expr V .bool) := do
+def At.get (s : At V) (i : Expr V .u256) : Code V ι (Expr V .bool) := do
   test (← s.words[bucket i].load) i
 
-def At.write (s : At V) (i : Expr V .u256) (bit : Bool) : Code V Unit := do
+def At.write (s : At V) (i : Expr V .u256) (bit : Bool) : Code V ι Unit := do
   let cell := s.words[bucket i]
   cell.set (put (← cell.load) i bit)
 
-def At.set (s : At V) (i : Expr V .u256) : Code V Unit := s.write i true
+def At.set (s : At V) (i : Expr V .u256) : Code V ι Unit := s.write i true
 
-def At.clear (s : At V) (i : Expr V .u256) : Code V Unit := s.write i false
+def At.clear (s : At V) (i : Expr V .u256) : Code V ι Unit := s.write i false
 
 end Bitmap
 end Omegyu.Std

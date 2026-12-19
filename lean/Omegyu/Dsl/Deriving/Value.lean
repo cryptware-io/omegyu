@@ -116,6 +116,12 @@ def unused (info : Info) : Ident :=
   let n := [`α, `β, `γ, `ω].find? (!taken.contains ·) |>.getD `«result»
   mkIdent n
 
+/-- A name for the operand a constructor installs that no parameter of the
+type has. -/
+def unusedOperand (info : Info) : Ident :=
+  let taken := info.params.map fun (x, _) => x.getId
+  mkIdent ([`ι, `κ, `θ].find? (!taken.contains ·) |>.getD `«installed»)
+
 /-- Avoid a collision with a constructor called `mk` when generating one
 arm per constructor. At least one of these names is unused. -/
 def armsCtor (info : Info) : Ident := Id.run do
@@ -192,13 +198,14 @@ def valueSum (info : Info) : MacroM (Array Command) := do
   -- is, so that a structure instance lists them, completes them and names
   -- the one missing.
   let α := unused info
+  let ι := unusedOperand info
   let arms := mkIdent `arms
   let mut fields : Array (TSyntax ``Parser.Command.structExplicitBinder) := #[]
   let mut bodies : Array Term := #[]
   for c in info.ctors do
     let short := mkIdent (.mkSimple c.name.getString!)
     let codes ← c.fields.mapM (·.codeType V)
-    let mut armTy ← `(Omegyu.Code $V $α)
+    let mut armTy ← `(Omegyu.Code $V $ι $α)
     for (f, t) in (c.fields.zip codes).reverse do
       armTy ← if f.name.isAnonymous then `($t → $armTy) else `(($(mkIdent f.name) : $t) → $armTy)
     fields := fields.push (← `(Parser.Command.structExplicitBinder| ($short : $armTy)))
@@ -210,17 +217,18 @@ def valueSum (info : Info) : MacroM (Array Command) := do
         let args ← (Array.range k).mapM fun i => do `(Omegyu.Expr.get $(← member i) $p)
         `(fun $p => Omegyu.Joins.join $(apply arm args))
     bodies := bodies.push body
-  let armsOf := apply (info.within `Arms) (info.args ++ #[V, α])
+  let armsOf := apply (info.within `Arms) (info.args ++ #[V, ι, α])
   cmds := cmds.push (← `(command|
     structure $(info.within `Arms) $(← info.explicits)* $opens* ($V : Omegyu.Ty → Type)
-        ($α : Type) where
+        ($ι : Omegyu.Operand) ($α : Type) where
       $(armsCtor info):ident ::
       $[$fields:structExplicitBinder]*))
   let tuple ← bodies.foldrM (fun a rest => `(($a, $rest))) (← `(()))
   let e := mkIdent `e
   cmds := cmds.push (← `(command|
     @[evm_simp] def $(info.within (`Expr ++ `cases)) $implicits* $opens* {$V : Omegyu.Ty → Type}
-        {$α : Type} [Omegyu.Joins $V $α] ($e : $codeOf) ($arms : $armsOf) : Omegyu.Code $V $α :=
+        {$ι : Omegyu.Operand} {$α : Type} [Omegyu.Joins $V $α] ($e : $codeOf)
+        ($arms : $armsOf) : Omegyu.Code $V $ι $α :=
       Omegyu.Joins.split (Omegyu.Expr.cases $e $tuple)))
   return cmds
 

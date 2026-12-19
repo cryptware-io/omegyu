@@ -44,13 +44,14 @@ namespace Omegyu
 
 namespace Contract
 
-private theorem view_reaches (m : Method) :
+private theorem view_reaches {ι : Operand} (m : Method ι) :
     (m.sig.view && decide (m.mutability ≠ .view)) = false := by
   cases mutability : m.mutability <;> simp [Method.sig, Sig.view, mutability]
 
 /-- A contract answers a call through the signature of a method it routes
 that signature to, with the arguments encoded, by running the method. -/
-theorem answer_method (C : Contract) (m : Method) (routed : C.methods.find? m.sig.reaches = some m)
+theorem answer_method (C : Contract) (m : Method C.immutables)
+    (routed : C.methods.find? m.sig.reaches = some m)
     (args : Values m.params) (sized : Values.sized m.params = true)
     (small : 32 * (Values.encode m.params args).length < 2 ^ 256) (c : Context) (s : State) :
     C.answer m.sig (Values.encode m.params args) c s =
@@ -68,7 +69,8 @@ theorem answer_method (C : Contract) (m : Method) (routed : C.methods.find? m.si
 /-- On the wire, a contract runs a method it routes the method's signature
 to, sent the method's selector and the arguments encoded, when no other
 method has its selector. -/
-theorem call_method (C : Contract) (m : Method) (routed : C.methods.find? m.sig.reaches = some m)
+theorem call_method (C : Contract) (m : Method C.immutables)
+    (routed : C.methods.find? m.sig.reaches = some m)
     (distinct : ∀ m' ∈ C.methods, m'.selector = m.selector → m.sig.reaches m')
     (args : Values m.params) (sized : Values.sized m.params = true)
     (small : 32 * (Values.encode m.params args).length < 2 ^ 256) (c : Context) (s : State) :
@@ -91,7 +93,7 @@ theorem call_method (C : Contract) (m : Method) (routed : C.methods.find? m.sig.
 
 /-- A contract that implements an interface routes each of its signatures
 to a method with exactly that signature. -/
-theorem routes_implemented {methods : List Method} {I : Interface}
+theorem routes_implemented {ι : Operand} {methods : List (Method ι)} {I : Interface}
     (implements : I.ImplementedBy methods) {sig : Sig} (named : sig ∈ I) :
     ∃ m, methods.find? sig.reaches = some m ∧ m.sig = sig := by
   have answered := implements.answered sig named
@@ -127,7 +129,7 @@ another contract through the signature of a method the contract routes it
 to runs the method in the callee's account, with the caller as its caller
 and the ether sent as its value, one call deeper. -/
 theorem World.respond_method (w : World) (depth : Nat) (C : Contract) (a : Address)
-    (m : Method)
+    (m : Method C.immutables)
     (routed : C.methods.find? m.sig.reaches = some m) (args : Values m.params)
     (sized : Values.sized m.params = true)
     (small : 32 * (Values.encode m.params args).length < 2 ^ 256) (env : Env) (value : U256)

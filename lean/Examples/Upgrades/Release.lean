@@ -31,21 +31,21 @@ def impl : IRelease.Impl where
   executor := Approval.store.executor.load
   candidate := Approval.store.candidate.load
 
-def plan : Initializable.Plan [Address, Address] where
-  parts := [{
-    cell := Approval.store.executor
-    api := impl.module
-    setup := fun executor target => do
-      require executor != 0 && target != 0 else Error.revert .InvalidApproval
-      Approval.store.executor ≔ executor
-      Approval.store.candidate ≔ target }]
+def approve : Constructor [Address, Address] Unit := fun executor target => do
+  require executor != 0 && target != 0 else Error.revert .InvalidApproval
+  Approval.store.executor ≔ executor
+  Approval.store.candidate ≔ target
+
+/-- The approval with the constructor that records it, once. -/
+def approval : Part [Address, Address] Unit :=
+  impl.module.behind approve |>.once Approval.store.executor
 
 def authorizeUpgrade : Action [Address] Unit := fun target => do
   require caller != 0 && caller == (← Approval.store.executor.load) &&
     target == (← Approval.store.candidate.load) else Error.revert .UnauthorizedUpgrade
 
 def contract : Contract :=
-  UUPS.custom "Release" authorizeUpgrade plan
+  UUPS.custom "Release" authorizeUpgrade approval
 
 def certified := certify_equations contract [
   .method IRelease.executor.sig (.total 2_300),

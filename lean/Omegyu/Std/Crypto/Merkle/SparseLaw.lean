@@ -4,7 +4,7 @@ import Omegyu.Std.Crypto.Merkle.PathLaw
 
 namespace Omegyu.Std.Merkle.Sparse
 
-variable {hash : Hash} {join : Join} {c : Context} {s : State}
+variable {ι : Operand} {hash : Hash} {join : Join} {c : Context} {s : State}
 
 theorem entry_ok (key value : U256) :
     (entry (.var key) (.var value)).eval c = .ok (entryHash key value) := by
@@ -12,13 +12,14 @@ theorem entry_ok (key value : U256) :
 
 private def step (hash : Hash) (c : Context) (key mask : U256) (xs : List U256)
     (i : Nat) (p : (Ty.of Cursor).denote × State) :=
-  (advance hash (.var key) (.var mask) (.var xs) (.var (asIndex i)) (.var p.1)).toStmt.run c p.2
+  (advance (ι := ι) hash (.var key) (.var mask) (.var xs) (.var (asIndex i)) (.var p.1)).toStmt.run
+    c p.2
 
 private theorem move (ok : Computes hash join) (key mask digest vacant sibling : U256)
     (xs : List U256) (i used : Nat) (bound : i < 256) (fits : xs.length < 2^256)
     (valid : if mask.getLsbD i then xs[used]? = some sibling ∧ sibling ≠ vacant
       else sibling = vacant) :
-    step hash c key mask xs i ((digest, vacant, asIndex used, ()), s) =
+    step (ι := ι) hash c key mask xs i ((digest, vacant, asIndex used, ()), s) =
       .ok ((ordered join (key.getLsbD i) digest sibling, join vacant vacant,
         asIndex (if mask.getLsbD i then used+1 else used), ()), s) := by
   let p : Cursor.Expr Ty.denote := .var (digest, vacant, asIndex used, ())
@@ -65,7 +66,7 @@ private theorem expand_loop (ok : Computes hash join) (key mask : U256)
     (bound : i + h ≤ 256) (read : used ≤ xs.length) (vacant current : U256)
     (path : List U256)
     (valid : expand join vacant h (mask.toNat / 2^i) (xs.drop used) = some path) :
-    iterate (step hash c key mask xs) h i ((current, vacant, asIndex used, ()), s) =
+    iterate (step (ι := ι) hash c key mask xs) h i ((current, vacant, asIndex used, ()), s) =
       .ok ((rebuild join key i current path, emptyAt join vacant h, asIndex xs.length, ()), s) := by
   induction h generalizing i used vacant current path with
   | zero =>
@@ -127,7 +128,8 @@ theorem verify_run (ok : Computes hash join) (height : Height)
     (keyFits : key >>> height.val = 0) (maskFits : p.mask >>> height.val = 0)
     (fits : p.siblings.length < 2^256) (valid : p.decode height join = some full)
     {x : Expr Ty.denote .bytes32} (value : x.eval c = .ok leaf) :
-    (verify height hash (.var root) (.var key) x (.var p.mask) (.var p.siblings)).toStmt.run c s =
+    (verify (ι := ι) height hash (.var root) (.var key) x (.var p.mask) (.var p.siblings)).toStmt.run
+      c s =
       .ok (decide (rebuild join key 0 leaf full = root), s) := by
   have count : (BitVec.ofNat 256 height.val).toNat = height.val := asIndex_nat _ (by omega)
   have passed (w : U256) (bound : w >>> height.val = 0) :
@@ -135,7 +137,7 @@ theorem verify_run (ok : Computes hash join) (height : Height)
     change BitVec.ushiftRight w height.val = 0#256 at bound
     simp only [depth, HShiftRight.hShiftRight, ShiftRight.shiftRight, evm_simp, count, bound]
     rfl
-  have ran := expand_loop (c := c) (s := s) ok key p.mask p.siblings fits height.val 0 0
+  have ran := expand_loop (ι := ι) (c := c) (s := s) ok key p.mask p.siblings fits height.val 0 0
     (by omega) (by omega) 0 leaf full (by simpa [Proof.decode] using valid)
   unfold verify Code.toStmt
   dsimp only [Bind.bind, Pure.pure, forRange, Expression.exact, requireElse, Code.stmt]

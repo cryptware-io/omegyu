@@ -41,14 +41,14 @@ theorem identity (p : Pair) (distinct : p.tokenX ≠ p.tokenY) (creator : Addres
     key (reverse p) = key p ∧ predict creator (reverse p) = predict creator p := by
   simp only [predict, key, unordered p distinct, and_self]
 
-variable {c : Context} {s post : State} {ρ : Ty} {z : ρ.denote}
+variable {ι : Operand} {c : Context} {s post : State} {ρ : Ty} {z : ρ.denote}
   {p : Pair} {image : Blueprint AMM.contract}
 
 theorem salt_ok :
     (saltOf (V := Ty.denote) (.var (toVal p))).eval c =
       .ok (U256.ofBytes (Keccak.hash ⟨(payload p).toArray⟩)) := rfl
 
-theorem ordered {k : Pair.Expr Ty.denote → Stmt Ty.denote ρ} :
+theorem ordered {k : Pair.Expr Ty.denote → Stmt Ty.denote ι ρ} :
     (order (.var (toVal p)) ρ k).run c s =
       (k (.var (toVal (canonical p)))).run c s := by
   simp only [order, pure]
@@ -148,7 +148,8 @@ theorem deployed {child : Address} (trust : Creates c image)
 
 /-- Every installed method preserves every previously assigned slot. -/
 theorem permanent (trust : Creates c image)
-    (m : Method) (installed : m ∈ (factory image).entries) (args : Values m.params)
+    (m : Method (factory image).immutables) (installed : m ∈ (factory image).entries)
+    (args : Values m.params)
     (v : m.result.denote) (ok : m.call args c s = .ok (v, post))
     (i : U256) (taken : atKey s i ≠ 0) : atKey post i = atKey s i := by
   rw [(routes image).1] at installed

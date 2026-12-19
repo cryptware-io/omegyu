@@ -41,7 +41,7 @@ def install : Action [Address, Bytes] Unit := fun target data => do
     let installed ← Slots.store.implementation.load
     require installed == target else Error.revert .ERC1967ImplementationChanged
 
-def init : Action [Address, Bytes] Unit := fun target data => do
+def init : Constructor [Address, Bytes] Unit := fun target data => do
   require 0 < data.length else Error.revert .ERC1967ProxyUninitialized
   install target data
 

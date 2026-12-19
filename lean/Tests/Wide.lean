@@ -42,16 +42,16 @@ def word (n : Nat) : U256 := BitVec.ofNat 256 n
 
 /-- An operation of two operands, as a method. -/
 def binary (name : String) (τ σ ρ : Ty)
-    (f : {V : Ty → Type} → Expr V τ → Expr V σ → Expr V ρ) : Method :=
+    (f : {V : Ty → Type} → Expr V τ → Expr V σ → Expr V ρ) : Method .unit :=
   .returning name [τ, σ] ρ fun x y => pure (f x y)
 
 /-- An operation of one operand, as a method. -/
-def unary (name : String) (τ ρ : Ty) (f : {V : Ty → Type} → Expr V τ → Expr V ρ) : Method :=
+def unary (name : String) (τ ρ : Ty) (f : {V : Ty → Type} → Expr V τ → Expr V ρ) : Method .unit :=
   .returning name [τ] ρ fun x => pure (f x)
 
 /-- The operations of the language on integers of `256 * (k + 2)` bits that
 two of them make one of. -/
-def arithmetic (k : Nat) (tag : String) : List Method :=
+def arithmetic (k : Nat) (tag : String) : List (Method .unit) :=
   let τ : Ty := .wide k
   [ binary s!"add{tag}" τ τ τ (· + ·), binary s!"sub{tag}" τ τ τ (· - ·),
     binary s!"mul{tag}" τ τ τ (· * ·), binary s!"div{tag}" τ τ τ (· / ·),
@@ -62,7 +62,7 @@ inductive Error where
   deriving Errors
 
 /-- Everything else on 512 bits. -/
-def more : List Method :=
+def more : List (Method .unit) :=
   let τ : Ty := .u512
   [ binary "wrapAdd" τ τ τ (.bin (.wide .wrapAdd)), binary "wrapSub" τ τ τ (.bin (.wide .wrapSub)),
     binary "wrapMul" τ τ τ (.bin (.wide .wrapMul)), binary "and" τ τ τ (· &&& ·),
@@ -103,15 +103,15 @@ def state : StoreOf State := Store.root _
 
 namespace Method
 
-def setBig : Method := .procedure "setBig" [.u512] fun x => do state.big ≔ x
-def getBig : Method := .returning "big" [] .u512 state.big.load
-def bump : Method := .procedure "bump" [.u512] fun x => do state.big += x
-def setBigs : Method := .procedure "setBigs" [.u512, .u512] fun k v => do state.bigs[k] ≔ v
-def getBigs : Method := .returning "bigs" [.u512] .u512 fun k => state.bigs[k].load
-def move : Method := .procedure "move" [.u512, .u512] fun a b => Event.emit (.Moved a b)
-def tagged : Method :=
+def setBig : Method .unit := .procedure "setBig" [.u512] fun x => do state.big ≔ x
+def getBig : Method .unit := .returning "big" [] .u512 state.big.load
+def bump : Method .unit := .procedure "bump" [.u512] fun x => do state.big += x
+def setBigs : Method .unit := .procedure "setBigs" [.u512, .u512] fun k v => do state.bigs[k] ≔ v
+def getBigs : Method .unit := .returning "bigs" [.u512] .u512 fun k => state.bigs[k].load
+def move : Method .unit := .procedure "move" [.u512, .u512] fun a b => Event.emit (.Moved a b)
+def tagged : Method .unit :=
   .returning "tagged" [.string, .u512] (.tuple [.u512, .string]) fun s x => pure (x, s)
-def total : Method := .returning "total" [.array .u512] .u512 fun xs =>
+def total : Method .unit := .returning "total" [.array .u512] .u512 fun xs =>
   forRange xs.count 0 fun i sum => pure (sum + xs.item i)
 
 end Method

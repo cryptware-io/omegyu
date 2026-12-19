@@ -35,7 +35,7 @@ inductive Event where
   | Swap (trader tokenIn : Indexed Address) (amountIn amountOut : U256)
   deriving Events
 
-def init : Action [Pair] Pair := fun p => do
+def init : Constructor [Pair] Pair := fun p => do
   let x ← p.tokenX
   let y ← p.tokenY
   require (Expr.un .addressToUint x) < (Expr.un .addressToUint y) else Error.revert .InvalidPair
@@ -54,7 +54,7 @@ def shares : StoreOf ERC20.State := Store.root _
 
 def initialShares : U256 := 1000000000000000000
 
-def provide : Action [U256, U256, U256] Unit := fun liquidity x y => do
+def provide : Action.Given Pair [U256, U256, U256] Unit := fun liquidity x y => do
   require 0 < x else Error.revert .Dust
   require 0 < y else Error.revert .Dust
   let nextX ← (← Side.x.reserve.ref.load) + x
@@ -64,18 +64,18 @@ def provide : Action [U256, U256, U256] Unit := fun liquidity x y => do
   Side.x.reserve.ref ≔ nextX
   Side.y.reserve.ref ≔ nextY
   ERC20.mint shares caller liquidity
-  let p ← immutable Pair
+  let p ← immutable
   Settlement.collect p.tokenX x
   Settlement.collect p.tokenY y
   Event.emit (.Added caller liquidity x y)
 
-def seed : IPool.seed.Handler := fun x y deadline => do
+def seed : IPool.seed.Handler.Given Pair := fun x y deadline => do
   Deadline.before deadline
   let supply ← shares.totalSupply.load
   require supply == 0 else Error.revert .Initialized
   provide initialShares x y
 
-def joinPool : IPool.joinPool.Handler := fun liquidity maxX maxY deadline => do
+def joinPool : IPool.joinPool.Handler.Given Pair := fun liquidity maxX maxY deadline => do
   Deadline.before deadline
   let supply ← shares.totalSupply.load
   require 0 < supply else Error.revert .Empty
@@ -85,7 +85,7 @@ def joinPool : IPool.joinPool.Handler := fun liquidity maxX maxY deadline => do
   require y ≤ maxY else Error.revert .Slippage
   provide liquidity x y
 
-def exitPool : IPool.exitPool.Handler := fun liquidity minX minY deadline => do
+def exitPool : IPool.exitPool.Handler.Given Pair := fun liquidity minX minY deadline => do
   Deadline.before deadline
   let supply ← shares.totalSupply.load
   require 0 < supply else Error.revert .Empty
@@ -100,12 +100,12 @@ def exitPool : IPool.exitPool.Handler := fun liquidity minX minY deadline => do
   Side.x.reserve.ref ≔ totalX - x
   Side.y.reserve.ref ≔ totalY - y
   ERC20.burn shares caller liquidity
-  let p ← immutable Pair
+  let p ← immutable
   Settlement.pay .contract p.tokenX caller x
   Settlement.pay .contract p.tokenY caller y
   Event.emit (.Removed caller liquidity x y)
 
-def swap (side : Side) : Action [U256, U256, U256, Certificate] U256 :=
+def swap (side : Side) : Action.Given Pair [U256, U256, U256, Certificate] U256 :=
     fun input minimum deadline certificate => do
   Deadline.before deadline
   let x ← side.reserve.ref.load
@@ -118,14 +118,14 @@ def swap (side : Side) : Action [U256, U256, U256, Certificate] U256 :=
   require minimum ≤ output else Error.revert .Slippage
   side.reserve.ref ≔ next
   side.other.reserve.ref ≔ y - output
-  let p ← immutable Pair
+  let p ← immutable
   Settlement.collect (side.token p) input
   Settlement.pay .contract (side.other.token p) caller output
   Event.emit (.Swap caller (side.token p) input output)
   return output
 
-def impl : IPool.Impl where
-  pair := immutable Pair
+def impl : IPool.Impl.Given Pair where
+  pair := immutable
   reserveX := Side.x.reserve.ref.load
   reserveY := Side.y.reserve.ref.load
   seed := seed
@@ -134,13 +134,13 @@ def impl : IPool.Impl where
   swapXForY := swap .x
   swapYForX := swap .y
 
-def liquidity : Module := ERC20.module shares { metadata := some ⟨"Pool Share", "LP", 18⟩ }
+def liquidity {ι : Operand} : Module ι :=
+  ERC20.module shares { metadata := some ⟨"Pool Share", "LP", 18⟩ }
 
-set_option maxHeartbeats 8000000 in
 def contract : RestrictedContract :=
   (impl.module ++ liquidity).deployed "Pool" init
     |>.around Lock.all
-    |>.restrict fun (p : Pair) => Settlement.surface [p.tokenX, p.tokenY]
+    |>.restrict fun p => Settlement.surface [p.tokenX, p.tokenY]
 
 def certified := certify_contract contract [
   .method IPool.reserveX.sig (.total 2_400),

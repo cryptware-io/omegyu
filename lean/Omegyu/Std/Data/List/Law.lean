@@ -42,7 +42,7 @@ namespace Omegyu.Std.List
 
 open Omegyu
 
-variable {e : Shape} {τ ρ σ : Ty}
+variable {ι : Operand} {e : Shape} {τ ρ σ : Ty}
 
 /-- The value a state holds at an index of a list of values, whatever the
 count. -/
@@ -176,7 +176,7 @@ variable {l : Ref Ty.denote (.list e)} {p : Place (.list e)}
 /-- `at` an index below the count names the element's place. -/
 theorem at_run (hl : l.eval c = .ok p) {i : Expr Ty.denote .u256} {j : U256}
     (hi : i.eval c = .ok j) (below : j < s.get p.count)
-    (k : Ref Ty.denote e → Stmt Ty.denote ρ) :
+    (k : Ref Ty.denote e → Stmt Ty.denote ι ρ) :
     (l.at i ρ k).run c s = (k (l.item (.var j))).run c s := by
   obtain ⟨path, hpath, rfl⟩ := Ref.eval_ok hl
   simp only [State.get, Place.count] at below
@@ -186,7 +186,7 @@ theorem at_run (hl : l.eval c = .ok p) {i : Expr Ty.denote .u256} {j : U256}
 /-- `at` an index from the count on fails with Solidity's panic for it. -/
 theorem at_outOfRange (hl : l.eval c = .ok p) {i : Expr Ty.denote .u256} {j : U256}
     (hi : i.eval c = .ok j) (above : s.get p.count ≤ j)
-    (k : Ref Ty.denote e → Stmt Ty.denote ρ) :
+    (k : Ref Ty.denote e → Stmt Ty.denote ι ρ) :
     (l.at i ρ k).run c s = .error (.panic 0x32) := by
   obtain ⟨path, hpath, rfl⟩ := Ref.eval_ok hl
   have ge : ¬j < s.read l.region l.name path .u256 := BitVec.not_lt.mpr above
@@ -197,7 +197,7 @@ theorem at_outOfRange (hl : l.eval c = .ok p) {i : Expr Ty.denote .u256} {j : U2
 /-- `grow` adds an element after the last and names its place: the count
 is one more, and nothing else changes. -/
 theorem grow_run (hl : l.eval c = .ok p) (room : (s.get p.count).toNat + 1 < 2 ^ 256)
-    (k : Ref Ty.denote e → Stmt Ty.denote ρ) :
+    (k : Ref Ty.denote e → Stmt Ty.denote ι ρ) :
     (l.grow ρ k).run c s
       = (k (l.item (.var (s.get p.count)))).run c (s.set p.count (s.get p.count + 1)) := by
   obtain ⟨path, hpath, rfl⟩ := Ref.eval_ok hl
@@ -209,7 +209,7 @@ theorem grow_run (hl : l.eval c = .ok p) (room : (s.get p.count).toNat + 1 < 2 ^
 
 /-- `grow` when the count is `2 ^ 256 - 1` fails, the count out of range. -/
 theorem grow_full (hl : l.eval c = .ok p) (full : (s.get p.count).toNat + 1 = 2 ^ 256)
-    (k : Ref Ty.denote e → Stmt Ty.denote ρ) :
+    (k : Ref Ty.denote e → Stmt Ty.denote ι ρ) :
     (l.grow ρ k).run c s = .error (.panic 0x11) := by
   obtain ⟨path, hpath, rfl⟩ := Ref.eval_ok hl
   have one : (1#256).toNat = 1 := rfl
@@ -220,7 +220,7 @@ theorem grow_full (hl : l.eval c = .ok p) (full : (s.get p.count).toNat + 1 = 2 
 /-- `shrink` of a list that is not empty takes the last element away: the
 count is one less, and nothing else changes. -/
 theorem shrink_run (hl : l.eval c = .ok p) (nonempty : s.get p.count ≠ 0)
-    (k : Unit → Stmt Ty.denote ρ) :
+    (k : Unit → Stmt Ty.denote ι ρ) :
     (l.shrink ρ k).run c s = (k ()).run c (s.set p.count (s.get p.count - 1)) := by
   obtain ⟨path, hpath, rfl⟩ := Ref.eval_ok hl
   simp only [State.get, Place.count] at nonempty ⊢
@@ -237,7 +237,7 @@ theorem shrink_run (hl : l.eval c = .ok p) (nonempty : s.get p.count ≠ 0)
 
 /-- `shrink` of an empty list fails with Solidity's panic for it. -/
 theorem shrink_empty (hl : l.eval c = .ok p) (empty : s.get p.count = 0)
-    (k : Unit → Stmt Ty.denote ρ) : (l.shrink ρ k).run c s = .error (.panic 0x31) := by
+    (k : Unit → Stmt Ty.denote ι ρ) : (l.shrink ρ k).run c s = .error (.panic 0x31) := by
   obtain ⟨path, hpath, rfl⟩ := Ref.eval_ok hl
   simp only [State.get, Place.count] at empty
   simp only [Ref.shrink, Ref.length, evm_simp, hpath, empty]
@@ -247,11 +247,11 @@ theorem shrink_empty (hl : l.eval c = .ok p) (empty : s.get p.count = 0)
 `i` names the fold of `f` over the indices below the count. -/
 theorem fold_run (hl : l.eval c = .ok p) {init : Expr Ty.denote σ} {a : σ.denote}
     (hinit : init.eval c = .ok a)
-    {body : Ref Ty.denote e → Expr Ty.denote σ → Code Ty.denote (Expr Ty.denote σ)}
+    {body : Ref Ty.denote e → Expr Ty.denote σ → Code Ty.denote ι (Expr Ty.denote σ)}
     (f : σ.denote → Nat → σ.denote)
     (step : ∀ (i : Nat) (acc : σ.denote), i < (s.get p.count).toNat →
       (body (l.item (.var (BitVec.ofNat 256 i))) (.var acc)).toStmt.run c s = .ok (f acc i, s))
-    (k : Expr Ty.denote σ → Stmt Ty.denote ρ) :
+    (k : Expr Ty.denote σ → Stmt Ty.denote ι ρ) :
     (l.fold init body ρ k).run c s
       = (k (.var ((List.range (s.get p.count).toNat).foldl f a))).run c s := by
   obtain ⟨path, hpath, rfl⟩ := Ref.eval_ok hl
@@ -267,7 +267,7 @@ section Values
 variable {l : Ref Ty.denote (.list (.value τ))} {p : Place (.list (.value τ))}
 
 /-- `length` names the number of values. -/
-theorem length_run (hl : l.eval c = .ok p) (k : Expr Ty.denote .u256 → Stmt Ty.denote ρ) :
+theorem length_run (hl : l.eval c = .ok p) (k : Expr Ty.denote .u256 → Stmt Ty.denote ι ρ) :
     (l.length ρ k).run c s = (k (.var (BitVec.ofNat 256 (contents p s).length))).run c s := by
   obtain ⟨path, hpath, rfl⟩ := Ref.eval_ok hl
   simp only [Ref.length, evm_simp, hpath, ofNat_length]
@@ -275,7 +275,7 @@ theorem length_run (hl : l.eval c = .ok p) (k : Expr Ty.denote .u256 → Stmt Ty
 /-- `getAt` an index below the length names the value there. -/
 theorem getAt_run (hl : l.eval c = .ok p) {i : Expr Ty.denote .u256} {j : U256}
     (hi : i.eval c = .ok j) (below : j.toNat < (contents p s).length)
-    (k : Expr Ty.denote τ → Stmt Ty.denote ρ) :
+    (k : Expr Ty.denote τ → Stmt Ty.denote ι ρ) :
     (l.getAt i ρ k).run c s = (k (.var (contents p s)[j.toNat])).run c s := by
   have lt : j < s.get p.count := by
     rw [BitVec.lt_def, ← length_count]
@@ -288,7 +288,7 @@ theorem getAt_run (hl : l.eval c = .ok p) {i : Expr Ty.denote .u256} {j : U256}
 /-- `getAt` an index from the length on fails with Solidity's panic for it. -/
 theorem getAt_outOfRange (hl : l.eval c = .ok p) {i : Expr Ty.denote .u256} {j : U256}
     (hi : i.eval c = .ok j) (above : (contents p s).length ≤ j.toNat)
-    (k : Expr Ty.denote τ → Stmt Ty.denote ρ) :
+    (k : Expr Ty.denote τ → Stmt Ty.denote ι ρ) :
     (l.getAt i ρ k).run c s = .error (.panic 0x32) := by
   have ge : s.get p.count ≤ j := by
     rw [BitVec.le_def, ← length_count]
@@ -299,7 +299,7 @@ theorem getAt_outOfRange (hl : l.eval c = .ok p) {i : Expr Ty.denote .u256} {j :
 /-- `getAt` fails exactly at the indices from the length on. -/
 theorem getAt_ok_iff (hl : l.eval c = .ok p) {i : Expr Ty.denote .u256} {j : U256}
     (hi : i.eval c = .ok j) :
-    (∃ r, (l.getAt i).toStmt.run c s = .ok r) ↔ j.toNat < (contents p s).length := by
+    (∃ r, (l.getAt (ι := ι) i).toStmt.run c s = .ok r) ↔ j.toNat < (contents p s).length := by
   by_cases below : j.toNat < (contents p s).length
   · refine iff_of_true ⟨((contents p s)[j.toNat], s), ?_⟩ below
     rw [Code.toStmt, getAt_run hl hi below]
@@ -313,7 +313,7 @@ theorem getAt_ok_iff (hl : l.eval c = .ok p) {i : Expr Ty.denote .u256} {j : U25
 other. -/
 theorem setAt_run (hl : l.eval c = .ok p) {i : Expr Ty.denote .u256} {j : U256}
     (hi : i.eval c = .ok j) {x : Expr Ty.denote τ} {v : τ.denote} (hx : x.eval c = .ok v)
-    (fits : τ.Fits v) (below : j.toNat < (contents p s).length) (k : Unit → Stmt Ty.denote ρ) :
+    (fits : τ.Fits v) (below : j.toNat < (contents p s).length) (k : Unit → Stmt Ty.denote ι ρ) :
     ∃ s', (l.setAt i x ρ k).run c s = (k ()).run c s'
       ∧ contents p s' = (contents p s).set j.toNat v ∧ State.Kept p s s' := by
   have lt : j < s.get p.count := by
@@ -340,7 +340,7 @@ theorem setAt_run (hl : l.eval c = .ok p) {i : Expr Ty.denote .u256} {j : U256}
 /-- `setAt` an index from the length on fails with Solidity's panic for it. -/
 theorem setAt_outOfRange (hl : l.eval c = .ok p) {i : Expr Ty.denote .u256} {j : U256}
     (hi : i.eval c = .ok j) (x : Expr Ty.denote τ) (above : (contents p s).length ≤ j.toNat)
-    (k : Unit → Stmt Ty.denote ρ) :
+    (k : Unit → Stmt Ty.denote ι ρ) :
     (l.setAt i x ρ k).run c s = .error (.panic 0x32) := by
   have ge : s.get p.count ≤ j := by
     rw [BitVec.le_def, ← length_count]
@@ -352,7 +352,7 @@ theorem setAt_outOfRange (hl : l.eval c = .ok p) {i : Expr Ty.denote .u256} {j :
 `2 ^ 256 - 1`. -/
 theorem push_run (hl : l.eval c = .ok p) {x : Expr Ty.denote τ} {v : τ.denote}
     (hx : x.eval c = .ok v) (fits : τ.Fits v) (room : (contents p s).length + 1 < 2 ^ 256)
-    (k : Unit → Stmt Ty.denote ρ) :
+    (k : Unit → Stmt Ty.denote ι ρ) :
     ∃ s', (l.push x ρ k).run c s = (k ()).run c s'
       ∧ contents p s' = contents p s ++ [v] ∧ State.Kept p s s' := by
   rw [length_count] at room
@@ -366,7 +366,7 @@ theorem push_run (hl : l.eval c = .ok p) {x : Expr Ty.denote τ} {v : τ.denote}
 
 /-- `push` when the count is `2 ^ 256 - 1` fails, the count out of range. -/
 theorem push_full (hl : l.eval c = .ok p) {x : Expr Ty.denote τ}
-    (full : (contents p s).length + 1 = 2 ^ 256) (k : Unit → Stmt Ty.denote ρ) :
+    (full : (contents p s).length + 1 = 2 ^ 256) (k : Unit → Stmt Ty.denote ι ρ) :
     (l.push x ρ k).run c s = .error (.panic 0x11) := by
   rw [length_count] at full
   simp only [Ref.push, evm_simp]
@@ -374,7 +374,7 @@ theorem push_full (hl : l.eval c = .ok p) {x : Expr Ty.denote τ}
 
 /-- `pop` takes the last value away and names it. -/
 theorem pop_run (hl : l.eval c = .ok p) (nonempty : contents p s ≠ [])
-    (k : Expr Ty.denote τ → Stmt Ty.denote ρ) :
+    (k : Expr Ty.denote τ → Stmt Ty.denote ι ρ) :
     ∃ s', (l.pop ρ k).run c s = (k (.var ((contents p s).getLast nonempty))).run c s'
       ∧ contents p s' = (contents p s).dropLast ∧ State.Kept p s s' := by
   obtain ⟨path, hpath, rfl⟩ := Ref.eval_ok hl
@@ -401,7 +401,7 @@ theorem pop_run (hl : l.eval c = .ok p) (nonempty : contents p s ≠ [])
 
 /-- `pop` of an empty list fails with Solidity's panic for it. -/
 theorem pop_empty (hl : l.eval c = .ok p) (empty : contents p s = [])
-    (k : Expr Ty.denote τ → Stmt Ty.denote ρ) :
+    (k : Expr Ty.denote τ → Stmt Ty.denote ι ρ) :
     (l.pop ρ k).run c s = .error (.panic 0x31) := by
   obtain ⟨path, hpath, rfl⟩ := Ref.eval_ok hl
   have zero : s.read l.region l.name path .u256 = 0#256 := by
@@ -413,7 +413,7 @@ theorem pop_empty (hl : l.eval c = .ok p) (empty : contents p s = [])
 
 /-- `toArray` names the values in order. -/
 theorem toArray_run (hl : l.eval c = .ok p)
-    (k : Expr Ty.denote (.array τ) → Stmt Ty.denote ρ) :
+    (k : Expr Ty.denote (.array τ) → Stmt Ty.denote ι ρ) :
     (l.toArray ρ k).run c s = (k (.var (contents p s))).run c s := by
   rw [Ref.toArray, fold_run hl rfl (fun acc i => acc ++ [value p s i])]
   · rw [foldl_snoc, List.nil_append]
@@ -425,8 +425,8 @@ theorem toArray_run (hl : l.eval c = .ok p)
 /-- `pop` after `push` names the value pushed and leaves the list as it was. -/
 theorem pop_push (hl : l.eval c = .ok p) {x : Expr Ty.denote τ} {v : τ.denote}
     (hx : x.eval c = .ok v) (fits : τ.Fits v) (room : (contents p s).length + 1 < 2 ^ 256)
-    (k : Expr Ty.denote τ → Stmt Ty.denote ρ) :
-    ∃ s', ((do l.push x; l.pop : Code Ty.denote (Expr Ty.denote τ)) ρ k).run c s
+    (k : Expr Ty.denote τ → Stmt Ty.denote ι ρ) :
+    ∃ s', ((do l.push x; l.pop : Code Ty.denote ι (Expr Ty.denote τ)) ρ k).run c s
         = (k (.var v)).run c s'
       ∧ contents p s' = contents p s ∧ State.Kept p s s' := by
   obtain ⟨s₁, pushed, grown, kept₁⟩ := push_run hl hx fits room fun _ => l.pop ρ k
@@ -447,32 +447,32 @@ section Avoids
 variable (l : Ref Ty.denote (.list e)) {region : Region} {name : String}
 
 /-- `length` writes no place of any root. -/
-theorem length_avoids {k : Expr Ty.denote .u256 → Stmt Ty.denote ρ}
+theorem length_avoids {k : Expr Ty.denote .u256 → Stmt Ty.denote ι ρ}
     (rest : ∀ n, (k n).Avoids region name) : (l.length ρ k).Avoids region name :=
   .bind (.load _) fun _ => rest _
 
 /-- `at` writes no place of any root. -/
-theorem at_avoids (i : Expr Ty.denote .u256) {k : Ref Ty.denote e → Stmt Ty.denote ρ}
+theorem at_avoids (i : Expr Ty.denote .u256) {k : Ref Ty.denote e → Stmt Ty.denote ι ρ}
     (rest : ∀ r, (k r).Avoids region name) : (l.at i ρ k).Avoids region name := by
   repeat' (first | exact rest _ | intro _ | constructor)
 
 /-- `grow` writes no place of a root but the list's. -/
 theorem grow_avoids (apart : l.region ≠ region ∨ l.name ≠ name)
-    {k : Ref Ty.denote e → Stmt Ty.denote ρ} (rest : ∀ r, (k r).Avoids region name) :
+    {k : Ref Ty.denote e → Stmt Ty.denote ι ρ} (rest : ∀ r, (k r).Avoids region name) :
     (l.grow ρ k).Avoids region name := by
   repeat' (first | exact rest _ | exact apart | intro _ | constructor)
 
 /-- `shrink` writes no place of a root but the list's. -/
 theorem shrink_avoids (apart : l.region ≠ region ∨ l.name ≠ name)
-    {k : Unit → Stmt Ty.denote ρ} (rest : ∀ u, (k u).Avoids region name) :
+    {k : Unit → Stmt Ty.denote ι ρ} (rest : ∀ u, (k u).Avoids region name) :
     (l.shrink ρ k).Avoids region name := by
   repeat' (first | exact rest _ | exact apart | intro _ | constructor)
 
 /-- `fold` writes no place of a root its body does not write. -/
 theorem fold_avoids (init : Expr Ty.denote σ)
-    {body : Ref Ty.denote e → Expr Ty.denote σ → Code Ty.denote (Expr Ty.denote σ)}
+    {body : Ref Ty.denote e → Expr Ty.denote σ → Code Ty.denote ι (Expr Ty.denote σ)}
     (inner : ∀ r acc, (body r acc).toStmt.Avoids region name)
-    {k : Expr Ty.denote σ → Stmt Ty.denote ρ} (rest : ∀ x, (k x).Avoids region name) :
+    {k : Expr Ty.denote σ → Stmt Ty.denote ι ρ} (rest : ∀ x, (k x).Avoids region name) :
     (l.fold init body ρ k).Avoids region name :=
   .bind (.load _) fun _ => .bind (.loop fun _ _ => inner _ _) fun _ => rest _
 
@@ -483,30 +483,30 @@ section Avoids
 variable (l : Ref Ty.denote (.list (.value τ))) {region : Region} {name : String}
 
 /-- `getAt` writes no place of any root. -/
-theorem getAt_avoids (i : Expr Ty.denote .u256) {k : Expr Ty.denote τ → Stmt Ty.denote ρ}
+theorem getAt_avoids (i : Expr Ty.denote .u256) {k : Expr Ty.denote τ → Stmt Ty.denote ι ρ}
     (rest : ∀ x, (k x).Avoids region name) : (l.getAt i ρ k).Avoids region name := by
   repeat' (first | exact rest _ | intro _ | constructor)
 
 /-- `setAt` writes no place of a root but the list's. -/
 theorem setAt_avoids (i : Expr Ty.denote .u256) (x : Expr Ty.denote τ)
-    (apart : l.region ≠ region ∨ l.name ≠ name) {k : Unit → Stmt Ty.denote ρ}
+    (apart : l.region ≠ region ∨ l.name ≠ name) {k : Unit → Stmt Ty.denote ι ρ}
     (rest : ∀ u, (k u).Avoids region name) : (l.setAt i x ρ k).Avoids region name := by
   repeat' (first | exact rest _ | exact apart | intro _ | constructor)
 
 /-- `push` writes no place of a root but the list's. -/
 theorem push_avoids (x : Expr Ty.denote τ) (apart : l.region ≠ region ∨ l.name ≠ name)
-    {k : Unit → Stmt Ty.denote ρ} (rest : ∀ u, (k u).Avoids region name) :
+    {k : Unit → Stmt Ty.denote ι ρ} (rest : ∀ u, (k u).Avoids region name) :
     (l.push x ρ k).Avoids region name := by
   repeat' (first | exact rest _ | exact apart | intro _ | constructor)
 
 /-- `pop` writes no place of a root but the list's. -/
 theorem pop_avoids (apart : l.region ≠ region ∨ l.name ≠ name)
-    {k : Expr Ty.denote τ → Stmt Ty.denote ρ} (rest : ∀ x, (k x).Avoids region name) :
+    {k : Expr Ty.denote τ → Stmt Ty.denote ι ρ} (rest : ∀ x, (k x).Avoids region name) :
     (l.pop ρ k).Avoids region name := by
   repeat' (first | exact rest _ | exact apart | intro _ | constructor)
 
 /-- `toArray` writes no place of any root. -/
-theorem toArray_avoids {k : Expr Ty.denote (.array τ) → Stmt Ty.denote ρ}
+theorem toArray_avoids {k : Expr Ty.denote (.array τ) → Stmt Ty.denote ι ρ}
     (rest : ∀ xs, (k xs).Avoids region name) : (l.toArray ρ k).Avoids region name := by
   repeat' (first | exact rest _ | intro _ | constructor)
 

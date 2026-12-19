@@ -62,8 +62,8 @@ theorem read_values {E : Type} [Events E] {c : EventCase E} (mem : c ∈ Events.
 /-- The most recent log after emitting a case reads as its Lean value. -/
 theorem read_emitted {E : Type} [Events E] {c : EventCase E} (mem : c ∈ Events.cases (E := E))
     (distinct : (Events.decls E).Nodup) {xs : Args Ty.denote c.decl.params} {ctx : Context}
-    {vs : Values c.decl.params} (values : xs.values ctx = .ok vs) (st : State) :
-    ((Stmt.emit c.decl xs).run ctx st).map (fun r => r.2.logs.head?.bind (Events.read E)) =
+    {vs : Values c.decl.params} (values : xs.values ctx = .ok vs) (st : State) {ι : Operand} :
+    ((Stmt.emit (ι := ι) c.decl xs).run ctx st).map (fun r => r.2.logs.head?.bind (Events.read E)) =
       .ok (some (c.build vs)) := by
   rw [Stmt.run, values]
   exact congrArg Except.ok (read_values mem distinct vs)

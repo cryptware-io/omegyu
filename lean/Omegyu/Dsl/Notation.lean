@@ -55,7 +55,12 @@ def asUint {n : Fin 33} (x : Expr V (.fixed n)) : Expr V (.uint (Ty.fixedBits n)
 def asBytes32 (x : Expr V .u256) : Expr V .bytes32 := .un (.uintToFixed 32 rfl) x
 def asWord (x : Expr V .bytes32) : Expr V .u256 := .un (.fixedToUint 32 rfl) x
 /-- Network byte order at the exact width of the integer. -/
-def packBE (x : Expr V (.uint n)) (whole : n.val % 8 = 0 := by decide) : Expr V .bytes :=
+def packBE (x : Expr V (.uint n))
+    (whole : n.val % 8 = 0 := by
+      derived first
+        | decide
+        | refuse "`packBE` packs whole bytes. Use an integer whose width is a multiple of \
+            8 bits.") : Expr V .bytes :=
   .un (.packBE whole) x
 /-- Word at a zero-based word index. Right-pads the last partial word
 with zeros and panics for an absent word. -/
@@ -332,7 +337,8 @@ instance : Keyed (Expr V (.array τ)) (Expr V .u256) (Expr V τ) := ⟨Expr.item
 instance : Keyed (Expr V (.vector τ n p)) (Expr V .u256) (Expr V τ) := ⟨Expr.index⟩
 
 /-- Join both effects before continuing with the rest of the block. -/
-@[evm_simp] def branchUnit (b : Expr V .bool) (t e : Code V Unit) : Code V Unit :=
+@[evm_simp] def branchUnit {ι : Operand} (b : Expr V .bool) (t e : Code V ι Unit) :
+    Code V ι Unit :=
   .exec (.ite b t.toUnit e.toUnit)
 
 open Lean PrettyPrinter Delaborator SubExpr in
@@ -345,9 +351,42 @@ def delabOperandExpr : Delab := do
   let e ← getExpr
   guard (e.isAppOfArity ``Omegyu.Operand.expr 2)
   let op := e.appFn!.appArg!
-  guard (op.isAppOfArity ``Omegyu.Operand.mk 3)
-  let expr := op.appFn!.appArg!.beta #[e.appArg!]
+  guard (op.isAppOfArity ``Omegyu.Operand.mk 5)
+  let expr := op.getAppArgs[1]!.beta #[e.appArg!]
   withTheReader Lean.SubExpr (fun p => { p with expr }) Delaborator.delab
+
+open Lean PrettyPrinter Delaborator SubExpr in
+/-- Display the operand of a source type by that type's name, as its
+author wrote it: `Terms` and not the wire type with its alias. -/
+@[scoped delab app.Omegyu.Operand.mk]
+def delabOperand : Delab := do
+  let opts ← getOptions
+  guard (getPPNotation opts && !getPPExplicit opts)
+  let e ← getExpr
+  guard (e.isAppOfArity ``Omegyu.Operand.mk 5)
+  let args := e.getAppArgs
+  guard (args[2]!.isAppOf ``Omegyu.AsExpr.exact)
+  withTheReader Lean.SubExpr (fun p => { p with expr := args[3]! }) Delaborator.delab
+
+open Lean PrettyPrinter Delaborator SubExpr in
+/-- Display the type of an action as itself. The signature beside it is
+there for Lean to read back. -/
+@[scoped delab app.Omegyu.Action.Signed]
+def delabSigned : Delab := do
+  let opts ← getOptions
+  guard (getPPNotation opts && !getPPExplicit opts)
+  guard ((← getExpr).isAppOfArity ``Omegyu.Action.Signed 9)
+  withNaryArg 1 delab
+
+open Lean PrettyPrinter Delaborator SubExpr in
+/-- Display a member of an operand that is still a variable by its name:
+`ι.expr` and not `ι.2`. -/
+@[scoped delab proj]
+def delabOperandMember : Delab := do
+  let .proj ``Omegyu.Operand index _ ← getExpr | failure
+  let some field := #[`ty, `expr, `valid, `host, `value][index]? | failure
+  let operand ← withProj delab
+  `($operand.$(mkIdent field))
 
 /-- Resolve Boolean operators by their operands. The result type alone
 cannot distinguish a Lean configuration flag from an EVM comparison. -/
@@ -364,7 +403,7 @@ def elabChooseOp : TermElab := fun stx expected? => do
     if args.isEmpty then pure runtime else do
       let some expected := expected? | pure runtime
       let ty ← whnfR (← instantiateMVars expected)
-      if ty.isAppOfArity ``Omegyu.Code 2 then
+      if ty.isAppOfArity ``Omegyu.Code 3 then
         let result ← whnfR ty.appArg!
         if result.isConstOf ``Unit || result.isConstOf ``PUnit then `(branchUnit)
         else `(branch)
@@ -430,7 +469,7 @@ open Lean Elab Do in
 normal continuation handles early exits and assignments to local variables. -/
 @[scoped doElem_elab Lean.Parser.Term.doIf]
 def elabIfAction : DoElab := fun stx dec => do
-  unless (← read).monadInfo.m.isAppOfArity ``Omegyu.Code 1 do throwUnsupportedSyntax
+  unless (← read).monadInfo.m.isAppOfArity ``Omegyu.Code 2 do throwUnsupportedSyntax
   if dec.kind matches .duplicable then throwUnsupportedSyntax
   let info ← inferControlInfoElem stx
   if info.returnsEarly || info.breaks || info.continues || !info.reassigns.isEmpty then
@@ -446,8 +485,107 @@ scoped instance {τ : Ty} [Value α τ] (x : α) : CoeDep α x (Expr V τ) :=
 scoped instance (b : Bool) : CoeDep Bool b (Expr V .bool) := ⟨.const b⟩
 
 /-- Use a typed statement as an action, preserving its result type. -/
-scoped instance : Coe (Stmt V τ) (Code V (Expr V τ)) := ⟨Code.stmt⟩
-scoped instance : Coe (Stmt V .unit) (Code V Unit) := ⟨Code.exec⟩
+scoped instance {ι : Operand} : Coe (Stmt V ι τ) (Code V ι (Expr V τ)) := ⟨Code.stmt⟩
+scoped instance {ι : Operand} : Coe (Stmt V ι .unit) (Code V ι Unit) := ⟨Code.exec⟩
+
+/-- Marks the message about a read of the installed value in code written
+for every contract, so that one declaration reports it once. -/
+def readEverywhere : Lean.Name := `Omegyu.Dsl.readEverywhere
+
+open Lean Elab Term in
+/-- Whether `stx` is the name `immutable`, as this library defines it. -/
+def isInstalledRead (stx : Syntax) : TermElabM Bool := do
+  unless stx.isIdent && stx.getId == `immutable do return false
+  if ((← getLCtx).findFromUserName? `immutable).isSome then return false
+  return (← resolveGlobalName `immutable).any (·.1 == ``Omegyu.immutable)
+
+open Lean Meta in
+/-- The Lean type that names a type of the language, where a `Value`
+instance without parameters says: `U256` for `Ty.u256`. -/
+def namedValue? (τ : Lean.Expr) : MetaM (Option Lean.Expr) := do
+  let query := mkApp2 (mkConst ``Omegyu.Value) (← mkFreshExprMVar (mkSort Level.one)) τ
+  for found in ← (← getGlobalInstancesIndex).getUnify query do
+    -- An instance with parameters names no one type.
+    let type ← inferType found.val
+    let_expr Omegyu.Value named ty := type | continue
+    if ← withNewMCtxDepth (isDefEq ty τ) then return some named
+  return none
+
+open Lean Meta in
+/-- A type of values as its author names it: a record by its name, a type
+written as a Lean type by that type, and any other as Lean prints it. -/
+def shownValue (value : Lean.Expr) : MetaM MessageData := do
+  if let .const (.str record "Expr") _ := value.getAppFn then
+    if (← getEnv).contains record then return .ofConstName record
+  if value.isAppOfArity ``Omegyu.Expr 2 then
+    let τ := value.appArg!
+    if τ.isAppOf ``Omegyu.Ty.of then return ← Derived.inline τ.getAppArgs[0]!
+    if let some named ← namedValue? τ then return ← Derived.inline named
+  Derived.inline value
+
+open Lean Elab Term Meta in
+/-- Whether `stx` is `immutable` where a value of another type than the
+installed one is expected. The installed value has one type, which its
+contract's constructor returns, and no annotation reads it as another. The
+mistake is reported here, in those terms. `vars`, `installed` and `value`
+are the arguments of the code's type. -/
+def readsOtherwise (stx : Syntax) (vars installed value : Lean.Expr) : TermElabM Bool := do
+  unless ← isInstalledRead stx do return false
+  let installed ← instantiateMVars installed
+  let value ← instantiateMVars value
+  -- A type that is still open takes the name of the installed value.
+  if installed.hasExprMVar || value.getAppFn.isMVar then return false
+  let named ← mkFreshExprMVar (mkSort Level.one)
+  let name := mkApp3 (mkConst ``Omegyu.Operand.NamedAt) installed vars named
+  let some _ ← synthInstance? name | return false
+  if ← withoutModifyingState (isDefEq value named) then return false
+  -- Name the variables that an annotation left out.
+  for unknown in ← getMVars value do
+    if ← isDefEq (← unknown.getType) (← inferType vars) then
+      discard <| isDefEq (.mvar unknown) vars
+  logErrorAt stx m!"`immutable` is the `{← Derived.inline installed}` that this contract's \
+    constructor returns, but this code reads it as `{← shownValue (← instantiateMVars value)}`. \
+    The installed value has no other type: read it as it is, with `let terms ← immutable`."
+  discard <| addTermInfo stx (← mkConstWithFreshMVarLevels ``Omegyu.immutable)
+  return true
+
+open Lean Elab Term Meta in
+/-- Whether `stx` is `immutable` in code written for every contract.
+`installed` is the operand of the surrounding code. In `Action`,
+`Constructor` and `IFoo.Impl` it is a variable that the author never named,
+so the code has no installed value to read. The mistake is reported here,
+once per declaration. Code that names its operand reads a value it knows
+nothing about, as before. -/
+def readsEverywhere (stx : Syntax) (installed : Lean.Expr) : TermElabM Bool := do
+  unless ← isInstalledRead stx do return false
+  let .fvar binder ← instantiateMVars installed | return false
+  unless (← binder.getDecl).userName.hasMacroScopes do return false
+  unless (← Core.getMessageLog).toList.any (·.data.hasTag (· == readEverywhere)) do
+    logErrorAt stx (.tagged readEverywhere m!"`immutable` reads the value that this contract's \
+      constructor installed, but this code is written for every contract, so there is no \
+      such value to read. Give the code the type of one contract's: `IFoo.Impl.Given T` for \
+      handlers or `Action.Given T [A] R` for a helper, where the constructor returns `T`. A \
+      constructor runs before any value is installed and can't read one.")
+  discard <| addTermInfo stx (← mkConstWithFreshMVarLevels ``Omegyu.immutable)
+  return true
+
+open Lean Elab Term Meta in
+/-- `immutable` where an action is expected, in code written for every
+contract or where a value of another type is expected: report it in the
+author's terms. Every other identifier, and `immutable` anywhere else, is
+left to Lean. -/
+@[scoped term_elab ident]
+def elabInstalled : TermElab := fun stx expected? => do
+  unless stx.getId == `immutable do throwUnsupportedSyntax
+  let some expected := expected? | throwUnsupportedSyntax
+  let expected ← whnfR (← instantiateMVars expected)
+  let_expr Code vars installed value := expected | throwUnsupportedSyntax
+  if ← readsEverywhere stx installed then
+    -- Nothing is known about what the code gives: keep its uses quiet.
+    if value.isMVar then value.mvarId!.assign (← mkSorry (mkSort Level.one) true)
+    return ← mkSorry (← instantiateMVars expected) true
+  unless ← readsOtherwise stx vars installed value do throwUnsupportedSyntax
+  mkSorry (← instantiateMVars expected) true
 
 open Lean Elab Do Meta Parser.Term in
 /-- Bind actions, statements and strict expressions in a contract. Let
@@ -455,31 +593,46 @@ Lean handle other monads and code needing an expected action type. -/
 @[scoped doElem_elab Lean.Parser.Term.doExpr]
 def elabValue : DoElab := fun stx dec => do
   let `(doExpr| $e:term) := stx | throwUnsupportedSyntax
-  unless (← read).monadInfo.m.isAppOfArity ``Omegyu.Code 1 do throwUnsupportedSyntax
+  unless (← read).monadInfo.m.isAppOfArity ``Omegyu.Code 2 do throwUnsupportedSyntax
+  -- The monad is `Code V ι`: the variables come before the installed operand.
+  let vars := (← read).monadInfo.m.appFn!.appArg!
+  let installed := (← read).monadInfo.m.appArg!
+  if ← readsEverywhere e installed then
+    -- Nothing is known about what the code binds: keep its uses quiet.
+    discard <| isDefEq dec.resultType (← mkSorry (mkSort Level.one) true)
+    return ← dec.mkBindUnlessPure (← mkSorry (← mkMonadApp dec.resultType) true)
+  -- `let x : T ← immutable` reads the installed value at its own type alone.
+  if ← readsOtherwise e vars installed dec.resultType then
+    return ← dec.mkBindUnlessPure (← mkSorry (← mkMonadApp dec.resultType) true)
   let result ← whnf (← instantiateMVars dec.resultType)
   unless result.isMVar || result.isAppOfArity ``Omegyu.Expr 2 do throwUnsupportedSyntax
   let saved ← saveState
   let bindCode := fun action => do
-    dec.mkBindUnlessPure (← Term.ensureHasType (← mkMonadApp dec.resultType) action)
+    let action ← Term.ensureHasType (← mkMonadApp dec.resultType) action
+    -- The surrounding code fixes the installed operand of an action elaborated
+    -- on its own. An instance that waits for it names the result, as for
+    -- `immutable`, and what follows needs that name.
+    Term.synthesizeSyntheticMVars (postpone := .yes)
+    dec.mkBindUnlessPure action
   let bindValue := fun term => do
     -- Fix the alias before `val` exposes its wire index.
     if result.isMVar then discard <| isDefEq dec.resultType (← inferType term)
-    bindCode (← mkAppM ``Omegyu.val #[term])
+    -- A value names no operand, so take the one of the surrounding code.
+    bindCode (← mkAppOptM ``Omegyu.val #[vars, installed, none, term])
   -- Resolve constraints like a fold accumulator width before elaborating
   -- a comparison in the next line. Leave contextual terms open.
   if let some probe ← Term.commitIfNoErrors? (Term.withSynthesize
       (Term.elabTerm e none) (postpone := .partial)) then
     -- Reuse the inferred term. Never evaluate a nested action a second time.
     let inferred ← instantiateMVars (← inferType probe)
-    if (← whnfR inferred).isAppOfArity ``Omegyu.Code 2 then return ← bindCode probe
+    if (← whnfR inferred).isAppOfArity ``Omegyu.Code 3 then return ← bindCode probe
     let type ← whnf inferred
     if type.isAppOfArity ``Omegyu.Expr 2 then return ← bindValue probe
     -- With no expected result the two statement coercions can both apply.
-    if type.isAppOfArity ``Omegyu.Stmt 2 then
+    if type.isAppOfArity ``Omegyu.Stmt 3 then
       return ← bindCode (← mkAppM ``Omegyu.Code.stmt #[probe])
     -- A typed host value supplies its own ABI index and source name.
     if result.isMVar && !inferred.hasExprMVar then
-      let vars := (← read).monadInfo.m.appArg!
       if let some term ← Term.commitIfNoErrors? (mkAppM ``Omegyu.Expr.literal #[vars, probe]) then
         return ← bindValue term
   -- Contextual literals, projections and operators can need the invocation
@@ -487,7 +640,7 @@ def elabValue : DoElab := fun stx dec => do
   saved.restore
   let expected ← if !result.isMVar then pure dec.resultType else do
     let τ ← mkFreshExprMVar (mkConst ``Ty)
-    pure (mkApp2 (mkConst ``Omegyu.Expr) (← read).monadInfo.m.appArg! τ)
+    pure (mkApp2 (mkConst ``Omegyu.Expr) vars τ)
   let some term ← Term.commitIfNoErrors? (Term.withSynthesize
       (Term.elabTermEnsuringType e expected)) | throwUnsupportedSyntax
   bindValue term
@@ -513,6 +666,40 @@ def elabPair : TermElab := fun stx expected? => do
   unless ty.isAppOfArity ``Omegyu.Expr 2 do throwUnsupportedSyntax
   let `(Prod.mk $a $b) := stx | throwUnsupportedSyntax
   elabTerm (← `(tuple% $a, $b)) expected?
+
+/-! ## One error for a failed default
+
+Lean elaborates the terms below as it always does. The defaults that they
+leave pending then report a failure where the term reports its errors:
+see `Derived.reporting`. Without that, the default of a contract composed
+as `(a.module ++ b.module).deployed …`, or of a configuration written
+`{}`, fails behind Lean's notice about a parameter that the author never
+wrote.
+
+The elaborators have no docstring, because a hover over a term shows the
+docstring of the term's elaborator. -/
+
+open Lean Elab Term in
+@[scoped term_elab Lean.Parser.Term.app]
+def elabReportingApp : TermElab := fun stx expected? => do
+  -- A pair is `elabPair`'s, whichever of the two Lean asks first.
+  if stx[0].isIdent && stx[0].getId.eraseMacroScopes == ``Prod.mk then throwUnsupportedSyntax
+  Derived.reporting stx (elabApp stx expected?)
+
+open Lean Elab Term in
+@[scoped term_elab Lean.Parser.Term.proj]
+def elabReportingProj : TermElab := fun stx expected? =>
+  Derived.reporting stx (elabProj stx expected?)
+
+open Lean Elab Term in
+@[scoped term_elab Lean.Parser.Term.pipeProj]
+def elabReportingPipe : TermElab := fun stx expected? =>
+  Derived.reporting stx (elabPipeProj stx expected?)
+
+open Lean Elab Term in
+@[scoped term_elab choice]
+def elabReportingChoice : TermElab := fun stx expected? =>
+  Derived.reporting stx (elabChoice stx expected?)
 
 /-- `require c else e`: goes on when `c` holds and runs `e` otherwise, code
 that ends the call, such as `Error.revert (.Insufficient balance amount)`

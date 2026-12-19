@@ -112,72 +112,72 @@ namespace Method
 
 /-- The time of a filled order plus its price; 0 while pending, 1 once
 cancelled. -/
-def standing : Method := .view "standing" [Status] .u256 fun (s : Status.Expr _) =>
+def standing : Method .unit := .view "standing" [Status] .u256 fun (s : Status.Expr _) =>
   s.cases
     { pending := pure 0, filled := fun o t => pure (o.price + t), cancelled := fun _ => pure 1 }
 
 /-- A case analysis of four alternatives. -/
-def flip : Method := .returning "flip" [Side] Side fun (s : Side.Expr _) =>
+def flip : Method .unit := .returning "flip" [Side] Side fun (s : Side.Expr _) =>
   s.cases
     { buy := pure Side.Expr.sell, sell := pure Side.Expr.buy, hold := pure Side.Expr.skip,
       skip := pure Side.Expr.hold }
 
 /-- An enum and a sum passed through, to measure what passing costs. -/
-def side : Method := .returning "side" [Side] Side pure
-def status : Method := .returning "status" [Status] Status pure
+def side : Method .unit := .returning "side" [Side] Side pure
+def status : Method .unit := .returning "status" [Status] Status pure
 
-def fill : Method :=
+def fill : Method .unit :=
   .returning "fill" [Order, .u256] Status fun o t => pure (Status.Expr.filled o t)
-def cancel : Method :=
+def cancel : Method .unit :=
   .returning "cancel" [.string] Status fun r => pure (Status.Expr.cancelled r)
-def pending : Method := .returning "pending" [] Status (pure Status.Expr.pending)
-def same : Method := .returning "same" [Status, Status] .bool fun x y => pure (Expr.eq x y)
+def pending : Method .unit := .returning "pending" [] Status (pure Status.Expr.pending)
+def same : Method .unit := .returning "same" [Status, Status] .bool fun x y => pure (Expr.eq x y)
 
-def area : Method := .returning "area" [Figure] .u256 fun (f : Figure.Expr _) =>
+def area : Method .unit := .returning "area" [Figure] .u256 fun (f : Figure.Expr _) =>
   f.cases
     { point := pure 0, circle := fun r => pure (3 * r * r), rect := fun w h => pure (w * h.resize) }
 
 /-- A sum kept under a sum, a count under an enum, and both emitted. -/
-def mark : Method := .procedure "mark" [Figure, Status, Side] fun f s side => do
+def mark : Method .unit := .procedure "mark" [Figure, Status, Side] fun f s side => do
   state.marks[f] ≔ s
   state.last ≔ s
   state.counts[side] += 1
   Event.emit (.Figured f side)
   Event.emit (.Sided side s)
 
-def markOf : Method := .view "markOf" [Figure] Status fun f => state.marks[f].load
-def last : Method := .view "last" [] Status state.last.load
-def count : Method := .view "count" [Side] .u256 fun s => state.counts[s].load
+def markOf : Method .unit := .view "markOf" [Figure] Status fun f => state.marks[f].load
+def last : Method .unit := .view "last" [] Status state.last.load
+def count : Method .unit := .view "count" [Side] .u256 fun s => state.counts[s].load
 
 /-- A case analysis as a statement: arms that compute nothing. -/
-def tally : Method := .procedure "tally" [Status, Side] fun (s : Status.Expr _) side =>
+def tally : Method .unit := .procedure "tally" [Status, Side] fun (s : Status.Expr _) side =>
   s.cases
     { pending := pure (),
       filled := fun o _ => do state.counts[side] += o.amount,
       cancelled := fun _ => do state.counts[side] ≔ 0 }
 
-def ticket : Method :=
+def ticket : Method .unit :=
   .returning "ticket" [Ticket] Status fun (t : Ticket.Expr _) => pure t.status
-def retick : Method :=
+def retick : Method .unit :=
   .returning "retick" [Ticket, Status] Ticket fun (t : Ticket.Expr _) s => pure (t.withStatus s)
-def pick : Method :=
+def pick : Method .unit :=
   .returning "pick" [.array Status, .u256] Status fun xs i => pure (xs.item i)
-def sides : Method :=
+def sides : Method .unit :=
   .returning "sides" [.vector Side 3, .u256] Side fun xs i => pure (xs.index i)
-def figures : Method := .returning "figures" [.array Figure] .u256 fun xs => pure xs.count
+def figures : Method .unit := .returning "figures" [.array Figure] .u256 fun xs => pure xs.count
 
-def refuse : Method :=
+def refuse : Method .unit :=
   .procedure "refuse" [Status, Side] fun s side => Error.revert (.Stuck s side)
 
-def some : Method :=
+def some : Method .unit :=
   .returning "some" [.u256] (Option U256) fun x => pure (Option.Expr.some (α := U256) x)
-def orZero : Method :=
+def orZero : Method .unit :=
   .returning "orZero" [Option U256] .u256 fun (o : Option.Expr U256 _) =>
     o.cases { none := pure 0, some := pure }
 
-def relay : Method :=
+def relay : Method .unit :=
   .returning "relay" [.address, Status] Status fun target s => (IEcho.Handle.mk target).echo s
-def relayFigure : Method :=
+def relayFigure : Method .unit :=
   .returning "relayFigure" [.address, Figure] Figure fun target f =>
     (IEcho.Handle.mk target).echoFigure f
 
@@ -195,7 +195,7 @@ def contract : Contract :=
 /-- Answers a filled order a second later, anything else as it is, as the
 Solidity echo of `scripts/Interop.sol` does. -/
 def honest : Contract :=
-  IEcho.Impl.module
+  IEcho.Impl.Given.module (ι := .unit)
       { echo s := s.cases
           { pending := pure s, filled := fun o t => pure (Status.Expr.filled o (t + 1)),
             cancelled := fun _ => pure s }
@@ -430,7 +430,7 @@ namespace Refused
 -- A case analysis without an arm for `cancelled`.
 /-- error: Fields missing: `cancelled` -/
 #guard_msgs (substring := true) in
-example {V : Ty → Type} (s : Status.Expr V) : Code V (Expr V .u256) :=
+example {V : Ty → Type} (s : Status.Expr V) : Code V .unit (Expr V .u256) :=
   s.cases { pending := pure 0, filled := fun _ t => pure t }
 
 -- A value of a fourth alternative of a sum of three: no member is past the

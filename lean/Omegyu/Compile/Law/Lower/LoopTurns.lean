@@ -44,7 +44,8 @@ def looping (S : Setting) (N : Ir.Target → Ir.Machine → Prop) : Setting :=
     bounded := fun J J' _ m same held =>
       ⟨held.1.elim fun T₀ h => ⟨T₀, S.bounded J J' T₀ m same h⟩, held.2⟩ }
 
-variable (S : Setting) {σ : Ty} (body : Ty.denote .u256 → σ.denote → Stmt Ty.denote σ)
+variable (S : Setting) {ι : Operand} {σ : Ty}
+  (body : Ty.denote .u256 → σ.denote → Stmt Ty.denote ι σ)
 
 /-- What `n` turns of a loop from turn `i` need of the value and the state
 they start from: each turn has coverage, and `P` holds of

@@ -105,7 +105,7 @@ end Image
 
 namespace Format
 
-variable {τ : Ty} {V : Ty → Type} (f : Format τ)
+variable {τ : Ty} {V : Ty → Type} {ι : Operand} (f : Format τ)
 
 def block : Block (slots (f.stop 0)) := .ofSize _
 
@@ -127,7 +127,7 @@ def unpack (e : Expr V f.storage) : Expr V τ :=
 
 /-- Evaluate the argument even for an empty representation. A failed
 range check is a numeric overflow and leaves the continuation unreachable. -/
-def pack (e : Expr V τ) : Code V (Expr V f.storage) := do
+def pack (e : Expr V τ) : Code V ι (Expr V f.storage) := do
   let x ← val e
   match f.check with
   | .all _ => val (f.build x)

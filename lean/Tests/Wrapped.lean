@@ -77,7 +77,7 @@ def onEther : Action [] Unit := do
 
 def contract : Contract :=
   let ctor : Action [Address] Unit := fun wrapped => do state.target ≔ wrapped
-  own.module.deployed "Attacker" ctor (receive := some (.ofCode onEther))
+  own.module.deployed "Attacker" ctor (receive := Receiver.ofCode onEther)
 
 end Attacker
 

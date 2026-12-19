@@ -32,7 +32,8 @@ theorem request (c : Context) (s : State) (x : U256) :
 theorem changed (c : Context) (s post : State) (x : U256)
     (success : (contract.handler ILimit.setLimit.sig).run x c s = .ok ((), post)) :
     post.get cap.place = x ∧
-    ∃ before, Authorized c s (ILimit.setLimit.sig.implement ManagedLimit.impl.setLimit) before ∧
+    ∃ before, Authorized c s
+        (ILimit.setLimit.sig.implement (ι := .unit) ManagedLimit.impl.setLimit) before ∧
       current post = current before ∧ active post = active before :=
   ManagedLimit.changed c s post x success
 

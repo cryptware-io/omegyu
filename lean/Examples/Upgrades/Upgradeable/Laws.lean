@@ -22,23 +22,28 @@ open Omegyu Omegyu.Std Omegyu.Dsl
 
 abbrev second := revision.contract
 
+/-- The entries of the first version, as methods that read the
+implementation's own address. -/
+abbrev initial : List (Method UUPS.Self) := first.entries
+
 theorem routes :
-    first.entries = UUPS.module.methods ++
+    initial = UUPS.module.methods ++
       [ICounter.count.sig.implement Counter.store.count.load,
        ICounter.increment.sig.implement counter.increment] ∧
-    second.entries = first.entries ++ [IReset.reset.sig.implement extension.reset,
+    second.entries = initial ++ [IReset.reset.sig.implement extension.reset,
       IReset.migrateV2.sig.implement extension.migrateV2] ∧
     first.claims = UUPS.claims ∧ second.claims = UUPS.claims ∧
     first.receive = none ∧ second.receive = none := ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 theorem initializes : UUPS.Routes first ∧ UUPS.Routes second :=
-  ⟨⟨rfl, by decide +kernel⟩, ⟨rfl, by decide +kernel⟩⟩
+  ⟨⟨rfl, rfl, by decide +kernel⟩, ⟨rfl, rfl, by decide +kernel⟩⟩
 
 variable (c : Context) (s post : State)
 
+/-- Each version installs the address it is deployed at. -/
 theorem identified :
-    (Fn.apply first.ctor ()).run c s = .ok (c.self, s) ∧
-    (Fn.apply second.ctor ()).run c s = .ok (c.self, s) := ⟨rfl, rfl⟩
+    (Fn.apply first.ctor ()).run c s = .ok (toVal (UUPS.Self.mk c.self), s) ∧
+    (Fn.apply second.ctor ()).run c s = .ok (toVal (UUPS.Self.mk c.self), s) := ⟨rfl, rfl⟩
 
 def value (st : State) : U256 := st.get Counter.Roots.count.place
 
@@ -83,7 +88,7 @@ theorem migrated (extra : U256)
     (value post).toNat = (value s).toNat + extra.toNat ∧
     ERC1967Proxy.active post = ERC1967Proxy.active s := by
   change (extension.migrateV2 (.var extra)).toUnit.run c s = .ok ((), post) at ok
-  let action : Code Ty.denote Unit := credit (.var extra)
+  let action : Code Ty.denote UUPS.Self Unit := credit (.var extra)
   change (UUPS.transition toV2 action.toUnit).toUnit.run c s = .ok ((), post) at ok
   obtain ⟨active, entitled, before, after, mid, ran, rfl⟩ :=
     UUPS.migrated c s toV2 action.toUnit post ok

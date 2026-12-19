@@ -39,7 +39,7 @@ theorem incentive_bounds (lltv : Nat) :
   rw [Nat.le_div_iff_mul_le (by omega)]
   exact Nat.mul_le_mul_left _ (Nat.sub_le _ _)
 
-variable {c : Context} {s post : State} {ρ : Ty} {r : ρ.denote}
+variable {ι : Operand} {c : Context} {s post : State} {ρ : Ty} {r : ρ.denote}
   {lltv price debt total shares collateral paid liability : U256}
 
 theorem owed_ok {x : U256}
@@ -67,7 +67,7 @@ theorem credit_ok {x : U256} {l : Expr Ty.denote .u256} (arg : l.eval c = .ok ll
     rw [(Math.mulDiv_ok h arg rfl ok).2, (Math.mulDiv_ok rfl rfl rfl h).2]
     rfl
 
-theorem incentive_ok {k : Expr Ty.denote .u256 → Stmt Ty.denote ρ} {l : Expr Ty.denote .u256}
+theorem incentive_ok {k : Expr Ty.denote .u256 → Stmt Ty.denote ι ρ} {l : Expr Ty.denote .u256}
     (arg : l.eval c = .ok lltv)
     (ok : (incentive l ρ k).run c s = .ok (r, post)) :
     ∃ bonus : U256, bonus.toNat = incentiveFactor lltv.toNat ∧
@@ -87,7 +87,7 @@ theorem incentive_ok {k : Expr Ty.denote .u256 → Stmt Ty.denote ρ} {l : Expr 
   · exact (Nat.min_eq_left (BitVec.le_def.mp le)).symm
   · exact (Nat.min_eq_right (Nat.le_of_lt (BitVec.lt_def.mp gt))).symm
 
-theorem check_ok {liquidating : Bool} {k : Unit → Stmt Ty.denote ρ}
+theorem check_ok {liquidating : Bool} {k : Unit → Stmt Ty.denote ι ρ}
     {l : Expr Ty.denote .u256} (arg : l.eval c = .ok lltv)
     (ok : (check liquidating (.var collateral) (.var price) l (.var liability) ρ k).run c s =
       .ok (r, post)) :
@@ -105,7 +105,8 @@ theorem check_ok {liquidating : Bool} {k : Unit → Stmt Ty.denote ρ}
 /-- Fully discharged debt is equivalent to an empty share ledger.
 Rounding a partial payment up to the last unit leaves at most that unit
 as extra cash and never creates an unfunded claim. -/
-theorem remaining_ok {k : Expr Ty.denote .u256 → Stmt Ty.denote ρ} {payment : Expr Ty.denote .u256}
+theorem remaining_ok {k : Expr Ty.denote .u256 → Stmt Ty.denote ι ρ}
+    {payment : Expr Ty.denote .u256}
     (positive : 0 < debt ∨ shares = 0) (value : payment.eval c = .ok paid)
     (ok : (remaining (.var debt) payment (.var shares) ρ k).run c s = .ok (r, post)) :
     ∃ left : U256, paid ≤ debt ∧ (left = 0 ↔ shares = 0) ∧ left ≤ debt ∧
@@ -139,7 +140,8 @@ structure Auction (a b price bonus debt total x y : U256) : Prop where
     (a = 0 ∧ b = y ∧ x.toNat = reward y.toNat debt.toNat total.toNat bonus.toNat price.toNat) ∨
     (b = 0 ∧ a = x ∧ y.toNat = charge x.toNat debt.toNat total.toNat bonus.toNat price.toNat)
 
-theorem auction_ok {a b bonus : U256} {k : Shares.Amounts.Expr Ty.denote → Stmt Ty.denote ρ}
+theorem auction_ok {a b bonus : U256}
+    {k : Shares.Amounts.Expr Ty.denote → Stmt Ty.denote ι ρ}
     (ok : (auction (.var a) (.var b) (.var price) (.var bonus) (.var debt) (.var total)
       ρ k).run c s = .ok (r, post)) :
     ∃ x y, Auction a b price bonus debt total x y ∧

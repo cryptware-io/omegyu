@@ -10,13 +10,13 @@ The original declaration passed.
 namespace Omegyu
 
 /-- The contract guarantees a fixed-width result. For a custom `Value`
-instance the caller must also justify its conversion back to Lean. -/
-theorem Context.immutable_withImmutable (c : Context) (C : Contract) {α : Type} {τ : Ty}
-    [Value α τ] (value : α) (result : C.ctorResult = τ := by rfl)
-    (inverse : ofVal (toVal value) = value := by rfl) :
-    (c.withImmutable C value result).immutable α = value := by
-  have fixed : τ.dynamic = false := result ▸ C.fixed
-  exact (congrArg (ofVal (α := α)) (τ.decode_encode (toVal value)
-    (τ.fits_of_static _ fixed))).trans inverse
+instance the caller must also justify its conversion back to Lean. For a
+given contract, `c.immutable α` at its own type is this reading by `rfl`. -/
+theorem Contract.installed_withImmutable (C : Contract) (c : Context)
+    (value : C.immutables.host)
+    (inverse : C.immutables.value.ofVal (C.immutables.value.toVal value) = value := by rfl) :
+    C.installed (c.withImmutable C value) = value :=
+  (congrArg C.immutables.value.ofVal (C.immutables.ty.decode_encode _
+    (C.immutables.ty.fits_of_static _ C.fixed))).trans inverse
 
 end Omegyu

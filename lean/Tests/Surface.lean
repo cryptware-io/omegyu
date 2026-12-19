@@ -101,12 +101,13 @@ def pools : StoreOf Pools := Store.root _
 
 namespace Method
 
-def setLimit : Method := .procedure "setLimit" [.address, .bool, .u256] fun asset buy limit => do
-  state.accounts[caller].limits[asset][buy] ≔ limit
-  Event.emit (.Limited caller asset buy limit)
+def setLimit : Method .unit :=
+  .procedure "setLimit" [.address, .bool, .u256] fun asset buy limit => do
+    state.accounts[caller].limits[asset][buy] ≔ limit
+    Event.emit (.Limited caller asset buy limit)
 
 /-- Places an order within the account's limit to buy the asset `0`. -/
-def place : Method := .procedure "place" [Order] fun (o : Order.Expr _) => do
+def place : Method .unit := .procedure "place" [Order] fun (o : Order.Expr _) => do
   let account := state.accounts[caller]
   let limit ← account.limits[0][(true : Expr _ .bool)].load
   require o.amount ≤ limit else Error.revert (.OverLimit caller limit o.amount)
@@ -121,32 +122,32 @@ def place : Method := .procedure "place" [Order] fun (o : Order.Expr _) => do
   scratch.placers.push caller
   Event.emit (.Placed caller o.price o.amount)
 
-def close : Method := .procedure "close" [.u256] fun time => do
+def close : Method .unit := .procedure "close" [.u256] fun time => do
   let closed := (← state.accounts[caller].status.select Status.closed.alt).as Status.closed.Payload
   closed.time ≔ time
   closed.by_ ≔ caller
 
-def mark : Method := .procedure "mark" [.u256, .bool] fun x b => do
+def mark : Method .unit := .procedure "mark" [.u256, .bool] fun x b => do
   state.accounts[caller].marks.first ≔ x
   state.accounts[caller].marks.second ≔ b
 
-def priceAt : Method := .view "priceAt" [.address, .u256] .u256 fun who i => do
+def priceAt : Method .unit := .view "priceAt" [.address, .u256] .u256 fun who i => do
   (← state.accounts[who].orders.at i).price.load
 
 /-- The last order's price while active, the time once closed, else 0. -/
-def standing : Method := .view "standing" [.address] .u256 fun who =>
+def standing : Method .unit := .view "standing" [.address] .u256 fun who =>
   state.accounts[who].status.cases
     (fun _ => pure 0, fun p => (p.as Status.active.Payload).last.price.load,
       fun p => (p.as Status.closed.Payload).time.load, ())
 
-def placers : Method := .view "placers" [] .u256 scratch.placers.length
+def placers : Method .unit := .view "placers" [] .u256 scratch.placers.length
 
-def mintMain : Method := .procedure "mintMain" [.address, .u256] (ERC20.mint pools.main)
+def mintMain : Method .unit := .procedure "mintMain" [.address, .u256] (ERC20.mint pools.main)
 
-def mintIn : Method := .procedure "mintIn" [.u256, .address, .u256] fun book to amount =>
+def mintIn : Method .unit := .procedure "mintIn" [.u256, .address, .u256] fun book to amount =>
   ERC20.mint pools.books[book] to amount
 
-def moveIn : Method := .procedure "moveIn" [.u256, .address, .u256] fun book to amount =>
+def moveIn : Method .unit := .procedure "moveIn" [.u256, .address, .u256] fun book to amount =>
   ERC20.move {} pools.books[book] caller to amount
 
 end Method
@@ -487,12 +488,13 @@ error: deriving Value: `Tests.Surface.Refused.Never` has no constructor, so no v
 deriving instance Value for Never
 
 /-- An event the contract emits but does not declare. -/
-def silent : Method := .procedure "silent" [] (Event.emit (.Placed 0 0 0))
+def silent : Method .unit := .procedure "silent" [] (Event.emit (.Placed 0 0 0))
 
 /--
-error: could not synthesize default value for parameter 'emits' using tactics
+error: The code of this contract emits `Placed`, which is not among the events it declares. Add
+the event to the declared ones, or leave `declared` out to declare what the code emits.
 -/
-#guard_msgs (substring := true) in
+#guard_msgs in
 example : Contract :=
   (Module.ofMethods [silent]).deployed "Silent" (declared := .of Empty Empty)
 

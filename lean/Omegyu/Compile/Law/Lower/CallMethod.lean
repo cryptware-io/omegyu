@@ -34,7 +34,7 @@ open LowerM
 
 namespace Setting
 
-variable {S : Setting}
+variable {S : Setting} {ι : Operand}
 
 /-- The code of the ether a call carries computes it, `0` when there is
 none, and goes on with an expression of it.  `ether` is that code, given
@@ -146,7 +146,7 @@ theorem call_ok {gas : CallGas} {Γ : Pairs Ty.denote Words} {sig : Sig} {t₁ :
     (rt : Expr.Related Γ t₁ t₂) (re : Ether.Related Γ e₁ e₂)
     (rxs : Args.Related Γ xs₁ xs₂)
     (Γ' : Pairs Ty.denote Words) (sub : ∀ p ∈ Γ, p ∈ Γ') (tail : Bool) :
-    S.StmtOk Γ' (.call t₁ sig e₁ xs₁ gas) (.call t₂ sig e₂ xs₂ gas) tail := by
+    S.StmtOk (ι := ι) Γ' (.call t₁ sig e₁ xs₁ gas) (.call t₂ sig e₂ xs₂ gas) tail := by
   intro g use P K ready below ok
   simp only [stmt]
   let Q : Address → U256 → State → Prop := fun a e st => ∀ vs, xs₁.values S.ctx = .ok vs →

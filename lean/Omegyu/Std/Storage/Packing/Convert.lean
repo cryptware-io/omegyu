@@ -17,8 +17,8 @@ structure Access (t : Ty) where
   storage : Shape
   info : StorageInfo storage
   decode : storage.denote → t.denote
-  read : {V : Ty → Type} → Ref V storage → Code V (Expr V t)
-  write : {V : Ty → Type} → Ref V storage → Expr V t → Code V Unit
+  read : {V : Ty → Type} → {ι : Operand} → Ref V storage → Code V ι (Expr V t)
+  write : {V : Ty → Type} → {ι : Operand} → Ref V storage → Expr V t → Code V ι Unit
   Fits : t.denote → Prop
   Sized : t.denote → Prop
 

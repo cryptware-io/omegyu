@@ -121,9 +121,9 @@ theorem construct_ok (C : Contract) (image : ByteArray) (loaded : InitCode S.c i
   unfold construct
   refine Sat.bind (applied_sat (C.uniform.ctor Ty.denote Words) (fun _ m => by cases m) each'
     fun Γr s₂ sub' rel => ?_)
-  have roots := Fn.roots_apply (P := Constants S.ctx S.c)
-    (C.uniform.ctor Ty.denote Blank) placed (by rw [C.bound.1]; simp) vs
-  refine (stmt_ok rel.indexed (S.deploy image) rfl roots.indexed Γr (fun _ h => h)
+  have roots := Fn.roots_apply (C.uniform.ctor Ty.denote Blank) placed vs
+  refine (stmt_ok rel.indexed (S.deploy image) rfl (ReadsInstalled.of_initCode loaded short)
+    roots.indexed Γr (fun _ h => h)
     g _ (fun _ _ => True) _ ⟨ready.1, ready.2, ready.3⟩
     (fun p mem => below p (sub' p mem)) (deploy_ok C image loaded short Γr g)).mono
     fun code g₂ runs =>

@@ -1,3 +1,4 @@
+import Lean.Meta.ReduceEval
 import Omegyu.Lang.Inventory
 import Omegyu.Lang.Related
 
@@ -16,7 +17,8 @@ has no structural rule because it runs in the same account.
 
 namespace Omegyu
 
-abbrev Permission := {τ : Ty} → Stmt Ty.denote τ → Prop
+/-- A set of operations, in a contract with any installed value. -/
+abbrev Permission := {ι : Operand} → {τ : Ty} → Stmt Ty.denote ι τ → Prop
 
 structure Reservation where
   root : FieldDecl
@@ -34,12 +36,15 @@ instance : DecidableRel Reservation.Compatible := fun _ _ =>
 
 namespace Stmt
 
+-- The installed value stays an index. A permission can then admit protected
+-- statements of every contract, as one that wraps a continuation does.
+set_option inductive.autoPromoteIndices false in
 inductive Protected (root : FieldDecl) (grant : Permission) :
-    {τ : Ty} → Stmt Ty.denote τ → Prop where
+    {ι : Operand} → {τ : Ty} → Stmt Ty.denote ι τ → Prop where
   | ret {τ} (e : Expr Ty.denote τ) : Protected root grant (.ret e)
-  | bind {σ τ} {x : Stmt Ty.denote σ} {k : σ.denote → Stmt Ty.denote τ} :
+  | bind {σ τ} {x : Stmt Ty.denote ι σ} {k : σ.denote → Stmt Ty.denote ι τ} :
     Protected root grant x → (∀ v, Protected root grant (k v)) → Protected root grant (.bind x k)
-  | ite {τ} {b : Expr Ty.denote .bool} {t e : Stmt Ty.denote τ} :
+  | ite {τ} {b : Expr Ty.denote .bool} {t e : Stmt Ty.denote ι τ} :
     Protected root grant t → Protected root grant e → Protected root grant (.ite b t e)
   | load {τ} (r : Ref Ty.denote (.value τ)) :
     decide (r.rootDecl.Distinct root) = true → Protected root grant (.load r)
@@ -50,7 +55,7 @@ inductive Protected (root : FieldDecl) (grant : Permission) :
   | panic {τ} (code : Nat) : Protected root grant (.panic (τ := τ) code)
   | emit (e : EventDecl) (xs : Args Ty.denote e.params) : Protected root grant (.emit e xs)
   | loop {σ} {n : Expr Ty.denote .u256} {init : Expr Ty.denote σ}
-      {body : U256 → σ.denote → Stmt Ty.denote σ} :
+      {body : U256 → σ.denote → Stmt Ty.denote ι σ} :
     (∀ i acc, Protected root grant (body i acc)) → Protected root grant (.loop n init body)
   | call {gas : CallGas} (target : Expr Ty.denote .address) (sig : Sig) (ether : Ether Ty.denote sig.mutability)
       (xs : Args Ty.denote sig.params) : Protected root grant (.call target sig ether xs gas)
@@ -58,13 +63,13 @@ inductive Protected (root : FieldDecl) (grant : Permission) :
   | rawCall {gas : CallGas} (xs : Args Ty.denote [.address, .u256, .bytes]) : Protected root grant (.rawCall xs gas)
   | transfer {gas : CallGas} {status : CallStatus} (target : Expr Ty.denote .address) (amount : Expr Ty.denote .u256) :
     Protected root grant (.transfer target amount gas status)
-  | immutable (result : Ty) : Protected root grant (.immutable result)
+  | immutable : Protected root grant .immutable
   | calldata : Protected root grant .calldata
   | hasCode (account : Expr Ty.denote .address) : Protected root grant (.hasCode account)
   | balance (account : Expr Ty.denote .address) : Protected root grant (.balance account)
   | create (xs : Args Ty.denote [.bytes, .u256]) : Protected root grant (.create xs)
   | create2 (xs : Args Ty.denote [.bytes, .u256, .u256]) : Protected root grant (.create2 xs)
-  | permit {τ} {st : Stmt Ty.denote τ} : grant st → Protected root grant st
+  | permit {τ} {st : Stmt Ty.denote ι τ} : grant st → Protected root grant st
 
 abbrev Private (root : FieldDecl) : Permission := Protected root (fun _ => False)
 
@@ -92,6 +97,14 @@ theorem Every.again {P : Reservation → Prop} {x : Reservation} {xs : List Rese
     (tail : Every P (x :: xs)) : Every P (x :: x :: xs) :=
   ⟨tail.1, tail⟩
 
+open Lean Meta in
+/-- A reserved root as a message names it. -/
+private def reservedName (root : Lean.Expr) : MetaM MessageData := do
+  try
+    let name : String ← reduceEval (mkApp (mkConst ``FieldDecl.name) root)
+    return m!"the storage root `{name}`"
+  catch _ => return m!"a reserved storage root"
+
 open Lean Meta Elab Tactic in
 private partial def proveAccess (g : MVarId) : MetaM Unit := g.withContext do
   let raw ← g.getType
@@ -112,28 +125,49 @@ private partial def proveAccess (g : MVarId) : MetaM Unit := g.withContext do
     let st ← whnf type.getAppArgs.back!
     let some kind := st.getAppFn.constName?
       | throwError "supply explicit storage evidence for {st}"
-    if kind == ``Stmt.bind then
-      let saved ← saveState
+    let reserved ← reservedName type.getAppArgs[0]!
+    if kind == ``Stmt.delegateCall then
+      throwError "This code delegates to the code of another contract, which could change \
+        {reserved}. Another part of the contract reserves that root, and only the operations \
+        of that part may change it."
+    -- A single reading determines every statement field.
+    let ctor := Name.str ``Stmt.Protected kind.getString!
+    unless kind == ``Stmt.bind do
+      for p in ← Structural.apply g type ctor #[st] do
+        -- A read or a write must name another root, which is decided here.
+        if kind == ``Stmt.load || kind == ``Stmt.store then
+          if let some (_, apart, _) := (← instantiateMVars (← p.getType)).eq? then
+            if (← whnf apart).isConstOf ``Bool.false then
+              let does := if kind == ``Stmt.load then "reads" else "writes"
+              throwError "This code {does} {reserved}, which another part of the contract \
+                reserves. Only the operations of that part may read or write it. Use those \
+                operations, or keep this data under another root."
+        proveAccess p
+      return
+    -- Most code leaves the reserved root alone, which the structure shows
+    -- without a search. Only code that touches the root needs an operation
+    -- its owner admits. Unification recognizes that operation, at the
+    -- innermost sequence that contains it.
+    let saved ← saveState
+    try
+      for p in ← Structural.apply g type ctor #[st] do proveAccess p
+    catch touched =>
+      saved.restore
       try
         for p in ← g.applyConst ``Stmt.Protected.permit do
           for sub in ← p.constructor do proveAccess sub
-        return
-      catch _ => saved.restore
-    if kind == ``Stmt.delegateCall then
-      throwError "delegation may modify reserved storage"
-    -- A single reading determines every statement field. The grant case
-    -- above still uses unification to recognize user-defined operations.
-    let ctor := Name.str ``Stmt.Protected kind.getString!
-    for p in ← Structural.apply g type ctor #[st] do proveAccess p
+      catch _ =>
+        saved.restore
+        throw touched
     return
   for p in ← g.constructor do proveAccess p
 
 open Lean Elab Tactic in
 /-- Follow every branch of the denoted program. A user can always supply
 the evidence directly when unification cannot find an operation. -/
-elab "respect_storage" : tactic => do
+elab "respect_storage" : tactic => Derived.guard do
   liftMetaTactic fun goal => do
-    proveAccess goal
+    Structural.derive goal proveAccess "storage ownership check failed"
     return []
 
 end Omegyu

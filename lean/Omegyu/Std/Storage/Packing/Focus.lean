@@ -33,7 +33,7 @@ def right (m : Image a b) (p : Focus V m.ty) : Focus V b :=
   ⟨p.block, p.ref, fun w => m.right (p.extract w),
     fun w x => p.replace w (m.make (m.left (p.extract w)) x), none⟩
 
-variable {c : Context} {s : State} {ρ : Ty}
+variable {c : Context} {s : State} {ρ : Ty} {ι : Operand}
 
 namespace Models
 
@@ -62,7 +62,7 @@ theorem right (m : Image a b) {p : Focus Ty.denote m.ty} {read put frame}
 variable {p : Focus Ty.denote t} {read put frame} {loc : Place (.value p.block)}
 
 theorem load_run (h : Models p c read put frame) (place : p.ref.eval c = .ok loc)
-    (k : Expr Ty.denote t → Stmt Ty.denote ρ) :
+    (k : Expr Ty.denote t → Stmt Ty.denote ι ρ) :
     (p.load ρ k).run c s = (k (.var (read (s.get loc)))).run c s := by
   obtain ⟨path, resolved, rfl⟩ := Ref.eval_ok place
   have get := h.get (e := .var (s.read p.ref.region p.ref.name path p.block)) rfl
@@ -71,7 +71,7 @@ theorem load_run (h : Models p c read put frame) (place : p.ref.eval c = .ok loc
 
 theorem set_run (h : Models p c read put frame) (place : p.ref.eval c = .ok loc)
     {e : Expr Ty.denote t} {x} (value : e.eval c = .ok x)
-    (k : Unit → Stmt Ty.denote ρ) :
+    (k : Unit → Stmt Ty.denote ι ρ) :
     (p.set e ρ k).run c s = (k ()).run c (s.set loc (put (s.get loc) x)) := by
   obtain ⟨path, resolved, rfl⟩ := Ref.eval_ok place
   have put' := h.set (v := .var x) (e := .var (s.read p.ref.region p.ref.name path p.block)) rfl rfl
@@ -85,7 +85,7 @@ theorem set_run (h : Models p c read put frame) (place : p.ref.eval c = .ok loc)
 
 theorem set_fields (h : Models p c read put frame) (place : p.ref.eval c = .ok loc)
     {e : Expr Ty.denote t} {x} (value : e.eval c = .ok x)
-    (k : Unit → Stmt Ty.denote ρ) :
+    (k : Unit → Stmt Ty.denote ι ρ) :
     ∃ post, (p.set e ρ k).run c s = (k ()).run c post ∧
       read (post.get loc) = x ∧ frame (s.get loc) (post.get loc) ∧ State.Kept loc s post := by
   refine ⟨_, h.set_run place value k, ?_⟩
@@ -105,7 +105,7 @@ variable {α β : Type} {S T : (Ty → Type) → Type}
 
 private theorem supports_leaf (t : Ty) (decode : t.denote → α) :
     Supports t decode id (scalar t decode) := by
-  intro c p read put frame loc model place keep weaken s ρ
+  intro c p read put frame loc model place keep weaken ι s ρ
   refine ⟨⟨_, rfl, fun k => model.load_run place k⟩, ?_⟩
   intro e x hx k
   obtain ⟨post, run, same, kept, outside⟩ := model.set_fields (s := s) place hx k

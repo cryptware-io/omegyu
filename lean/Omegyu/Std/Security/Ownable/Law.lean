@@ -26,6 +26,8 @@ Well-typed mutations with passing controls on 2026-12-14
 
 namespace Omegyu.Std.Ownable
 
+variable {ι : Operand}
+
 abbrev Location := Place (Shape.of State)
 
 def entitled (caller role : Address) : Prop := caller ≠ 0 ∧ caller = role
@@ -35,7 +37,7 @@ instance (caller role : Address) : Decidable (entitled caller role) := by
   infer_instance
 
 @[evm_simp] theorem requireAccount_run (o : Store Ty.denote Address) (ρ : Ty)
-    (k : Unit → Stmt Ty.denote ρ) (c : Context) (s : Omegyu.State) :
+    (k : Unit → Stmt Ty.denote ι ρ) (c : Context) (s : Omegyu.State) :
     ((requireAccount o) ρ k).run c s = o.path.eval c >>= fun path =>
       if entitled c.caller (s.get (o.toPlace path)) then (k ()).run c s
       else .error (.error Error.OwnableUnauthorizedAccount.decl (Ty.address.encode c.caller)) := by
@@ -46,7 +48,7 @@ instance (caller role : Address) : Decidable (entitled caller role) := by
     split <;> simp_all [evm_simp]
 
 theorem requireAccount_indexed_run (o : Store Ty.denote Address) (ρ : Ty)
-    (k : Unit → Stmt Ty.denote ρ) (c : Context) (s : Omegyu.State)
+    (k : Unit → Stmt Ty.denote ι ρ) (c : Context) (s : Omegyu.State)
     (live : o.path.Live o.region o.name c s) :
     ((requireAccount o) ρ k).indexed.run c s = o.path.eval c >>= fun path =>
       if entitled c.caller (s.get (o.toPlace path)) then (k ()).indexed.run c s
@@ -58,13 +60,13 @@ theorem requireAccount_indexed_run (o : Store Ty.denote Address) (ρ : Ty)
     split <;> simp_all [evm_simp]
 
 @[evm_simp] theorem onlyOwner_run (o : Store Ty.denote State) (ρ : Ty)
-    (k : Unit → Stmt Ty.denote ρ) (c : Context) (s : Omegyu.State) :
+    (k : Unit → Stmt Ty.denote ι ρ) (c : Context) (s : Omegyu.State) :
     ((onlyOwner o) ρ k).run c s = o.path.eval c >>= fun path =>
       if entitled c.caller (s.get (o.toPlace path).fst) then (k ()).run c s
       else .error (.error Error.OwnableUnauthorizedAccount.decl (Ty.address.encode c.caller)) := by
   cases h : o.path.eval c <;> simp [onlyOwner, evm_simp, h] <;> rfl
 
-theorem onlyOwner_isCheck (o : Store Ty.denote State) : (onlyOwner o).IsCheck :=
+theorem onlyOwner_isCheck (o : Store Ty.denote State) : (onlyOwner (ι := ι) o).IsCheck :=
   Code.IsCheck.load_requireElse _ _ fun _ => Code.Fails.revertWith _ _
 
 structure Changed (s post : Omegyu.State) (p : Location) (owner pending : Address)
@@ -97,7 +99,7 @@ theorem Handoff.of_ok {result : Result Unit} {c : Context} {s post : Omegyu.Stat
 variable (o : StoreOf State) {path : List Step} (c : Context) (s : Omegyu.State)
   (resolved : (o (V := Ty.denote)).path.eval c = .ok path)
 
-theorem routes : (module o).methods =
+theorem routes : (module (ι := ι) o).methods =
     [IOwnable.owner.sig.implement o.owner.load,
      IOwnable.pendingOwner.sig.implement o.pendingOwner.load,
      IOwnable.transferOwnership.sig.implement (transferOwnership o),
@@ -113,14 +115,14 @@ include live
 
 theorem views :
     let place := (o (V := Ty.denote)).toPlace path
-    (IOwnable.owner.sig.implement o.owner.load).call () c s = .ok (s.get place.fst, s) ∧
-    (IOwnable.pendingOwner.sig.implement o.pendingOwner.load).call () c s =
+    (IOwnable.owner.sig.implement (ι := ι) o.owner.load).call () c s = .ok (s.get place.fst, s) ∧
+    (IOwnable.pendingOwner.sig.implement (ι := ι) o.pendingOwner.load).call () c s =
       .ok (s.get place.snd, s) := by
   simp [evm_simp, resolved, live.run]
 
 theorem nominated (next : Address) :
     let place := (o (V := Ty.denote)).toPlace path
-    Handoff ((IOwnable.transferOwnership.sig.implement (transferOwnership o)).call
+    Handoff ((IOwnable.transferOwnership.sig.implement (ι := ι) (transferOwnership o)).call
       (next, ()) c s) c s place (s.get place.fst) (s.get place.fst) next
       ⟨Event.OwnershipTransferStarted.decl, (s.get place.fst, next, ())⟩ := by
   simp only [transferOwnership, onlyOwner, evm_simp]
@@ -141,7 +143,7 @@ theorem nominated (next : Address) :
 
 theorem accepted :
     let place := (o (V := Ty.denote)).toPlace path
-    Handoff ((IOwnable.acceptOwnership.sig.implement (acceptOwnership o)).call () c s)
+    Handoff ((IOwnable.acceptOwnership.sig.implement (ι := ι) (acceptOwnership o)).call () c s)
       c s place (s.get place.snd) c.caller 0
       ⟨Event.OwnershipTransferred.decl, (s.get place.fst, c.caller, ())⟩ := by
   have next := live.write resolved (o (V := Ty.denote)).region (o (V := Ty.denote)).name
@@ -163,7 +165,7 @@ theorem accepted :
 
 theorem renounced :
     let place := (o (V := Ty.denote)).toPlace path
-    Handoff ((IOwnable.renounceOwnership.sig.implement (renounceOwnership o)).call () c s)
+    Handoff ((IOwnable.renounceOwnership.sig.implement (ι := ι) (renounceOwnership o)).call () c s)
       c s place (s.get place.fst) 0 0
       ⟨Event.OwnershipTransferred.decl, (s.get place.fst, 0, ())⟩ := by
   have next := live.write resolved (o (V := Ty.denote)).region (o (V := Ty.denote)).name
@@ -187,7 +189,7 @@ theorem renounced :
 
 end
 
-theorem initialized (admin : Address) (ρ : Ty) (k : Unit → Stmt Ty.denote ρ)
+theorem initialized (admin : Address) (ρ : Ty) (k : Unit → Stmt Ty.denote ι ρ)
     (fresh : s.get ((o (V := Ty.denote)).toPlace path).snd = 0) :
     let outcome := (init o (.var admin) ρ k).run c s
     if admin = 0 then outcome = .error (.error Error.OwnableInvalidOwner.decl [0])

@@ -47,8 +47,8 @@ theorem constructor_peer (ctx : Context) (s after : State) (target : Address)
 
 def credit (s : State) : U256 := (s.root Ledger).credit
 
-theorem credit_issued (s post : State) (target : Address) (terms receipt : U256)
-    (done : channel.Issued target terms receipt s.storage post.storage) :
+theorem credit_issued {ι : Operand} (s post : State) (target : Address) (terms receipt : U256)
+    (done : channel.Issued (ι := ι) target terms receipt s.storage post.storage) :
     receipt = credit s + terms ∧ credit post = receipt ∧
       (credit s).toNat + terms.toNat < 2 ^ 256 := by
   obtain ⟨ctx, before, after, _, init, final, _, _, ok⟩ := done
@@ -82,7 +82,7 @@ theorem start_call {out : Compile.Compiled}
     bytes = wordBytes [credit post] ∧ credit post = credit s + terms ∧
       (credit s).toNat + terms.toNat < 2 ^ 256 ∧
       channel.status post = 0 ∧ channel.data post = 0 ∧
-      channel.Issued target terms (credit post) s.storage post.storage ∧
+      channel.Issued (ι := host.immutables) target terms (credit post) s.storage post.storage ∧
       channel.Contacted { ctx with callvalue := 0, immutables := [target.toWord] }
         target terms IPeer.request.sig (.var terms, ()) (credit post) := by
   obtain ⟨share, compiled⟩ := compiled
@@ -90,7 +90,7 @@ theorem start_call {out : Compile.Compiled}
   have distinct := Compile.compiled_distinct compiled (sig := IHost.start.sig)
     (by rw [routes.1]; exact .head _)
   rw [request, host.call_answer IHost.start.sig [terms] c s distinct (by intro _ _ eq; cases eq)] at ok
-  let m := (IHost.start.sig.implement start).around channel.idle
+  let m : Method host.immutables := (IHost.start.sig.implement start).around channel.idle
   have args : Values.decode m.params [terms] = some (terms, ()) :=
     Values.decode_encode [.u256] (terms, ()) [] (by decide) (by change 32 * 1 < 2 ^ 256; decide)
   unfold Contract.answer at ok
@@ -110,7 +110,7 @@ theorem start_call {out : Compile.Compiled}
     have read : Ty.address.decode frame.immutables = target :=
       Ty.decode_encode .address target (by trivial)
     simp only [Std.Handshake.guardIdle, Std.Handshake.whenIdle, start, immutable,
-      evm_simp, read] at ran
+      Operand.NamedAt.named, Operand.Named.named, evm_simp, read] at ran
     rcases ran with ⟨_, ⟨r, after⟩, success, eq⟩ | ⟨_, bad⟩
     · cases eq
       obtain ⟨_, receipt, cleared, contacted, issued, free, empty, last⟩ :=
@@ -151,7 +151,8 @@ def CreditSound (used : Slot.Footprint) {owner : Address}
           bytes = wordBytes [credit post] ∧ credit post = credit s + terms ∧
           (credit s).toNat + terms.toNat < 2 ^ 256 ∧
           channel.status post = 0 ∧ channel.data post = 0 ∧
-          channel.Issued target terms (credit post) s.storage post.storage ∧
+          channel.Issued (ι := host.immutables) target terms (credit post) s.storage
+            post.storage ∧
           channel.Contacted ctx target terms IPeer.request.sig (.var terms, ()) (credit post)) ∧
       (∀ bytes, result.outcome = .reverted bytes → result.world = paid)
 

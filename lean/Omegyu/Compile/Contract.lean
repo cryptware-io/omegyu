@@ -33,8 +33,8 @@ open Omegyu.Evm
 open Emit (emitted emittedChecked)
 
 /-- A function's statement at the leaves of its arguments. -/
-def applied : {params : List Ty} → Fn Words params result → List (List Ir.Expr) →
-    LowerM (Stmt Words result)
+def applied {ι : Operand} : {params : List Ty} → Fn Words ι params result →
+    List (List Ir.Expr) → LowerM (Stmt Words ι result)
   | [], f, _ => pure f
   | _ :: _, f, ws :: rest => applied (f ws) rest
   | _ :: _, _, [] => throw "a function was given fewer arguments than it has parameters"
@@ -49,7 +49,7 @@ def returned (τ : Ty) (ws : List Ir.Expr) : LowerM Ir.Code := do
 
 /-- A method's code: its arguments read from the call data after the
 selector, then its body. -/
-def method (m : Method) : LowerM Ir.Code := do
+def method {ι : Operand} (m : Method ι) : LowerM Ir.Code := do
   let body ← Codec.decode Codec.calldata m.params (lit 4) fun each => do
     stmt (← applied m.body each).indexed (returned m.result) true
   return if m.payable then body else rejectValue body
@@ -77,7 +77,8 @@ where
       revertEmpty
 
 /-- The ordered selector and code pairs passed to the dispatcher. -/
-def dispatchTable (methods : List Method) : LowerM (List (U256 × Ir.Code)) :=
+def dispatchTable {ι : Operand} (methods : List (Method ι)) :
+    LowerM (List (U256 × Ir.Code)) :=
   methods.mapM fun m => do return (m.selector, ← method m)
 
 /-- The runtime code of a contract. -/
@@ -106,7 +107,8 @@ def install (size : Nat) (values : List Ir.Expr) : LowerM Ir.Code := do
   return Immutable.install size values
 
 /-- The constructor at the words of its arguments, followed by installation. -/
-def construct {params : List Ty} {result : Ty} (size : Nat) (ctor : Fn Words params result)
+def construct {params : List Ty} {result : Ty} (size : Nat)
+    (ctor : Fn Words .unit params result)
     (each : List (List Ir.Expr)) : LowerM Ir.Code := do
   stmt (← applied ctor each).indexed (install size) true
 

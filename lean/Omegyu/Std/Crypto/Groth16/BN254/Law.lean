@@ -21,7 +21,7 @@ structure Arithmetic (GT : Type) where
   add : Base → Base → Option Base
   product : List (Base × Twist) → Option GT
 
-variable {GT : Type} [DecidableEq GT] {ops : Arithmetic GT} {c : Context} {s : State}
+variable {ι : Operand} {GT : Type} [DecidableEq GT] {ops : Arithmetic GT} {c : Context} {s : State}
 
 def negative (p : Base) : Base := {p with y := (modulus - p.y) % modulus}
 
@@ -80,13 +80,13 @@ private theorem pack_ok {a b : U256} {x y : Expr Ty.denote .u256}
 private theorem scale_ok (oracle : Implements ops c s) {a p : Base} {k : U256}
     {x : G1 Ty.denote} {y : Expr Ty.denote .u256} (hx : IsPoint c a x)
     (hy : y.eval c = .ok k) (computed : ops.scale a k = some p) :
-    Returns c s (mul x y) (IsPoint c p) := by
+    Returns c s (mul (ι := ι) x y) (IsPoint c p) := by
   refine point_ok ?_ (oracle.scale computed)
   simp [encode, evm_simp, Expr.packBE, Bytes.unpack, hx.1, hx.2, hy]
 
 private theorem sum_ok (oracle : Implements ops c s) {a b p : Base} {x y : G1 Ty.denote}
     (ha : IsPoint c a x) (hb : IsPoint c b y) (computed : ops.add a b = some p) :
-    Returns c s (add x y) (IsPoint c p) := by
+    Returns c s (add (ι := ι) x y) (IsPoint c p) := by
   refine point_ok ?_ (oracle.add computed)
   simp [encode, evm_simp, Expr.packBE, Bytes.unpack, ha.1, ha.2, hb.1, hb.2]
 
@@ -94,7 +94,7 @@ private theorem accumulate_ok (oracle : Implements ops c s)
     {xs : List (Point.Expr U256 Ty.denote × Expr Ty.denote .u256)} {ts : List (Base × U256)}
     (pairs : ReadsPairs c xs ts) {p q : Base} {acc : G1 Ty.denote} (start : IsPoint c p acc)
     (result : linear ops p ts = some q) :
-    Returns c s (accumulate acc xs) (fun x => Reads c x q) := by
+    Returns c s (accumulate (ι := ι) acc xs) (fun x => Reads c x q) := by
   induction pairs generalizing p acc with
   | nil =>
     change some p = some q at result
@@ -147,16 +147,16 @@ private theorem encoded {xs : List (Point.Expr U256 Ty.denote × Point.Expr Exte
 theorem reject_coordinate {n : Nat} (key : KeyFields .bn254 n Ty.denote)
     (p : Proof .bn254) (xs : Vector (Expr Ty.denote .u256) n)
     (large : ¬p.a.y < modulus) :
-    (verify .bn254 key (.var (toVal p)) xs).toStmt.run c s =
+    (verify (ι := ι) .bn254 key (.var (toVal p)) xs).toStmt.run c s =
       .error (.error Error.InvalidCoordinate.decl []) := by
   let q : Proof.Expr .bn254 Ty.denote := .var (toVal p)
   have y : (base q.a).y.eval c = .ok p.a.y := rfl
   unfold verify Code.toStmt
   simp only [Code.bind_apply]
-  have stop (k : Unit → Stmt Ty.denote .bool) :
+  have stop (k : Unit → Stmt Ty.denote ι .bool) :
       (validate q.a .bool k).run c s = .error (.error Error.InvalidCoordinate.decl []) := by
     simp [validate, evm_simp, y, word, large]
-  have stopped (k : Unit → Stmt Ty.denote .bool) :
+  have stopped (k : Unit → Stmt Ty.denote ι .bool) :
       (Curve.bn254.validate q.a .bool k).run c s = .error (.error Error.InvalidCoordinate.decl []) :=
     stop k
   exact stopped _
@@ -164,20 +164,20 @@ theorem reject_coordinate {n : Nat} (key : KeyFields .bn254 n Ty.denote)
 /-- Native multiplication, addition and pairing suffice for the common law. -/
 theorem Implements.correct (oracle : Implements ops c s) : Correct ops.model c s where
   validate := by
-    intro p x valid value ρ k
+    intro _ p x valid value ρ k
     have h : p.y < modulus := of_decide_eq_true valid
     refine ⟨(), trivial, ?_⟩
     have y := (base_ok value).2
     simp [Curve.bn254, BN254.validate, evm_simp, y, word, h]
   linear offset pairs result := accumulate_ok oracle pairs (base_ok offset) result
   inverse := by
-    intro p b x left valid value _
+    intro _ p b x left valid value _
     have h : p.y < modulus := of_decide_eq_true valid
     obtain ⟨hx, hy⟩ := base_ok value
     refine ⟨negative p, rfl, Returns.pure ?_⟩
     exact pack_ok hx (negate_ok hy h)
   pairing := by
-    intro a b neg ps left right xs ne minus lhs rhs pairs
+    intro _ a b neg ps left right xs ne minus lhs rhs pairs
     cases Option.some.inj (show some (negative a) = some neg from minus)
     have reply := oracle.pairing lhs rhs
     let ps' := xs.map fun (p, q) => (base p, twist q)

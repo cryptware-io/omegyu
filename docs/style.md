@@ -12,24 +12,48 @@ assumptions. Remove comments that repeat the next line.
    use `View`, `Call` or `Payable` to identify the mutability of each method.
 2. Group storage, errors and events by owner. Keep field order intentional.
    Define shared references and helpers near their first use.
-3. Name the constructor `setup`, an initializer plan `plan`, and handlers
-   `impl`. Name each implementation by its role when composing interfaces.
-4. Assemble `contract` in one expression. Pass any receiver when deploying.
+3. Name the constructor `setup` and the handlers `impl`. Name each
+   implementation by its role when composing interfaces, and a part by what
+   it is, such as `token`.
+4. Give the constructor the type `Constructor [A, B] Terms`. Its result is
+   the value that deployment embeds in the runtime. Write handlers that
+   read it as `IFoo.Impl.Given Terms` and read it with `immutable`.
+   `deployed` accepts them only behind a constructor that returns `Terms`.
+   Write handlers that read nothing as `IFoo.Impl`.
+5. Assemble `contract` in one expression. Pass any receiver when deploying.
    Apply guards before `.restrict`. An `.on` override replaces the default
-   permission for that method. Bind the immutable value first, then the
+   permission for that method. Bind the installed value first, then the
    method parameters. See [TokenReader](../lean/Examples/Assets/TokenReader.lean).
-5. Put `certified` next to the contract. Specify the [domain and units](resources.md)
+6. Compose contracts from parts. A part is a module behind its constructor:
+   `impl.module.behind setup`. `a ++ b` takes the arguments of both, runs
+   each constructor and gives each module its own value. Deploy a part with
+   `.deployed "Name"`, or behind proxies with `.proxied "Name"`. See
+   [ManagedToken](../lean/Examples/Access/ManagedToken.lean).
+7. Put `certified` next to the contract. Specify the [domain and units](resources.md)
    of any nonconstant gas bound. Keep comparison-only deployments in tests.
+
+The functions that assemble a contract derive their evidence as default
+arguments. Pass an argument by name, such as `(layout := ...)` or
+`(proof := ...)`, to supply evidence yourself. After a mistake in one
+argument, Lean reports that mistake alone: the defaults that depend on it
+stay quiet. A default that fails reports one error that says what is at
+fault and what to change, such as the two storage roots that overlap or
+the view that writes. For a new check, write that message with
+[`explains` or `refuse`](../lean/Omegyu/Dsl/README.md).
 
 ## Use the public DSL
 
 | Task | Preferred notation |
 | --- | --- |
 | Pure expression or action | `Formula [A, B] R` or `Action [A, B] R` |
+| Constructor | `Constructor [A, B] Terms` |
 | Method or method at a supplied store | `IFoo.f.Handler` or `IFoo.f.On State` |
+| Code that reads the installed value | `IFoo.Impl.Given Terms` or `Action.Given Terms [A] R` |
+| Such code at a supplied store | `IFoo.f.On.Given Terms State` or `Action.On.Given Terms State [A] R` |
+| Read the installed value | `let t ← immutable` or `(← immutable).token` |
+| Run code on plain ether | `(receive := Receiver.ofCode impl.deposit)` |
 | Name a reusable expression | `let x := expression` |
 | Evaluate once in sequence | `let x ← expression` |
-| Read constructor data | `let t ← immutable Terms` |
 | Read a field | `let q ← book.quotes[i].load` |
 | Fold and keep checks only | `let _ ← policy.fold validate` |
 | Encode two arguments | `ABI.encode (owner, amount)` |
@@ -61,6 +85,13 @@ conclusions in its signature. For an installed method use
 `(contract.handler API.transfer.sig).run to amount c s`. For a receiver use
 `contract.receiver`. Pin the intended mutability and inventory through
 `Compile.Dispatch`. State the protected effect and when it must be refused.
+
+A method of a contract has the type `Method contract.immutables`, because
+its code reads what that contract's constructor installed. Write that type
+for a method variable. Write the installed type itself, such as
+`Method UUPS.Self` or `Method .unit`, where a law compares methods with
+code written outside the contract. Observe the installed value as
+`(c.immutable Terms).token`.
 
 A compiler rewrite must preserve the observation its context requires.
 For example, a branch can observe whether a word is zero. A store can

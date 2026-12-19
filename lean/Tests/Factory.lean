@@ -14,10 +14,10 @@ namespace Tests.Factory
 open Omegyu Omegyu.Dsl Omegyu.Check Tests.Stateful
 
 def child : Contract :=
-  counting.module.deployed "Child" (show Action [U256] Unit from fun seed => do
+  counting.module.deployed "Child" (show Constructor [U256] Unit from fun seed => do
     let n ← (counterOf caller).next
     state.count += seed + n + callvalue
-    requireElse (seed != 0) (panicWith 0x01)) true
+    requireElse (seed != 0) (panicWith 0x01)) (ctorPayable := true)
 
 /-- This test factory accepts arbitrary code and spends its own balance.
 Production factories must restrict who can spend it. -/
@@ -49,11 +49,13 @@ def contract : Contract :=
 example : contract.calls = [.create, .create2, .method ICounter.next.sig] ∧
     contract.pays = true := by decide +kernel
 
-example : Stmt.gather Stmt.paid (create (V := Blank) (raw [])).toStmt = [] := rfl
-example : Stmt.gather Stmt.paid (create2 (V := Blank) (raw []) 0).toStmt = [] := rfl
+example : Stmt.gather Stmt.paid (create (V := Blank) (ι := .unit) (raw [])).toStmt = [] := rfl
+example : Stmt.gather Stmt.paid (create2 (V := Blank) (ι := .unit) (raw []) 0).toStmt = [] := rfl
 
-example : Stmt.gather Stmt.paid (create (V := Blank) (raw []) 1).toStmt = [()] := rfl
-example : Stmt.gather Stmt.paid (create2 (V := Blank) (raw []) 0 1).toStmt = [()] := rfl
+example : Stmt.gather Stmt.paid (create (V := Blank) (ι := .unit) (raw []) 1).toStmt = [()] :=
+  rfl
+example : Stmt.gather Stmt.paid (create2 (V := Blank) (ι := .unit) (raw []) 0 1).toStmt =
+    [()] := rfl
 
 def attempt (net : Net) (init : ByteArray) (salt : Option U256) (value : U256) :
     Except String (Net × Address) := do
@@ -129,7 +131,7 @@ def transactions : Test :=
 /-- No callback here. The creator's runtime is unavailable until its
 constructor returns. -/
 def atBirth : Contract :=
-  let ctor : Action [Bytes] Unit := fun init => do
+  let ctor : Constructor [Bytes] Unit := fun init => do
     let _ ← create2 init 0
     pure ()
   counting.module.deployed "InitialFactory" ctor

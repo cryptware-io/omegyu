@@ -61,7 +61,8 @@ def contract : Contract := relay.module.deployed "Relay"
 
 example : contract.calls = [.raw] ∧ contract.pays = true := by decide +kernel
 
-example : Stmt.gather Stmt.paid (rawCall (V := Blank) (.const 1) (raw [])).toStmt = [] := rfl
+example : Stmt.gather Stmt.paid (rawCall (V := Blank) (ι := .unit) (.const 1) (raw [])).toStmt =
+    [] := rfl
 
 def outgoing : Test :=
   { name := "raw CALL returns a flag, rolls back failed payments and preserves argument failures"
@@ -109,18 +110,18 @@ a mutable method, create a contract or delegate. -/
 def inspector : RestrictedContract :=
   (reader.module.deployed "Inspector").restrict fun _ => { reads := fun _ => True }
 
-example (c : Context) (data : Expr Ty.denote .bytes) :
-    Stmt.Limited c (.readOnly [4]) (.staticCall (.const 4, data, ())) := by
+example {ι : Operand} (c : Context) (data : Expr Ty.denote .bytes) :
+    Stmt.Limited (ι := ι) c (.readOnly [4]) (.staticCall (.const 4, data, ())) := by
   restrict_calls
 
-example (c : Context) (data : Expr Ty.denote .bytes) :
-    ¬Stmt.Limited c (.readOnly [4]) (.staticCall (.const 5, data, ())) := by
+example {ι : Operand} (c : Context) (data : Expr Ty.denote .bytes) :
+    ¬Stmt.Limited (ι := ι) c (.readOnly [4]) (.staticCall (.const 5, data, ())) := by
   intro law
   have bad : (5 : Address) ∈ [4] := law.read_allowed (to := 5) rfl
   exact (by decide : (5 : Address) ∉ [4]) bad
 
-example (c : Context) (gas : CallGas) (data : Expr Ty.denote .bytes) :
-    Stmt.Limited c (.readOnly [4]) (.staticCall (.const 4, data, ()) gas) := by
+example {ι : Operand} (c : Context) (gas : CallGas) (data : Expr Ty.denote .bytes) :
+    Stmt.Limited (ι := ι) c (.readOnly [4]) (.staticCall (.const 4, data, ()) gas) := by
   restrict_calls
 
 example : inspector.calls = [.staticCall] ∧ inspector.pays = false := by decide +kernel
