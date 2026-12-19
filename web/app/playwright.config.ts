@@ -7,6 +7,7 @@ const PORT = Number(process.env.PLAYWRIGHT_PORT ?? 4321);
 // library, the WebAssembly heap and a second tab in the sharing tests.
 const slots = workerCount();
 const compilers = Math.max(1, Math.min(4, Math.floor(slots / 4)));
+const webkitEgl = process.env.OMEGYU_WEBKIT_EGL;
 
 /** Use the same isolation headers as the deployed static site. */
 export default defineConfig({
@@ -41,6 +42,15 @@ export default defineConfig({
       },
     },
     { name: 'firefox', workers: 1, use: { ...devices['Desktop Firefox'] } },
-    { name: 'webkit', workers: 1, use: { ...devices['Desktop Safari'] } },
+    {
+      name: 'webkit',
+      workers: 1,
+      use: {
+        ...devices['Desktop Safari'],
+        launchOptions: webkitEgl
+          ? { env: { ...process.env, __EGL_VENDOR_LIBRARY_DIRS: webkitEgl } }
+          : {},
+      },
+    },
   ],
 });

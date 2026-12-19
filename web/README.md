@@ -28,7 +28,8 @@ run `just site`, then `just preview` and open
   `web/app`. Select a Vitest test with `npm test -- -t 'pattern'` or
   a Playwright test with `npm run e2e -- -g 'pattern' --project chromium`.
   Browser tests use the static build. Set `PLAYWRIGHT_PORT` if the preview
-  already uses port 4321.
+  already uses port 4321. On Linux the docs shell supplies Mesa to headless
+  WebKit so the tests can run without a desktop graphics driver.
 
 ## Use the editors
 

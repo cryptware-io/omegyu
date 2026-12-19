@@ -245,6 +245,8 @@
               PLAYWRIGHT_BROWSERS_PATH = pkgs.playwright-driver.browsers;
               PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = "true";
               PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1";
+              # Headless WebKit still needs EGL on runners without a graphics driver.
+              OMEGYU_WEBKIT_EGL = "${pkgs.mesa}/share/glvnd/egl_vendor.d";
             }
           );
           default = pkgs.mkShell (
