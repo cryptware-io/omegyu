@@ -185,7 +185,7 @@ test('inferred fold results show the expression type and method aliases link to 
   const count = hover('Quorum', 'let count', 'count')[3];
   expect(count).toContain('Ty.u256');
   expect(count).not.toContain('AsExpr.exact');
-  const method = 'IERC4626.withdraw.Handler';
+  const method = 'IERC4626.withdraw.Handler.Given';
   const target = hover('Vault', method, method)[4];
   const modules: Record<string, string> = JSON.parse(
     readFileSync('public' + catalog.index, 'utf8'),

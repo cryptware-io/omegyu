@@ -120,17 +120,22 @@ for (const width of [1440, 390]) {
       await expect(diagram).toHaveAttribute('data-stages', '');
       await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBeGreaterThan(0);
       await expect.poll(async () => (await heights())[5]).toBeGreaterThan(40);
-      // Finish the native smooth scroll before starting the return trip.
-      await page.evaluate(async () => {
-        let prev = scrollY;
+      // The camera keeps easing after the browser finishes scrolling.
+      // Measure the socket only once both have stopped moving.
+      const y = await socket.evaluate(async (el) => {
+        const position = () => (el as SVGGraphicsElement).getScreenCTM()!.f;
+        let top = scrollY;
+        let socketY = position();
         let settled = 0;
         while (settled < 4) {
           await new Promise((r) => requestAnimationFrame(r));
-          settled = prev === scrollY ? settled + 1 : 0;
-          prev = scrollY;
+          const next = position();
+          settled = top === scrollY && socketY === next ? settled + 1 : 0;
+          top = scrollY;
+          socketY = next;
         }
+        return socketY;
       });
-      const y = await socket.evaluate((el) => (el as SVGGraphicsElement).getScreenCTM()!.f);
       if (ground === undefined) ground = y;
       expect(y).toBeCloseTo(ground, 0);
     }
