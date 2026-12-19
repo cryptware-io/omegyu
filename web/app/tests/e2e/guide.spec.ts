@@ -93,9 +93,20 @@ test('the diagram, price controls and trace use the published counter and quote 
   page,
 }) => {
   await page.goto('/');
+  const stack = page.getByRole('figure', { name: 'How the compiler proof fits together' });
+  await expect(page.locator('#counter .cm-content').first()).toBeAttached();
   await page.getByRole('button', { name: 'Follow the proof' }).click();
-  await page.locator('.stack-map button').last().click();
-  await page.locator('.proof-stack figcaption a').click();
+  await expect(page.getByRole('heading', { name: 'Start with a rule' })).toBeInViewport();
+  const execution = stack.getByRole('button', { name: /Execution$/ });
+  await execution.click();
+  // The caption link changes as the diagram scrolls through the proof.
+  const stage = page.getByRole('region', { name: 'Execution', exact: true });
+  await expect(stage.getByRole('heading')).toBeInViewport();
+  await expect(execution).toHaveAttribute('aria-pressed', 'true');
+  const guide = stack.getByRole('link', { name: 'Follow deployment and calls' });
+  await expect(guide).toHaveAttribute('href', '/docs/lifetime/');
+  await guide.click();
+  await expect(page).toHaveURL('/docs/lifetime/');
   await expect(page.locator('h1')).toHaveText('Deployment and calls');
   await page.getByRole('link', { name: 'Gas, memory, and stack', exact: true }).click();
   await page.getByRole('button', { name: '1,024' }).click();

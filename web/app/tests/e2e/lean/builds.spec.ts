@@ -42,14 +42,16 @@ const test = base.extend<{ open: OpenExample }, { tab: Page }>({
   },
 });
 
+// On a single compiler worker, run the shorter builds while UI tests
+// start their browsers. Leave the longest proof for a warm compiler.
 for (const name of [
-  'Airdrop',
-  'ManagedLimit',
   'Escrow',
   'TokenReader',
-  'Quorum',
   'DoubleHash',
   'Many',
+  'Airdrop',
+  'ManagedLimit',
+  'Quorum',
   'Verifier',
 ] as const) {
   test(name + ' certificate and bytecode match a fresh browser build', async ({ open }) => {
