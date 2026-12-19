@@ -39,6 +39,11 @@ its owner and remove superseded paths, wrappers and duplicate compilers.
 
 ## Design the API and proof together
 
+- Start with the most general construction the semantics support. Separate
+  the shared operations and laws from choices such as the state, observation,
+  environment and policy. Derive convenient defaults as specializations.
+  Check the design on materially different uses before adding a special
+  case. Keep one implementation and prove how each use connects to it.
 - Separate contract composition, storage ownership, ABI and code placement.
   Use one structural traversal for related operations. Check how its
   evidence supports type transformations before migrating specialized APIs.

@@ -7,7 +7,7 @@ import Omegyu.Logic.Handler
 State the property on persistent storage, the installed constructor value
 and the account's balance. The snapshot clears all other fields. The
 constructor establishes the property, each installed entry preserves it
-and additional ether may arrive without executing an entry.
+and the balance can change under a separate policy between calls.
 
 With passing controls, letting the empty constructor write storage
 broke `Initial.empty`. Accepting one wei in a view broke `Preserves.view`.
@@ -81,22 +81,29 @@ macro "invariant_entries" : tactic => `(tactic|
      | exact True.intro
      | apply Invariant.Preserves.view; rfl))
 
+/-- By default anyone can send extra ether without executing a handler. -/
+abbrev donations (a b : U256) : Prop := a.toNat ≤ b.toNat
+
 end Invariant
 
 /-- A certificate for the complete dispatch table. State the external
-call assumptions separately for runtime and construction. -/
+call assumptions separately for runtime and construction. Use
+`adjust := Eq` for a property that depends on an unchanged balance
+outside the handler. The deployment and each step must justify it. -/
 structure Invariant (C : Contract) (I : State → Prop)
     (rely : Address → Oracle → Prop := fun _ _ => True)
-    (setup : Address → Oracle → Prop := fun _ _ => True) : Prop where
+    (setup : Address → Oracle → Prop := fun _ _ => True)
+    (adjust : U256 → U256 → Prop := Invariant.donations) : Prop where
   initial : Invariant.Initial C I setup
-  credit : ∀ storage words a b, a.toNat ≤ b.toNat →
+  credit : ∀ storage words a b, adjust a b →
     I (.snapshot storage words a) → I (.snapshot storage words b)
   entries : C.All (Invariant.Preserves I rely)
 
 namespace Invariant
 
 variable {C : Contract} {I : State → Prop} {rely setup : Address → Oracle → Prop}
-  {ctx : Context} {s post : State} (cert : Invariant C I rely setup)
+  {adjust : U256 → U256 → Prop} {ctx : Context} {s post : State}
+  (cert : Invariant C I rely setup adjust)
 
 include cert
 

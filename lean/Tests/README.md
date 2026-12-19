@@ -10,7 +10,7 @@ The [native import](../native/README.md) supplies the curve provider.
 | Public DSL | [Derivation](Derive.lean), [installed values](Immutables.lean), [contracts of several parts](Parts.lean), [diagnostics](Diagnostics.lean), [storage packing](Packing.lean), [recursion](Recursive.lean) |
 | Compilation | [Lowering](Lowering.lean), [emission](EmitCheck.lean), [assembly](AssemblyCheck.lean), [artifacts](Export.lean) |
 | Contract behavior | [Wrapped](Wrapped.lean), [vault](Vault.lean), [handshakes](Handshake.lean) |
-| Transaction invariants | [Wrapped solvency and rejected extensions](Invariant.lean) |
+| Transaction invariants | [Wrapped solvency and rejected extensions](Invariant.lean), [balance policies, shared worlds and history](Transitions.lean) |
 | Execution | [Machine](Machine.lean), [precompiles](Precompile.lean), [Prague fixtures](Execution/README.md) |
 | Guarantees | [Proof dependencies](ProofBoundary.lean), [gas bounds](Gas/Bounds.lean), [end-to-end checks](EndToEnd.lean) |
 

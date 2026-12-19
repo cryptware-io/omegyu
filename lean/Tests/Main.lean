@@ -89,6 +89,7 @@ import Tests.Sum
 import Tests.Surface
 import Tests.Token
 import Tests.Topics
+import Tests.Transitions
 import Tests.Tuple
 import Tests.Lending
 import Tests.Pool

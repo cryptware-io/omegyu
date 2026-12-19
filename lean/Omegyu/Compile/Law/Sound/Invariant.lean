@@ -1,4 +1,4 @@
-import Omegyu.Compile.Law.Sound.History
+import Omegyu.Compile.Law.Sound.Transitions
 import Omegyu.Logic.Invariant
 
 /-!
@@ -14,13 +14,12 @@ Each change below failed at the named proof. The unchanged controls passed.
 | Change | Rejecting proof |
 | --- | --- |
 | Add one wei to the represented balance | `represented_balance` |
-| Allow the beneficiary to ignore fee credits | `FeesFit.other` |
-| Allow a balance of exactly 2^256 wei | `settled_balance` |
-| Allow a one-wei loss between calls | `Established.credit`, `Established.history` |
+| Allow the beneficiary to ignore fee credits | `FeesFit.other`, `FeesAllowed.unchanged` |
+| Allow a balance of exactly 2^256 wei | `FeesFit.allowed` |
+| Reverse the settlement policy | `settled_adjust` |
 | Ignore the value transfer | `balances` |
-| Read the entry balance after settlement | `Established.next` |
-| Require a strictly positive credit between calls | `Call.Admissible.direct` |
-| Return the initial storage after the last call | `Maintained.finish` |
+| Read the entry balance after settlement | `account_call` |
+| Reverse the policy or allow arbitrary storage changes between calls | `Installation.account` |
 | Replace the constructor's storage with zeros | `Checked.deploy_invariant` |
 -/
 
@@ -28,11 +27,11 @@ namespace Omegyu.Compile
 
 open Evm.Gas
 
-variable {c : Contract} {p : Compiled} {addr : Address} {w : Evm.World}
+variable {c : Contract} {addr : Address} {w : Evm.World}
   {used : Slot.Footprint} {words : List U256} {storage : Loc → U256}
   {oracle : Evm.Gas.Oracle .prague} {replies : Stack.Replies oracle}
   {plan : c.ResourcePlan} {share : Bool} {fuel : Nat} {t : Envelope} {r : Receipt t}
-  {I : State → Prop} {rely setup : Address → Oracle → Prop}
+  {I : State → Prop} {adjust : U256 → U256 → Prop} {rely setup : Address → Oracle → Prop}
 
 private theorem represented_balance {R : Sim.Models addr} {s : State}
     (rep : Represents c used R s w) : (w.account addr).balance = s.balance := by
@@ -52,46 +51,57 @@ theorem FeesFit.other (payer : t.sender ≠ addr) (beneficiary : r.block.coinbas
   simp only [FeesFit, Resident.Preserved.credits, payer, beneficiary, ↓reduceIte, Nat.add_zero]
   exact BitVec.isLt _
 
-private theorem settled_balance (live : Retained r addr) (room : FeesFit r addr)
+/-- Check the policy against the refund and tip for this receipt.
+The EVM adds those credits modulo the word size. -/
+def FeesAllowed (adjust : U256 → U256 → Prop) (r : Receipt t) (addr : Address) : Prop :=
+  let before := ((Exit.world r.rollback r.answer.result).account addr).balance
+  adjust before (before + BitVec.ofNat 256 (Resident.Preserved.credits r addr))
+
+theorem FeesFit.allowed (room : FeesFit r addr) : FeesAllowed Invariant.donations r addr := by
+  unfold FeesFit at room
+  have fits : Resident.Preserved.credits r addr < 2 ^ 256 := by omega
+  simp only [FeesAllowed, Invariant.donations, BitVec.toNat_add, BitVec.toNat_ofNat,
+    Nat.mod_eq_of_lt fits, Nat.mod_eq_of_lt room]
+  exact Nat.le_add_right _ _
+
+theorem FeesAllowed.unchanged (payer : t.sender ≠ addr) (beneficiary : r.block.coinbase ≠ addr) :
+    FeesAllowed Eq r addr := by
+  simp [FeesAllowed, Resident.Preserved.credits, payer, beneficiary]
+
+private theorem settled_adjust (live : Retained r addr) (room : FeesAllowed adjust r addr)
     (final : r.settled = r.finalize w)
     (same : (w.account addr).balance =
       ((Exit.world r.rollback r.answer.result).account addr).balance) :
-    (w.account addr).balance.toNat ≤ (r.settled.account addr).balance.toNat := by
-  unfold FeesFit at room
-  rw [← same] at room
+    adjust (w.account addr).balance (r.settled.account addr).balance := by
   rw [final, Resident.Preserved.finalized_account, ite_eq_right live]
-  have fits : Resident.Preserved.credits r addr < 2 ^ 256 := by omega
-  simp only [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt fits, Nat.mod_eq_of_lt room]
-  exact Nat.le_add_right _ _
+  unfold FeesAllowed at room
+  rw [← same] at room
+  exact room
 
-/-- At a checkpoint the installation survives and the property holds
-with the actual ether balance of the settled account. -/
-structure Established (c : Contract) (p : Compiled) (used : Slot.Footprint) (I : State → Prop)
-    (addr : Address) (words : List U256) (storage : Loc → U256) (w : Evm.World) : Prop where
-  resident : Resident c p used addr words storage w
-  holds : I (.snapshot storage words (w.account addr).balance)
+/-- Project the single account view from a full checkpoint. -/
+def Position.observes (addr : Address) (words : List U256) (I : State → Prop) (s : Position) : Prop :=
+  I (.snapshot s.storage words (s.world.account addr).balance)
 
-/-- Other activity can credit ether between transactions. The evidence
-concerns the account's code, physical storage and balance only. -/
-theorem Established.credit (held : Established c p used I addr words storage w)
-    (cert : Invariant c I rely setup) {next : Evm.World}
-    (same : Resident.Preserved addr w next)
-    (paid : (w.account addr).balance.toNat ≤ (next.account addr).balance.toNat) :
-    Established c p used I addr words storage next :=
-  ⟨held.resident.move same, cert.credit _ _ _ _ paid held.holds⟩
-
-/-- Extra conditions for reasoning about ether in the transaction model.
-Require a distinct transaction sender. Each incoming payment must fit
-in the account's balance word. -/
-structure Call.Within (rely : Address → Oracle → Prop) (w : Evm.World) (x : Call addr) : Prop where
+/-- The sender is distinct and the incoming payment fits the balance
+word. Check settlement credits separately under the chosen policy. -/
+structure Call.Within (rely : Address → Oracle → Prop) (adjust : U256 → U256 → Prop)
+    (w : Evm.World) (x : Call addr) : Prop where
   trusted : rely addr x.external
   sender : x.tx.sender ≠ addr
   value : (w.account addr).balance.toNat + x.tx.value.toNat < 2 ^ 256
-  fees : FeesFit x.receipt addr
+  fees : FeesAllowed adjust x.receipt addr
+
+/-- Other activity preserves the installed code, physical storage and
+logical fields. The balance can change according to `adjust`. -/
+def accountRules (addr : Address) (rely : Address → Oracle → Prop)
+    (adjust : U256 → U256 → Prop := Invariant.donations) : Rules addr Unit where
+  allow s x := x.Within rely adjust s.world
+  environment s _ t := t.storage = s.storage ∧ Resident.Preserved addr s.world t.world ∧
+    adjust (s.world.account addr).balance (t.world.account addr).balance
 
 private theorem balances {x : Call addr} {build : Checked plan replies fuel share}
     (prior : Resident c build.program used addr words storage w)
-    (paid : x.Funded build words w) (ok : x.Within rely w) :
+    (paid : x.Funded build words w) (ok : x.Within rely adjust w) :
     (x.receipt.rollback.account addr).balance = (w.account addr).balance ∧
     (x.receipt.entered.account addr).balance.toNat =
       (w.account addr).balance.toNat + x.tx.value.toNat := by
@@ -114,82 +124,47 @@ variable {build : Checked plan replies fuel share} {x : Call addr}
 
 /-- Use the installed dispatcher's preservation proofs on success. On
 revert, the value transfer and the handler's effects both roll back. -/
-theorem Established.next (held : Established c build.program used I addr words storage w)
-    (cert : Invariant c I rely setup) (paid : x.Funded build words w)
-    (ok : x.Within rely w) (agrees : x.Agrees plan build.program used words w storage)
-    (live : Retained x.receipt addr) :
-    Established c build.program used I addr words (x.next c words storage) x.receipt.settled := by
-  refine ⟨agrees.checkpoint.1 live, ?_⟩
-  obtain ⟨back, entered⟩ := balances held.resident paid ok
+private theorem account_call (cert : Invariant c I rely setup adjust)
+    (paid : x.Funded build words w) (ok : x.Within rely adjust w)
+    (agrees : x.Agrees plan build.program used words w storage)
+    (live : Retained x.receipt addr) (prior : I (.snapshot storage words (w.account addr).balance)) :
+    I (.snapshot (x.next c words storage) words (x.receipt.settled.account addr).balance) := by
+  obtain ⟨back, entered⟩ := balances agrees.before paid ok
   have result := agrees.outcome
   unfold Call.next
   cases run : x.source c words storage with
   | error f =>
     rw [run] at result
     obtain ⟨exit, final⟩ := result
-    have more := settled_balance live ok.fees final (by rw [exit]; rfl)
+    have more := settled_adjust live ok.fees final (by rw [exit]; rfl)
     rw [back] at more
-    exact cert.credit _ _ _ _ more held.holds
+    exact cert.credit _ _ _ _ more prior
   | ok pair =>
     obtain ⟨out, post⟩ := pair
     rw [run] at result
     obtain ⟨after, _, exit, rep, final⟩ := result
-    have more := settled_balance live ok.fees final (by rw [exit]; rfl)
+    have more := settled_adjust live ok.fees final (by rw [exit]; rfl)
     rw [represented_balance rep] at more
     exact cert.credit _ _ _ _ more (cert.call (ctx := invocation x.tx x.block addr x.external words)
-      (s := x.outside.state storage words) ok.trusted entered.symm held.holds run)
+      (s := x.outside.state storage words) ok.trusted entered.symm prior run)
 
-/-- Admit a funded call after any intervening effects that preserve the
-installed code and storage and can only increase the ether balance. -/
-def Call.Allowed (build : Checked plan replies fuel share) (used : Slot.Footprint)
-    (words : List U256) (rely : Address → Oracle → Prop) (w : Evm.World)
-    (storage : Loc → U256) (x : Call addr) : Prop :=
-  ∃ start, Resident.Preserved addr w start ∧
-    (w.account addr).balance.toNat ≤ (start.account addr).balance.toNat ∧
-    x.Admissible build used words start storage ∧ x.Within rely start
-
-theorem Call.Admissible.direct (paid : x.Admissible build used words w storage)
-    (ok : x.Within rely w) : x.Allowed build used words rely w storage :=
-  ⟨w, ⟨rfl, rfl⟩, Nat.le_refl _, paid, ok⟩
-
-/-- Check every surviving settlement. Deleting the account ends this
-installation, even if the same address later receives new code. -/
-def Maintained (c : Contract) (p : Compiled) (used : Slot.Footprint) (I : State → Prop)
-    (addr : Address) (words : List U256) (storage : Loc → U256) (w : Evm.World)
-    (xs : List (Call addr)) : Prop :=
-  Throughout c words (fun _ st x => Retained x.receipt addr →
-    Established c p used I addr words (x.next c words st) x.receipt.settled) w storage xs
-
-/-- Every finite prefix preserves the property. Admission supplies the
-resource and external call evidence, with no invariant premise per call. -/
-theorem Established.history (held : Established c build.program used I addr words storage w)
-    (cert : Invariant c I rely setup)
-    (ordinary : addr ∉ Evm.Fork.prague.system.precompiles)
-    (separates : Hash.Separates keccakWords used c.layout)
-    (xs : List (Call addr))
-    (allowed : Throughout c words (Call.Allowed build used words rely) w storage xs) :
-    Maintained c build.program used I addr words storage w xs := by
-  induction xs generalizing w storage with
-  | nil => trivial
-  | cons x xs ih =>
-    obtain ⟨⟨start, same, more, paid, ok⟩, tail⟩ := allowed
-    have before := held.credit cert same more
-    have agrees := Call.sound before.resident ordinary separates paid
-    have after := before.next cert paid.toFunded ok agrees
-    exact ⟨after, fun live => ih (after live) (tail live)⟩
-
-/-- Read the property and physical representation after the last call. -/
-theorem Maintained.finish {xs : List (Call addr)}
-    (history : Maintained c p used I addr words storage w xs)
-    (initial : Established c p used I addr words storage w)
-    (live : ∀ x ∈ xs, Retained x.receipt addr) :
-    Established c p used I addr words (xs.foldl (fun s x => x.next c words s) storage)
-      (xs.foldl (fun _ x => x.receipt.settled) w) := by
-  induction xs generalizing w storage with
-  | nil => exact initial
-  | cons x xs ih =>
-    have kept := live x List.mem_cons_self
-    exact ih (history.2 kept) (history.1 kept) (fun y h => live y (List.mem_cons_of_mem _ h))
+/-- The account certificate is an invariant of the same system used
+for whole-world properties. It also covers standalone environment steps. -/
+theorem Installation.account (i : Installation build used addr words)
+    (cert : Invariant c I rely setup adjust) (initial : i.first.observes addr words I) :
+    (i.system (accountRules addr rely adjust)).Invariant
+      (Established c build.program used addr words (Position.observes addr words I)) := by
+  apply i.invariant _ _ initial
+  · intro s call paid ok live agrees before
+    exact account_call cert paid.toFunded ok agrees live before
+  · intro s _ t step before
+    obtain ⟨store, same, money⟩ := step
+    constructor
+    · rw [store]
+      exact before.resident.move same
+    · unfold Position.observes
+      rw [store]
+      exact cert.credit _ _ _ _ money before.holds
 
 end Lifetime
 
@@ -199,7 +174,7 @@ open Lifetime
 after every surviving settlement in any admissible history of this image.
 No source storage or immutable values are supplied by the caller. -/
 theorem Checked.deploy_invariant (build : Checked plan replies fuel share)
-    (init : build.Creation) (cert : Invariant c I rely setup)
+    (init : build.Creation) (cert : Invariant c I rely setup adjust)
     {b : Evm.Block} {args : ByteArray} {external : Oracle}
     {outside : ∀ u, Outside (t.target w) u}
     (creation : t.to = none) (payload : t.data = build.program.creation ++ args)
@@ -209,34 +184,25 @@ theorem Checked.deploy_invariant (build : Checked plan replies fuel share)
     (input : ∀ start, Deployment.Opens t b w r.rollback start →
       init.Input used b w r args external (outside start))
     (trusted : setup (t.target w) external)
-    (success : r.success = true) (live : Retained r (t.target w)) (room : FeesFit r (t.target w)) :
+    (success : r.success = true) (live : Retained r (t.target w))
+    (room : FeesAllowed adjust r (t.target w)) :
     ∃ start s, Deployment.Opens t b w r.rollback start ∧
       c.deploy (invocation t b (t.target w) external) args
         ((outside start).state (fun _ => 0) []) = .ok s ∧
-      Established c build.program used I (t.target w) s.immutables s.storage r.settled ∧
-      ∀ xs : List (Call (t.target w)), Throughout c s.immutables
-        (Call.Allowed build used s.immutables rely) r.settled s.storage xs →
-        Maintained c build.program used I (t.target w) s.immutables s.storage r.settled xs := by
-  rcases build.deploy_calls_sound init creation payload ordinary billed separates input with
-    refused | ⟨start, opened, _, _, settled, follows⟩
-  · rw [refused.failed] at success
-    contradiction
-  cases run : c.deploy (invocation t b (t.target w) external) args
-      ((outside start).state (fun _ => 0) []) with
-  | error f =>
-    rw [run] at follows
-    rw [show r.success = false from follows] at success
-    contradiction
-  | ok s =>
-    rw [run] at follows settled
-    obtain ⟨after, _, exit, rep, _, final⟩ := settled
-    have more := settled_balance live room final (by rw [Evm.World.installCode_account, exit]; rfl)
-    rw [Evm.World.installCode_account] at more
-    change (after.account (t.target w)).balance.toNat ≤ _ at more
-    rw [represented_balance rep] at more
-    have initial := cert.deploy trusted rfl run
-    have first : Established c build.program used I (t.target w) s.immutables s.storage r.settled :=
-      ⟨follows.1.1 live, cert.credit _ _ _ _ more initial⟩
-    exact ⟨start, s, opened, run, first, first.history cert ordinary separates⟩
+      ∃ i : Lifetime.Installation build used (t.target w) s.immutables,
+        i.first = ⟨r.settled, s.storage⟩ ∧
+        (i.system (accountRules (t.target w) rely adjust)).Invariant
+          (Established c build.program used (t.target w) s.immutables
+            (Position.observes (t.target w) s.immutables I)) := by
+  obtain ⟨start, s, opened, run, settled, i, first⟩ :=
+    build.installation init creation payload ordinary billed separates input success live
+  obtain ⟨after, _, exit, rep, _, final⟩ := settled
+  have more := settled_adjust live room final (by rw [Evm.World.installCode_account, exit]; rfl)
+  rw [Evm.World.installCode_account] at more
+  change adjust (after.account (t.target w)).balance _ at more
+  rw [represented_balance rep] at more
+  refine ⟨start, s, opened, run, i, first, i.account cert ?_⟩
+  rw [first]
+  exact cert.credit _ _ _ _ more (cert.deploy trusted rfl run)
 
 end Omegyu.Compile

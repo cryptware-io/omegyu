@@ -8,8 +8,9 @@ Use the actual Wrapped certificate and project the sum bound for an
 arbitrary group of holders. A composition or receiver that grants a
 credit without payment must fail the very same specification.
 
-With a passing control, changing the grant from one wei to zero broke
-`unfunded`.
+With passing controls, changing the grant from one wei to zero broke
+`unfunded`. Using the deployment balance for final claims broke
+`settled_claims`.
 -/
 
 namespace Tests.Invariant
@@ -66,7 +67,7 @@ open Evm.Gas
 
 /-- For any certified Wrapped image and admissible history, the sum of
 the chosen holders' claims fits the final account's actual ether balance. -/
-example {caps calls fuel share} (release : Certified contract caps calls fuel share)
+theorem settled_claims {caps calls fuel share} (release : Certified contract caps calls fuel share)
     {t : Envelope} {b : Evm.Block} {w : Evm.World} {r : Receipt t}
     {external : Omegyu.Oracle} {outside : ∀ u, Outside (t.target w) u}
     {used : Slot.Footprint}
@@ -77,21 +78,18 @@ example {caps calls fuel share} (release : Certified contract caps calls fuel sh
     (input : ∀ start, Deployment.Opens t b w r.rollback start →
       release.creation.Input used b w r .empty external (outside start))
     (success : r.success = true) (live : Retained r (t.target w)) (room : FeesFit r (t.target w)) :
-    ∃ words storage, ∀ xs : List (Call (t.target w)),
-      Throughout contract words (Call.Allowed release.build used words Callbacks)
-        r.settled storage xs →
-      (∀ x ∈ xs, Retained x.receipt (t.target w)) →
-      let final := xs.foldl (fun _ x => x.receipt.settled) r.settled
-      let stored := xs.foldl (fun s x => x.next contract words s) storage
-      Resident contract release.build.program used (t.target w) words stored final ∧
-      ∀ holders : List Address, holders.Nodup →
-        (holders.map fun a => (owed { storage := stored } a).toNat).sum ≤
-          (final.account (t.target w)).balance.toNat := by
-  obtain ⟨_, s, _, _, first, history⟩ := release.build.deploy_invariant release.creation solvency
+    ∃ words, ∃ i : Lifetime.Installation release.build used (t.target w) words,
+      i.first.world = r.settled ∧
+      ∀ events final, (i.system (accountRules (t.target w) Callbacks)).Run i.first events final →
+        Resident contract release.build.program used (t.target w) words final.storage final.world ∧
+        ∀ holders : List Address, holders.Nodup →
+          (holders.map fun a => (owed { storage := final.storage } a).toNat).sum ≤
+            (final.world.account (t.target w)).balance.toNat := by
+  obtain ⟨_, s, _, _, i, first, proof⟩ := release.build.deploy_invariant release.creation solvency
     (args := .empty) creation (by simpa using payload) ordinary billed separates input
-    trivial success live room
-  refine ⟨s.immutables, s.storage, fun xs allowed retained => ?_⟩
-  have last := (history xs allowed).finish first retained
+    trivial success live room.allowed
+  refine ⟨s.immutables, i, by rw [first], fun events final run => ?_⟩
+  have last := proof.holds rfl run
   exact ⟨last.resident, last.holds⟩
 
 end Tests.Invariant

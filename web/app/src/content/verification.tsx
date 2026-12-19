@@ -305,7 +305,7 @@ export const Lifetime = [
       </p>
       <p>
         Write the condition once, then prove an{' '}
-        <Link to={sourcePath('Omegyu.Logic.Invariant', 88)}>Invariant</Link> for the assembled
+        <Link to={sourcePath('Omegyu.Logic.Invariant', 93)}>Invariant</Link> for the assembled
         contract. Show that deployment establishes it and that extra ether alone preserves it. Use{' '}
         <code>invariant_entries</code> to check the dispatch table. Lean handles views and asks for
         a proof for each remaining method and the receiver.
@@ -318,12 +318,34 @@ export const Lifetime = [
         condition in a world of DSL contracts.
       </p>
       <p>
-        <Link to={sourcePath('Omegyu.Compile.Law.Sound.Invariant', 201)}>
+        <Link to={sourcePath('Omegyu.Compile.Law.Sound.Invariant', 176)}>
           Checked.deploy_invariant
         </Link>{' '}
-        carries the property through every admissible settlement while the installation survives.
-        Calls require a distinct sender. Incoming value and fee credits must fit in 256 bits.
-        Between calls, other transactions can add ether if they leave the code and storage intact.
+        gives you a proof for every admissible sequence of calls and outside activity while the
+        installation survives. Calls require a distinct sender and enough room for the incoming
+        value. A revert rolls back the transfer before the EVM settles fees.
+      </p>
+      <p>
+        By default, other transactions can add ether if they leave the code and storage intact. Fee
+        credits that fit in the balance word also meet this policy. If your proof requires an
+        unchanged balance, use <code>adjust := Eq</code>. You must then show that both fee
+        settlement and outside activity leave the balance unchanged.
+      </p>
+      <h3>Combine contracts or track history</h3>
+      <p>
+        To reason about several accounts, start with the{' '}
+        <Link to={sourcePath('Omegyu.Compile.Law.Sound.Transitions', 100)}>installed contract</Link>{' '}
+        and choose what to observe in the settled EVM world. Use{' '}
+        <Link to={sourcePath('Omegyu.Logic.TransitionSystem', 83)}>sync</Link> to combine two
+        proofs. Both contracts must agree on the same change to the world. For example, a deposit
+        into one reserve must also satisfy the other reserve's rules for outside activity.
+      </p>
+      <p>
+        If a proof needs a running total, use{' '}
+        <Link to={sourcePath('Omegyu.Logic.TransitionSystem', 99)}>track</Link>. Lean proves that
+        every execution has exactly the total computed from its events. The contract needs no extra
+        storage. Use <code>record</code> to include observations from before and after each step,
+        such as the amount actually paid on a partial withdrawal.
       </p>
     </>,
   ),

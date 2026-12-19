@@ -94,6 +94,10 @@ an `Invariant` certificate. Use `.empty` for a constructor that leaves the
 state unchanged. Use `invariant_entries` for the assembled contract so
 new write methods introduce proof obligations. Keep external assumptions
 separate, as in [Wrapped](../lean/Examples/Assets/Wrapped/Laws.lean).
+State the balance policy explicitly if a donation could break the
+property. For a wider observation, use a [transition system](../lean/Omegyu/Logic/TransitionSystem.lean).
+Keep assumptions about outside activity in the step relation. Use
+projections for shared state and proof-only history for past events.
 
 A method of a contract has the type `Method contract.immutables`, because
 its code reads what that contract's constructor installed. Write that type

@@ -76,16 +76,27 @@ a storage property to the last surviving account and sums the gas bounds.
 
 ## Prove an invariant across transactions
 
-Use [`Invariant`](../lean/Omegyu/Logic/Invariant.lean) to prove a property
-once for the assembled contract. Write the predicate over persistent
-fields, installed immutable words and ether balance. The snapshot sets
-other fields to their defaults. It makes no claim about other accounts,
-the nonce or an intermediate state inside a call.
+Choose what to observe and which changes to allow. A
+[`TransitionSystem`](../lean/Omegyu/Logic/TransitionSystem.lean) has an
+initial condition and a relation between the current state, an event
+and the next state. Prove the property initially and show that every
+allowed outcome preserves it. Use `proof.holds` on any finite run from
+an initial state or `proof.after` to resume at a proven checkpoint.
+This proves safety. It gives no guarantee that an event eventually
+happens or that a particular request succeeds.
+
+### Check the installed entries of one contract
+
+Use [`Invariant`](../lean/Omegyu/Logic/Invariant.lean) for a property of
+persistent fields, installed immutable words and ether balance. The
+snapshot sets other fields to their defaults.
 
 1. Prove that a successful constructor establishes the invariant from
    empty storage. The deployment address can already hold ether.
-2. Show that extra ether alone preserves it. Someone can credit the
-   account without calling a handler.
+2. By default, show that extra ether alone preserves it. Someone can
+   credit the account without calling a handler. To assume the balance
+   stays fixed outside handlers, use `adjust := Eq`. This restricts which
+   histories the proof covers, including fee settlement.
 3. Use `invariant_entries` to check every installed method and the receiver.
    It discharges views by their effect law. For each remaining entry,
    prove preservation on success. The handler sees the incoming value
@@ -103,18 +114,48 @@ establishes storage isolation at any callback depth. The balance
 condition remains an assumption.
 
 [`Checked.deploy_invariant`](../lean/Omegyu/Compile/Law/Sound/Invariant.lean)
-connects this certificate to successful Prague deployment and every
-surviving settlement of an admissible finite history. It uses the
-settled EVM balance and the source fields related to the covered slots.
-In addition to the compiler premises below, the sender of a call must
-differ from the contract. Incoming value and settlement credits must fit
-in 256 bits. A revert rolls back the value transfer before refunds and
-tips. Intervening activity may change other accounts if it preserves
-this account's code and storage and never reduces its balance.
+returns the installation from a successful Prague deployment and an
+invariant of its transition system. Each checkpoint relates the source
+fields to the covered slots and reads the settled EVM balance. In
+addition to the compiler premises below, the sender of a call must
+differ from the contract and incoming value must fit in 256 bits.
+A revert rolls back the value transfer before refunds and tips.
+`FeesFit.allowed` proves that credits that fit in the balance word meet
+the default policy. `FeesAllowed.unchanged` proves equality when the
+account receives neither a refund nor a tip.
+
+An environment step can occur before, between or after calls. The
+account rules require its code and storage to stay unchanged and its
+balance to follow the selected policy. The property holds at these
+boundaries. A callback inside a transaction needs its own reasoning.
 Deletion ends the guarantee for this installation.
 
 See [the Wrapped history proof](../lean/Tests/Invariant.lean) for the
 final balance inequality and two examples that cannot satisfy it.
+
+### Observe more than one account or track history
+
+[`Checked.installation`](../lean/Omegyu/Compile/Law/Sound/Transitions.lean)
+recovers the starting world and source store without choosing an account
+policy. Use `Installation.invariant` for a property of any part of that
+world. Each call still requires the compiler premises. The proof supplies
+agreement with source execution, rollback and resource bounds. Define
+the effects of other activity in `Rules.environment` and prove that they
+preserve the installation and your property. The default excludes such
+activity.
+
+- Use `pullback` to reuse an invariant through a projection. Prove that
+  the projection maps initial states and steps to allowed ones.
+- Use `sync` for two observations of one world. Both must accept the
+  same change. When one contract calls another, prove the effects on
+  both or restrict the run to changes that satisfy their frame laws.
+- Use `track` to accumulate proof-only data. `track_iff` proves that
+  every ordinary execution extends with exactly the fold of its events.
+  Use `record` when the update needs the actual before and after states.
+
+The [composition tests](../lean/Tests/Transitions.lean) check an exact
+opening balance, the joint reserves of two Wrapped deployments and
+actual spending when a request can fill only in part.
 
 ## Check the premises for your contract
 

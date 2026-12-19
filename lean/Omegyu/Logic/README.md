@@ -8,9 +8,16 @@ connect logical fields to storage operations. [Given](Given.lean) says
 what code does where another value is installed, and [Parts](Parts.lean)
 what the constructor and the methods of several parts do side by side.
 
-Use [Invariant](Invariant.lean) to check the constructor and every
+Use [TransitionSystem](TransitionSystem.lean) to prove a property over
+finite runs. Combine observations of a shared state with `sync` and
+accumulate proof-only history with `track`. See the
+[installed system](../Compile/Law/Sound/Transitions.lean) for the link
+to Prague execution.
+
+For one account, use [Invariant](Invariant.lean) to check the constructor and every
 installed entry against a property of persistent fields, immutable words
-and ether. [Deployment and history](../Compile/Law/Sound/Invariant.lean)
+and ether. The default policy admits extra ether.
+[Deployment and history](../Compile/Law/Sound/Invariant.lean)
 carry that property across settled transactions.
 
 State the intended effect independently of the implementation. For a
