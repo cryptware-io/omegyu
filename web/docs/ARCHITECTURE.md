@@ -33,6 +33,26 @@ restore a visible hint from the tab's session storage. It checks the
 published file and character position at the saved coordinates. It saves
 no source text and skips edited drafts.
 
+### Show code in the guide
+
+Use [Code](../app/src/code.tsx) for code blocks. The guide, playground,
+library and artifacts share the [snippet view](../app/src/snippet.tsx)
+and [CodeMirror setup](../app/src/code-view.ts). The same tokenizer
+colors a standalone example before and after CodeMirror loads.
+
+- Set `readOnly` and specify the language for standalone files. The
+  editor stays locked even when the reader enables Vim. The
+  [Solidity excerpts](../app/src/content/parallel.tsx) link to the full
+  files in Artifacts. Build panels mount ABI and bytecode editors when
+  readers expand them.
+- Set `readOnly={false}` with a language to let readers edit and rewind
+  an example without invoking Lean. Set `vim={false}` to omit Vim.
+- Pass `full` for a Lean listing that belongs to the browser project.
+  The editor checks the excerpt in its original file. Set `check`,
+  `build` or `vim` to `false` to disable each tool independently.
+  A standalone file can share a name with a playground example without
+  inheriting its build or hover data.
+
 ### Rebuild after a change
 
 Run `npm run content` in `web/app` in the docs shell. The build reports

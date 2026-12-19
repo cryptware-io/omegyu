@@ -1,3 +1,5 @@
+import { tokens } from './syntax';
+
 // This is a display lexer. Recognition never determines which code gets built.
 type Token = { from: number; to: number; kind: string };
 const words = (s: string) => new Set(s.split(' '));
@@ -11,9 +13,42 @@ const solidity =
   /\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|0x[\da-fA-F_]+|\d[\d_]*(?:\.\d+)?|[a-zA-Z_$][\w$]*|=>|:=/g;
 const json = /"(?:\\.|[^"\\])*"|true|false|null|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
 const ir = /0x[\da-fA-F]+|#\d+|\d+|[a-zA-Z_][\w.]*|[()[\]]/g;
-export function* fileTokens(name: string, text: string): Generator<Token> {
-  const sol = name.endsWith('.sol');
-  const data = name.endsWith('.json');
+const shell =
+  /(?<!\S)#[^\n]*|"(?:\\.|[^"\\])*"|'[^']*'|\$[\w@]+|(?<!\S)--?[a-z][\w-]*|(?<!\S)[A-Za-z_]\w*(?==)|&&|\|/g;
+const toml = /#[^\n]*|"(?:\\.|[^"\\])*"|\[+[^\]\n]+\]+|[\w-]+(?=\s*=)|\b(?:true|false|\d+)\b/g;
+
+export type Language = 'lean' | 'solidity' | 'json' | 'ir' | 'shell' | 'toml' | 'text';
+
+export function fileLanguage(name: string): Language {
+  if (name.endsWith('.lean')) return 'lean';
+  if (name.endsWith('.sol')) return 'solidity';
+  if (name.endsWith('.json')) return 'json';
+  if (name.endsWith('.toml')) return 'toml';
+  return name === 'imports.txt' ? 'text' : 'ir';
+}
+
+export function tokenClass(language: Language, kind: string) {
+  return (language === 'lean' ? 'lean-' : 'file-') + kind;
+}
+
+export function* fileTokens(language: Language, text: string): Generator<Token> {
+  if (language === 'lean') {
+    yield* tokens(text);
+    return;
+  }
+  if (language === 'text') return;
+  if (language === 'shell' || language === 'toml') {
+    for (const { 0: word, index: from } of text.matchAll(language === 'shell' ? shell : toml)) {
+      let kind = 'key';
+      if (word.startsWith('#')) kind = 'comment';
+      else if (/^['"\d]/.test(word) || word === 'true' || word === 'false') kind = 'lit';
+      else if (/^[-[&|]/.test(word)) kind = 'kw';
+      yield { from, to: from + word.length, kind };
+    }
+    return;
+  }
+  const sol = language === 'solidity';
+  const data = language === 'json';
   const pattern = sol ? solidity : data ? json : ir;
   let key = '';
   for (const m of text.matchAll(pattern)) {

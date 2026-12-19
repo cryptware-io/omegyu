@@ -1,5 +1,5 @@
-import { Compartment, EditorState, StateField, Text } from '@codemirror/state';
-import { EditorView, Decoration, keymap, highlightActiveLine } from '@codemirror/view';
+import { Compartment, EditorState, Text } from '@codemirror/state';
+import { EditorView, keymap, highlightActiveLine } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import { autocompletion, type CompletionContext } from '@codemirror/autocomplete';
 import { setDiagnostics, setDiagnosticsEffect } from '@codemirror/lint';
@@ -7,20 +7,8 @@ import { complete, info, type GoalsAt, type Diagnostic, type Point } from './che
 import { hints, note } from './hints';
 import { numberedLines, selectLines, type Lines } from './lines';
 import { bindings, listenVim, loadVim, vimEnabled } from './vim';
-import { tokens } from './syntax';
-
-function color(state: EditorState) {
-  return Decoration.set(
-    Array.from(tokens(state.doc.toString()), ({ from, to, kind }) =>
-      Decoration.mark({ class: 'lean-' + kind }).range(from, to),
-    ),
-  );
-}
-export const highlight = StateField.define({
-  create: color,
-  update: (value, tr) => (tr.docChanged ? color(tr.state) : value),
-  provide: (field) => EditorView.decorations.from(field),
-});
+import { access, codeView } from './code-view';
+import type { Language } from './file-syntax';
 
 // Lean counts Unicode scalars, CodeMirror counts UTF-16 code units.
 export function point(doc: Text, pos: number): Point {
@@ -38,6 +26,8 @@ type Options = {
   value: string;
   original: string;
   editable: boolean;
+  vim: boolean;
+  standalone: Language | undefined;
   prefix: string;
   suffix: string;
   line: number;
@@ -126,67 +116,64 @@ export function mountEditor(parent: HTMLElement, options: Options) {
   const start = initial.line(Math.min(initial.lines, options.line)).from;
   const mode = new Compartment();
   let enabled = options.editable;
-  let useVim = !!bindings && vimEnabled();
+  let useVim = options.vim && !!bindings && vimEnabled();
   let normal = useVim;
-  const hover = hints(
-    options.name,
-    options.original,
-    position,
-    local,
-    options.goTo,
-    async (doc, pos, draft) => {
-      try {
-        const item = (
-          await info(
-            file(doc),
-            position(doc, pos),
-            draft ? () => !active || doc !== view.state.doc : undefined,
-          )
-        )?.hover;
-        if (item && active)
-          return { from: local(doc, item.pos), to: local(doc, item.endPos), text: item.text };
-      } catch (error) {
-        if (active) options.error(error);
-      }
-    },
-  );
+  const hover = options.standalone
+    ? undefined
+    : hints(
+        options.name,
+        options.original,
+        position,
+        local,
+        options.goTo,
+        async (doc, pos, draft) => {
+          try {
+            const item = (
+              await info(
+                file(doc),
+                position(doc, pos),
+                draft ? () => !active || doc !== view.state.doc : undefined,
+              )
+            )?.hover;
+            if (item && active)
+              return { from: local(doc, item.pos), to: local(doc, item.endPos), text: item.text };
+          } catch (error) {
+            if (active) options.error(error);
+          }
+        },
+      );
   function cursorHint(editor: EditorView) {
-    hover.cursor(editor, normal && editor.hasFocus);
+    hover?.cursor(editor, normal && editor.hasFocus);
   }
   function editing() {
     const yes = enabled || useVim;
     return [
       useVim ? bindings!.vim() : [],
-      EditorState.readOnly.of(!yes),
-      EditorView.editable.of(yes),
-      EditorView.contentAttributes.of({
-        'aria-label': 'Program',
-        spellcheck: 'false',
-        role: 'textbox',
-        'aria-readonly': String(!yes),
-        tabindex: '0',
-      }),
-      ...(yes ? [autocompletion({ override: [suggestions], activateOnTypingDelay: 420 })] : []),
+      access(options.standalone ? options.name : 'Program', yes),
+      ...(yes && !options.standalone
+        ? [autocompletion({ override: [suggestions], activateOnTypingDelay: 420 })]
+        : []),
     ];
   }
-  const view: EditorView = new EditorView({
+  const view: EditorView = codeView({
     parent,
     doc: initial,
-    selection: { anchor: start },
+    language: options.standalone ?? 'lean',
+    anchor: start,
+    readOnly: false,
+    mode: mode.of(editing()),
+    gutter: numberedLines(options, first),
     extensions: [
-      highlight,
-      mode.of(editing()),
-      numberedLines(options, first),
       EditorState.transactionExtender.of((tr) =>
         tr.docChanged ? { effects: setDiagnosticsEffect.of([]) } : null,
       ),
       history(),
       highlightActiveLine(),
-      hover.extension,
+      hover?.extension ?? [],
       keymap.of([indentWithTab, ...defaultKeymap, ...historyKeymap]),
       EditorView.updateListener.of((update) => {
         if (update.docChanged) options.changed(file(update.state.doc).source);
-        if (update.selectionSet || update.docChanged) goals(update.view);
+        if (!options.standalone && (update.selectionSet || update.docChanged)) goals(update.view);
         if (useVim && (update.selectionSet || update.docChanged || update.focusChanged))
           cursorHint(update.view);
       }),
@@ -215,8 +202,8 @@ export function mountEditor(parent: HTMLElement, options: Options) {
       if (active && vimEnabled()) options.error(error);
     });
   }
-  const unsubscribe = listenVim(syncVim);
-  syncVim();
+  const unsubscribe = options.vim ? listenVim(syncVim) : undefined;
+  if (options.vim) syncVim();
   if (start)
     view.dispatch({ effects: EditorView.scrollIntoView(start, { y: 'start', yMargin: 36 }) });
   return {
@@ -261,7 +248,7 @@ export function mountEditor(parent: HTMLElement, options: Options) {
       view.focus();
     },
     destroy() {
-      unsubscribe();
+      unsubscribe?.();
       active = false;
       clearTimeout(timer);
       view.destroy();

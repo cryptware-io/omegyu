@@ -1,20 +1,86 @@
 import { test, expect } from './ui';
 import trace from '../../src/generated/trace.json' with { type: 'json' };
+import deployment from '../../src/generated/deployment.json' with { type: 'json' };
 
-test('the native setup fits a phone and keeps the executable outside the browser editor', async ({
+test('the native setup fits a phone and shows the executable in a read-only editor', async ({
   page,
 }) => {
   await page.goto('/docs/execution/#run-the-interpreter-locally');
   const article = page.locator('article');
-  const example = article.locator('figure.code').filter({ hasText: 'import OmegyuNative' });
-  await expect(example.locator('pre')).toContainText('transact Prague.nativeOracle');
-  await expect(article.locator('pre').filter({ hasText: 'nix flake init' })).toContainText(
-    'nix develop -c lake exe replay',
-  );
+  const example = article.getByRole('textbox', { name: 'Main.lean' });
+  await expect(example).toHaveAttribute('aria-readonly', 'true');
+  await expect(example.locator('.lean-type').first()).toHaveText('OmegyuNative');
+  await expect(example).toContainText('transact Prague.nativeOracle');
+  await expect(
+    article.getByRole('textbox', { name: 'Terminal' }).filter({ hasText: 'nix flake init' }),
+  ).toContainText('nix develop -c lake exe replay');
   for (const width of [1360, 390, 320]) {
     await page.setViewportSize({ width, height: 820 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
+});
+
+test('Foundry snippets share syntax colors and stay read-only with Vim enabled', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('omegyu-vim', 'true');
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (text: string) => {
+          document.body.dataset.copied = text;
+        },
+      },
+    });
+  });
+  await page.goto('/docs/deployment/');
+  const article = page.locator('article');
+  for (const [file, token, word] of [
+    ['Counter.lean', 'lean-kw', 'import'],
+    ['Main.lean', 'lean-type', 'Counter'],
+    ['Artifacts.sol', 'file-kw', 'function'],
+    ['Deploy.s.sol', 'file-kw', 'contract'],
+    ['lakefile.toml', 'file-key', 'name'],
+    ['Terminal', 'file-kw', '--init'],
+  ] as const) {
+    const editor = article.getByRole('textbox', { name: file, exact: true }).first();
+    await expect(editor).toHaveAttribute('aria-readonly', 'true');
+    await expect(editor).toHaveAttribute('contenteditable', 'false');
+    await expect(editor.locator('.' + token).first()).toHaveText(word);
+  }
+  const main = article.getByRole('textbox', { name: 'Main.lean' });
+  const before = await main.textContent();
+  await main.focus();
+  await page.keyboard.type('iChanged');
+  await main.press('Control+Enter');
+  await expect(main).toHaveText(before!);
+  await expect(article.locator('.toolbar, .diagnostics, .build-result, .vim-toggle')).toHaveCount(
+    0,
+  );
+  await article
+    .locator('figure')
+    .filter({ has: page.getByRole('textbox', { name: 'Main.lean' }) })
+    .getByRole('button', { name: 'Copy' })
+    .click();
+  await expect(page.locator('body')).toHaveAttribute('data-copied', deployment.exporter);
+});
+
+test('published builds mount read-only bytecode and ABI editors on demand', async ({ page }) => {
+  await page.goto('/docs/first-contract/');
+  const build = page.locator('.build-result').first();
+  await build.getByText('Published build').click();
+  const bytes = build.locator('.byte-data').filter({ hasText: 'Runtime bytecode' });
+  await expect(build.locator('.cm-editor')).toHaveCount(0);
+  await bytes.locator('summary').click();
+  const runtime = bytes.getByRole('textbox', { name: 'Runtime bytecode' });
+  await expect(runtime).toHaveAttribute('aria-readonly', 'true');
+  await expect(runtime.locator('.file-hex').first()).toBeVisible();
+  await bytes.locator('summary').click();
+  await expect(bytes.locator('.cm-editor')).toHaveCount(0);
+  await build.getByText('ABI', { exact: true }).click();
+  await expect(
+    build.getByRole('textbox', { name: 'ABI' }).locator('.file-key').first(),
+  ).toBeVisible();
 });
 
 test('the Foundry guide fits a phone and opens the script that upgrades the proxy', async ({

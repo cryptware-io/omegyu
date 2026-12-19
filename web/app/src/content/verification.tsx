@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { Code } from '../code';
+import { Code, Terminal } from '../code';
 import { filePath, sourcePath } from '../catalog';
 import { Listing, topic } from './topic';
 import data from '../generated/sources.json';
@@ -348,13 +348,13 @@ export const Execution = [
         directory, initialize the project and run the example. The commands use the planned first
         release.
       </p>
-      <Code name="Terminal" text={steps.native} />
+      <Terminal text={steps.native} />
       <p>
         The example sends the BN254 generator and the point at infinity to the addition precompile.
         The interpreter must return the generator. The receipt reports the gas charged, including
         intrinsic gas. Prague charges at least the calldata floor.
       </p>
-      <Code name="Main.lean" text={steps.replay} />
+      <Code readOnly language="lean" name="Main.lean" text={steps.replay} />
       <p>
         For an existing project, follow the{' '}
         <a href="https://github.com/cryptware-io/omegyu/tree/master/lean/native#use-your-own-flake">
@@ -395,8 +395,7 @@ export const Execution = [
         <code>master</code>. To repeat the run, initialize the curve library and run the same checks
         from the repository root.
       </p>
-      <Code
-        name="Terminal"
+      <Terminal
         text={
           'git submodule update --init lean/native/gnark-crypto\nnix develop .#ci -c ci/prague.sh'
         }
@@ -412,8 +411,7 @@ export const Execution = [
         synthetic history. Consensus and peer synchronization are outside this check.
       </p>
       <p>To replay one state test, filter by format and part of its name.</p>
-      <Code
-        name="Terminal"
+      <Terminal
         text={'nix develop .#ci -c just prague state_test test_tstore_rollback_on_failed_create'}
       />
       <p>
@@ -475,7 +473,7 @@ export const Execution = [
         tests a full rotation with 8,192 synthetic parent hashes and checks every retained hash
         against the running contract.
       </p>
-      <Code
+      <Terminal
         name="Terminal / lean/"
         text={'lake exe fixtures run eip2935\nlake exe fixtures history'}
       />
@@ -494,15 +492,20 @@ export const Artifacts = [
         {(artifact.deployedBytecode.length - 2) / 2} bytes.
       </p>
       <div className="bytecode">
-        <Code name="deployedBytecode" text={artifact.deployedBytecode} />
+        <Code readOnly language="ir" name="deployedBytecode" text={artifact.deployedBytecode} />
       </div>
       <details>
         <summary>ABI</summary>
-        <Code name="abi" text={JSON.stringify(artifact.abi, null, 2)} />
+        <Code readOnly language="json" name="abi" text={JSON.stringify(artifact.abi, null, 2)} />
       </details>
       <details>
         <summary>Persistent storage</summary>
-        <Code name="storageLayout" text={JSON.stringify(artifact.storageLayout, null, 2)} />
+        <Code
+          readOnly
+          language="json"
+          name="storageLayout"
+          text={JSON.stringify(artifact.storageLayout, null, 2)}
+        />
       </details>
       <p>
         Use <code>bytecode</code> for contract creation. For contracts with constructor inputs,
@@ -520,8 +523,7 @@ export const Artifacts = [
         In the directory where you saved the file, run the following commands with Foundry,{' '}
         <code>jq</code>, and a disposable unlocked local account.
       </p>
-      <Code
-        name="Terminal"
+      <Terminal
         text={`rpc=http://127.0.0.1:8545
 sender=$(timeout 15s cast rpc --rpc-url "$rpc" eth_accounts | timeout 5s jq -r '.[0]')
 sendLocal() { timeout 30s cast send --rpc-url "$rpc" --unlocked --from "$sender" "$@"; }
@@ -539,7 +541,7 @@ timeout 15s cast call --rpc-url "$rpc" "$address" 'count()(uint256)'`}
   topic(
     'Build the repository examples',
     <>
-      <Code name="Terminal / lean/" text="lake exe artifacts out" />
+      <Terminal name="Terminal / lean/" text="lake exe artifacts out" />
       <p>
         Open a JSON file in <code>out/</code> to inspect the ABI, creation bytes, and runtime
         bytecode. The persistent and transient storage descriptions use the Solidity layout format.

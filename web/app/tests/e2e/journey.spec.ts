@@ -10,7 +10,9 @@ test('the guide links to the bytes for the published counter', async ({ page, re
   const link = page.getByRole('link', { name: /JSON artifact/ });
   await expect(link).toHaveAttribute('href', '/artifacts/?file=Counter.json');
   const artifact = await (await request.get('/sources/Counter.json')).json();
-  await expect(page.locator('.bytecode pre')).toHaveText(artifact.deployedBytecode);
+  await expect(page.getByRole('textbox', { name: 'deployedBytecode' })).toHaveText(
+    artifact.deployedBytecode,
+  );
   expect(artifact.abi.map((entry: { name?: string }) => entry.name).filter(Boolean)).toEqual([
     'count',
     'increment',

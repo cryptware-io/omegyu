@@ -1,11 +1,9 @@
 import { Link } from 'react-router';
-import { Code } from '../code';
+import { Code, Terminal } from '../code';
 import { filePath, sourcePath } from '../catalog';
 import steps from '../generated/deployment.json';
 import { solidity } from './parallel';
 import { topic } from './topic';
-
-const terminal = (text: string) => <Code name="Terminal" text={text} />;
 
 export const Deployment = [
   topic(
@@ -16,9 +14,11 @@ export const Deployment = [
         scripts. The starter includes a counter, an upgradeable version, a proxy, and tests for all
         three. From a checkout, build the starter and run its tests.
       </p>
-      {terminal(
-        'git submodule update --init lean/native/gnark-crypto\nnix develop\njust foundry\ncd foundry',
-      )}
+      <Terminal
+        text={
+          'git submodule update --init lean/native/gnark-crypto\nnix develop\njust foundry\ncd foundry'
+        }
+      />
       <p>
         For the shortest path, skip to <a href="#start-a-local-chain">Start a local chain</a>. To
         work outside the repository, install <a href="https://lean-lang.org/install/">Elan</a>,{' '}
@@ -27,7 +27,7 @@ export const Deployment = [
         <a href="https://github.com/cryptware-io/omegyu/releases">Releases</a>. The archive includes
         the matching library sources. The example uses the planned first release.
       </p>
-      {terminal(steps.install)}
+      <Terminal text={steps.install} />
     </>,
   ),
   topic(
@@ -38,25 +38,25 @@ export const Deployment = [
         directory. For an existing project, use the matching Lean version and add only the
         dependency.
       </p>
-      {terminal(steps.project)}
+      <Terminal text={steps.project} />
       <p>
         Append the following entry to <code>lakefile.toml</code>. To use a local checkout, replace
         the <code>git</code> and <code>rev</code> lines with <code>path = "../omegyu"</code>. Run{' '}
         <code>lake update omegyu</code> and commit the generated manifest.
       </p>
-      <Code name="lakefile.toml" text={steps.dependency} />
+      <Code readOnly language="toml" name="lakefile.toml" text={steps.dependency} />
       <p>
         Replace <code>Counter.lean</code> with this contract. Unlike the playground counter, it
         takes a starting value. The type of <code>setup</code> adds one <code>uint256</code> to the
         constructor ABI.
       </p>
-      <Code name="Counter.lean" text={steps.counter} />
+      <Code readOnly language="lean" name="Counter.lean" text={steps.counter} />
       <p>
         Save the exporter as <code>Main.lean</code>. Build the imported modules, run the exporter,
         and inspect the ABI and storage layout.
       </p>
-      <Code name="Main.lean" text={steps.exporter} />
-      {terminal(steps.build)}
+      <Code readOnly language="lean" name="Main.lean" text={steps.exporter} />
+      <Terminal text={steps.build} />
       <p>
         For Forge, copy <code>foundry.toml</code> and the <code>script</code> directory from the
         starter. The direct deployment needs only <code>Counter.json</code>. The{' '}
@@ -71,12 +71,12 @@ export const Deployment = [
     'Start a local chain',
     <>
       <p>Run Anvil in a separate terminal. Keep it running through the upgrade.</p>
-      {terminal(steps.chain)}
+      <Terminal text={steps.chain} />
       <p>
         In the project terminal, select the first account. Use <code>--unlocked</code> only with
         your private local Anvil instance.
       </p>
-      {terminal(steps.signer)}
+      <Terminal text={steps.signer} />
     </>,
   ),
   topic(
@@ -86,7 +86,7 @@ export const Deployment = [
         Read the constructor types from the ABI. Pass the creation bytecode and the starting value
         to Cast. The command reads the address from the receipt, then calls the getter.
       </p>
-      {terminal(steps.cast)}
+      <Terminal text={steps.cast} />
       <p>
         The getter returns 41. Use <code>$COUNTER</code> for later calls.
       </p>
@@ -111,7 +111,7 @@ export const Deployment = [
         the counter to check its initial value during simulation.
       </p>
       {solidity('Deploy.s.sol', 'contract DeployCounter', 'abstract contract CounterProxy')}
-      {terminal(steps.forge)}
+      <Terminal text={steps.forge} />
       <p>
         This creates a new counter even if you already ran Cast. Open{' '}
         <Link to={filePath('Deploy.s.sol')}>Deploy.s.sol</Link> to see the imports, interfaces, and
@@ -134,7 +134,7 @@ export const Deployment = [
         chain. Read the two addresses from the local receipts. Use the implementation ABI at the
         proxy address to increment the count to 1.
       </p>
-      {terminal(steps.proxy)}
+      <Terminal text={steps.proxy} />
       <p>
         Save both addresses, the chain ID, receipts, artifacts, and source revision before another
         broadcast replaces <code>run-latest.json</code>.
@@ -151,7 +151,7 @@ export const Deployment = [
         one call to the proxy to switch implementations and run the migration.
       </p>
       {solidity('Deploy.s.sol', '    function migrate(', '\n}')}
-      {terminal(steps.upgrade)}
+      <Terminal text={steps.upgrade} />
       <p>
         The count is now 42. The owner and proxy address stay the same. A failed migration rolls
         back the implementation change. The newly deployed V2 still exists at its own address.

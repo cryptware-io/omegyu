@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { filePath } from './catalog';
 import catalog from './generated/declarations.json';
 import { Copy } from './copy';
+import { Snippet } from './snippet';
 
 export type Param = { type: string; name?: string; indexed?: boolean; components?: Param[] };
 export type Entry = {
@@ -114,8 +115,9 @@ function Interface({ build }: { build: Build }) {
   );
 }
 function Data({ name, value, hash }: { name: string; value: string; hash?: string }) {
+  const [open, setOpen] = useState(false);
   return (
-    <details className="byte-data">
+    <details className="byte-data" onToggle={(event) => setOpen(event.currentTarget.open)}>
       <summary>
         {name}
         {hash ? ' (' + ((value.length - 2) / 2).toLocaleString('en-US') + ' bytes)' : ''}
@@ -127,7 +129,13 @@ function Data({ name, value, hash }: { name: string; value: string; hash?: strin
           <Copy value={hash} label="Copy hash" />
         </div>
       )}
-      <pre tabIndex={0}>{value}</pre>
+      <Snippet
+        layout="output"
+        open={open}
+        name={name}
+        language={hash ? 'ir' : 'json'}
+        text={value}
+      />
       <Copy value={value} label={hash ? 'Copy bytes' : 'Copy ABI'} />
     </details>
   );

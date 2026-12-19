@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { EditorState, Compartment } from '@codemirror/state';
-import { Decoration, EditorView, keymap } from '@codemirror/view';
+import { Compartment } from '@codemirror/state';
+import { EditorView, keymap } from '@codemirror/view';
 import { defaultKeymap } from '@codemirror/commands';
 import { search, searchKeymap, openSearchPanel } from '@codemirror/search';
 import files from './generated/files.json';
@@ -9,7 +9,9 @@ import { filePath, sourcePath, usePageQuery } from './catalog';
 import { Copy } from './copy';
 import { FileContent, FileReader, type LineControls } from './file-reader';
 import { numberedLines, selectLines } from './lines';
-import { compactWords, displayFile, fileTokens } from './file-syntax';
+import { compactWords, displayFile, fileLanguage } from './file-syntax';
+import { codeView } from './code-view';
+import { Snippet } from './snippet';
 import { Arrow } from './arrow';
 import { FileBrowser, type DocumentLink } from './explorer';
 import './files.css';
@@ -97,25 +99,14 @@ function DocumentView({
   const pick = useEffectEvent(lines.pick);
   const clear = useEffectEvent(lines.clear);
   useEffect(() => {
-    const marks = Decoration.set(
-      Array.from(fileTokens(name, text), ({ kind, from, to }) =>
-        Decoration.mark({ class: 'file-' + kind }).range(from, to),
-      ),
-    );
-    const view = new EditorView({
+    const view = codeView({
       parent: host.current!,
       doc: text,
+      language: fileLanguage(name),
+      name,
+      readOnly: true,
+      gutter: numberedLines({ pick, clear }),
       extensions: [
-        EditorState.readOnly.of(true),
-        EditorView.editable.of(false),
-        EditorView.contentAttributes.of({
-          tabindex: '0',
-          role: 'textbox',
-          'aria-readonly': 'true',
-          'aria-label': name,
-        }),
-        EditorView.decorations.of(marks),
-        numberedLines({ pick, clear }),
         wrapping.of([]),
         search({ top: true }),
         keymap.of([...searchKeymap, ...defaultKeymap]),
@@ -134,7 +125,7 @@ function DocumentView({
       effects: wrapping.reconfigure(wrap ? EditorView.lineWrapping : []),
     });
   }, [editorRef, wrap, wrapping]);
-  return <div ref={host} className="source-view editor artifact-code" />;
+  return <Snippet layout="artifact" host={host} />;
 }
 
 function Contents({ file, raw, url }: { file: FileEntry; raw: string; url: string }) {

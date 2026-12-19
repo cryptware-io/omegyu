@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { Slot } from '../experiments';
 import { TransferPolicy } from '../lessons';
-import { Code } from '../code';
+import { Terminal } from '../code';
 import { Listing, topic } from './topic';
 import data from '../generated/sources.json';
 import compiler from '../generated/checker.json';
@@ -133,8 +133,7 @@ export const Intro = [
         From the repository root, start the development shell. It provides Lean {data.toolchain},
         Lake, a C compiler, and Foundry. Build the example you intend to edit.
       </p>
-      <Code
-        name="Terminal"
+      <Terminal
         text={
           'git submodule update --init lean/native/gnark-crypto\nnix develop\njust build Examples.Access.ManagedLimit\njust check Examples/Access/ManagedLimit.lean'
         }
@@ -266,7 +265,7 @@ export const First = [
         <strong>Download</strong>, save <code>Counter.lean</code> in the repository's{' '}
         <code>lean/</code> directory, and run these commands from that directory.
       </p>
-      <Code
+      <Terminal
         name="Terminal in lean/"
         text={
           'lake build Omegyu.Dsl.Deriving.Interface Omegyu.Dsl.Packing\nlake env lean Counter.lean'
@@ -843,7 +842,7 @@ export const Proofs = [
         setter relies on the configured authority. You still need to review the policy that the
         authority enforces.
       </p>
-      <Code name="Terminal in lean/" text="lake build Examples.Access.ManagedLimit.Laws" />
+      <Terminal name="Terminal in lean/" text="lake build Examples.Access.ManagedLimit.Laws" />
       <aside>
         Try making the setter store zero. This is still a valid program. The proof fails because the
         setter must store the requested value for every <code>x</code>.

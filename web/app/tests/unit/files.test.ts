@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { compactWords, displayFile, fileTokens } from '../../src/file-syntax';
+import { Code } from '../../src/code';
+import { compactWords, displayFile, fileLanguage, fileTokens } from '../../src/file-syntax';
 import files from '../../src/generated/files.json';
 import benchmark from '../../src/generated/benchmark.json';
 import catalog from '../../src/generated/contracts.json';
@@ -8,6 +11,48 @@ import { search } from '../../src/search-index';
 
 const values = (s: string) => Array.from(s.matchAll(/0x[0-9a-f]+(?=#256)/gi), (m) => BigInt(m[0]));
 const source = (name: string) => readFileSync('public/sources/' + name, 'utf8');
+
+test('snippet options separate editing and Vim from Lean tools', () => {
+  const contract = { name: 'Counter.lean', text: 'import Omegyu', full: 'import Omegyu' };
+  const lean = renderToStaticMarkup(createElement(Code, contract));
+  expect(lean).toContain('Check');
+  expect(lean).toContain('Build');
+  expect(lean).toContain('Vim');
+  const edit = renderToStaticMarkup(
+    createElement(Code, { ...contract, check: false, build: false, vim: false }),
+  );
+  expect(edit).toContain('Edit');
+  expect(edit).not.toMatch(/Check|Build|Vim/);
+  const solidity = renderToStaticMarkup(
+    createElement(Code, {
+      name: 'Token.sol',
+      language: 'solidity',
+      text: 'contract Token {}',
+      readOnly: false,
+    }),
+  );
+  expect(solidity).toContain('Edit');
+  expect(solidity).toContain('Vim');
+  expect(solidity).not.toMatch(/Check|Build|Download|\.lean/);
+});
+
+test('read-only snippets preserve highlighting before CodeMirror loads', () => {
+  const html = renderToStaticMarkup(
+    createElement(Code, {
+      name: 'Main.lean',
+      language: 'lean',
+      text: 'import Counter',
+      readOnly: true,
+    }),
+  );
+  expect(html).toContain('<span class="lean-kw">import</span>');
+  expect(html).toContain('<span class="lean-type">Counter</span>');
+  expect(html).not.toMatch(/Check|Build|Vim|Edit/);
+  const command = 'git submodule update --init lean/native/gnark-crypto';
+  expect(Array.from(fileTokens('shell', command), (t) => command.slice(t.from, t.to))).toEqual([
+    '--init',
+  ]);
+});
 
 test('artifact files contain the published contracts and both sides of every comparison', () => {
   const names = new Set(files.map((f) => f.name));
@@ -42,7 +87,7 @@ test('artifact highlighting keeps ranges ordered and the data intact', () => {
     for (const { line } of jumps) expect(lines[line - 1]).toBeTruthy();
     let last = 0;
     const kinds = new Set();
-    for (const { from, to, kind } of fileTokens(name, text)) {
+    for (const { from, to, kind } of fileTokens(fileLanguage(name), text)) {
       if (from < last || to <= from || to > text.length) throw Error(name + ' token at ' + from);
       last = to;
       kinds.add(kind);

@@ -1,11 +1,14 @@
 /* CodeMirror and the static examples share the same tokens. */
+.file-kw,
 .lean-kw {
   color: light-dark(#963a13, #ffab86);
   font-weight: 550;
 }
+.file-type,
 .lean-type {
   color: light-dark(#005580, #8ed9ff);
 }
+.file-comment,
 .lean-comment {
   color: light-dark(#526453, #9eb6a5);
   font-style: italic;
@@ -13,8 +16,28 @@
 .lean-tactic {
   color: light-dark(#66459e, #c7a8ff);
 }
-.lean-lit {
+.file-key {
+  color: var(--ocean);
+}
+.file-op {
+  color: var(--red);
+  font-weight: 600;
+}
+.lean-lit,
+.file-hex,
+.file-lit {
   color: light-dark(#115e50, #8ce0c0);
+}
+.file-builtin,
+.file-number {
+  color: light-dark(#69449b, #cdb1ff);
+}
+.file-function {
+  color: light-dark(#805107, #f9d280);
+}
+.file-padding,
+.file-qualifier {
+  color: light-dark(#5b6b76, #99aeb9);
 }
 .cm-editor .cm-content {
   tab-size: 2;
@@ -149,7 +172,7 @@
   font: 12px var(--mono);
   flex-wrap: wrap;
 }
-.file-info span {
+.file-info > span {
   margin-right: auto;
   color: var(--muted);
 }
@@ -163,6 +186,21 @@
   min-height: 0;
   flex: none;
   overflow: hidden;
+}
+.read-only .editor {
+  min-height: 0;
+}
+.read-only .editor-host,
+.read-only .cm-editor {
+  height: auto;
+}
+.read-only .cm-scroller,
+.read-only .editor pre {
+  max-height: calc(22 * 1.8em + 36px);
+}
+.read-only .editor pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .inline-editor .toolbar {
   position: static;
@@ -210,7 +248,7 @@
 .result-heading,
 .fact-row,
 .digest,
-.byte-data > div {
+.byte-data > div:not(.read-only) {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -268,7 +306,10 @@
 .build-result summary::marker {
   color: var(--ocean);
 }
-.build-result details pre {
+.build-result .read-only .cm-scroller {
+  max-height: 250px;
+}
+.build-result details > pre {
   border-radius: 5px;
   padding: 9px 12px;
   background: var(--paper);
@@ -329,7 +370,7 @@
     gap: 9px;
     padding: 8px 12px;
   }
-  .file-info span {
+  .inline-editor:not(.read-only) .file-info > span {
     flex-basis: 100%;
   }
   .inline-editor .toolbar {

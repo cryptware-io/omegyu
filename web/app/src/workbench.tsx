@@ -1,16 +1,23 @@
 import { useState, useEffect, useCallback, useRef, useEffectEvent, type ReactNode } from 'react';
 import type { LineControls } from './file-reader';
+import type { Language } from './file-syntax';
 import type { mountEditor } from './editor';
 import { check, type Report, type Point, type GoalsAt } from './checker';
 import { BuildOutput, entries, usePublication, type Build } from './artifact';
 import { Copy } from './copy';
-import { tokens } from './syntax';
+import { Highlighted, Snippet } from './snippet';
 
 import { useVim, VimToggle, vimEnabled, loadVim } from './vim';
 
 type Editor = ReturnType<typeof mountEditor>;
-type Props = {
+export type Tools = {
+  vim?: boolean | undefined;
+  check?: boolean | undefined;
+  build?: boolean | undefined;
+};
+type Props = Tools & {
   library?: LineControls;
+  standalone?: Language;
   name: string;
   original: string;
   excerpt?: string;
@@ -125,26 +132,6 @@ function Diagnostics({
 const precedes = (a: Point, b: Point) =>
   a.line < b.line || (a.line === b.line && a.column <= b.column);
 
-function LeanText({ text }: { text: string }) {
-  const parts: ReactNode[] = [];
-  let end = 0;
-  for (const t of tokens(text)) {
-    parts.push(
-      text.slice(end, t.from),
-      <span key={t.from} className={'lean-' + t.kind}>
-        {text.slice(t.from, t.to)}
-      </span>,
-    );
-    end = t.to;
-  }
-  return (
-    <>
-      {parts}
-      {text.slice(end)}
-    </>
-  );
-}
-
 function Goals({ value, report }: { value: GoalsAt; report: Report | undefined }) {
   const { point, goals, kind } = value;
   const proved = report?.completed?.some(
@@ -174,12 +161,12 @@ function Goals({ value, report }: { value: GoalsAt; report: Report | undefined }
             <div className="hypothesis" key={j}>
               <b>{h.names.join(' ')}</b>
               {' : '}
-              <LeanText text={h.type + (h.value ? ' := ' + h.value : '')} />
+              <Highlighted language="lean" text={h.type + (h.value ? ' := ' + h.value : '')} />
             </div>
           ))}
           <div className="target">
             {kind === 'tactic' && <span aria-label="Goal">|- </span>}
-            <LeanText text={target} />
+            <Highlighted language="lean" text={target} />
           </div>
         </div>
       ))}
@@ -187,7 +174,18 @@ function Goals({ value, report }: { value: GoalsAt; report: Report | undefined }
   );
 }
 
-export function Workbench({ name, original, excerpt, selector, renderAside, library }: Props) {
+export function Workbench({
+  name,
+  original,
+  excerpt,
+  selector,
+  renderAside,
+  library,
+  standalone,
+  vim: allowVim = true,
+  check: allowCheck = !standalone,
+  build: allowBuild = !standalone,
+}: Props) {
   const inline = excerpt !== undefined;
   const inLibrary = !!library;
   const key = 'omegyu.lean.1.' + name;
@@ -200,7 +198,7 @@ export function Workbench({ name, original, excerpt, selector, renderAside, libr
   const [expanded, expand] = useState(false);
   const [editing, setEditing] = useState(!inline);
   const editable = useRef(!inline);
-  const vim = useVim();
+  const vim = useVim() && allowVim;
   const [mode, setMode] = useState('normal');
   const [source, edit] = useState(original);
   const [ready, enable] = useState(false);
@@ -222,7 +220,7 @@ export function Workbench({ name, original, excerpt, selector, renderAside, libr
   const [message, status] = useState('');
   const [resetting, ask] = useState(false);
   const [storage, persist] = useState(true);
-  const options = entries(name);
+  const options = allowBuild ? entries(name) : [];
   const initial = options.at(-1) ?? '';
   const [declaration, setName] = useState(initial);
   const [config, configure] = useState(!!initial);
@@ -282,7 +280,7 @@ export function Workbench({ name, original, excerpt, selector, renderAside, libr
     async function mount() {
       const [{ mountEditor }] = await Promise.all([
         import('./editor'),
-        vimEnabled() && loadVim().catch(fail),
+        allowVim && vimEnabled() && loadVim().catch(fail),
       ]);
       if (!live || !host.current) return;
       if (!inline && !revision) {
@@ -299,6 +297,8 @@ export function Workbench({ name, original, excerpt, selector, renderAside, libr
         prefix,
         suffix,
         editable: editable.current,
+        vim: allowVim,
+        standalone,
         goTo: (line) => goTo(line),
         clear: () => clear(),
         pick: inLibrary ? (line, extend) => pick(line, extend) : undefined,
@@ -340,6 +340,8 @@ export function Workbench({ name, original, excerpt, selector, renderAside, libr
     };
   }, [
     revision,
+    standalone,
+    allowVim,
     name,
     key,
     inline,
@@ -394,20 +396,22 @@ export function Workbench({ name, original, excerpt, selector, renderAside, libr
       expand(true);
     } else editor.current?.jump(at);
   }
-  const toggle = (
+  const toggle = allowVim && (
     <VimToggle ready={ready} on={vim} mode={mode} focus={() => editor.current?.focus()} />
   );
   const commands = (
     <>
-      <button
-        className="primary"
-        aria-keyshortcuts="Control+Enter Meta+Enter"
-        disabled={!ready || !!message}
-        onClick={() => run()}
-      >
-        {!inline && <CommandIcon action="check" />}Check
-      </button>
-      {(!inline || initial || inLibrary) && (
+      {allowCheck && (
+        <button
+          className="primary"
+          aria-keyshortcuts="Control+Enter Meta+Enter"
+          disabled={!ready || !!message}
+          onClick={() => run()}
+        >
+          {!inline && <CommandIcon action="check" />}Check
+        </button>
+      )}
+      {allowBuild && (!inline || initial || inLibrary) && (
         <button
           className="compile"
           disabled={!ready || !!message || (config && !declaration.trim())}
@@ -450,7 +454,7 @@ export function Workbench({ name, original, excerpt, selector, renderAside, libr
       <div
         className={'workspace ' + (inline ? 'inline-editor' : 'playground')}
         onKeyDownCapture={(e) => {
-          if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          if (allowCheck && (e.ctrlKey || e.metaKey) && e.key === 'Enter') {
             e.preventDefault();
             e.stopPropagation();
             void run();
@@ -459,32 +463,7 @@ export function Workbench({ name, original, excerpt, selector, renderAside, libr
       >
         <div className="panes">
           <div className="buffer">
-            {inLibrary ? null : inline ? (
-              <div className="file-info">
-                <span>
-                  {name}.lean
-                  {partial && !expanded
-                    ? ' / Lines ' + first + '-' + (first + visible.split('\n').length - 1)
-                    : ''}
-                </span>
-                {partial && (
-                  <button
-                    aria-expanded={expanded}
-                    disabled={
-                      !!message ||
-                      (expanded && (!source.startsWith(before) || !source.endsWith(after)))
-                    }
-                    onClick={() => expand(!expanded)}
-                  >
-                    {expanded ? 'Show excerpt' : 'Full file'}
-                  </button>
-                )}
-                <a href={'/sources/' + name + '.lean'} download>
-                  Download
-                </a>
-                <Copy value={visible} />
-              </div>
-            ) : (
+            {!inline && (
               <div className="toolbar">
                 {selector}
                 {commands}
@@ -512,21 +491,48 @@ export function Workbench({ name, original, excerpt, selector, renderAside, libr
                 <button onClick={() => ask(false)}>Cancel</button>
               </div>
             )}
-            <div
-              className={inLibrary ? 'editor source-view' : 'editor'}
-              style={
-                inline && !inLibrary
-                  ? { height: 'calc(' + Math.min(22, rows) * 1.8 + 'em + 36px)' }
-                  : undefined
-              }
-            >
-              {!ready && inline && (
-                <pre tabIndex={0}>
-                  <code>{visible}</code>
-                </pre>
-              )}
-              <div className="editor-host" ref={host} />
-            </div>
+            {inline && !inLibrary ? (
+              <Snippet
+                layout="inline"
+                name={
+                  (standalone ? name : name + '.lean') +
+                  (partial && !expanded
+                    ? ' / Lines ' + first + '-' + (first + visible.split('\n').length - 1)
+                    : '')
+                }
+                text={visible}
+                rows={rows}
+                host={host}
+                ready={ready}
+                actions={
+                  <>
+                    {partial && (
+                      <button
+                        aria-expanded={expanded}
+                        disabled={
+                          !!message ||
+                          (expanded && (!source.startsWith(before) || !source.endsWith(after)))
+                        }
+                        onClick={() => expand(!expanded)}
+                      >
+                        {expanded ? 'Show excerpt' : 'Full file'}
+                      </button>
+                    )}
+                    {!standalone && (
+                      <a href={'/sources/' + name + '.lean'} download>
+                        Download
+                      </a>
+                    )}
+                  </>
+                }
+              />
+            ) : (
+              <Snippet
+                layout={inLibrary ? 'library' : 'playground'}
+                host={host}
+                fallback={!ready && inline ? visible : ''}
+              />
+            )}
             {inline ? (
               <div className="toolbar">
                 {commands}

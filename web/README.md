@@ -20,6 +20,10 @@ run `just site`, then `just preview` and open
 
 - Register a chapter in [navigation](app/src/content/routes.ts) and
   [the guide](app/src/content/guide.ts). Use headings that describe tasks.
+- Use [Listing](app/src/content/topic.tsx) for a checked Lean excerpt.
+  Use [Code](app/src/code.tsx) with `readOnly`, `language`, `name` and
+  `text` for a standalone file, or `Terminal` for a shell command.
+  See [the Foundry guide](app/src/content/deployment.tsx) for examples.
 - Edit [exercise files](app/snippets) or [contracts](../lean/Examples)
   and select excerpts by declaration. Run `npm run content` from
   `web/app` after a Lean change. The [incremental build](docs/ARCHITECTURE.md#rebuild-after-a-change)
@@ -47,6 +51,10 @@ for Chromium features that don't need a full compiler. See
 [how the tests share resources](docs/ARCHITECTURE.md#run-browser-tests).
 
 ## Use the editors
+
+Standalone examples such as the Foundry starter use the same CodeMirror
+view as the playground. You can select and copy these examples. Only
+listings with **Edit** or **Rewind** support changes.
 
 Press **Ctrl+K** or **Cmd+K** to search. In **Library** and **Artifacts**,
 filter the file tree by path. On a phone, select **Browse files**. Click a

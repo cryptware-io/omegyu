@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { filePath } from '../catalog';
 import { Payment } from '../experiments';
-import { Code } from '../code';
+import { Terminal } from '../code';
 import benchmark from '../generated/benchmark.json';
 import { Listing, topic } from './topic';
 import { solidity } from './parallel';
@@ -274,7 +274,7 @@ export const Benchmarks = [
         arithmetic. For each test that transfers tokens, both implementations use the same Omegyu
         ERC-20 token.
       </p>
-      <Code
+      <Terminal
         name="Terminal at the repository root"
         text={'nix develop\njust docs-install\njust artifacts\njust compare'}
       />
