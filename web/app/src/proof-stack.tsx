@@ -109,13 +109,13 @@ const notes = {
     guide: 'compiler/#encode-the-instructions',
   },
   Execution: {
-    heading: 'Run the bytecode',
+    heading: 'Verify EVM execution',
     text: (
       <>
-        Omegyu's EVM executes the bytecode and tracks gas use. A{' '}
+        Omegyu implements the EVM in Lean. A{' '}
         <Link to={sourcePath(transaction.module, transaction.line)}>formal proof</Link> shows that
-        each transaction receipt follows Omegyu's Prague rules for execution and gas, including
-        calls that revert.
+        the interpreter executes transactions and charges gas according to Omegyu's model of
+        Ethereum's Prague specification.
       </>
     ),
     detail: 'First ' + number(trace.first.used) + '  /  Next ' + number(trace.again.used) + ' gas',
@@ -138,7 +138,7 @@ function ExecutionTests() {
       </svg>
       <span>
         <strong>{number(data.fixtures.total)} Prague test cases</strong>
-        Ethereum execution tests {data.fixtures.release}
+        Official Ethereum execution tests {data.fixtures.release}
       </span>
       <Arrow />
     </Link>
