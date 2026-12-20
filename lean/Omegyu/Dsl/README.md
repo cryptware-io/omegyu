@@ -6,6 +6,12 @@ provides the argument conventions for handlers. [Deriving](Deriving.lean)
 and [Packing](Packing.lean) turn Lean declarations into instances and
 field accessors. [Budgets](Budgets.lean) handles certificate declarations.
 
+Preserve [evaluation order](../../../docs/style.md#sequence-actions) when
+adding notation. Lean lifts a nested `←` before expanding term macros.
+Bind a repeated location once and keep conditional actions inside the
+branch that runs them. [Action tests](../../Tests/Order/Actions.lean)
+check the installed handlers and read back the compiled contract's state.
+
 Code carries the type of the value its contract's constructor installs.
 `Constructor [A] Terms` returns that value, `IFoo.Impl.Given Terms` reads it
 with `immutable`, and `deployed` joins the two only when the types agree.

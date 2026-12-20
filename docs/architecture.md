@@ -16,6 +16,11 @@ the emitted bytes. The soundness results relate the two executions.
 | [Emit and assemble](../lean/Omegyu/Compile/Contract.lean) | Creation code and a runtime template | [Checked emission](../lean/Omegyu/Compile/Law/Sound/Emitted.lean) and [decoding](../lean/Omegyu/Evm/Asm/Decode.lean) |
 | [Execute](../lean/Omegyu/Evm/Machine.lean) | Return data, effects or a classified failure | [Compiler soundness](../lean/Omegyu/Compile/Law/Sound.lean) and [Prague transactions](../lean/Omegyu/Evm/Prague/Execution.lean) |
 
+The compiler receives the elaborated statements. The DSL establishes
+[evaluation order](style.md#sequence-actions) before this boundary.
+The [action tests](../lean/Tests/Order/Actions.lean) check which branches
+run and how many times a storage key is computed.
+
 ## Tie code to the contract that installs it
 
 A constructor returns the value that deployment embeds in the runtime.

@@ -25,8 +25,10 @@ def init : Constructor [Parameters] Parameters := fun p => do
   require p.loanToken != 0 && p.collateralToken != 0 && p.oracle != 0 else Error.revert .InvalidMarket
   require 0 < p.lltv && p.lltv < Interest.wad else Error.revert .InvalidMarket
   Interest.Kink.validate p.curve
-  require (← hasCode p.loanToken) && (← hasCode p.collateralToken) && (← hasCode p.oracle) else
-    Error.revert .InvalidMarket
+  let loan ← hasCode p.loanToken
+  let collateral ← hasCode p.collateralToken
+  let oracle ← hasCode p.oracle
+  require loan && collateral && oracle else Error.revert .InvalidMarket
   book.lastUpdate ≔ timestamp
   return p
 

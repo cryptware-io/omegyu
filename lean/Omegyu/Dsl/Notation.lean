@@ -701,21 +701,78 @@ open Lean Elab Term in
 def elabReportingChoice : TermElab := fun stx expected? =>
   Derived.reporting stx (elabChoice stx expected?)
 
-/-- `require c else e`: goes on when `c` holds and runs `e` otherwise, code
-that ends the call, such as `Error.revert (.Insufficient balance amount)`
-or `panicWith code`. -/
+/-- Run the failure action and compute its arguments only if `c` is false. -/
 scoped syntax "require " term " else " term : doElem
 scoped syntax term:max " ≔ " term : doElem
 scoped syntax term:max " += " term : doElem
 scoped syntax term:max " -= " term : doElem
 
+open Lean in
+/-- Bind the location before the load. An action in a key runs once, even
+when the right operand changes the state used to compute that key. -/
+private def updateCell (place op value : Term) : MacroM Syntax :=
+  `(doElem| do
+    let cell := $place
+    cell.set ($op (← cell.load) $value))
+
 macro_rules
-  | `(doElem| require $c else $e) => `(doElem| requireElse $c $e)
+  | `(doElem| require $c else $e) => `(doElem| requireElse $c (do $e:term))
   | `(doElem| $place:term ≔ $value) => `(doElem| ($place).set $value)
-  | `(doElem| $place:term += $value) =>
-    `(doElem| ($place).set ((← ($place).load) + $value))
-  | `(doElem| $place:term -= $value) =>
-    `(doElem| ($place).set ((← ($place).load) - $value))
+  | `(doElem| $place:term += $value) => do updateCell place (← `(HAdd.hAdd)) value
+  | `(doElem| $place:term -= $value) => do updateCell place (← `(HSub.hSub)) value
+
+open Lean Elab Term in
+/-- Lean lifts nested actions before expanding term macros. Put an effectful
+right operand in its own `do` block while the original operand boundaries
+are still visible. Return whether the parent can lift an action from here.
+Nested `do` terms have their own monad and handle their own actions. -/
+private def shortCircuit (stx : Syntax) : TermElabM (Syntax × Bool) := do
+  let .node info kind args := stx | return (stx, false)
+  if stx.isQuot || kind == ``Parser.Term.do then return (stx, false)
+  let mut nested := kind == ``Parser.Term.nestedAction
+  let mut last := false
+  let mut children := Array.emptyWithCapacity args.size
+  for arg in args.attach do
+    let (child, lifts) ← shortCircuit arg.val
+    nested := nested || lifts
+    last := lifts
+    children := children.push child
+  let out := Syntax.node info kind children
+  if last then
+    match out with
+    | `($x && $y) =>
+      return ((← withRef stx `((← branch (α := Expr _ .bool) $x (do return $y) (pure false)))).raw, true)
+    | `($x || $y) =>
+      return ((← withRef stx `((← branch (α := Expr _ .bool) $x (pure true) (do return $y)))).raw, true)
+    | _ => pure ()
+  return (out, nested)
+termination_by sizeOf stx
+decreasing_by exact Nat.lt_of_lt_of_le (Array.sizeOf_lt_of_mem arg.property) (by simp)
+
+open Lean Elab Term Meta in
+/-- Keep ordinary Lean blocks and pure Boolean expressions on their normal
+elaboration path. A nested block can infer its monad from an action. -/
+@[scoped term_elab Lean.Parser.Term.do]
+def elabConditionalActions : TermElab := fun stx expected? => do
+  let `(do $seq:doSeq) := stx | throwUnsupportedSyntax
+  let candidate := seq.raw.find? fun term =>
+    match term with
+    | `($_ && $y) | `($_ || $y) => (y.raw.find? (·.isOfKind ``Parser.Term.nestedAction)).isSome
+    | _ => false
+  if candidate.isNone then throwUnsupportedSyntax
+  tryPostponeIfNoneOrMVar expected?
+  let ty ← expected?.mapM fun ty => do whnfR (← instantiateMVars ty)
+  if let some ty := ty then
+    unless ty.getAppFn.isMVar || ty.isAppOfArity ``Omegyu.Code 3 do throwUnsupportedSyntax
+  if ty.isNone || ty.any (·.getAppFn.isMVar) then
+    let saved ← saveState
+    let result ← Do.elabDo stx expected?
+    unless (← whnfR (← instantiateMVars (← inferType result))).isAppOfArity ``Omegyu.Code 3 do
+      return result
+    saved.restore
+  let (body, _) ← shortCircuit seq.raw
+  let block ← `(do $(⟨body⟩):doSeq)
+  withMacroExpansion stx block <| Do.elabDo block expected?
 
 end Dsl
 end Omegyu

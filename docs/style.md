@@ -71,6 +71,19 @@ is one ABI argument. Keep raw expressions, statement constructors and
 continuations inside transformations that need them. Bind an action once.
 Use source types for named arguments and explicit signatures for helpers.
 
+### Sequence actions
+
+In a contract `do` block, `balances[← next] += amount` runs `next` once.
+Both `+=` and `-=` load the selected cell before running actions in the
+right operand. If that operand writes the same cell, the update still
+uses the original balance.
+
+The right side of `&&` runs only when the left side is true. The right
+side of `||` runs only when the left side is false. In `require ok else …`,
+the contract computes the error arguments only when `ok` is false.
+To run an action on both paths, bind it before the condition. See the
+[evaluation order tests](../lean/Tests/Order/Actions.lean).
+
 ## Choose the storage representation
 
 Use `Value` for computation and ABI encoding, `Storable` for packed data

@@ -59,7 +59,8 @@ def create3 {V} {ι : Operand} (init : Expr V .bytes) (salt : Expr V .u256)
   let relay ← create2 (raw Create3.relay) salt
   require relay != 0 else Create3.Error.revert .RelayUnavailable
   let target ← val (Create3.target relay)
-  require target != 0 && !(← hasCode target) else Create3.Error.revert .AddressOccupied
+  let occupied ← hasCode target
+  require target != 0 && !occupied else Create3.Error.revert .AddressOccupied
   require (← rawCall relay init value) else Create3.Error.revert .DeploymentFailed
   require (← hasCode target) else Create3.Error.revert .DeploymentFailed
   return target

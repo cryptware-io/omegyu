@@ -1,6 +1,7 @@
 import Omegyu.Check
 import Omegyu.Dsl.Notation
 import Omegyu.Std.ERC.Interfaces.ERC20
+import Tests.Order.Actions
 import Tests.Unit
 
 /-!
@@ -212,6 +213,6 @@ def asked : Test :=
       expect "what the callee took" r (.returned (wordBytes [word 7]))
       expect "the callee's ether after" (net.world.account 1).balance (word 5) }
 
-def tests : List Test := [first, working, asked]
+def tests : List Test := [first, working, asked, Actions.sequencing]
 
 end Tests.Order

@@ -41,8 +41,10 @@ def approval : Part [Address, Address] Unit :=
   impl.module.behind approve |>.once Approval.store.executor
 
 def authorizeUpgrade : Action [Address] Unit := fun target => do
-  require caller != 0 && caller == (← Approval.store.executor.load) &&
-    target == (← Approval.store.candidate.load) else Error.revert .UnauthorizedUpgrade
+  let executor ← Approval.store.executor.load
+  let candidate ← Approval.store.candidate.load
+  require caller != 0 && caller == executor && target == candidate else
+    Error.revert .UnauthorizedUpgrade
 
 def contract : Contract :=
   UUPS.custom "Release" authorizeUpgrade approval
