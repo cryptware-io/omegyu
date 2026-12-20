@@ -14,6 +14,7 @@ the corresponding JSON formats.
 | Derive execution bounds | [Resources](Resources/README.md) |
 | Relate emitted code to source behavior | [Soundness](Law/Sound.lean) and [history](Law/Sound/History.lean) |
 | Choose observations and model outside activity | [Installed transitions](Law/Sound/Transitions.lean) |
+| Follow registered contracts through deployment and calls | [Launch](Law/Sound/Launch.lean) and [network invariants](Law/Sound/Protocol.lean) |
 | Prove a property after every settlement | [Account invariants](Law/Sound/Invariant.lean) |
 
 Review the [compiler guarantees](../../../docs/architecture.md) before

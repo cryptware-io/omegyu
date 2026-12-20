@@ -305,7 +305,7 @@ export const Lifetime = [
       </p>
       <p>
         Write the condition once, then prove an{' '}
-        <Link to={sourcePath('Omegyu.Logic.Invariant', 93)}>Invariant</Link> for the assembled
+        <Link to={sourcePath('Omegyu.Logic.Invariant', 167)}>Invariant</Link> for the assembled
         contract. Show that deployment establishes it and that extra ether alone preserves it. Use{' '}
         <code>invariant_entries</code> to check the dispatch table. Lean handles views and asks for
         a proof for each remaining method and the receiver.
@@ -330,6 +330,30 @@ export const Lifetime = [
         credits that fit in the balance word also meet this policy. If your proof requires an
         unchanged balance, use <code>adjust := Eq</code>. You must then show that both fee
         settlement and outside activity leave the balance unchanged.
+      </p>
+      <h3 id="prove-that-recorded-assets-are-backed">Prove that recorded assets are backed</h3>
+      <p>
+        A vault holds 175 tokens. Someone transfers 7 tokens directly to its address. The vault now
+        holds 182 tokens but still records 175 as assets. Prove that the token balance covers
+        recorded assets and that share balances add up to the outstanding supply.
+      </p>
+      <p>
+        Use the same <Link to="/docs/linked-contracts/">registration</Link> for gas and payments.
+        The{' '}
+        <Link to={sourcePath('Omegyu.Std.ERC.Vault.Law.Protocol', 180)}>
+          vault deployment proof
+        </Link>{' '}
+        checks which token the constructor selects. Token proves that transfers move the requested
+        amount. Vault proves that it never grants an allowance on its reserve. This matters because
+        a spender could otherwise withdraw tokens directly through <code>transferFrom</code>.
+      </p>
+      <p>
+        <Link to={sourcePath('Omegyu.Std.ERC.Vault.Law.Protocol', 223)}>Pricing.history</Link>{' '}
+        covers any admitted sequence of transactions to either address while both contracts stay
+        installed. The addresses must differ and the vault can't be the transaction sender. A revert
+        restores both ledgers and still costs gas. Use the{' '}
+        <Link to={sourcePath('Omegyu.Compile.Law.Sound.Protocol', 287)}>network theorem</Link> for
+        your own property over persistent storage.
       </p>
       <h3>Combine contracts or track history</h3>
       <p>

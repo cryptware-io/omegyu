@@ -122,9 +122,11 @@ export const LinkedContracts = [
         Withdrawals and redemptions use <code>transfer</code>.
       </p>
       <p>
-        For your own protocol, use <code>methodCost</code> to get the callee's certificate. Bind it
-        to a constructor or method argument with <code>cost.atAddress address</code>. Pass the
-        mapping from caller signatures to dependencies and your limits to{' '}
+        To reuse a proof about the callee, bind its address and certified endpoint in a{' '}
+        <Link to={sourcePath('Omegyu.Compile.Resources.Provider', 59)}>Provider</Link>. State the
+        behavior it guarantees and any assumptions it makes about its own calls. Use{' '}
+        <code>provider.method</code> to get a price for a signature. Pass each method's{' '}
+        <code>dependency</code> and your limits to{' '}
         <Link to={sourcePath('Omegyu.Compile.Resources.LinkedLimits')}>Endpoint.certifyLinks</Link>.
       </p>
       <p>
@@ -132,6 +134,17 @@ export const LinkedContracts = [
         its immutable values, invokes the expected method in the right mode, and receives enough
         gas. An ERC-20 interface alone gives no gas guarantee. The declaration adds no on-chain code
         check.
+      </p>
+      <p>
+        A client that calls Vault can reuse the{' '}
+        <Link to={sourcePath('Omegyu.Std.ERC.Vault.Law.Protocol', 73)}>linked price</Link> and the{' '}
+        <Link to={sourcePath('Omegyu.Std.ERC.Vault.Law.Protocol', 80)}>backing guarantee</Link>.
+        Register both Vault and Token in the client's network. Lean then derives the payment
+        guarantee from Token's installed handlers. See how to{' '}
+        <Link to="/docs/lifetime/#prove-that-recorded-assets-are-backed">
+          follow the reserve across transactions
+        </Link>
+        .
       </p>
     </>,
   ),

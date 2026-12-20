@@ -38,6 +38,10 @@ on 2026-12-13:
 
 The last two are caught before this file is checked; no change to them
 that type-checks the files before it was found.
+
+With passing controls, forwarding the previous caller broke
+`World.respond_method`. Leaving the callee as the active account
+broke `World.called`.
 -/
 
 namespace Omegyu
@@ -132,7 +136,7 @@ theorem World.respond_method (w : World) (depth : Nat) (C : Contract) (a : Addre
     (m : Method C.immutables)
     (routed : C.methods.find? m.sig.reaches = some m) (args : Values m.params)
     (sized : Values.sized m.params = true)
-    (small : 32 * (Values.encode m.params args).length < 2 ^ 256) (env : Env) (value : U256)
+    (small : 32 * (Values.encode m.params args).length < 2 ^ 256) (env : Dispatch) (value : U256)
     (s : State) (installed : w.lookup a (s.account env.self a) = some C.respond) :
     (w.oracle (depth + 1)).respond env ⟨a, value, .method m.sig (Values.encode m.params args)⟩ s =
       if !m.payable && value ≠ 0 then .error .refused
@@ -153,6 +157,37 @@ theorem World.respond_method (w : World) (depth : Nat) (C : Contract) (a : Addre
   · simp only [paid, ↓reduceIte]
   · simp only [paid, Bool.false_eq_true, ↓reduceIte]
     cases m.call args _ (s.enter env.self a) <;> rfl
+
+/-- Invert a successful typed call. The target's installed handler ran
+on the callee's account one depth lower. The caller sees that result
+after switching frames back, with the same return words. -/
+theorem World.called {w : World} {depth : Nat} {C : Contract} {a : Address}
+    (known : w.code a = some C.respond) (m : Method C.immutables)
+    (routed : C.methods.find? m.sig.reaches = some m) (args : Values m.params)
+    (sized : Values.sized m.params = true)
+    (small : 32 * (Values.encode m.params args).length < 2 ^ 256)
+    {env : Dispatch} {value : U256} {s post : State} {out : List U256}
+    (ok : (w.oracle depth).respond env ⟨a, value, .method m.sig (Values.encode m.params args)⟩ s =
+      .ok (out, post)) :
+    ∃ d, ∃ (v : m.result.denote) (after : State), depth = d + 1 ∧
+      m.call args { env with self := a, caller := env.self, callvalue := value
+                             oracle := w.oracle d
+                             input := (Request.method m.sig (Values.encode m.params args)).data
+                             immutables := (s.account env.self a).immutables }
+        (s.enter env.self a) = .ok (v, after) ∧
+      out = Values.encode [m.result] (v, ()) ∧ post = after.enter a env.self := by
+  cases depth with
+  | zero => contradiction
+  | succ d =>
+    rw [w.respond_method d C a m routed args sized small env value s
+      (by simp [lookup, known])] at ok
+    split at ok
+    · contradiction
+    split at ok
+    · rename_i v after ran
+      cases ok
+      exact ⟨d, v, after, rfl, ran, rfl, rfl⟩
+    · contradiction
 
 /-- Delegation dispatches the implementation with its own constructor
 result, using the host's address, sender, value and state. -/

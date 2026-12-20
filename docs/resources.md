@@ -57,8 +57,14 @@ A failed precompile can consume its entire grant.
 - [Vault](../lean/Omegyu/Std/ERC/Vault/Law/Resources.lean) links a symbolic
   asset address to a certified token. Applying the combined bound requires
   the deployed implementation, call convention and funding premises. A
-  deeper unknown child stays in the equation until it is bounded. See
-  [the linked transaction checks](../lean/Tests/Gas/VaultToken.lean).
+  deeper unknown child stays in the equation until it is bounded.
+  The [same registration](architecture.md#prove-a-property-across-registered-contracts)
+  supplies the proof of exact transfers. For a third caller, use
+  `(p.method apart IERC4626.deposit.sig).dependency`, where `p` is
+  the vault pricing result and `apart` proves that the vault and token
+  addresses differ. The [linked transaction checks](../lean/Tests/Gas/VaultToken.lean)
+  give a Prague execution ceiling of 146,052 gas for a deposit and
+  151,481 for the test client that calls it. Both exclude intrinsic gas.
 - A proxy implementation and its [ERC-1967 forwarder](../lean/Omegyu/Std/ERC/ERC1967Proxy.lean)
   execute different code. Include the forwarding frame when budgeting the
   transaction. A certificate for the implementation alone omits that cost.

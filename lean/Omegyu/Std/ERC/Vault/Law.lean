@@ -1,3 +1,5 @@
+import Omegyu.Compile.Law.Inventory
+import Omegyu.Logic.Handler
 import Omegyu.Std.ERC.Vault
 import Omegyu.Std.ERC.Vault.Law.Resources
 import Omegyu.Logic.Derive
@@ -14,8 +16,12 @@ An arbitrary oracle can change state or lie about a transfer. Settlement
 requires a faithful non-rebasing token without transfer fees. The lock laws
 cover callbacks from arbitrary contracts in the source world.
 
-Well-typed mutations checked with passing controls on 2026-12-14
+Well-typed mutations checked with passing controls
 
+* Omitting donation broke `routes`. Changing the preview's final state
+  broke `price_of_quote`. Rounding the cost of a mint down broke `previews`.
+* Clearing other accounts before payment broke `enter_ok`, `exit_ok` and
+  `donate_counts`.
 * Reversing rounding separately in deposit, mint, withdraw and redeem broke
   `deposit_mints`, `mint_costs`, `withdraw_pays` and `redeem_pays`. The
   price, round trip and loss bounds depend on these results.
@@ -29,9 +35,8 @@ Well-typed mutations checked with passing controls on 2026-12-14
   it in isolation with the cap opaque and the reflexivity terms typed
   explicitly, avoiding recursion into the constant. Reading the caller's
   shares for maxRedeem or rounding maxWithdraw up broke `exits_of_quote`.
-* Dropping donation, bypassing the lock and misbinding previewMint each
-  broke `routes`. Adding approval to donation broke `calls`. These tests
-  used the underlying locked contract before the surface check.
+* Adding approval to donation broke `calls`. This test used the
+  underlying locked contract before the surface check.
 * Redirecting either the decimals lookup or a payment to the caller, or
   omitting transfer from the permitted surface, failed the call policy on `contract`.
 * The resource laws in `Vault/Law/Resources.lean` cover the same installed
@@ -75,31 +80,48 @@ private theorem var_eval (c : Context) (x : U256) :
     (Expr.var x : Expr Ty.denote .u256).eval c = .ok x := by
   simp only [Expr.eval, Except.pure_eq]
 
-/-- Inventory including the bindings of all priced operations. -/
-theorem routes :
-    contract.methods = (shares.methods ++
-      [ IERC4626.asset.sig.implement asset,
-        IERC4626.convertToAssets.sig.implement (quote (Shares.toAssetsDown virtual)),
-        IERC4626.convertToShares.sig.implement (quote (Shares.toSharesDown virtual)),
-        IERC4626.deposit.sig.implement (deposit virtual),
-        IERC4626.maxDeposit.sig.implement (capacity virtual false),
-        IERC4626.maxMint.sig.implement (capacity virtual true),
-        IERC4626.maxRedeem.sig.implement (fun o => state.token.balances[o].load),
-        IERC4626.maxWithdraw.sig.implement (fun o => do
-          quote (Shares.toAssetsDown virtual) (← state.token.balances[o].load)),
-        IERC4626.mint.sig.implement (mint virtual),
-        IERC4626.previewDeposit.sig.implement (quote (Shares.toSharesDown virtual)),
-        IERC4626.previewMint.sig.implement (quote (Shares.toAssetsUp virtual)),
-        IERC4626.previewRedeem.sig.implement (quote (Shares.toAssetsDown virtual)),
-        IERC4626.previewWithdraw.sig.implement (quote (Shares.toSharesUp virtual)),
-        IERC4626.redeem.sig.implement (redeem virtual),
-        IERC4626.totalAssets.sig.implement state.totalAssets.load,
-        IERC4626.withdraw.sig.implement (withdraw virtual),
-        IDonation.donate.sig.implement donate ]).map (·.around Lock.mutations) ∧
-      contract.receive = none := ⟨rfl, rfl⟩
+/-- The lowered dispatch table contains the ERC-4626 surface and the
+donation method. The vault has no plain ether receiver. -/
+theorem routes : Compile.Dispatch contract (IERC4626.schema.methods ++ IDonation.interface) :=
+  { methods := rfl, receive := rfl }
 
-theorem interface : contract.methods.map Method.sig =
-    IERC4626.schema.methods ++ IDonation.interface := rfl
+/-- Each successful preview returns the specified natural number and
+leaves the full state unchanged. -/
+def Prices (run : U256 → Context → Omegyu.State → Result U256)
+    (price : Nat → Nat → Nat → Nat) : Prop :=
+  ∀ x c s y t, run x c s = .ok (y, t) →
+    y.toNat = price x.toNat (assets s).toNat (supply s).toNat ∧ t = s
+
+private theorem price_of_quote (convert : Conversion) (price : Nat → Nat → Nat → Nat)
+    (correct : ∀ (x a b y : U256) (c : Context),
+      (convert (.var x) (.var a) (.var b)).eval c = .ok y →
+      y.toNat = price x.toNat a.toNat b.toNat) :
+    Prices (IERC4626.previewDeposit.sig.implement (ι := Config) (quote convert)).run price := by
+  intro x c s y t ok
+  change (IERC4626.previewDeposit.sig.implement (ι := Config) (quote convert)).call
+    (x, ()) c s = .ok (y, t) at ok
+  simp only [quote, state, evm_simp] at ok
+  obtain ⟨_, priced, rfl, rfl⟩ := ok
+  exact ⟨correct x (assets s) (supply s) _ c priced, rfl⟩
+
+/-- The installed previews round deposits and redemptions down,
+and mints and withdrawals up. Both conversion methods round down. -/
+theorem previews :
+    Prices (contract.handler IERC4626.previewDeposit.sig).run virtual.sharesDown ∧
+    Prices (contract.handler IERC4626.previewMint.sig).run virtual.assetsUp ∧
+    Prices (contract.handler IERC4626.previewWithdraw.sig).run virtual.sharesUp ∧
+    Prices (contract.handler IERC4626.previewRedeem.sig).run virtual.assetsDown ∧
+    Prices (contract.handler IERC4626.convertToShares.sig).run virtual.sharesDown ∧
+    Prices (contract.handler IERC4626.convertToAssets.sig).run virtual.assetsDown := by
+  have deposit := price_of_quote (Shares.toSharesDown virtual) virtual.sharesDown
+    fun x a b _ c => Shares.toSharesDown_ok virtual (var_eval c x) (var_eval c a) (var_eval c b)
+  have mint := price_of_quote (Shares.toAssetsUp virtual) virtual.assetsUp
+    fun x a b _ c => Shares.toAssetsUp_ok virtual (var_eval c x) (var_eval c a) (var_eval c b)
+  have withdraw := price_of_quote (Shares.toSharesUp virtual) virtual.sharesUp
+    fun x a b _ c => Shares.toSharesUp_ok virtual (var_eval c x) (var_eval c a) (var_eval c b)
+  have redeem := price_of_quote (Shares.toAssetsDown virtual) virtual.assetsDown
+    fun x a b _ c => Shares.toAssetsDown_ok virtual (var_eval c x) (var_eval c a) (var_eval c b)
+  exact ⟨deposit, mint, withdraw, redeem, deposit, redeem⟩
 
 theorem calls : contract.calls = [.method IERC20Metadata.decimals.sig,
     .method IERC20.transferFrom.sig, .method IERC20.transfer.sig] := by decide +kernel
@@ -125,7 +147,8 @@ def Issued (c : Context) (s s' : Omegyu.State) (a b : U256) (r : Address) : Prop
     (held asked r).toNat = (held s r).toNat + b.toNat ∧
     (supply asked).toNat = (supply s).toNat + b.toNat ∧
     (assets asked).toNat = (assets s).toNat + a.toNat ∧
-    assets asked ≤ cap ∧ asked.transient = s.transient ∧
+    assets asked ≤ cap ∧ (∀ h, h ≠ r → held asked h = held s h) ∧
+    asked.others = s.others ∧ asked.transient = s.transient ∧
     asked.logs = ⟨ERC20.Event.Transfer.decl, (0, r, b, ())⟩ :: s.logs ∧
     c.oracle.respond c.toEnv ⟨underlying c, 0, .method IERC20.transferFrom.sig
       (Ty.address.encode c.caller ++ (Ty.address.encode c.self ++ [a]))⟩ asked = .ok (out, after) ∧
@@ -140,7 +163,7 @@ private theorem enter_ok {c : Context} {s s' : Omegyu.State} {a b answer got : U
   simp at ok
   obtain ⟨pos, _, ⟨fits, rfl⟩, bound, valid, _, ⟨grows, rfl⟩, _, ⟨credit, rfl⟩,
     out, after, paid, yes, rfl, rfl⟩ := ok
-  refine ⟨rfl, valid, ?_, _, out, after, ?_, ?_, ?_, ?_, ?_, ?_, paid, ?_, rfl⟩
+  refine ⟨rfl, valid, ?_, _, out, after, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, paid, ?_, rfl⟩
   · intro nonzero
     exact BitVec.lt_def.mp ((pos.resolve_left nonzero).2)
   · simp [held_get, Root.place, evm_simp] at credit ⊢
@@ -151,6 +174,9 @@ private theorem enter_ok {c : Context} {s s' : Omegyu.State} {a b answer got : U
     exact fits
   · simp [assets_get, Root.place, evm_simp]
     exact bound
+  · intro h other
+    simp [held_get, Root.place, evm_simp, other]
+  · rfl
   · rfl
   · rfl
   · simp only [evm_simp]
@@ -170,6 +196,7 @@ def Paid (c : Context) (s s' : Omegyu.State) (a b : U256) (r o : Address) : Prop
     (held asked o).toNat + b.toNat = (held s o).toNat ∧
     (supply asked).toNat + b.toNat = (supply s).toNat ∧
     (assets asked).toNat + a.toNat = (assets s).toNat ∧
+    (∀ h, h ≠ o → held asked h = held s h) ∧ asked.others = s.others ∧
     asked.transient = s.transient ∧
     asked.logs = ⟨ERC20.Event.Transfer.decl, (o, 0, b, ())⟩ :: s.logs ∧
     c.oracle.respond c.toEnv ⟨underlying c, 0, .method IERC20.transfer.sig
@@ -185,7 +212,7 @@ private theorem exit_ok {c : Context} {s s' : Omegyu.State} {a b answer got : U2
   simp at ok
   obtain ⟨mid, auth, _, _, _, ⟨covered, rfl⟩, _, ⟨issued, rfl⟩, _, ⟨kept, rfl⟩,
     out, after, paid, yes, rfl, rfl⟩ := ok
-  refine ⟨rfl, _, out, after, ?_, ?_, ?_, ?_, ?_, ?_, paid, ?_, rfl⟩
+  refine ⟨rfl, _, out, after, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, paid, ?_, rfl⟩
   · rcases auth with ⟨other, (⟨limited, _, _, ⟨enough, rfl⟩, rfl⟩ | ⟨inf, rfl⟩)⟩ | ⟨same, rfl⟩
     · simp [Authorized, allowance_get, Root.place, evm_simp, other, BitVec.allOnes]
       split
@@ -199,6 +226,10 @@ private theorem exit_ok {c : Context} {s s' : Omegyu.State} {a b answer got : U2
       simp [supply_get, Root.place, evm_simp] at issued ⊢ <;> bv_omega
   · rcases auth with ⟨_, (⟨_, _, _, _, rfl⟩ | ⟨_, rfl⟩)⟩ | ⟨_, rfl⟩ <;>
       simp [assets_get, Root.place, evm_simp] at kept ⊢ <;> bv_omega
+  · intro h other
+    rcases auth with ⟨_, (⟨_, _, _, _, rfl⟩ | ⟨_, rfl⟩)⟩ | ⟨_, rfl⟩ <;>
+      simp [held_get, Root.place, evm_simp, other]
+  · rcases auth with ⟨_, (⟨_, _, _, _, rfl⟩ | ⟨_, rfl⟩)⟩ | ⟨_, rfl⟩ <;> rfl
   · rcases auth with ⟨_, (⟨_, _, _, _, rfl⟩ | ⟨_, rfl⟩)⟩ | ⟨_, rfl⟩ <;> rfl
   · rcases auth with ⟨_, (⟨_, _, _, _, rfl⟩ | ⟨_, rfl⟩)⟩ | ⟨_, rfl⟩ <;> rfl
   · simp only [evm_simp]
@@ -249,7 +280,7 @@ theorem donate_counts (c : Context) (s s' : Omegyu.State) (a : U256)
     ∃ asked out after,
       (assets asked).toNat = (assets s).toNat + a.toNat ∧
       assets asked ≤ cap ∧ supply asked = supply s ∧
-      (∀ holder, held asked holder = held s holder) ∧ asked.transient = s.transient ∧
+      (∀ holder, held asked holder = held s holder) ∧ asked.others = s.others ∧ asked.transient = s.transient ∧
       c.oracle.respond c.toEnv ⟨underlying c, 0, .method IERC20.transferFrom.sig
         (Ty.address.encode c.caller ++ (Ty.address.encode c.self ++ [a]))⟩ asked = .ok (out, after) ∧
       received .bool out = .ok true ∧ s' = after.log ⟨Event.Donated.decl, (c.caller, a, ())⟩ := by
@@ -257,7 +288,7 @@ theorem donate_counts (c : Context) (s s' : Omegyu.State) (a : U256)
     state, Config.Expr.asset, evm_simp] at ok
   simp at ok
   obtain ⟨_, ⟨fits, rfl⟩, bound, out, after, paid, yes, rfl⟩ := ok
-  refine ⟨_, out, after, ?_, ?_, ?_, ?_, ?_, paid, ?_, rfl⟩
+  refine ⟨_, out, after, ?_, ?_, ?_, ?_, ?_, ?_, paid, ?_, rfl⟩
   · simp [assets_get, evm_simp]
     exact fits
   · simp [assets_get, evm_simp]
@@ -265,6 +296,7 @@ theorem donate_counts (c : Context) (s s' : Omegyu.State) (a : U256)
   · simp [supply_get, evm_simp]
   · intro holder
     simp [held_get, evm_simp]
+  · rfl
   · rfl
   · simp only [evm_simp]
     simp [yes]
@@ -289,7 +321,7 @@ private theorem Issued.priced {v : Shares.Virtual} {c : Context} {s s' : Omegyu.
     {a b : U256} {r : Address} (done : Issued c s s' a b r)
     (price : b.toNat ≤ v.sharesDown a.toNat (assets s).toNat (supply s).toNat) :
     Priced v c s (collect c a) := by
-  obtain ⟨_, _, asked, out, after, _, issued, counted, _, _, _, answered, _, _⟩ := done
+  obtain ⟨_, _, asked, out, after, _, issued, counted, _, _, _, _, _, answered, _, _⟩ := done
   refine ⟨asked, out, after, answered, ?_⟩
   rw [PriceKept, issued, counted]
   exact v.mint_keeps_price _ _ _ _ price
@@ -298,7 +330,7 @@ private theorem Paid.priced {v : Shares.Virtual} {c : Context} {s s' : Omegyu.St
     {a b : U256} {r o : Address} (done : Paid c s s' a b r o)
     (price : v.sharesUp a.toNat (assets s).toNat (supply s).toNat ≤ b.toNat) :
     Priced v c s (pay r a) := by
-  obtain ⟨asked, out, after, _, _, issued, counted, _, _, answered, _, _⟩ := done
+  obtain ⟨asked, out, after, _, _, issued, counted, _, _, _, _, answered, _, _⟩ := done
   refine ⟨asked, out, after, answered, ?_⟩
   rw [PriceKept, show (supply asked).toNat = (supply s).toNat - b.toNat by omega,
     show (assets asked).toNat = (assets s).toNat - a.toNat by omega]
@@ -336,7 +368,7 @@ theorem redeem_keeps_price (v : Shares.Virtual) (c : Context) (s s' : Omegyu.Sta
 theorem donate_keeps_price (v : Shares.Virtual) (c : Context) (s s' : Omegyu.State) (a : U256)
     (ok : (IDonation.donate.sig.implement donate).call (a, ()) c s = .ok ((), s')) :
     Priced v c s (collect c a) := by
-  obtain ⟨asked, out, after, counted, _, same, _, _, answered, _, _⟩ := donate_counts c s s' a ok
+  obtain ⟨asked, out, after, counted, _, same, _, _, _, answered, _, _⟩ := donate_counts c s s' a ok
   refine ⟨asked, out, after, answered, ?_⟩
   rw [PriceKept, counted, same]
   exact Nat.mul_le_mul_right _ (by omega)
@@ -518,7 +550,7 @@ theorem withdraw_no_reentry (c : Context) (s s' : Omegyu.State)
     obtain ⟨got, mid⟩ := result
     rw [inner] at ok
     cases ok
-    obtain ⟨_, asked, out, after, _, debited, _, _, transient, _, answered, _, _⟩ :=
+    obtain ⟨_, asked, out, after, _, debited, _, _, _, _, transient, _, answered, _, _⟩ :=
       withdraw_pays virtual c _ mid a got r o inner
     refine ⟨asked, out, after, answered, ?_, ?_⟩
     · simpa [held_get, Lock.default, evm_simp] using debited

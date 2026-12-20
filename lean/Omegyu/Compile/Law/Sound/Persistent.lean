@@ -13,6 +13,9 @@ Adding a wei broke `credit_account`. Dropping the tip broke
 `finalized_account`. Keeping the entire account unchanged broke `finalize`.
 Ignoring call value broke `payment`. Requiring fresh transient storage
 before reservation broke `enter`.
+
+With passing controls, equating physical slots with zero instead of the
+frame broke `of_frame`. Discarding the final store broke `persistent`.
 -/
 
 namespace Omegyu.Compile
@@ -56,9 +59,9 @@ structure Persistent (c : Contract) (used : Slot.Footprint) (addr : Address)
   kept : Sim.Kept c.layout used { storage } { storage := w.sload addr }
   canonical : Sim.Canonical c.layout { storage }
 
-theorem Represents.persistent {R : Sim.Models addr} (rep : Represents c used R st w) :
+theorem Persistent.of_frame {m : Ir.Machine} (valid : Sim.Canonical c.layout st)
+    (kept : Sim.Kept c.layout used st m) (slots : ∀ key, w.sload addr key = m.storage key) :
     Persistent c used addr st.storage w := by
-  obtain ⟨m, model, ⟨slots, _⟩⟩ := rep
   constructor
   · intro p mem path τ direct t x cell tracked
     cases reg : p.decl.region with
@@ -66,7 +69,7 @@ theorem Represents.persistent {R : Sim.Models addr} (rep : Represents c used R s
       have same : State.read { storage := st.storage } p.decl.region p.decl.name path τ =
           st.read p.decl.region p.decl.name path τ := by rw [reg]; rfl
       rw [same] at cell
-      have held := model.kept p mem path τ direct t x cell tracked
+      have held := kept p mem path τ direct t x cell tracked
       rw [reg] at held
       exact (slots _).trans held
     | transient =>
@@ -79,7 +82,7 @@ theorem Represents.persistent {R : Sim.Models addr} (rep : Represents c used R s
   · intro p mem path τ direct
     cases reg : p.decl.region with
     | persistent =>
-      have valid := model.canonical p mem path τ direct
+      have valid := valid p mem path τ direct
       rw [reg] at valid
       exact valid
     | transient =>
@@ -87,6 +90,11 @@ theorem Represents.persistent {R : Sim.Models addr} (rep : Represents c used R s
         p mem path τ direct
       rw [reg] at valid
       exact valid
+
+theorem Represents.persistent {R : Sim.Models addr} (rep : Represents c used R st w) :
+    Persistent c used addr st.storage w := by
+  obtain ⟨m, model, ⟨slots, _⟩⟩ := rep
+  exact Persistent.of_frame model.canonical model.kept slots
 
 theorem Persistent.move (h : Persistent c used addr storage w)
     (same : (next.account addr).storage = (w.account addr).storage) :
@@ -162,7 +170,7 @@ theorem move (h : Resident c p used addr words storage w)
 
 namespace Preserved
 
-private theorem trans {u : Evm.World} (h : Preserved addr w next) (k : Preserved addr next u) :
+theorem trans {u : Evm.World} (h : Preserved addr w next) (k : Preserved addr next u) :
     Preserved addr w u :=
   ⟨k.code.trans h.code, k.slots.trans h.slots⟩
 
@@ -184,7 +192,7 @@ theorem reserved (t : Envelope) (b : Evm.Block) (installed : Installed c p addr 
     (by rw [installed.account.code]; exact p.ordinary _)
   exact ⟨⟨ok.1, ok.2.1⟩, ok.2.2⟩
 
-private theorem transfer {a target : Address} {v : U256}
+theorem transfer {a target : Address} {v : U256}
     (moved : w.transfer a target v = some next) : Preserved addr w next := by
   simp only [Evm.World.transfer] at moved
   split at moved

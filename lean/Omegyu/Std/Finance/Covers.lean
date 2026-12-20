@@ -8,6 +8,10 @@ running total is needed in the contract.
 With passing controls, starting each claim at one broke `empty`.
 Allowing a loss of one unit broke `credit`. Counting a holder twice
 broke `replace_one`. Allowing one unbacked unit broke `update`.
+
+With passing controls, claiming one unit on an empty ledger broke
+`Totals.empty`. Allowing a missing unit on issuance or a loss on
+self-transfer broke `Totals.update` and `Totals.move`.
 -/
 
 namespace Omegyu.Std
@@ -34,7 +38,7 @@ theorem credit (covered : Covers assets before) (more : assets ≤ reserve) :
     Covers reserve before :=
   fun holders distinct => Nat.le_trans (covered holders distinct) more
 
-private theorem replace_one (who : α)
+theorem replace_one (who : α)
     (others : ∀ a, a ≠ who → after a = before a)
     (xs : List α) (distinct : xs.Nodup) (mem : who ∈ xs) :
     (xs.map after).sum + before who = (xs.map before).sum + after who := by
@@ -72,4 +76,64 @@ theorem update (covered : Covers assets before) (who : α)
     omega
 
 end Covers
+
+/-- The supply equals the sum of the balances. No finite subset holds
+more and some finite subset holds all of it. This works even when
+enumerating every possible key is impractical. -/
+structure Totals (supply : Nat) (balances : α → Nat) : Prop where
+  covers : Covers supply balances
+  attained : ∃ xs : List α, xs.Nodup ∧ (xs.map balances).sum = supply
+
+namespace Totals
+
+variable {supply issued : Nat} {before after : α → Nat}
+
+theorem empty (zero : ∀ a, before a = 0) : Totals 0 before :=
+  ⟨Covers.empty zero, [], .nil, rfl⟩
+
+/-- A balance and the supply change by the same signed amount.
+The witness is extended only in the proof. -/
+theorem update (prior : Totals supply before) (who : α)
+    (change : after who + supply = before who + issued)
+    (others : ∀ a, a ≠ who → after a = before a) : Totals issued after := by
+  refine ⟨prior.covers.update who (Nat.le_of_eq change) others, ?_⟩
+  obtain ⟨xs, unique, all⟩ := prior.attained
+  suffices ∃ ys : List α, ys.Nodup ∧ who ∈ ys ∧ (ys.map before).sum = supply by
+    obtain ⟨ys, distinct, mem, total⟩ := this
+    have same := Covers.replace_one who others ys distinct mem
+    exact ⟨ys, distinct, by omega⟩
+  by_cases mem : who ∈ xs
+  · exact ⟨xs, unique, mem, all⟩
+  have fresh := List.nodup_cons.mpr ⟨mem, unique⟩
+  have limit := prior.covers _ fresh
+  refine ⟨who :: xs, fresh, List.mem_cons_self, ?_⟩
+  simp only [List.map_cons, List.sum_cons] at limit ⊢
+  omega
+
+/-- A transfer preserves the total, including a transfer to oneself. -/
+theorem move (prior : Totals supply before) (sender recipient : α)
+    (same : sender = recipient → after sender = before sender)
+    (changed : sender ≠ recipient →
+      after sender + after recipient = before sender + before recipient)
+    (others : ∀ a, a ≠ sender → a ≠ recipient → after a = before a) :
+    Totals supply after := by
+  classical
+  by_cases eq : sender = recipient
+  · subst recipient
+    exact prior.update sender (by rw [same rfl]) (fun a ne => others a ne ne)
+  let mid := fun a => if a = sender then after a else before a
+  have fits : before sender ≤ supply := by
+    simpa using prior.covers [sender] (by simp)
+  have first : Totals (supply - before sender + after sender) mid :=
+    prior.update sender (by simp [mid]; omega) (by intro a h; simp [mid, h])
+  apply first.update recipient
+  · rw [show mid recipient = before recipient by simp [mid, Ne.symm eq]]
+    have := changed eq
+    omega
+  · intro a ne
+    by_cases h : a = sender
+    · simp [mid, h]
+    · simp [mid, h, others a h ne]
+
+end Totals
 end Omegyu.Std

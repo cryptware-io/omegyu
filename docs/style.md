@@ -88,6 +88,12 @@ conclusions in its signature. For an installed method use
 `contract.receiver`. Pin the intended mutability and inventory through
 `Compile.Dispatch`. State the protected effect and when it must be refused.
 
+Keep the expected behavior independent of the implementation. For
+example, state who pays, who receives the assets and how their balances
+change. Copying the handler into the expected result checks its current
+form and says nothing about conservation. An independent specification
+can still have a proof by `rfl`.
+
 For a [transaction invariant](architecture.md#prove-an-invariant-across-transactions),
 name the property once. Put its constructor, credit and entry proofs in
 an `Invariant` certificate. Use `.empty` for a constructor that leaves the
@@ -98,6 +104,11 @@ State the balance policy explicitly if a donation could break the
 property. For a wider observation, use a [transition system](../lean/Omegyu/Logic/TransitionSystem.lean).
 Keep assumptions about outside activity in the step relation. Use
 projections for shared state and proof-only history for past events.
+
+When a property spans several contracts, use [registered providers](architecture.md#prove-a-property-across-registered-contracts).
+State what the caller needs from each dependency. Derive it from the
+installed methods when you control the implementation. Keep any remaining
+trust assumptions explicit.
 
 A method of a contract has the type `Method contract.immutables`, because
 its code reads what that contract's constructor installed. Write that type

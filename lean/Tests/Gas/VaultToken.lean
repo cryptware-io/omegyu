@@ -1,4 +1,4 @@
-import Omegyu.Std.ERC.Vault.Law.Resources
+import Omegyu.Std.ERC.Vault.Law.Protocol
 import Tests.Gas.Transaction
 
 /-! # A vault and its asset on one Prague chain of receipts -/
@@ -89,6 +89,22 @@ private def scenario : Except String Unit := do
   balances first.settled asset vault 100
   balances repeatCall.settled asset vault 200
   balances denied.settled asset vault 200
+  -- Direct transfers create a surplus. Share transfers only change ownership.
+  let extra ← run denied.settled (invoke asset IERC20.transfer.sig [vault.toWord, 7])
+  checkWord extra 1
+  let gift ← run extra.settled (invoke vault IERC20.transfer.sig [42, 30_000_000])
+  checkWord gift 1
+  let refused ← run gift.settled (invoke asset IERC20.transferFrom.sig [vault.toWord, 42, 1])
+  let .reverted _ := refused.answer.result.visible | throw "the vault never approved a spender"
+  let withdraw ← run refused.settled (invoke vault IERC4626.withdraw.sig
+    [25, sender.toWord, sender.toWord])
+  checkWord withdraw 25_000_000
+  checkWord (← run withdraw.settled (invoke asset IERC20.balanceOf.sig [vault.toWord])) 182
+  checkWord (← run withdraw.settled (invoke asset IERC20.balanceOf.sig [sender.toWord])) 818
+  checkWord (← run withdraw.settled (invoke vault IERC4626.totalAssets.sig [])) 175
+  checkWord (← run withdraw.settled (invoke vault IERC20.balanceOf.sig [42])) 30_000_000
+  checkWord (← run withdraw.settled (invoke vault IERC20.balanceOf.sig [sender.toWord])) 145_000_000
+  checkWord (← run withdraw.settled (invoke vault IERC20.totalSupply.sig [])) 175_000_000
   unless c.payments.collect.price.bound.total == ⟨68_754, 13, 4⟩ &&
       deposit.own.localGas == 77_298 &&
       deposit.bound.total == ⟨146_052, 26, 7⟩ do throw "update the documented equation"
@@ -136,6 +152,12 @@ def limited (wallet : Address) : Except String FrameCost := do
 end Client
 
 private def nesting : Except String Unit := do
+  let p ← budgets 43
+  let caller ← Client.contract.certify
+  let deposit := p.method (vault := 42) (by decide) IERC4626.deposit.sig
+  let invest ← (caller.endpoint ()).methodCost Client.API.invest.sig deposit.dependency
+  unless invest.price.children.gas == 146_052 && invest.price.bound.total.gas == 151_481 do
+    throw "the caller must include the linked vault and token bills"
   for x in [50_000, 60_000] do
     let (f, g) ← Client.nested 42 43 x 4
     unless f.own.localGas == 5429 && g.own.localGas == 77_298 &&

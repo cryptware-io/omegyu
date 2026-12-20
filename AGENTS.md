@@ -61,9 +61,12 @@ its owner and remove superseded paths, wrappers and duplicate compilers.
 - Identify methods by typed signatures and storage by projections.
   For Solidity, check the canonical input types, destination, value and
   call convention where relevant. Names alone cannot identify a method.
-- Keep laws independent of the implementation. Avoid mirrored handlers,
-  assumed receipts and premises that prescribe the result. Use `rfl` for
-  independent specifications that agree by reduction. Bind shared setup once.
+- Prove a property, invariant or relation that matters to a caller.
+  Never copy or inline an implementation into the expected result just
+  to freeze its current form. A rewrite that preserves the specified
+  behavior should still satisfy the law. Use `rfl` when an independent
+  specification holds by reduction. Avoid mirrored handlers, assumed
+  receipts and premises that prescribe the result. Bind shared setup once.
 - Link deployed word operations to mathematical specifications. State
   external trust, cryptographic binding and token accounting assumptions.
   Preserve the [axiom boundary](lean/Tests/ProofBoundary.lean). Never weaken

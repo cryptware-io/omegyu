@@ -1,3 +1,4 @@
+import Omegyu.Logic.Invariant
 import Omegyu.Std.Security.Lock
 import Omegyu.Logic.Frame
 import Omegyu.Logic.Simp
@@ -39,6 +40,8 @@ Mutations the proofs reject, each tried as a well-typed change:
   sent alone: it fails, the receiver being free to release the lock.
 * Omitting the receiver from the refusal hypothesis broke `world_frozen`.
   The unchanged control passed.
+
+With a passing control, using a persistent lock broke `preserves_mutations`.
 -/
 
 namespace Omegyu.Std.Lock
@@ -126,6 +129,32 @@ theorem holding_call (p : Policy ι) (held : p.write = .ofCode (holding lock)) (
   · exact absurd mutability writes
   · simp only [Policy.wrap, held]; exact holding_free lock _ c s free
   · simp only [Policy.wrap, held]; exact holding_free lock _ c s free
+
+/-- A transient entry lock leaves every protocol's persistent observation
+unchanged. Check the underlying methods once, before wrapping them. -/
+theorem preserves_mutations (temp : lock.region = .transient)
+    {P : Stores → Prop} {allow : Context → Prop} {m : Method ι}
+    (law : Stores.Preserves P allow m) :
+    Stores.Preserves P allow (m.around (mutations lock)) := by
+  by_cases view : m.mutability = .view
+  · exact Stores.Preserves.view view
+  intro args c s v post allowed prior ok
+  have same (t : State) (b : Bool) : (t.set lock.place b).stores c.self = t.stores c.self := by
+    simp only [State.set, State.write, Root.place, temp]
+    funext a
+    simp only [State.stores, State.account]
+    split <;> rfl
+  cases free : s.get lock.place
+  · rw [holding_call lock _ rfl m view args c s free] at ok
+    cases ran : m.call args c (s.set lock.place true) with
+    | error => rw [ran] at ok; contradiction
+    | ok result =>
+      rw [ran] at ok
+      cases ok
+      rw [same]
+      exact law args c _ _ _ allowed (by rw [same]; exact prior) ran
+  · rw [mutations_refused lock m view args c s free] at ok
+    contradiction
 
 /-- Invert a successful installed write without assuming entry was free. -/
 theorem all_write (m : Method ι) (writes : m.mutability ≠ .view)

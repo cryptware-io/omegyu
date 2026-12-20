@@ -10,6 +10,9 @@ zeroing the amount or accepting false broke `pay_ok`. Collecting to the
 caller broke `collect_ok`. Inverting membership broke `permitted`.
 `Faithful` is an explicit premise about external code. The balance laws
 compose such payments, including accounts participating in both.
+
+With a passing control, allowing the host to be the asset broke
+`Payments.faithful`.
 -/
 
 namespace Omegyu.Std.Settlement
@@ -101,6 +104,43 @@ structure Faithful (book : Ledger) (c : Context) (asset : Address) : Prop where
     post.storage = s.storage ∧ post.transient = s.transient ∧
     p.amount.toNat ≤ book asset (s.others asset) (p.sender c) ∧
     Balances book c s post [p]
+
+/-- The payment guarantee used by a caller. `keeps` describes what
+survives a transfer in the token account, for example zero allowances.
+The law starts at the actual call boundary and applies to any caller. -/
+def Payments (asset : Address) (book : Ledger)
+    (keeps : Address → Account → Account → Prop) (o : Oracle) : Prop :=
+  ∀ (p : Payment) (c : Context) (s post : State) (out : List U256),
+    c.self ≠ asset → p.asset = asset →
+    o.respond c.toEnv (p.order c) s = .ok (out, post) → received .bool out = .ok true →
+    post.storage = s.storage ∧ post.transient = s.transient ∧
+      p.amount.toNat ≤ book asset (s.others asset) (p.sender c) ∧ Balances book c s post [p] ∧
+      keeps c.self (s.others asset) (post.others asset)
+
+/-- Reuse any existing payment law that asks for a faithful token. -/
+theorem Payments.faithful {asset : Address} {book : Ledger}
+    {keeps : Address → Account → Account → Prop} {c : Context}
+    (pays : Payments asset book keeps c.oracle) (apart : c.self ≠ asset) :
+    Faithful book c asset := by
+  refine ⟨Ne.symm apart, ?_⟩
+  rintro p s post eq ⟨out, done, yes⟩
+  obtain ⟨storage, transient, funded, effect, _⟩ := pays p c _ post out apart eq done yes
+  exact ⟨storage, transient, funded, effect⟩
+
+/-- Project a reserve from the token's persistent fields. The guard
+records the authority needed to keep other holders from spending it. -/
+structure Reserve where
+  balance : (Loc → U256) → Address → Nat
+  guard : Address → (Loc → U256) → Prop
+
+def Reserve.book (r : Reserve) (asset : Address) : Ledger :=
+  fun a acc who => if a = asset then r.balance acc.storage who else 0
+
+def Reserve.keeps (r : Reserve) (holder : Address) (before after : Account) : Prop :=
+  r.guard holder before.storage → r.guard holder after.storage
+
+def Reserve.Pays (r : Reserve) (asset : Address) : Oracle → Prop :=
+  Payments asset (r.book asset) r.keeps
 
 variable {book : Ledger} {c : Context} {s mid post : State} {p q : Payment}
 

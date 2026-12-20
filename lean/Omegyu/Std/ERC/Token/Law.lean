@@ -1,5 +1,7 @@
+import Omegyu.Compile.Law.Inventory
+import Omegyu.Logic.Handler
 import Omegyu.Std.ERC.Token
-import Omegyu.Std.ERC.ERC20.Law
+import Omegyu.Std.ERC.ERC20.Conservation
 import Omegyu.Std.Security.Restricted.Law
 import Omegyu.Logic.Policy
 
@@ -9,18 +11,18 @@ import Omegyu.Logic.Policy
 The storage model distinguishes mapping keys. Compilation additionally
 requires hash separation for the keys used. No token route uses an oracle.
 
-Mutations checked with passing controls on 2026-12-14
+Mutations checked with passing controls
 
-* Issuing to self broke `issued`. Dropping metadata broke `interface`
-  and `routes`. Binding balanceOf to the caller or installing mint as
-  transfer broke `routes`, which connects the query, transfer and
-  supply laws to the deployed contract.
+* Issuing to self broke `issued`. Omitting metadata broke `routes`.
+  Reading the caller's balance for a different holder broke `queries`.
 * Requiring a strictly larger balance broke `transfer_succeeds` and
   `delegated_succeeds`. Requiring a strictly larger allowance broke
   `delegated_succeeds`. Inverting the spender check broke `approve_succeeds`.
 * Overwriting the recipient balance broke `move_ok`, including its
   self-transfer postcondition. See the ERC20 law index for changes to
   the guards, debit, credit and approval used in the remaining proofs.
+* Substituting the token for the caller broke `module_action`. Clearing
+  other accounts broke `module_ledger_only`.
 * Inserting an external transfer into a ledger operation broke the
   ERC20 postconditions used by `ledger_only` and `supply_constant`.
 -/
@@ -37,35 +39,11 @@ def balance (s : State) (holder : Address) : U256 := ERC20.balance s ledger hold
 def supply (s : State) : U256 := ERC20.supply s ledger
 def allowance (s : State) (owner spender : Address) : U256 := ERC20.allowance s ledger owner spender
 
-/-- The token's methods with their handler bindings, in a contract that
-installs any value. -/
-theorem module_routes (info : ERC20.Metadata) :
-    (ERC20.module (ι := ι) state { metadata := some info }).methods =
-    [ IERC20.totalSupply.sig.implement state.totalSupply.load,
-      IERC20.balanceOf.sig.implement fun a => state.balances[a].load,
-      IERC20.allowance.sig.implement fun a b => state.allowances[a][b].load,
-      IERC20.transfer.sig.implement (ERC20.transfer {} state),
-      IERC20.approve.sig.implement (ERC20.approve state),
-      IERC20.transferFrom.sig.implement (ERC20.transferFrom {} state),
-      IERC20Metadata.name.sig.implement (pure (text info.name)),
-      IERC20Metadata.symbol.sig.implement (pure (text info.symbol)),
-      IERC20Metadata.decimals.sig.implement (pure (.const info.decimals)) ] := rfl
-
-/-- The complete runtime dispatch, including the handler bindings. -/
-theorem routes (info : ERC20.Metadata) : (fixed info).methods =
-    [ IERC20.totalSupply.sig.implement state.totalSupply.load,
-      IERC20.balanceOf.sig.implement fun a => state.balances[a].load,
-      IERC20.allowance.sig.implement fun a b => state.allowances[a][b].load,
-      IERC20.transfer.sig.implement (ERC20.transfer {} state),
-      IERC20.approve.sig.implement (ERC20.approve state),
-      IERC20.transferFrom.sig.implement (ERC20.transferFrom {} state),
-      IERC20Metadata.name.sig.implement (pure (text info.name)),
-      IERC20Metadata.symbol.sig.implement (pure (text info.symbol)),
-      IERC20Metadata.decimals.sig.implement (pure (.const info.decimals)) ] ∧
-    (fixed info).receive = none := ⟨module_routes info, rfl⟩
-
-theorem interface (info : ERC20.Metadata) :
-    (fixed info).methods.map Method.sig = IERC20Metadata.schema.methods := rfl
+/-- The fixed supply token exposes exactly ERC-20 with metadata.
+Lowering emits the corresponding selectors and no receiver. -/
+theorem routes (info : ERC20.Metadata) :
+    Compile.Dispatch (fixed info) IERC20Metadata.schema.methods :=
+  { methods := rfl, receive := rfl }
 
 /-- Creation issues exactly the requested amount to the deployer. -/
 theorem issued (info : ERC20.Metadata) (c : Context) (s post : State) (amount : U256)
@@ -78,13 +56,11 @@ theorem issued (info : ERC20.Metadata) (c : Context) (s post : State) (amount : 
   exact minted
 
 /-- All three queries observe the same ledger, without changing it. -/
-theorem queries (c : Context) (s : State) (a b : Address) :
-    (IERC20.totalSupply.sig.implement (ι := ι) state.totalSupply.load).call () c s =
-      .ok (supply s, s) ∧
-    (IERC20.balanceOf.sig.implement (ι := ι) (fun h => state.balances[h].load)).call (a, ()) c s =
-      .ok (balance s a, s) ∧
-    (IERC20.allowance.sig.implement (ι := ι) (fun h sp => state.allowances[h][sp].load)).call
-      (a, b, ()) c s = .ok (allowance s a b, s) := ⟨rfl, rfl, rfl⟩
+theorem queries (info : ERC20.Metadata) (c : Context) (s : State) (a b : Address) :
+    ((fixed info).handler IERC20.totalSupply.sig).run c s = .ok (supply s, s) ∧
+    ((fixed info).handler IERC20.balanceOf.sig).run a c s = .ok (balance s a, s) ∧
+    ((fixed info).handler IERC20.allowance.sig).run a b c s = .ok (allowance s a b, s) :=
+  ⟨rfl, rfl, rfl⟩
 
 /-- A funded transfer between valid addresses succeeds, including a full
 withdrawal or a self-transfer. A bound on the recipient is necessary
@@ -222,6 +198,25 @@ theorem delegated (c : Context) (s post : State) (owner to : Address) (amount : 
       exact inf
     · exact spent.limited (by assumption)
 
+/-- Every installed method is a read or one of the three standard
+holder operations. No administrative entry can bypass the ledger. -/
+theorem module_action (info : ERC20.Metadata) (m : Method ι)
+    (installed : m ∈ (ERC20.module (ι := ι) state { metadata := some info }).methods)
+    (args : Values m.params) (c : Context) (s post : State) (result : m.result.denote)
+    (ok : m.call args c s = .ok (result, post)) :
+    ERC20.HolderAction ledger c.caller s post := by
+  change m ∈ (ERC20.impl state {}).module.methods ++ (ERC20.metadata info).module.methods at installed
+  rcases List.mem_append.mp installed with core | extra
+  · exact ERC20.HolderAction.of_method state {} ERC20.Hooks.check_default m core args c result
+      (path := []) rfl ok
+  · apply ERC20.HolderAction.same
+    apply m.view_state _ ok
+    change m ∈ [IERC20Metadata.name.sig.implement (pure (text info.name)),
+      IERC20Metadata.symbol.sig.implement (pure (text info.symbol)),
+      IERC20Metadata.decimals.sig.implement (pure (.const info.decimals))] at extra
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at extra
+    rcases extra with rfl | rfl | rfl <;> rfl
+
 /-- A holder action of the token's methods, in a contract that installs
 any value, changes at most balances and allowances. -/
 theorem module_ledger_only (info : ERC20.Metadata) (m : Method ι)
@@ -230,27 +225,8 @@ theorem module_ledger_only (info : ERC20.Metadata) (m : Method ι)
     (ok : m.call args c s = .ok (result, post)) :
     post.others = s.others ∧ ∀ {τ : Ty} (p : Place (.value τ)),
       ¬p.Within (ERC20.balancesAt ledger) → ¬p.Within (ERC20.allowancesAt ledger) →
-      post.get p = s.get p := by
-  by_cases view : m.mutability = .view
-  · rw [m.view_state view ok]
-    exact ⟨rfl, fun _ _ _ => rfl⟩
-  rw [module_routes info] at installed
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at installed
-  rcases installed with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals try exact absurd rfl view
-  · obtain ⟨to, amount, _⟩ := args
-    have moved := (transfer_moves c s post to amount _ ok).2
-    exact ⟨moved.external, fun p h _ => moved.frame p h⟩
-  · obtain ⟨to, amount, _⟩ := args
-    have approval := (approved c s post to amount _ ok).2
-    exact ⟨approval.external, fun p _ h => approval.frame p h⟩
-  · obtain ⟨owner, to, amount, _⟩ := args
-    obtain ⟨_, mid, spent, moved⟩ :=
-      ERC20.transferFrom_ok state ERC20.Hooks.check_default rfl ok
-    change ERC20.Spent s mid ledger owner c.caller amount at spent
-    change ERC20.Moved mid post ledger owner to amount at moved
-    exact ⟨moved.external.trans spent.external,
-      fun p h k => (moved.frame p h).trans (spent.frame p k)⟩
+      post.get p = s.get p :=
+  (module_action info m installed args c s post result ok).frame
 
 /-- A holder action changes at most balances and allowances. This also
 applies to an embedded token with these operations and the same root. -/

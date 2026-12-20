@@ -14,6 +14,7 @@ import Omegyu.Std.Crypto.Groth16.Law
 import Omegyu.Std.Crypto.Merkle.TreeLaw
 import Omegyu.Std.Crypto.Precompile.GasLaw
 import Omegyu.Std.ERC.UUPS.Law
+import Omegyu.Std.ERC.Vault.Law.Protocol
 import Omegyu.Std.Security.Initializable.KeptLaw
 import Omegyu.Std.History.Law
 import Omegyu.Std.Immutable.Law
@@ -81,6 +82,21 @@ run_cmd do
       ``Compile.Lifetime.FeesAllowed.unchanged,
       ``Compile.Checked.deploy_invariant,
       ``Invariant.respond,
+      ``Compile.Provider.protects,
+      ``Compile.Network.Launch.sound,
+      ``Compile.Network.Event.sound,
+      ``Compile.Network.Preserves.history,
+      ``Std.Settlement.Payments.faithful,
+      ``Std.Token.queries,
+      ``Std.Token.routes,
+      ``Std.Token.payments,
+      ``Std.Vault.routes,
+      ``Std.Vault.previews,
+      ``Std.Vault.Pricing.protects,
+      ``Std.Vault.Pricing.launchToken,
+      ``Std.Vault.Pricing.launchVault,
+      ``Std.Vault.Pricing.funding,
+      ``Std.Vault.Pricing.history,
       ``Examples.Wrapped.solvency,
       ``Examples.Wrapped.Callbacks.in_world,
       ``Compile.Lifetime.at_call,

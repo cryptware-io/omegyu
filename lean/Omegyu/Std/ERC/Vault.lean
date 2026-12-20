@@ -1,6 +1,6 @@
 import Omegyu.Dsl.Budgets
 import Omegyu.Compile.Resources.LinkedLimits
-import Omegyu.Std.ERC.Token
+import Omegyu.Std.ERC.Token.Provider
 import Omegyu.Std.ERC.ERC20
 import Omegyu.Std.Security.Lock
 import Omegyu.Std.Finance.Shares
@@ -189,13 +189,16 @@ def Payment.methods : Payment → List (Option Sig)
 
 structure Asset (asset : Address) where
   token : Certified Token.contract Token.limits .prague 1024 true
-  collect : MethodCost (token.endpoint ()) IERC20.transferFrom.sig
-  send : MethodCost (token.endpoint ()) IERC20.transfer.sig
+  collect : (Token.provider asset token).Method IERC20.transferFrom.sig
+  send : (Token.provider asset token).Method IERC20.transfer.sig
+
+def Asset.provider {asset : Address} (p : Asset asset) : Provider .prague :=
+  Token.provider asset p.token
 
 def Asset.bind {asset : Address} (p : Asset asset) (sig : Sig) : Option (Dependency .prague) :=
   match operation sig with
-  | .collect => some (p.collect.atAddress asset)
-  | .send => some (p.send.atAddress asset)
+  | .collect => some p.collect.dependency
+  | .send => some p.send.dependency
   | .none => none
 
 end Pricing
@@ -211,8 +214,9 @@ def certifyWithToken (asset : Address) (limits : List MethodLimit := []) :
     Except String (Pricing asset limits) := do
   let token ← Token.certified
   let vault ← contract.certify
-  let collect ← (token.endpoint ()).methodCost IERC20.transferFrom.sig
-  let send ← (token.endpoint ()).methodCost IERC20.transfer.sig
+  let provider := Token.provider asset token
+  let collect ← provider.method IERC20.transferFrom.sig
+  let send ← provider.method IERC20.transfer.sig
   let payments : Asset asset := ⟨token, collect, send⟩
   let table ← (vault.endpoint (asset, 24, ())).certifyLinks payments.bind limits
   return ⟨payments, vault, table⟩

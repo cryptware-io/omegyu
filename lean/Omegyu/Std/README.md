@@ -15,6 +15,10 @@ in [Omegyu.lean](../../Omegyu.lean).
 | [Finance](Finance/README.md) | Shares, interest, lending, swaps and settlement |
 | [Math](Math.lean) and [Data](Data) | Arithmetic and shared data structures |
 
+See [Token's payment guarantees](ERC/Token/Provider.lean) and
+[Vault's backing proof](ERC/Vault/Law/Protocol.lean) for a property
+that spans two installations.
+
 For a composable component, separate its storage reservations, handler
 implementations and installed surface. Specify who can initialize or
 change it and what must hold across callbacks. See

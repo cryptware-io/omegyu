@@ -13,9 +13,83 @@ With passing controls, letting the empty constructor write storage
 broke `Initial.empty`. Accepting one wei in a view broke `Preserves.view`.
 Discarding the installed words broke `deploy`. Ignoring the payment
 broke `respond`. Keeping pre-call storage on success broke `call`.
+
+With passing controls, discarding constructor writes or calldata broke
+`deploy_entry` and `call_entry`. Switching accounts broke both store
+projections. Allowing writes broke `Stores.Preserves.view`. Checking
+permissions on stale input broke `Stores.Preserves.call`.
 -/
 
 namespace Omegyu
+
+/-- Recover the decoded constructor arguments, execution and installed
+immutable data from a successful creation. -/
+theorem Contract.deploy_entry {C : Contract} {ctx : Context} {s post : State} {data : ByteArray}
+    (ok : C.deploy ctx data s = .ok post) :
+    ∃ (args : Values C.ctorParams) (v : C.ctorResult.denote) (after : State),
+      Values.read C.ctorParams data 0 = some args ∧
+      (Fn.apply C.ctor args).indexed.run {ctx with input := .empty} s = .ok (v, after) ∧
+      post = C.finish v after := by
+  simp only [Contract.deploy] at ok
+  split at ok
+  · cases ok
+  split at ok
+  case h_2 => cases ok
+  rename_i args read
+  obtain ⟨⟨v, after⟩, run, done⟩ := (Except.bind_eq_ok ..).mp ok
+  cases done
+  exact ⟨args, v, after, read, run, rfl⟩
+
+/-- A successful byte call ran one installed entry, with the original
+calldata and the decoded arguments, including receiver dispatch. -/
+theorem Contract.call_entry {C : Contract} {ctx : Context} {s post : State} {data out : ByteArray}
+    (ok : C.call ctx data s = .ok (out, post)) :
+    ∃ m ∈ C.entries, (m.payable = true ∨ ctx.callvalue = 0) ∧
+      ∃ (args : Values m.params) (v : m.result.denote),
+        m.call args { ctx with input := data } s = .ok (v, post) := by
+  let req := Request.raw data.data.toList
+  have eq : req.data = data := by simp [req, Request.data]
+  rw [← eq, C.call_respond req ctx s (by intros; contradiction)] at ok
+  cases run : C.respond req ctx s with
+  | error f => simp [run, Except.map] at ok
+  | ok result =>
+    simp only [run, Except.map, Except.ok.injEq, Prod.mk.injEq] at ok
+    obtain ⟨_, rfl⟩ := ok
+    have result := Contract.respond_ok run
+    rw [eq] at result
+    exact result
+
+/-- All persistent fields, indexed by the account that owns them. -/
+abbrev Stores := Address → Loc → U256
+
+def State.stores (s : State) (self : Address) : Stores :=
+  fun a => (s.account self a).storage
+
+@[simp] theorem State.stores_self (s : State) (a : Address) : s.stores a a = s.storage :=
+  congrArg Account.storage (s.account_self a)
+
+theorem State.stores_other {self a : Address} (s : State) (ne : a ≠ self) :
+    s.stores self a = (s.others a).storage := by simp [stores, account, ne]
+
+/-- A law about several accounts. The caller chooses the entry conditions
+and the property. The postcondition sees the effects of every child. -/
+def Stores.Preserves {ι : Operand} (P : Stores → Prop) (allow : Context → Prop) (m : Method ι) : Prop :=
+  ∀ (args : Values m.params) (c : Context) (s : State) (v : m.result.denote) (post : State),
+    allow c → P (s.stores c.self) → m.call args c s = .ok (v, post) → P (post.stores c.self)
+
+theorem Stores.Preserves.view {ι : Operand} {m : Method ι} {P : Stores → Prop}
+    {allow : Context → Prop} (view : m.mutability = .view) : Preserves P allow m := by
+  intro args c s v post _ prior ok
+  rw [m.view_state view ok]
+  exact prior
+
+theorem Stores.Preserves.call {P : Stores → Prop} {allow : Context → Prop} {C : Contract}
+    {ctx : Context} {s post : State} {data out : ByteArray}
+    (all : C.All (Preserves P allow)) (allowed : allow { ctx with input := data })
+    (prior : P (s.stores ctx.self)) (ok : C.call ctx data s = .ok (out, post)) :
+    P (post.stores ctx.self) := by
+  obtain ⟨m, installed, _, args, v, ran⟩ := Contract.call_entry ok
+  exact all m installed args {ctx with input := data} s v post allowed prior ran
 
 /-- The contract state observed between transactions. -/
 def State.snapshot (storage : Loc → U256) (words : List U256) (balance : U256) : State :=
@@ -112,14 +186,7 @@ when the deployment address already holds ether. -/
 theorem deploy {data : ByteArray} (trusted : setup ctx.self ctx.oracle)
     (fresh : s.storage = fun _ => 0) (ok : C.deploy ctx data s = .ok post) :
     I (.snapshot post.storage post.immutables post.balance) := by
-  simp only [Contract.deploy] at ok
-  split at ok
-  · cases ok
-  split at ok
-  case h_2 => cases ok
-  rename_i args _
-  obtain ⟨⟨v, after⟩, run, done⟩ := (Except.bind_eq_ok ..).mp ok
-  cases done
+  obtain ⟨args, v, after, _, run, rfl⟩ := Contract.deploy_entry ok
   exact cert.initial args {ctx with input := .empty} s v after trusted fresh run
 
 /-- Every successful request, including a raw call or a payment with
@@ -140,15 +207,8 @@ theorem call {data out : ByteArray} {prior : U256} (trusted : rely ctx.self ctx.
     (holds : I (.snapshot s.storage ctx.immutables prior))
     (ok : C.call ctx data s = .ok (out, post)) :
     I (.snapshot post.storage ctx.immutables post.balance) := by
-  let req := Request.raw data.data.toList
-  have eq : req.data = data := by simp [req, Request.data]
-  rw [← eq, C.call_respond req ctx s (by intros; contradiction)] at ok
-  cases run : C.respond req ctx s with
-  | error f => simp [run, Except.map] at ok
-  | ok result =>
-    simp only [run, Except.map, Except.ok.injEq, Prod.mk.injEq] at ok
-    obtain ⟨_, rfl⟩ := ok
-    exact cert.respond trusted paid holds run
+  obtain ⟨m, installed, accepts, args, v, ran⟩ := Contract.call_entry ok
+  exact cert.entries m installed args {ctx with input := data} s v post prior trusted accepts paid holds ran
 
 end Invariant
 end Omegyu

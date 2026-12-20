@@ -20,6 +20,10 @@ and ether. The default policy admits extra ether.
 [Deployment and history](../Compile/Law/Sound/Invariant.lean)
 carry that property across settled transactions.
 
+For several accounts, use `Stores.Preserves` to relate persistent
+fields before and after each handler. The [network proof](../Compile/Law/Sound/Protocol.lean)
+carries these fields through nested calls and rollbacks.
+
 State the intended effect independently of the implementation. For a
 rejection, identify the failed condition and which effects couldn't have
 occurred before it. See [the escrow laws](../../Examples/Assets/Escrow/Laws.lean).

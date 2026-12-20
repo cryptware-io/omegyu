@@ -22,6 +22,7 @@ import Tests.Flow
 import Tests.Foundations
 import Tests.ProofBoundary
 import Tests.Invariant
+import Tests.Protocol
 import Tests.Handshake.Laws
 import Tests.Gas.Analysis
 import Tests.Gas.Bounds

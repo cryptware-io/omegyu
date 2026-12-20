@@ -139,7 +139,7 @@ private theorem events_other (mir : Emit.Mirrors self m w) (ne : a ≠ self) :
   simp only [List.filter_filter, keep] at eq
   simp only [focus, eq]
 
-private theorem describes_other {src : Account} (mir : Emit.Mirrors self m w) (ne : a ≠ self) :
+theorem describes_other {src : Account} (mir : Emit.Mirrors self m w) (ne : a ≠ self) :
     net.Describes used a src w ↔ net.Describes used a src m.world := by
   have funds := Emit.Mirrors.balance mir a
   simp only [Ir.Machine.holds, ne, ↓reduceIte] at funds

@@ -133,6 +133,50 @@ Deletion ends the guarantee for this installation.
 See [the Wrapped history proof](../lean/Tests/Invariant.lean) for the
 final balance inequality and two examples that cannot satisfy it.
 
+### Prove a property across registered contracts
+
+A vault can hold more tokens than it records. Anyone can transfer tokens
+to its address without depositing them. The [backing property](../lean/Omegyu/Std/ERC/Vault/Law/Backing.lean)
+requires the actual reserve to cover recorded assets. It also requires
+the share balances to sum to the outstanding supply.
+[`Totals`](../lean/Omegyu/Std/Finance/Covers.lean) bounds the sum for
+every group of distinct holders and proves that some finite group holds
+the entire supply. The group exists only in the proof.
+
+1. Bind each symbolic address to a [provider](../lean/Omegyu/Compile/Resources/Provider.lean).
+   It pairs a certified endpoint with a proof of its behavior under
+   explicit dependencies. A caller can combine these proofs at any call
+   depth. For cycles, prove the joint property at depth zero and show
+   that it survives one more level of calls.
+2. Define your property over `Stores`, the persistent fields by address.
+   Prove `Network.Preserves` for every registered dispatcher. Include
+   direct transactions at the dependency. For example, [Token](../lean/Omegyu/Std/ERC/Token/Provider.lean)
+   proves that another caller can't debit a holder who never granted
+   an allowance. The vault never grants one.
+3. Use [`Launch.sound`](../lean/Omegyu/Compile/Law/Sound/Launch.lean)
+   for each creation. A successful deployment carries the stores of the
+   other contracts through the constructor, including its child calls.
+   Match the installed words to the endpoint you register.
+4. Apply [`Preserves.history`](../lean/Omegyu/Compile/Law/Sound/Protocol.lean).
+   It carries all registered stores across each Prague settlement.
+   A revert restores them and still counts toward the gas ceiling.
+   The conclusion also covers the stack and memory budgets of each receipt.
+
+[Vault's protocol proof](../lean/Omegyu/Std/ERC/Vault/Law/Protocol.lean)
+uses one `Pricing` value for both registrations. `launchToken` reads the
+initial supply from the constructor arguments. `launchVault` checks the
+asset argument and derives the immutable configuration from Token's
+metadata. `history` covers calls to either contract from senders other
+than the vault. The addresses must differ. [A third caller](../lean/Tests/Protocol.lean)
+can use `protects` to preserve backing without assuming honest payments.
+
+These results cover the registered images while they survive. They
+require storage separation, a closed domain of supported invocations,
+the external account relation, and the dispatch, replay and funding
+premises of each transaction. Linked prices require evidence about actual
+child requests. Registration has no effect on deployed code. The proof
+doesn't cover arbitrary changes to registered stores between transactions.
+
 ### Observe more than one account or track history
 
 [`Checked.installation`](../lean/Omegyu/Compile/Law/Sound/Transitions.lean)
