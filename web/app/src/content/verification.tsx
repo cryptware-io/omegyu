@@ -17,12 +17,16 @@ export const Compiler = [
     'Which contracts does the proof cover?',
     <>
       <p>
-        The compiler theorems apply to any contract <code>C</code> that compiles successfully (
-        <code>compile C share backend = .ok out</code>). Under the{' '}
-        <a href="#what-the-caller-supplies">stated assumptions</a>, the bytecode preserves the
-        behavior of the source program. You can reuse this proof for each new contract. Write{' '}
-        <Link to="/docs/proofs/">handler laws</Link> to show that your program enforces the rules
-        you intend.
+        The compiler theorems apply to every contract <code>C</code> for which{' '}
+        <code>compile C share backend = .ok out</code>. Under the{' '}
+        <a href="#what-the-caller-supplies">stated assumptions</a>, a successful call to the runtime
+        bytecode returns the same bytes and makes the same state changes as the Lean source. The
+        theorems also cover deployment, reverts, and resource limits.
+      </p>
+      <p>
+        Write <Link to="/docs/proofs/">handler laws</Link> for properties specific to your contract,
+        such as which callers can change a limit. The compiler proof applies to each contract
+        without additional proofs about its bytecode.
       </p>
     </>,
   ),
@@ -30,16 +34,16 @@ export const Compiler = [
     'Lower the contract',
     <>
       <p>
-        Start with the <Link to="/docs/first-contract/">counter</Link>. Lean combines its interface,
-        layout, and methods into a <code>Contract</code>. The source operation <code>C.call</code>{' '}
-        takes raw calldata. It selects a method, checks the arguments, and runs the handler. The
-        source also specifies failures such as malformed calldata.
+        The compiler takes a <code>Contract</code> with an interface, storage layout, and function
+        implementations. At the source level, <code>C.call</code> reads the selector from raw
+        calldata, checks the ABI arguments, and runs the corresponding handler. It also specifies
+        how to reject malformed calldata.
       </p>
       <p>
-        The compiler generates an intermediate representation (IR) for the dispatcher, ABI checks,
-        and method bodies. A storage access uses the slot and bit range from the installed layout.
-        The proof describes how EVM words represent typed Lean values and how EVM storage represents
-        the contract state.
+        Lowering translates the dispatcher, ABI checks, and function bodies into an intermediate
+        representation (IR) over 256-bit words. The lowering proof relates each typed field to its
+        slot and bit range. In <Link to="/docs/first-contract/">Counter</Link>, the load in{' '}
+        <code>count()</code> and the write in <code>increment()</code> use the same slot.
       </p>
       <div className="pipeline">
         {pipeline.map(({ name, file }, i) => (
@@ -49,9 +53,10 @@ export const Compiler = [
         ))}
       </div>
       <p>
-        Open a stage to inspect Counter. Published examples and the browser's <strong>Build</strong>{' '}
-        command use the same compiler. Both optimize the IR and the assembly for the constructor and
-        runtime. <strong>Check</strong> runs Lean without requesting a bytecode build.
+        Select a stage to inspect Counter's compiler output. The published examples and the
+        browser's <strong>Build</strong> command use the same compiler. Both optimize the IR and
+        assembly for creation and runtime code. <strong>Check</strong> runs Lean without requesting
+        a bytecode build.
       </p>
     </>,
   ),
@@ -62,7 +67,10 @@ export const Compiler = [
         Constant folding and value numbering simplify expressions and reuse earlier results. The
         compiler tracks memory reads and writes and removes computations whose results the program
         never uses. With sharing enabled, the compiler can extract repeated code into procedures and
-        optimize again. It fuses checks last.
+        optimize again. The final pass combines branches that share a failure path. For{' '}
+        <code>increment()</code>, the{' '}
+        <Link to={filePath('Counter.optimized.txt')}>optimized IR</Link> rejects a selector mismatch
+        or a nonzero <code>msg.value</code> with one branch.
       </p>
       <Listing name="Passes" from="def improve" to="end Omegyu.Ir.Code" />
       <p>
@@ -74,9 +82,10 @@ export const Compiler = [
         on each read. It must discard cached values for storage slots that a call could change.
       </p>
       <p>
-        The compiler estimates the cost of sharing code. The proof applies with sharing enabled or
-        disabled. The <Link to="/docs/resources/">resource checker</Link> analyzes the resulting
-        code separately.
+        The <Link to={sourcePath('Omegyu.Ir.Law.Pass')}>IR proofs</Link> establish the same
+        execution result with or without code sharing. The{' '}
+        <Link to="/docs/resources/">resource checker</Link> calculates bounds for the resulting
+        bytecode separately.
       </p>
     </>,
   ),
@@ -84,10 +93,15 @@ export const Compiler = [
     'Check emission and assembly',
     <>
       <p>
-        The compiler assigns values to the EVM stack or memory. A checker compares the resulting
-        assembly with the intermediate program. Compilation stops if the check fails. Before
-        assembly optimization, the counter has {trace.labelsAndInstructions} runtime instructions
-        and labels in total. Its certified heap starts at byte {trace.heapBase}.
+        The compiler assigns values to the stack or memory and checks the assembly against the
+        optimized IR. Compilation stops if this check fails. For example, the assembly for{' '}
+        <code>increment()</code> keeps the previous value on the stack. After <code>ADD</code>,{' '}
+        <code>LT</code> checks whether the sum wrapped below that value. An overflow reverts with{' '}
+        <code>Panic(0x11)</code> before <code>SSTORE</code>.
+      </p>
+      <p>
+        Before assembly optimization, Counter's runtime has {trace.labelsAndInstructions}{' '}
+        instructions and labels in total. Its certified heap starts at byte {trace.heapBase}.
       </p>
       <Listing name="Compiler" from="def compile (" to="end Omegyu.Compile" />
     </>,
@@ -98,12 +112,11 @@ export const Compiler = [
       <p>
         Compare the <Link to={filePath('Counter.assembly.txt')}>original assembly</Link> with the{' '}
         <Link to={filePath('Counter.assembly.optimized.txt')}>optimized assembly</Link>. Find the
-        getter by looking for <code>SLOAD</code> followed by a memory write and <code>RETURN</code>.
-        The optimizer moves this block after the two revert paths and updates the jumps. The{' '}
-        <code>RETURN</code> instruction moves from byte {trace.emittedReturn} to byte{' '}
-        {trace.read.steps.at(-1)!.pc}, as you can see in the{' '}
-        <Link to={filePath('Trace.json')}>getter trace</Link>. Both listings encode to{' '}
-        {trace.emittedBytes} bytes.
+        <code>count()</code> by its <code>SLOAD</code>, <code>MSTORE</code>, and <code>RETURN</code>{' '}
+        instructions. The optimizer moves the getter after both revert paths. The{' '}
+        <Link to={filePath('Trace.json')}>getter trace</Link> shows the new <code>RETURN</code>{' '}
+        offset, {trace.read.steps.at(-1)!.pc}, up from {trace.emittedReturn}. Both listings encode
+        to {trace.emittedBytes} bytes.
       </p>
       <p>
         <Link to={sourcePath('Omegyu.Compile.Assembly.Rule')}>Peephole rules</Link> recognize short
@@ -115,8 +128,9 @@ export const Compiler = [
         consume a value on its last use or reuse a product already on the stack. It keeps the order
         of effects. If the assembly checker can't establish that the optimized code is equivalent,
         the compiler uses the original instructions. A separate{' '}
-        <Link to={sourcePath('Omegyu.Compile.Assembly.Law.Sound', 161)}>size proof</Link> covers the
-        encoded byte count, including jump destinations.
+        <Link to={sourcePath('Omegyu.Compile.Assembly.Law.Sound', 161)}>size proof</Link> shows that
+        the optimized assembly takes no more bytes to encode than the original, including jump
+        destinations.
       </p>
     </>,
   ),
@@ -124,9 +138,11 @@ export const Compiler = [
     'Encode the instructions',
     <>
       <p>
-        The assembler resolves labels and encodes instructions. The interpreter fetches instructions
-        from the resulting bytes. The assembly theorem proves that the instructions and their
-        encoding agree on terminating executions, including code with an appended suffix.
+        The assembler resolves labels to byte offsets and encodes the instructions. It rejects
+        bytecode that fails to decode to the optimized instructions on the target fork. Under the
+        theorem's assumptions, the original assembly and the emitted bytecode produce the same
+        results when execution terminates. The proof allows a suffix such as ABI-encoded constructor
+        arguments.
       </p>
       <Listing name="Assembly" from="theorem assembled_iff" to=" := by" />
     </>,
@@ -163,11 +179,10 @@ export const Compiler = [
         capacity limit. In that case the only additional revert is <code>Panic(0x41)</code>.
       </p>
       <p>
-        Suppose the source handler would succeed. A compiler-generated panic must identify the
-        request reached by the lowered code, using the same input, initial state, and heap base. The
-        proof must also show that the request was too large. For example, allocating 32 bytes
-        starting at 2<sup>64</sup> - 33 fits. Starting one byte later puts the next free address at
-        2<sup>64</sup>, beyond the 64-bit limit.
+        If the source handler succeeds but the bytecode panics, the proof identifies the allocation
+        that exceeded the limit for that input, initial state, and heap base. For example,
+        allocating 32 bytes starting at 2<sup>64</sup> - 33 fits. Starting one byte later puts the
+        next free address at 2<sup>64</sup>, beyond the 64-bit limit.
       </p>
       <Listing name="Semantics" from="def Demand.Exceeds" to="/-- How a call ends." />
       <p>
@@ -305,11 +320,10 @@ export const Lifetime = [
     'Prove a rule for the final state',
     <>
       <p>
-        Suppose the deployed contract satisfies a storage invariant. Prove that each successful
-        source call preserves it. If the account survives every transaction,{' '}
-        <code>Throughout.finish</code> gives you the invariant for the final store and relates that
-        store to the installed EVM account. Reverts keep the previous store, so they need no
-        separate preservation proof.
+        Prove the storage invariant after deployment and show that every successful source call
+        preserves it. If the account survives every transaction, <code>Throughout.finish</code>{' '}
+        establishes the invariant for the final state and relates it to the deployed account.
+        Reverts restore the previous storage values.
       </p>
       <p>
         The theorem also bounds the total billed gas by the sum of the per-call limits, including
@@ -433,16 +447,21 @@ export const Execution = [
     'Relate receipts to the rules',
     <>
       <p>
-        Omegyu implements the metered EVM in Lean. The fork determines the instruction set, costs,
-        and system rules. Prague is the execution layer of Pectra. The transaction theorem shows
-        that a receipt from the interpreter satisfies those rules. It accounts for either a refusal
-        to start creation or an execution tree. Each branch records a child call and the caller that
-        resumes afterward. A response supplied by an external model ends that branch.
+        Omegyu implements the EVM in Lean. The <code>transaction</code> theorem verifies execution
+        and gas accounting against Omegyu's model of Prague, the execution layer of Pectra. It
+        applies whenever the interpreter returns a receipt, including a revert or an exceptional
+        halt.
+      </p>
+      <p>
+        The proof covers a creation collision before execution or the full sequence of local
+        instructions. For a nested call, it covers the child frame and the caller's continuation. If
+        an external model supplies a reply, the proof takes that reply as an input.
       </p>
       <Listing name="Execution" from="theorem transaction" to=" := by" />
       <p>
-        This theorem relates two definitions in Omegyu. Applying it to a live chain requires the
-        assumption that the client implements the same rules.
+        Applying the theorem to a live chain assumes the client implements the same rules.{' '}
+        <a href="#check-against-ethereum-fixtures">Ethereum's execution tests</a> provide an
+        independent check for the inputs they cover.
       </p>
     </>,
   ),

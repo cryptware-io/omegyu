@@ -19,55 +19,57 @@ const number = (n: number) => n.toLocaleString('en-US');
 const { deployment, transaction } = data;
 const notes = {
   'Lean source': {
-    heading: "Prove a method's behavior",
+    heading: 'Specify what a getter returns',
     text: (
       <>
-        Write your contract and its proofs in Lean. In Counter, <code>count_reads</code> proves that{' '}
-        <code>count()</code> returns the stored value without changing state.
+        Write your contract and its proofs in Lean. The <code>count_reads</code> theorem proves that{' '}
+        <code>count()</code> returns the stored value and leaves the state unchanged for every
+        caller and initial state.
       </>
     ),
     detail: getter,
     caption: 'Open the source',
     folder: 'Omegyu.Logic',
-    link: 'Prove what a method does',
-    guide: 'proofs/',
+    link: 'Read the getter proof',
+    guide: 'contract-laws/#state-the-rule-in-words',
   },
   'Word IR': {
-    heading: 'Represent values as EVM words',
+    heading: 'Map fields to storage slots',
     text: (
       <>
-        The compiler's intermediate representation (IR) uses 256-bit words. The code for{' '}
-        <code>increment()</code> reads a storage slot, adds one, checks for overflow, and writes the
-        result back.
+        The compiler translates the contract into an intermediate representation (IR) that uses
+        256-bit words. The storage layout determines which slot <code>count()</code> reads and{' '}
+        <code>increment()</code> updates.
       </>
     ),
     detail: 'Storage slot    0x' + slot.slice(0, 8) + '...' + slot.slice(-8),
     caption: 'Inspect the word IR',
     folder: 'Omegyu.Compile.Law.Lower',
-    link: 'Follow the translation',
+    link: 'Compile to word IR',
     guide: 'compiler/#lower-the-contract',
   },
   'Optimized IR': {
-    heading: 'Combine call checks',
+    heading: 'Optimize function dispatch',
     text: (
       <>
-        The IR optimizer combines two checks into one branch. A call to <code>increment()</code>{' '}
-        must match the method selector and send no ether.
+        The IR optimizer combines two checks into one branch. The dispatcher runs{' '}
+        <code>increment()</code> only if the function selector matches and <code>msg.value</code> is
+        zero.
       </>
     ),
-    detail: '(selector XOR 0x' + trace.first.input + ') OR value',
+    detail: '(uint32(msg.sig) ^ 0x' + trace.first.input + ') | msg.value',
     caption: 'Inspect the optimized IR',
     folder: 'Omegyu.Ir.Law',
-    link: 'Inspect the optimization passes',
+    link: 'Review the IR passes',
     guide: 'compiler/#optimize-word-operations',
   },
   Assembly: {
     heading: 'Generate EVM instructions',
     text: (
       <>
-        The compiler generates assembly and checks it against the optimized IR. For{' '}
-        <code>increment()</code>, it keeps the old value on the stack to check for overflow after{' '}
-        <code>ADD</code>.
+        The compiler checks the assembly against the optimized IR. In <code>increment()</code>,{' '}
+        <code>LT</code> compares the sum with the previous value. If the sum is smaller, the call
+        reverts with <code>Panic(0x11)</code>.
       </>
     ),
     detail: steps
@@ -76,34 +78,35 @@ const notes = {
       .join('  '),
     caption: 'Open the assembly',
     folder: 'Omegyu.Compile.Emit.Law',
-    link: 'See how emission works',
+    link: 'Check the generated assembly',
     guide: 'compiler/#check-emission-and-assembly',
   },
   'Optimized assembly': {
-    heading: 'Reorder instruction blocks',
+    heading: 'Optimize the assembly',
     text: (
       <>
-        The assembly optimizer moves the code for <code>count()</code> after both revert paths. The
-        compiler checks that the new layout preserves the contract's behavior.
+        The compiler accepts an assembly rewrite only if it preserves behavior and does not increase
+        bytecode size. In Counter, the optimizer moves <code>count()</code> after both revert paths.
+        The runtime stays at {trace.emittedBytes} bytes.
       </>
     ),
     detail: `count()  RETURN offset   ${trace.emittedReturn} -> ${trace.read.steps.at(-1)!.pc}`,
     caption: 'Inspect the optimized assembly',
     folder: 'Omegyu.Compile.Assembly.Law',
-    link: 'See the assembly rewrites',
+    link: 'Compare assembly listings',
     guide: 'compiler/#optimize-assembly',
   },
   Bytecode: {
-    heading: 'Encode the instructions',
+    heading: 'Encode runtime bytecode',
     text: (
       <>
-        The assembler resolves jump targets and encodes the instructions as bytes. Each square
-        represents one byte. The highlighted byte encodes <code>SSTORE</code>, which writes to
-        storage.
+        The assembler resolves jump targets and checks that the bytecode decodes to the optimized
+        instructions. The highlighted byte is <code>SSTORE</code>, which writes the new counter
+        value to storage.
       </>
     ),
     detail: 'Offset ' + write.pc + '    0x' + write.bytes + '    ' + write.op,
-    caption: 'Inspect the artifact',
+    caption: 'Inspect the bytecode and ABI',
     folder: 'Omegyu.Evm.Asm',
     link: 'Read the assembly theorem',
     guide: 'compiler/#encode-the-instructions',
@@ -118,8 +121,9 @@ const notes = {
         Ethereum's Prague specification.
       </>
     ),
-    detail: 'First ' + number(trace.first.used) + '  /  Next ' + number(trace.again.used) + ' gas',
-    caption: 'Stack height by step',
+    detail:
+      'First ' + number(trace.first.used) + ' gas  /  Next ' + number(trace.again.used) + ' gas',
+    caption: 'Transaction gas for increment()',
     folder: 'Omegyu.Compile.Law.Sound',
     link: 'Follow deployment and calls',
     guide: 'lifetime/',

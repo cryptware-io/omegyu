@@ -158,10 +158,13 @@ export const LinkedContracts = [
       </p>
       <NestedPrice />
       <p>
-        Suppose a client accepts a vault address as a method argument and calls <code>deposit</code>{' '}
-        once. In the example, the client uses at most 5,429 gas locally. With the same reply limit,
-        the bound for all three contracts is <code>5,429 + 77,298 + x = 82,727 + x</code>. The token
-        cost appears once.
+        A client can take a vault address as an argument and call <code>deposit</code> once. If the
+        client's local execution costs at most 5,429 gas, the combined execution bound with the same
+        reply limit is{' '}
+        <code>
+          5,429 + {format(deposit.local)} + x = {format(5_429 + deposit.local)} + x
+        </code>
+        . This includes the token call once.
       </p>
       <p>
         If the vault caps the gas it forwards, you can use that cap for <code>x</code>.

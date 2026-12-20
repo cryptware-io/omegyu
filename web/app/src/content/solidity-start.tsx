@@ -9,22 +9,20 @@ export const CounterWalkthrough = [
     'Start with the interface',
     <>
       <p>
-        A wallet can call <code>count()</code> to read a number or send <code>increment()</code> to
-        add one. Keep the same function names and input types. You can use the same ABI client with
-        either implementation.
+        The Solidity and Lean counters expose the same function signatures. A client can call{' '}
+        <code>count()</code> and <code>increment()</code> on either contract without changing how it
+        encodes calldata or decodes return data.
       </p>
       {solidity('Guide.sol', 'interface ICounter', 'contract Counter')}
       <p>
-        In Lean, read each field as a function signature. The name goes on the left of the colon.
-        The type goes on the right. <code>View U256</code> reads an unsigned integer. A{' '}
-        <code>Call</code> can change state. Its result here is <code>Unit</code>, so the caller
-        receives no return data.
+        Each field in <code>API</code> corresponds to a function in <code>ICounter</code>. Use{' '}
+        <code>View U256</code> for a read-only function that returns a <code>uint256</code> and{' '}
+        <code>Call Unit</code> for a nonpayable function with no return data.
       </p>
       <Listing name="Counter" from="structure API" to="structure State" />
       <p>
-        <code>structure</code> groups named fields. <code>deriving Interface</code> asks Omegyu to
-        generate the method signatures and a type called <code>API.Impl</code>. That type tells you
-        which functions you still need to implement.
+        <code>deriving Interface</code> generates the function signatures and the implementation
+        type <code>API.Impl</code>. Lean requires a function body for each field.
       </p>
     </>,
   ),
@@ -32,20 +30,21 @@ export const CounterWalkthrough = [
     'Read and write one field',
     <>
       <p>
-        Solidity puts the field and its functions in the contract body. An unwritten integer reads
-        as zero. The first increment stores one.
+        In this Solidity contract, <code>value</code> is the first state variable and occupies slot
+        0. The first call to <code>increment()</code> changes its value from 0 to 1.
       </p>
       {solidity('Guide.sol', 'contract Counter is', 'contract CounterTest')}
       <p>
-        In Lean, declare the stored fields together. <code>deriving Storage</code> gives you a
-        layout and a way to access each field. Then fill in <code>API.Impl</code>.
+        Omegyu derives the slot from the field's fully qualified name,{' '}
+        <code>Counter.State.value</code>. The function ABI is the same, but the slot differs. When
+        reading storage directly, use <code>storageLayout</code> in the{' '}
+        <Link to={filePath('Counter.json')}>Counter artifact</Link>.
       </p>
       <Listing name="Counter" from="structure State" to="def contract" />
       <p>
-        Read <code>def impl : API.Impl where</code> as "define the implementation by filling in
-        these fields." Each <code>:=</code> supplies a body. <code>State.store.value</code> selects
-        the cell. <code>.load</code> reads it. The update after <code>do</code> reads, adds, and
-        writes. Like checked arithmetic in Solidity 0.8, this addition reverts on overflow.
+        The getter reads the slot with <code>State.store.value.load</code>. The update{' '}
+        <code>State.store.value += 1</code> uses checked arithmetic. As in Solidity 0.8, overflow
+        reverts with <code>Panic(0x11)</code>.
       </p>
       <aside>
         Click <strong>Edit</strong> in the Lean listing. Remove the line that implements{' '}
@@ -58,14 +57,14 @@ export const CounterWalkthrough = [
     'Follow a call',
     <>
       <p>
-        The first four bytes of calldata identify the method. This value is the selector. Choose a
-        method to see what it does to a counter that already holds 7.
+        The dispatcher reads the first four bytes of calldata as the function selector. Select a
+        function to inspect its calldata, return data, and effect on a counter initialized to 7.
       </p>
       <Dispatch />
       <p>
-        The last definition connects the methods to storage. The compiler takes{' '}
-        <code>contract</code> as its input. You can inspect the selectors, ABI, and bytecode in the{' '}
-        <Link to={filePath('Counter.json')}>counter artifact</Link>.
+        <code>impl.module.deployed</code> combines the function implementations and storage layout
+        into the <code>Contract</code> that the compiler accepts. The{' '}
+        <Link to={filePath('Counter.json')}>build artifact</Link> contains the ABI and bytecode.
       </p>
       <Listing name="Counter" from="def contract" to="/--" />
     </>,
@@ -74,15 +73,15 @@ export const CounterWalkthrough = [
     'What did Lean check?',
     <>
       <p>
-        A getter that always returns zero still has the right return type. To rule it out, state
-        that the getter returns the stored value for every caller and every starting state. The{' '}
-        <Link to="/docs/contract-laws/">getter proof</Link> checks exactly that claim. A{' '}
-        <Link to="/docs/gas-budgets/">gas budget</Link> checks a different property of the compiled
-        method.
+        <code>View U256</code> constrains the function's effects and return type. A getter that
+        always returns zero satisfies that signature. The{' '}
+        <Link to="/docs/contract-laws/">getter proof</Link> establishes that the result equals the
+        stored value for every caller and initial state.
       </p>
       <p>
-        Continue with a permission registry to see how keys select a storage cell. If you want to
-        compare deployed contracts first, see <Link to="/docs/benchmarks/">size and gas</Link>.
+        To bound the cost of a call, <Link to="/docs/gas-budgets/">set a gas budget</Link>. For
+        measurements of the Solidity and Lean implementations, compare their{' '}
+        <Link to="/docs/benchmarks/">size and gas</Link>.
       </p>
     </>,
   ),
@@ -93,9 +92,9 @@ export const Mappings = [
     'Pick the keys',
     <>
       <p>
-        Alice lets Bob spend until timestamp 10. Bob should have no voting rights, and another
-        account's grant to Bob should have no effect on Alice. Use the principal, the operator, and
-        the permission as three separate keys. Store one deadline at the end.
+        The registry maps each combination of principal, operator, and permission to an expiry
+        timestamp. For example, Alice can authorize Bob to spend until timestamp 10 without granting
+        him voting rights.
       </p>
       {solidity('Delegation.sol', '    mapping(', '    function grant')}
       <p>
@@ -181,9 +180,8 @@ export const SumTypes = [
     'Find an impossible combination',
     <>
       <p>
-        A treasury gives one voting seat to Alice and another to a committee. Alice signs directly.
-        The committee has its own members and threshold. Both seats have a weight. Which fields
-        belong to each one?
+        A voting seat has a weight and identifies either a signer or a committee. A signer needs an
+        address. A committee needs a list of members and an approval threshold.
       </p>
       <Seat />
       <p>

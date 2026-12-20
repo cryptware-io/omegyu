@@ -10,9 +10,8 @@ export const Modifiers = [
     'Wrap the method body',
     <>
       <p>
-        Imagine an escrow that holds tokens for a buyer. The buyer calls <code>fund</code> to
-        deposit tokens and <code>settle</code> to release them. Both methods call the token. What
-        happens if it calls back before the payment finishes?
+        Both <code>fund</code> and <code>settle</code> call the ERC-20 token. A shared reentrancy
+        lock prevents the token from calling back into either function during a transfer.
       </p>
       <Reentry />
       <p>
@@ -25,10 +24,9 @@ export const Modifiers = [
       </p>
       {solidity('Settlement.sol', '    bool private transient', '    function collect')}
       <p>
-        In Solidity you attach <code>guarded</code> to both function declarations. In Omegyu,{' '}
-        <code>.around</code> wraps a group of methods. The standard <code>Lock.mutations</code>{' '}
-        policy wraps every write method in this module, including a new write method you might add
-        later.
+        In Solidity, apply <code>guarded</code> to each function. In Omegyu, apply{' '}
+        <code>.around Lock.mutations</code> to the module. The policy covers every write function,
+        including functions you add later.
       </p>
       <Listing name="Escrow" from="def contract" to="    |>.restrict" />
       <p>
@@ -42,20 +40,19 @@ export const Modifiers = [
     'Decide who may enter',
     <>
       <p>
-        A lock prevents nested writes. It says nothing about who can start the first call. For
-        funding, require the buyer and a live agreement. Reject a zero deposit.
+        The escrow checks authorization separately from reentrancy. Only the buyer can fund the
+        escrow. The deposit must be positive and the deadline must be in the future.
       </p>
       {solidity('Escrow.sol', '    function fund', '    function settle')}
       <p>
-        Read <code>let t</code> as "get the terms for this escrow." The constructor fixed those
-        terms at deployment. Each <code>require</code> names the error to return. Only after all
-        three checks pass does the method credit the deposit.
+        <code>immutable</code> reads the terms that the constructor embedded in the runtime
+        bytecode. Each <code>require</code> specifies a custom error. The escrow credits the deposit
+        only after all three checks pass.
       </p>
       <Listing name="Escrow" from="  fund amount :=" to="  settle :=" />
       <p>
-        If many contracts delegate decisions to the same authority, see
-        <Link to="/docs/composition/"> access control</Link>. That example marks just the setter as
-        restricted and keeps the getter public.
+        To share an authority across contracts, configure an{' '}
+        <Link to="/docs/composition/">access manager</Link>.
       </p>
     </>,
   ),
@@ -74,10 +71,9 @@ export const Modifiers = [
       </p>
       <Listing name="Settlement" from="def pay " to="def surface" />
       <p>
-        Start at the last line. <code>collect</code> chooses <code>.caller</code> as the source and{' '}
-        <code>self</code> as the recipient. That selects the first branch of <code>match</code>.
-        Settlement uses the other branch to pay the seller or refund the buyer. If the token returns
-        false, the helper reverts the whole operation.
+        <code>collect</code> transfers tokens from <code>.caller</code> to <code>self</code>.
+        Settlement transfers tokens from the escrow to the seller or buyer. If the token returns{' '}
+        <code>false</code>, the helper reverts the operation.
       </p>
       <aside>
         An interface describes the call format. A token could return true without transferring the
@@ -95,10 +91,9 @@ export const Modifiers = [
       </p>
       <Listing name="Escrow" from="def contract" to="end Examples.Escrow" />
       <p>
-        The policy is a function of the record that the constructor installed, which is the one the
-        handlers read with <code>immutable</code>. Lean infers its type, so <code>terms.token</code>{' '}
-        needs no annotation. Lean checks the installed methods and their helpers. The constructor
-        has no permission to call out.
+        The policy reads <code>terms.token</code> from the same immutable record as the handlers.
+        Lean checks the permitted destinations, selectors, and call values for each function and its
+        helpers. The constructor cannot make external calls.
       </p>
       <p>
         Remove <code>IERC20.transfer.sig</code> and its preceding comma, then click
@@ -114,17 +109,17 @@ export const ContractLaws = [
     'What do two assertions tell you?',
     <>
       <p>
-        This Solidity test checks a fresh counter and checks it again after one increment. Both
-        assertions pass even if the getter silently caps its answer at one.
+        This Solidity test calls <code>count()</code> after deployment and after one increment. A
+        getter that caps the stored value at 1 passes both assertions and gives the wrong result at
+        2.
       </p>
       {solidity('Guide.sol', 'contract CounterTest', '// A flat representation')}
       <Witness />
       <p>
-        Fuzzing can find that counterexample by exploring more inputs or sequences of calls. A
-        passing fuzz run tells you about the cases it tried. To cover every starting state, write
-        down a property and prove it. Solidity also supports formal tools such as the
-        <a href="https://docs.soliditylang.org/en/v0.8.33/smtchecker.html"> SMTChecker</a>. Here you
-        write the contract and the proof in the same Lean file.
+        A fuzzer can find this counterexample by calling <code>increment()</code> twice. To verify
+        the getter for every starting state, state its postcondition and prove it. Solidity provides
+        the <a href="https://docs.soliditylang.org/en/v0.8.33/smtchecker.html">SMTChecker</a>. In
+        Omegyu, the contract and the proof share the same Lean definitions.
       </p>
     </>,
   ),
@@ -178,11 +173,10 @@ export const ContractLaws = [
         one. You need a second property to specify the update.
       </p>
       <p>
-        This theorem concerns a source handler. The{' '}
-        <Link to="/docs/compiler/">compiler guarantees</Link> explain when its result carries over
-        to deployed bytecode. The
-        <Link to="/docs/proofs/"> withdrawal example</Link> shows how to reason about a method that
-        changes balances and calls another contract.
+        The <Link to="/docs/compiler/">compiler guarantees</Link> specify when this property of the
+        source handler applies to the deployed bytecode. For a method that updates storage and calls
+        a token contract, see the{' '}
+        <Link to="/docs/solidity/#prove-who-gets-paid">escrow settlement proof</Link>.
       </p>
     </>,
   ),
@@ -195,9 +189,9 @@ export const GasBudgets = [
     'Measure one transaction',
     <>
       <p>
-        Suppose your test records {gas(first.used)} gas for the first <code>increment()</code>. A
-        second transaction calls exactly the same code and uses {gas(again.used)}. Which number
-        should go in a budget?
+        On Omegyu's Prague EVM, the first <code>increment()</code> transaction uses{' '}
+        {gas(first.used)} gas and the second uses {gas(again.used)}. Both receipts include intrinsic
+        gas. The function budget covers execution gas only.
       </p>
       <dl className="counts">
         <div>

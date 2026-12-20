@@ -22,9 +22,8 @@ export const Types = [
     'Choose a representation',
     <>
       <p>
-        Start with a value you want to pass or store. In Lean, write the name first and the type
-        after a colon. For example, <code>expiry : U256</code> names an unsigned 256-bit integer.
-        The number is a bit width for integers and a byte count for fixed byte strings.
+        Write Solidity's <code>uint256 expiry</code> as <code>expiry : U256</code> in Lean. Integer
+        widths use bits. Fixed byte strings use bytes.
       </p>
       <table className="type-map">
         <caption>Common Solidity and ABI types in Omegyu</caption>
@@ -48,10 +47,9 @@ export const Types = [
         </tbody>
       </table>
       <p>
-        The type also tells Lean what the value means. An address and a <code>U160</code> both fit
-        in 160 bits. You still cannot pass the integer to a parameter that expects an address
-        without a conversion. An address can be zero. Reject it explicitly when your contract needs
-        a nonzero recipient.
+        <code>Address</code> and <code>U160</code> both occupy 160 bits. Lean requires an explicit
+        conversion between them. Check for the zero address separately if the function requires a
+        nonzero recipient.
       </p>
       <p>
         For a group of named values, declare a structure and add <code>deriving Value</code>. You
@@ -63,9 +61,8 @@ export const Types = [
     'Read a method signature',
     <>
       <p>
-        A registry lets one account authorize another until a deadline. Read the first method from
-        left to right. Parentheses enclose the inputs. After the last colon comes the kind of call
-        and its return type.
+        The registry grants permissions until a deadline. Each function declaration lists its
+        parameters in parentheses, followed by its mutability and return type.
       </p>
       <Listing name="Delegation" from="structure IDelegation" to="structure Registry" />
       <ul>
@@ -512,9 +509,8 @@ export const Proofs = [
     'Write the claim before the proof',
     <>
       <p>
-        Start with a rule you can falsify. If a withdrawal succeeds, the remaining balance and the
-        amount paid must add up to the original balance. A program that always returns the original
-        balance breaks this rule.
+        A successful withdrawal must conserve the balance. The remaining balance plus the amount
+        paid must equal the original balance.
       </p>
       <Listing name="Withdraw" />
       <p>
@@ -534,9 +530,9 @@ export const Proofs = [
     'Check the dispatch table',
     <>
       <p>
-        Could a second setter bypass the access manager? First check every way into the{' '}
-        <Link to="/docs/composition/">managed limit</Link>. The contract exposes exactly the methods
-        in its two interfaces.
+        The <Link to="/docs/composition/">managed limit</Link> exposes exactly the functions in{' '}
+        <code>IAccessManaged</code> and <code>ILimit</code>. The <code>public_api</code> theorem
+        checks this against the compiled dispatch table.
       </p>
       <Listing name="LimitLaws" from="theorem public_api" to="/-- The installed setter" />
       <p>
@@ -550,13 +546,13 @@ export const Proofs = [
     'Prove a postcondition',
     <>
       <p>
-        A list of entry points tells you which method can run. A postcondition tells you what
-        callers can rely on when it succeeds. Start with the getter.
+        A postcondition specifies the result and state after a successful call. For any caller and
+        initial state, <code>limit()</code> returns the stored limit and leaves the state unchanged.
       </p>
       <Listing name="LimitLaws" from="theorem read" to="/-- A successful update" />
       <p>
-        The setter has a stronger obligation. It must store the requested limit and obtain
-        authorization for this call. The write must preserve the manager and the flag that tracks
+        If <code>setLimit(x)</code> succeeds, the manager authorized the call and the contract
+        stored <code>x</code>. The write preserves the manager address and the flag that tracks
         scheduled operations.
       </p>
       <Listing name="LimitLaws" from="theorem changed" to=" := by" />

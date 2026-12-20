@@ -6,7 +6,7 @@ export const chapters = [
     group: 'Get started',
     title: 'Introduction',
     summary:
-      'Write an EVM contract in Lean, prove a property of its code, and inspect the compiled bytecode.',
+      'Write EVM contracts in Lean and prove properties of their public functions before deployment.',
   },
   {
     slug: 'first-contract',
@@ -14,7 +14,7 @@ export const chapters = [
     group: 'Get started',
     title: 'Your first contract',
     summary:
-      'Build a counter and send a transaction. Then change the getter to see why its proof fails.',
+      'Deploy a counter in the browser and prove that its getter returns the stored value for any caller.',
   },
   {
     slug: 'data-types',
@@ -22,7 +22,7 @@ export const chapters = [
     group: 'Get started',
     title: 'Types and expressions',
     summary:
-      'Read a function signature, name an expression, and run a storage read. Then choose which values to pass, store, or return.',
+      'Map Solidity types to Lean, declare function signatures, and distinguish pure expressions from storage operations.',
   },
   {
     slug: 'from-solidity',
@@ -30,7 +30,7 @@ export const chapters = [
     group: 'For Solidity developers',
     title: 'Read a counter',
     summary:
-      'Start with two Solidity functions. Follow the same calls through a Lean interface, a storage field, and two handlers.',
+      'Compare the function signatures, storage layouts, and overflow checks of a Solidity counter and its Lean implementation.',
   },
   {
     slug: 'mappings',
@@ -38,7 +38,7 @@ export const chapters = [
     group: 'For Solidity developers',
     title: 'State and mappings',
     summary:
-      'Give Bob permission until a deadline. Choose the storage keys, write an expiry, and check the exact second it stops working.',
+      'Store permissions in a nested mapping and enforce the expiry timestamp for each grant.',
   },
   {
     slug: 'sum-types',
@@ -46,7 +46,7 @@ export const chapters = [
     group: 'For Solidity developers',
     title: 'Enums with data',
     summary:
-      'A vote can belong to a signer or a committee. Give each case its own fields so the code cannot mix them up.',
+      'Use a Lean inductive type to represent a voting seat held by a signer or a committee. Each case has its own fields.',
   },
   {
     slug: 'modifiers',
@@ -54,7 +54,7 @@ export const chapters = [
     group: 'For Solidity developers',
     title: 'Modifiers and calls',
     summary:
-      'Protect two entry points with one lock. Follow a payment into an ERC-20 contract and see which calls the escrow can make.',
+      'Apply a shared reentrancy lock to the escrow and restrict its external calls to two ERC-20 functions.',
   },
   {
     slug: 'solidity',
@@ -62,7 +62,7 @@ export const chapters = [
     group: 'For Solidity developers',
     title: 'ERC-20 escrow',
     summary:
-      'Approve a payment, release the tokens to the seller, and test who gets paid at the deadline.',
+      'Implement an ERC-20 escrow and prove who can release the funds and who receives them at expiry.',
   },
   {
     slug: 'contract-laws',
@@ -70,7 +70,7 @@ export const chapters = [
     group: 'For Solidity developers',
     title: 'From tests to proofs',
     summary:
-      'A getter passes two assertions. What about every other stored value? State the rule once and check it against the installed handler.',
+      'Prove that count() returns the stored value and leaves storage unchanged for every caller and initial state.',
   },
   {
     slug: 'gas-budgets',
@@ -78,7 +78,7 @@ export const chapters = [
     group: 'For Solidity developers',
     title: 'Set a gas budget',
     summary:
-      'Compare the first two increments, then lower the execution budget by one gas and check the result in Lean.',
+      'Set an execution gas limit for increment() and check it against the compiled bytecode. Transaction receipts also include intrinsic gas.',
   },
   {
     slug: 'benchmarks',
@@ -86,7 +86,7 @@ export const chapters = [
     group: 'For Solidity developers',
     title: 'Size and gas',
     summary:
-      'Compare bytecode size and transaction costs for four contracts. Each pair runs on a fresh Prague EVM.',
+      'Compare runtime bytecode size and transaction costs for four contracts compiled from Solidity and Lean on a fresh Prague EVM.',
   },
   {
     slug: 'deployment',
@@ -94,14 +94,15 @@ export const chapters = [
     group: 'For Solidity developers',
     title: 'Deploy with Foundry',
     summary:
-      'Build a Lean package, deploy a counter with Cast or Forge, then upgrade a proxy without losing its state.',
+      'Deploy an Omegyu artifact with Cast or Forge and upgrade a proxy while preserving its storage.',
   },
   {
     slug: 'storage',
     keywords: 'storage layout, slot packing, transient storage',
     group: 'Contracts',
     title: 'Storage and packing',
-    summary: 'Place fields in a slot and reuse one packed record across two storage regions.',
+    summary:
+      'Pack fields into 256-bit slots and reuse the layout in persistent and transient storage.',
   },
   {
     slug: 'composition',
@@ -115,7 +116,8 @@ export const chapters = [
     keywords: 'call permissions, gas stipend, external contracts',
     group: 'Contracts',
     title: 'External calls',
-    summary: 'Limit which contracts a method can call and how much gas it can forward.',
+    summary:
+      'Restrict external calls by target address and function selector, and cap the gas each call forwards.',
   },
   {
     slug: 'quorum',
@@ -138,7 +140,7 @@ export const chapters = [
     group: 'Contracts',
     title: 'Groth16 on BLS12-381',
     summary:
-      'Deploy a verifier with an immutable key. Check a published proof, then change a public input to see why the same proof fails.',
+      'Deploy a Groth16 verifier with an immutable key and check a proof against valid and modified public inputs.',
   },
   {
     slug: 'proofs',
@@ -146,7 +148,7 @@ export const chapters = [
     group: 'Verification',
     title: 'Prove a handler law',
     summary:
-      'Specify what a method must do when it succeeds. Check that the contract routes the call to the handler you verified.',
+      'Verify the dispatch table and prove postconditions for a public getter and an access-controlled setter.',
   },
   {
     slug: 'compiler',
@@ -155,7 +157,7 @@ export const chapters = [
     group: 'Verification',
     title: 'Compiler guarantees',
     summary:
-      'Check when a proof about your Lean code applies to the bytecode that the EVM executes.',
+      'The compiler proofs relate return data, state changes, and reverts in the Lean source to execution of the compiled bytecode.',
   },
   {
     slug: 'lifetime',
@@ -163,7 +165,7 @@ export const chapters = [
     group: 'Verification',
     title: 'Deployment and calls',
     summary:
-      'Check which code runs at an address and how each call changes the state of the deployed contract.',
+      'Prove that a storage invariant holds after deployment and survives a sequence of transactions.',
   },
   {
     slug: 'resources',
@@ -171,7 +173,7 @@ export const chapters = [
     group: 'Verification',
     title: 'Gas, memory, and stack',
     summary:
-      'Set resource limits, inspect execution peaks, and find a certified bound for each input size.',
+      'Certify bounds on execution gas, memory use, and stack height for fixed and variable input sizes.',
   },
   {
     slug: 'linked-contracts',
@@ -187,14 +189,15 @@ export const chapters = [
     group: 'Verification',
     title: 'Pectra execution',
     summary:
-      "Step through a transaction on Omegyu's EVM. See what Lean proves and how to run Ethereum's execution tests.",
+      "Inspect a Prague transaction trace, review the execution proof, and run Ethereum's official execution tests.",
   },
   {
     slug: 'artifacts',
     keywords: 'ABI, creation code, runtime bytecode',
     group: 'Reference',
     title: 'Bytecode and ABI',
-    summary: 'Inspect the counter build and deploy its bytecode on a local chain.',
+    summary:
+      'Inspect the ABI, creation code, and runtime bytecode in an Omegyu artifact and deploy it locally.',
   },
 ] as const;
 export const chapterPath = (slug: string) => '/docs/' + (slug ? slug + '/' : '');

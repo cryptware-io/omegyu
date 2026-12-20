@@ -324,7 +324,7 @@ export const BuildOutput = memo(function BuildOutput({
 function BuildDetails({ built, draft }: { built: Build | null | undefined; draft: boolean }) {
   if (built === null)
     return <p role="alert">Unable to load the published build. Reload to retry.</p>;
-  if (!built) return <p>Loading build details…</p>;
+  if (!built) return <p>Loading build details...</p>;
   const { artifact: a } = built;
   return (
     <>

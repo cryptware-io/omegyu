@@ -9,22 +9,20 @@ const Intro = [
     'Write a contract in Lean',
     <>
       <p>
-        Suppose you have an escrow. A buyer deposits tokens, then releases them to the seller. After
-        the deadline, anyone can request a refund. How do you check that the refund always goes to
-        the buyer, even if someone else requests it?
+        Omegyu compiles Lean contracts to EVM bytecode. Define the ABI, storage layout, and
+        functions in Lean, then state the properties each function must satisfy. Lean checks the
+        proofs at build time. The proofs add no instructions to the deployed contract.
       </p>
       <p>
-        With Omegyu, you write the payment code and the rule about its recipient in Lean. Lean is a
-        programming language with a proof checker. You can ask it to verify that every successful
-        settlement pays the right account, assuming the token transfers the requested amount. Omegyu
-        compiles the payment code to Ethereum Virtual Machine (EVM) bytecode.
+        In the <Link to="/docs/solidity/">ERC-20 escrow</Link>, only the buyer can call{' '}
+        <code>settle()</code> before expiry. At or after expiry, anyone can call it. The settlement
+        proof shows that a successful call pays the seller before expiry and refunds the buyer
+        otherwise, assuming the token transfers the requested amount.
       </p>
       <p>
-        Start with <Link to="/docs/first-contract/">Your first contract</Link> to deploy a counter
-        in your browser. If you already use Solidity, follow
-        <Link to="/docs/from-solidity/"> the same counter in both languages</Link> and work up to
-        the <Link to="/docs/solidity/">escrow</Link>. You can read the examples without installing
-        Lean.
+        <Link to="/docs/from-solidity/">Compare the same contract in Solidity and Lean</Link> or{' '}
+        <Link to="/docs/first-contract/">deploy it in your browser</Link>. Both guides use a counter
+        with two functions, <code>count()</code> and <code>increment()</code>.
       </p>
     </>,
   ),
@@ -32,32 +30,31 @@ const Intro = [
     'When does a check run?',
     <>
       <p>
-        Consider three changes to the escrow. Which ones should prevent a build, and which ones
-        should revert a transaction?
+        Lean checks the escrow's implementation and proofs at build time. The EVM checks inputs such
+        as <code>msg.sender</code> and <code>block.timestamp</code> at runtime.
       </p>
       <dl className="terms">
-        <dt>Someone leaves out a method</dt>
+        <dt>Missing function</dt>
         <dd>
-          The interface requires a settlement handler. Lean rejects an implementation with a missing
-          field as soon as you check the file. A user can never call that incomplete implementation.
+          The escrow interface declares <code>settle()</code>. Lean rejects an implementation that
+          omits it.
         </dd>
-        <dt>Someone else tries to release the tokens early</dt>
+        <dt>Unauthorized settlement</dt>
         <dd>
-          The contract learns who called it when the transaction runs. A <code>require</code> check
-          then rejects a caller who is not the buyer. The EVM charges gas for this check.
+          Before expiry, <code>require</code> reverts the call if the caller differs from the buyer.
+          This check costs gas.
         </dd>
-        <dt>A developer refunds the caller instead of the buyer</dt>
+        <dt>Incorrect refund recipient</dt>
         <dd>
-          Both accounts have the right type. The{' '}
-          <Link to="/docs/solidity/#prove-who-gets-paid">settlement theorem</Link> specifies who
-          must get the refund. Change the code without changing the theorem and its proof fails. The
-          proof costs no gas.
+          Both the caller and the buyer have type <code>Address</code>. Refunding the caller
+          type-checks, but breaks the{' '}
+          <Link to="/docs/solidity/#prove-who-gets-paid">settlement proof</Link> when a third party
+          requests the refund.
         </dd>
       </dl>
       <p>
-        You decide which properties matter. A proof about a payment says nothing about its cost. For
-        a separate check on the compiled code, <Link to="/docs/gas-budgets/">set a gas budget</Link>
-        .
+        To bound the execution gas of the compiled function,{' '}
+        <Link to="/docs/gas-budgets/">set a gas budget</Link>.
       </p>
     </>,
   ),
@@ -76,8 +73,8 @@ const Intro = [
           step.
         </li>
         <li>
-          Expand <strong>Published build</strong> to inspect the interface, application binary
-          interface (ABI), bytecode, and Keccak-256 hashes of a published contract.
+          Expand <strong>Published build</strong> to inspect the ABI, creation code, runtime
+          bytecode, and Keccak-256 hashes.
         </li>
         <li>
           In the guide, click <strong>Edit</strong>. In <code>increment</code>, change{' '}
@@ -169,18 +166,17 @@ const First = [
     'Read the interface',
     <>
       <p>
-        In Lean, a <code>structure</code> is a record of named fields. Each field in{' '}
-        <code>API</code> declares a public method. Its type follows the colon. For example,{' '}
-        <code>count : View U256</code> declares a read-only method that returns a 256-bit unsigned
-        integer. The <code>increment</code> method can write state. Its result type is{' '}
-        <code>Unit</code>, so the ABI returns no data.
+        Each field in <code>API</code> declares an external function. In Solidity terms,{' '}
+        <code>count : View U256</code> declares a <code>view</code> function that returns a{' '}
+        <code>uint256</code>. The declaration <code>increment : Call Unit</code> defines a
+        nonpayable function with no return data.
       </p>
       <Example name="Counter" />
       <p>
-        <code>deriving Interface</code> asks Lean to generate the signatures, a typed client, and an
-        implementation record. Click <strong>Edit</strong> and remove the line that defines{' '}
-        <code>increment</code> in <code>impl</code>. Click <strong>Check</strong>. Lean points out
-        the missing method. Use <strong>Rewind</strong> to restore the file.
+        <code>deriving Interface</code> generates function signatures, a typed client, and the
+        implementation type <code>API.Impl</code>. Click <strong>Edit</strong> and remove the line
+        that defines <code>increment</code> in <code>impl</code>. Click <strong>Check</strong>. Lean
+        points out the missing method. Use <strong>Rewind</strong> to restore the file.
       </p>
     </>,
   ),
@@ -188,14 +184,14 @@ const First = [
     'Follow the storage write',
     <>
       <p>
-        <code>structure State</code> holds one word. <code>deriving Storage</code> computes its
-        layout and gives the handlers a reference to each field. New storage starts at zero.
+        <code>State.value</code> occupies one storage slot. <code>deriving Storage</code> computes
+        the layout and generates a typed reference, <code>State.store.value</code>. An unwritten
+        slot reads as zero.
       </p>
       <p>
-        <code>def impl : API.Impl</code> names a value and gives its type. <code>:=</code> supplies
-        the definition. The getter loads the stored value. In <code>increment</code>, the{' '}
-        <code>do</code> block runs actions in order. Here <code>+= 1</code> reads the value, adds
-        one with an overflow check, and writes the sum back.
+        <code>impl</code> supplies both function bodies. The getter reads the slot with{' '}
+        <code>.load</code>. In <code>increment()</code>, <code>+= 1</code> reads the same slot, adds
+        one, and stores the result. An overflow reverts with <code>Panic(0x11)</code>.
       </p>
       <p>
         <code>impl.module.deployed</code> assembles the entry points and layout. This counter needs

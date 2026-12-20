@@ -21,7 +21,7 @@ export default function Home() {
                 d="m11 2 10 5-10 5L1 7l10-5Zm-10 10 10 5 10-5M1 17l10 5 10-5"
               />
             </svg>
-            Prove what runs on the EVM.
+            Verified EVM compiler for Lean 4
           </div>
           <h1>
             Write contracts.
@@ -29,9 +29,9 @@ export default function Home() {
             <em>and gas bounds.</em>
           </h1>
           <p>
-            Write your contract and its proofs in Lean. Omegyu proves that compilation preserves the
-            contract's behavior and verifies its <a href="#stage-6">EVM interpreter</a> against a
-            formal model of Prague, the execution layer of Pectra.
+            Omegyu compiles Lean contracts to EVM bytecode. Under the compiler's assumptions,
+            successful calls return the same data and make the same state changes as the Lean code.
+            A separate proof covers Omegyu's <a href="#stage-6">EVM interpreter</a>.
           </p>
           <div className="actions">
             <Link className="primary" to="/docs/first-contract/">
@@ -55,22 +55,27 @@ export default function Home() {
             Proof assumptions
             <Arrow direction="external" />
           </Link>
-          <span>Environment, external calls, and resources</span>
+          <span>Chain context, external calls, and resource limits</span>
         </p>
       </ProofStack>
       <nav className="paths" aria-label="Guides">
         {[
-          ['01', 'From Solidity', 'Read the same contract in Solidity and Lean.', 'from-solidity'],
+          [
+            '01',
+            'From Solidity',
+            'Map Solidity function signatures and storage declarations to Lean.',
+            'from-solidity',
+          ],
           [
             '02',
-            'Set resource limits',
-            'Calculate gas, stack, and memory bounds by input size.',
+            'Verify gas bounds',
+            'Compare measured execution gas with the certified bound for each function.',
             'resources',
           ],
           [
             '03',
-            "Explore Omegyu's EVM",
-            'Follow a call and see how the EVM calculates gas.',
+            'Trace a transaction',
+            'Check the SSTORE cost on the first and second calls to increment().',
             'execution',
           ],
         ].map(([n, t, detail, slug]) => (
@@ -86,22 +91,21 @@ export default function Home() {
       </nav>
       <section className="sample" id="counter" aria-labelledby="counter-title" tabIndex={-1}>
         <div>
-          <div className="eyebrow">Worked example</div>
+          <div className="eyebrow">Counter.lean / {bytes} runtime bytes</div>
           <h2 id="counter-title">
-            A counter in <em>{bytes} bytes.</em>
+            Verify the <em>getter</em>
           </h2>
           <p>
-            The getter must return the stored value and leave the state unchanged. Click{' '}
-            <strong>Edit</strong>, replace <code>State.store.value.load</code> with{' '}
-            <code>pure 0</code>, then click <strong>Check</strong>. Lean shows why the proof of{' '}
-            <code>count_reads</code> fails.
+            Click <strong>Edit</strong>, replace <code>State.store.value.load</code> with{' '}
+            <code>pure 0</code>, then click <strong>Check</strong>. The getter still type-checks.
+            The proof of <code>count_reads</code> fails because the stored value can be nonzero.
           </p>
           <div className="sample-links">
             <Link to="/playground/?example=Counter">
               Run in playground <Arrow />
             </Link>
             <Link to="/docs/artifacts/">
-              Inspect the bytecode <Arrow />
+              Inspect the ABI and bytecode <Arrow />
             </Link>
           </div>
         </div>
