@@ -9,6 +9,7 @@ The [native import](../native/README.md) supplies the curve provider.
 | --- | --- |
 | Public DSL | [Derivation](Derive.lean), [installed values](Immutables.lean), [contracts of several parts](Parts.lean), [diagnostics](Diagnostics.lean), [storage packing](Packing.lean), [recursion](Recursive.lean) |
 | Compilation | [Lowering](Lowering.lean), [emission](EmitCheck.lean), [assembly](AssemblyCheck.lean), [artifacts](Export.lean) |
+| Combined DSL features | [Static and delegated calls, deployment, nested values and rollback](Combinations.lean), [ordered pairs of operations](Combinations/Matrix.lean), [live vectors across calls](Combinations/Pressure.lean) |
 | Contract behavior | [Wrapped](Wrapped.lean), [vault](Vault.lean), [handshakes](Handshake.lean) |
 | Transaction invariants | [Wrapped solvency and rejected extensions](Invariant.lean), [balance policies, shared worlds and history](Transitions.lean), [registered providers](Protocol.lean) |
 | Execution | [Machine](Machine.lean), [precompiles](Precompile.lean), [Prague fixtures](Execution/README.md) |
@@ -17,6 +18,14 @@ The [native import](../native/README.md) supplies the curve provider.
 Keep the invalid case beside the accepted case. Assert observable behavior
 or the expected diagnostic. A passing comparison covers its inputs.
 Prove general claims in the library or in the contract's laws.
+
+The [combination tests](Combinations.lean) run with and without code
+sharing. [`step`](Combinations/Harness.lean) compares the source, optimized
+IR and bytecode, then checks the result of a metered Prague transaction
+from the same starting world. Only the metered run checks gas exhaustion
+in [a call to installed code](Combinations/Calls.lean). See the
+[coverage assumptions](../../docs/architecture.md#read-the-main-theorems)
+for effects in a static frame.
 
 Use an anonymous `example` under `#guard_msgs` for a term that should fail.
 Lean can keep a failed named definition with a `sorry` placeholder even

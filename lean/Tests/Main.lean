@@ -7,6 +7,7 @@ import Tests.AssemblyCheck
 import Tests.CompileFork
 import Tests.Block
 import Tests.Capability
+import Tests.Combinations
 import Tests.EmitCheck
 import Tests.Execution.Smoke
 import Tests.Creation
@@ -154,7 +155,7 @@ def main : IO UInt32 := do
           Tests.Groth16.scenario Omegyu.Evm.Prague.nativeOracle,
           Tests.Verifier.scenario Omegyu.Evm.Prague.nativeOracle]
       ++ [Tests.AccessManaged.scenario, Tests.AccessManaged.mixed]
-      ++ Tests.RawCall.tests ++ Tests.Stateful.tests
+      ++ Tests.RawCall.tests ++ Tests.Combinations.tests ++ Tests.Stateful.tests
       ++ Tests.Machine.tests ++ Tests.Gas.Memory.tests ++ Tests.Gas.Schedule.tests ++ Tests.Gas.Frame.tests
       ++ Tests.Gas.Bounds.tests ++ Tests.Gas.Capacity.tests ++ Tests.Gas.Loops.tests ++ Tests.Gas.Native.tests
       ++ Tests.Gas.Optimise.tests ++ Tests.Gas.Sharing.tests ++ Tests.Gas.Build.tests

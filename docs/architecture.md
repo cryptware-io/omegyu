@@ -68,6 +68,14 @@ The theorem also distinguishes interpreter exhaustion and a prohibited
 effect in a static frame. Use [resource evidence](resources.md) to address
 funding and allocation requirements.
 
+For a raw `STATICCALL`, the [coverage premise](../lean/Omegyu/Compile/Law/Lower/Spec.lean)
+requires the source and EVM to agree on the child's success flag and
+response bytes. [`World.inspect`](../lean/Omegyu/Lang/World.lean) assumes
+installed code can run in a static frame. It discards the child's state
+changes. The EVM stops the child at a prohibited effect, even a write of
+the value already in storage. The [static call tests](../lean/Tests/Combinations/Frames.lean)
+check this behavior in the IR and bytecode, including calls through a delegate.
+
 [Checked.deploy_calls_sound](../lean/Omegyu/Compile/Law/Sound/History.lean)
 connects funded creation to consecutive admissible calls on the installed
 account. Each call starts from the previous settlement. A reverted call
