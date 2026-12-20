@@ -32,13 +32,14 @@ type Props =
 function ReadOnly({ name, text, language }: Standalone) {
   const host = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
+  const numbered = language !== 'shell' && language !== 'ir';
   useEffect(() => {
     let live = true;
     let view: ReturnType<typeof mountSnippet> | undefined;
     void import('./code-view').then(
       ({ mountSnippet }) => {
         if (!live || !host.current) return;
-        view = mountSnippet(host.current, name, text, language);
+        view = mountSnippet(host.current, name, text, language, numbered);
         setReady(true);
       },
       () => {
@@ -49,20 +50,26 @@ function ReadOnly({ name, text, language }: Standalone) {
       live = false;
       view?.destroy();
     };
-  }, [language, name, text]);
+  }, [language, name, text, numbered]);
   return (
-    <Viewport host={host} fallback={!ready && <Highlighted language={language} text={text} />} />
+    <Viewport
+      host={host}
+      lines={!ready && numbered ? text.split('\n').length : undefined}
+      fallback={!ready && <Highlighted language={language} text={text} />}
+    />
   );
 }
 
 function Viewport({
   host,
   fallback,
+  lines,
   rows,
   className = '',
 }: {
   host: Host;
   fallback?: ReactNode;
+  lines?: number | undefined;
   rows?: number;
   className?: string;
 }) {
@@ -72,7 +79,7 @@ function Viewport({
       style={rows ? { height: 'calc(' + Math.min(22, rows) * 1.8 + 'em + 36px)' } : undefined}
     >
       {fallback && (
-        <pre tabIndex={0}>
+        <pre tabIndex={0} data-lines={lines}>
           <code>{fallback}</code>
         </pre>
       )}

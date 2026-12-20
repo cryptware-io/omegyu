@@ -52,14 +52,20 @@ export function codeView(options: Options) {
   });
 }
 
-export function mountSnippet(parent: HTMLElement, name: string, doc: string, language: Language) {
+export function mountSnippet(
+  parent: HTMLElement,
+  name: string,
+  doc: string,
+  language: Language,
+  numbered: boolean,
+) {
   return codeView({
     parent,
     doc,
     name,
     language,
     readOnly: true,
-    gutter: language === 'shell' || language === 'ir' ? [] : lineNumbers(),
+    gutter: numbered ? lineNumbers() : [],
     extensions: EditorView.lineWrapping,
   });
 }

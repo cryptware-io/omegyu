@@ -1,5 +1,6 @@
 import { AbiCoder, FunctionFragment, Interface } from 'ethers';
 import type { Build } from '../../src/artifact.tsx';
+import { buildSummary } from '../../src/build-summary.ts';
 import { actions, users } from '../../src/evm/model.ts';
 import { join } from 'node:path';
 import { compileSolidity } from './solidity.ts';
@@ -131,15 +132,14 @@ async function publishContracts(
     entries: { ...entries, Many: ['Tests.Gas.Loops.Multi.contract'] },
     modules: Object.fromEntries(Object.keys(entries).map((key) => [listings[key] ?? key, key])),
   };
-  // The build and tests compare all contracts. The browser needs only the
-  // declaration names until it mounts an editor for a particular contract.
+  // Render the summary with the page. Load each contract's bytecode separately.
   writeFileSync(join(generated, 'contracts.json'), JSON.stringify({ ...registry, published }));
   writeFileSync(
     join(generated, 'declarations.json'),
     JSON.stringify({
       ...registry,
-      names: Object.fromEntries(
-        Object.entries(published).map(([name, build]) => [name, build.artifact.contractName]),
+      summaries: Object.fromEntries(
+        Object.entries(published).map(([name, build]) => [name, buildSummary(build)]),
       ),
       samples,
       imports,

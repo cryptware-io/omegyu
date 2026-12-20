@@ -1,4 +1,4 @@
-import { test, expect } from './ui';
+import { checkGuideWidths, test, expect, type Page } from './ui';
 import trace from '../../src/generated/trace.json' with { type: 'json' };
 import deployment from '../../src/generated/deployment.json' with { type: 'json' };
 
@@ -91,15 +91,35 @@ test('the Foundry guide fits a phone and opens the script that upgrades the prox
   await expect(article).toContainText('constructor(uint256)');
   await expect(article).toContainText('vm.getCode(path)');
   await expect(article).toContainText('migrateV2');
-  for (const width of [1360, 390, 320]) {
-    await page.setViewportSize({ width, height: 820 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-  }
+  await checkGuideWidths(page, [1360, 390, 320], 820);
   await article.getByRole('link', { name: 'Deploy.s.sol', exact: true }).click();
   await expect(page).toHaveURL(/artifacts\/\?file=Deploy\.s\.sol$/);
   await expect(page.locator('h1')).toHaveText('Deploy.s.sol');
   await expect(page.locator('.cm-content')).toContainText('interface ICounter');
 });
+
+for (const [path, name] of [
+  ['/docs/deployment/', 'Deploy.s.sol'],
+  ['/docs/resources/', 'instruction lookup proof'],
+] as const) {
+  test(`phone links stay in place as the guide loads (${name})`, async ({ page, context }) => {
+    const preview = await context.newPage();
+    await preview.route('**/assets/*.js', (route) => route.abort());
+    const top = async (tab: Page) => {
+      await tab.setViewportSize({ width: 320, height: 820 });
+      await tab.goto(path);
+      const snippets = tab.locator('article .inline-editor .editor > pre');
+      if (tab === preview) await expect(snippets.first()).toBeVisible();
+      else await expect(snippets).toHaveCount(0);
+      return tab.getByRole('link', { name, exact: true }).evaluate(async (a) => {
+        await document.fonts.ready;
+        return a.getBoundingClientRect().top + window.scrollY;
+      });
+    };
+    const [interactive, initial] = await Promise.all([top(page), top(preview)]);
+    expect(Math.abs(initial - interactive)).toBeLessThan(1);
+  });
+}
 
 test('the Solidity guide links the measured builds and fits a phone', async ({ page, request }) => {
   await page.goto('/');

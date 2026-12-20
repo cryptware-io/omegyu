@@ -11,6 +11,7 @@ import { search } from '../../src/search-index';
 
 const values = (s: string) => Array.from(s.matchAll(/0x[0-9a-f]+(?=#256)/gi), (m) => BigInt(m[0]));
 const source = (name: string) => readFileSync('public/sources/' + name, 'utf8');
+const bytes = (hex: string) => Buffer.from(hex.slice(2), 'hex').length;
 
 test('snippet options separate editing and Vim from Lean tools', () => {
   const contract = { name: 'Counter.lean', text: 'import Omegyu', full: 'import Omegyu' };
@@ -18,6 +19,11 @@ test('snippet options separate editing and Vim from Lean tools', () => {
   expect(lean).toContain('Check');
   expect(lean).toContain('Build');
   expect(lean).toContain('Vim');
+  const { artifact } = catalog.published['Counter.contract'];
+  expect(lean).toContain('Published build');
+  expect(lean).toContain(`Runtime ${bytes(artifact.deployedBytecode)} bytes`);
+  expect(lean).toContain(`Creation ${bytes(artifact.bytecode)} bytes`);
+  expect(lean).not.toContain(artifact.bytecode);
   const edit = renderToStaticMarkup(
     createElement(Code, { ...contract, check: false, build: false, vim: false }),
   );

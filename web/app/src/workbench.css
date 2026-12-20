@@ -159,9 +159,6 @@
   inset: 0;
   padding-left: 4.5em;
 }
-.artifact-code:has(.cm-editor) > pre {
-  display: none;
-}
 .editor .cm-scroller {
   overflow: auto;
 }
@@ -212,8 +209,27 @@
   max-height: calc(22 * 1.8em + 36px);
 }
 .read-only .editor pre {
-  white-space: pre-wrap;
+  display: flex;
+  tab-size: 2;
+  white-space: break-spaces;
+  word-break: break-word;
   overflow-wrap: anywhere;
+}
+/* Match CodeMirror's line insets and reserve the width of the largest line number. */
+.read-only .editor pre > code {
+  min-width: 0;
+  padding: 0 2px 0 6px;
+}
+.read-only .editor pre[data-lines]::before {
+  content: attr(data-lines);
+  visibility: hidden;
+  box-sizing: border-box;
+  flex: none;
+  min-width: 20px;
+}
+/* CodeMirror mounts before React removes the preview. Never stack the two. */
+.editor:has(.cm-editor) > pre {
+  display: none;
 }
 .inline-editor .toolbar {
   position: static;

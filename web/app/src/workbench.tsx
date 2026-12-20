@@ -588,7 +588,7 @@ export function Workbench({
           </div>
         )}
       </div>
-      <BuildOutput built={built} draft={!!report?.artifact} />
+      <BuildOutput built={built} draft={!!report?.artifact} publication={publishedName} />
     </>
   );
 }

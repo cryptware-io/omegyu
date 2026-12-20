@@ -41,6 +41,11 @@ Client navigation reuses the same styles. The [publisher](../app/scripts/postbui
 uses Vite's manifest to preload the editor and its static imports on pages
 with a workbench. The browser fetches Vim separately when a reader enables it.
 
+Guide pages reserve space for line numbers in read-only code previews so
+long lines wrap as they do in CodeMirror. The HTML also includes each
+published build's contract name and byte counts. Readers can follow links
+below the examples while the editor and full artifacts load.
+
 The Library, Artifacts and Playground pages include the initial file in
 the HTML. CodeMirror takes over when it loads. For a link to a specific
 file, the page hides the default preview until the router reads the URL.

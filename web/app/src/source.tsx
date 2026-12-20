@@ -8,7 +8,7 @@ import catalog from './generated/declarations.json';
 import { FileContent, FileReader } from './file-reader';
 import { FileBrowser, type DocumentLink } from './explorer';
 import { Arrow } from './arrow';
-import { entries } from './artifact';
+import { entries, summaries } from './artifact';
 
 function index(files: Modules): DocumentLink[] {
   return Object.keys(files)
@@ -23,8 +23,7 @@ function index(files: Modules): DocumentLink[] {
 function Breadcrumbs({ name }: { name: string }) {
   const parts = name.split('.');
   const base = parts.pop();
-  const names: Record<string, string> = catalog.names;
-  const builds = entries(name).map((k) => names[k]!);
+  const builds = entries(name).map((k) => summaries.get(k)!.name);
   const moduleNames: Record<string, string> = catalog.modules;
   const example = moduleNames[name] ?? name;
   const target = exercises.find((ex) => ex.id === example)?.id;

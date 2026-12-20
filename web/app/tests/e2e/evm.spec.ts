@@ -1,4 +1,4 @@
-import { expect, test } from './ui';
+import { checkGuideWidths, expect, test } from './ui';
 import { sandbox } from './sandbox';
 import { users } from '../../src/evm/model';
 
@@ -36,11 +36,9 @@ test('resource guide opens the kernel proofs for the quoted bounds', async ({ pa
     await page.goto('/docs/resources/');
     const link = page.getByRole('link', { name: label, exact: true });
     await expect(link).toBeVisible();
-    for (const width of [1280, 320]) {
-      await page.setViewportSize({ width, height: 840 });
-      expect(await page.evaluate(() => document.body.scrollWidth)).toBe(width);
-    }
+    await checkGuideWidths(page, [1280, 320], 840);
     await link.click();
+    await expect(page).toHaveURL(/\/source\/\?module=.+#L\d+$/);
     await expect(page.locator('.selected-line')).toContainText('theorem ' + theorem);
   }
 });

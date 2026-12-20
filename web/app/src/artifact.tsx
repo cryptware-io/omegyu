@@ -1,6 +1,7 @@
 import { memo, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { filePath } from './catalog';
+import { buildSummary } from './build-summary';
 import catalog from './generated/declarations.json';
 import { Copy } from './copy';
 import { Snippet } from './snippet';
@@ -66,6 +67,7 @@ export function usePublication(name?: string) {
 }
 
 export const sampleInputs = new Map<string, string[]>(Object.entries(catalog.samples));
+export const summaries = new Map(Object.entries(catalog.summaries));
 const declarations: Record<string, string[]> = catalog.entries;
 export function entries(name: string) {
   const modules: Record<string, string> = catalog.modules;
@@ -298,22 +300,34 @@ function ResourceTable({ resources }: { resources: Resources }) {
 export const BuildOutput = memo(function BuildOutput({
   built,
   draft,
+  publication,
 }: {
   built: Build | null | undefined;
   draft: boolean;
+  publication: string | undefined;
 }) {
-  if (built === null)
-    return <p role="alert">Unable to load the published build. Reload to retry.</p>;
-  if (!built) return null;
-  const { artifact: a } = built;
+  const summary = built ? buildSummary(built) : publication && summaries.get(publication);
+  if (!summary) return null;
   return (
-    <details className="build-result" open={draft}>
+    <details className="build-result" open={draft} aria-busy={built === undefined}>
       <summary>
         <span>{draft ? 'Draft build' : 'Published build'}</span>
-        <strong>{a.contractName}</strong>
-        <span>Runtime {(a.deployedBytecode.length - 2) / 2} bytes</span>
-        <span>Creation {(a.bytecode.length - 2) / 2} bytes</span>
+        <strong>{summary.name}</strong>
+        <span>Runtime {summary.runtime} bytes</span>
+        <span>Creation {summary.creation} bytes</span>
       </summary>
+      <BuildDetails built={built} draft={draft} />
+    </details>
+  );
+});
+
+function BuildDetails({ built, draft }: { built: Build | null | undefined; draft: boolean }) {
+  if (built === null)
+    return <p role="alert">Unable to load the published build. Reload to retry.</p>;
+  if (!built) return <p>Loading build details…</p>;
+  const { artifact: a } = built;
+  return (
+    <>
       <div className="result-heading">
         {!draft && <Link to={filePath(a.contractName + '.json')}>Inspect JSON</Link>}
         <a
@@ -350,6 +364,6 @@ export const BuildOutput = memo(function BuildOutput({
         hash={built.runtimeHash}
       />
       <Data name="Creation bytecode" value={a.bytecode} hash={built.creationHash} />
-    </details>
+    </>
   );
-});
+}
