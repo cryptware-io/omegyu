@@ -155,13 +155,16 @@ test('Vim keeps a definition card clickable after keyboard and mouse movement', 
   await tab.close();
 });
 
-test('small models restore cached hovers with the mouse still after reload', async ({ page }) => {
-  for (const example of ['Withdraw', 'Access', 'Bitmap', 'Message']) {
+for (const example of ['Withdraw', 'Access', 'Bitmap', 'Message']) {
+  test(`${example} restores the hover on reload without mouse input`, async ({ page }) => {
     await page.goto('/playground/?example=' + example);
+    const selected = page.getByLabel('Example', { exact: true });
+    await expect(selected).toHaveValue(example);
     const nat = page.locator('.cm-content').getByText('Nat', { exact: true }).first();
     await nat.hover();
     await expect(page.locator('.lean-note')).toContainText('Nat : Type');
     await page.reload();
+    await expect(selected).toHaveValue(example);
     await expect(page.locator('.lean-note')).toContainText('Nat : Type');
-  }
-});
+  });
+}
