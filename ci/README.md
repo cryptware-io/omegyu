@@ -37,11 +37,17 @@ workflow runs `ci/site.sh build` and `ci/site.sh test` on one runner.
 Each check reads the same static build. The script waits for all checks
 and fails if any command fails.
 
+Before the build, [the archive importer](browser-lean.py) restores the
+WebAssembly and 32-bit Lean archives. On a cache miss it downloads the
+original GitHub Actions artifacts, with the flake's mirror as a fallback.
+Nix checks the [pinned hashes](../web/lean.nix) before the runner saves
+the archives. An outage at the mirror no longer affects a warm cache.
+
 After the build, the workflow saves Lake outputs, browser modules,
 editor data and native reports. A separate cache holds npm downloads
-for the current lockfile. Both caches exclude the
-published site, browser profiles and test results. A change to the pinned
-toolchain starts a new cache. A source change can restore a compatible
+for the current lockfile. The caches exclude the published site, browser
+profiles and test results. A change to the pinned toolchain starts a new
+cache. A source change can restore a compatible
 cache and [rebuild affected modules](../web/docs/ARCHITECTURE.md#rebuild-after-a-change).
 The site checks and browser tests run even on an exact cache hit.
 

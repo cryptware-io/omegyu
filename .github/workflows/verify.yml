@@ -99,6 +99,9 @@ jobs:
     name: Build and test the documentation
     runs-on: ubuntu-24.04
     timeout-minutes: 180
+    permissions:
+      actions: read
+      contents: read
     env:
       NPM_CONFIG_CACHE: ${{ github.workspace }}/web/app/.artifacts/npm
     steps:
@@ -110,6 +113,22 @@ jobs:
             !/lean/testdata/ethereum/Prague/*/
           sparse-checkout-cone-mode: false
       - uses: ./.github/actions/nix
+      - name: Restore the pinned browser compiler archives
+        id: archives
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: web/app/.artifacts/lean-archives
+          key: browser-lean-${{ hashFiles('web/lean.nix') }}
+      - name: Import the compiler archives with Nix hash checks
+        run: timeout 1000s python3 ci/browser-lean.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Cache the verified compiler archives
+        if: steps.archives.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: web/app/.artifacts/lean-archives
+          key: ${{ steps.archives.outputs.cache-primary-key }}
       - name: Reuse npm downloads for the pinned site dependencies
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

@@ -35,6 +35,9 @@ jobs:
 
   verify:
     needs: version
+    permissions:
+      actions: read
+      contents: read
     uses: ./.github/workflows/verify.yml
     with:
       stage-release: true

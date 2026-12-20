@@ -188,9 +188,15 @@ examples. The compiler theorems use [Omegyu's EVM](../../lean/Omegyu/Evm/README.
 
 [The Nix package](../lean.nix) pins the two
 [upstream archives](https://github.com/cauli/lean4/actions/runs/41118199770).
-The upstream retention date is January 28, 2027. Preserve both original
-archives in a binary cache before then. To keep local copies, run these
-commands from the repository root.
+The [documentation job](../../ci/README.md#check-the-documentation)
+caches the archives separately from the compiled modules. If the mirror
+is unavailable locally, use an authenticated GitHub CLI and run
+`python3 ci/browser-lean.py` from the repository root before entering
+the docs shell. Nix checks both downloads against the hashes in the flake.
+
+The upstream retention date is January 28, 2027. GitHub can evict an
+Actions cache. Preserve both original archives in a binary cache before
+then. To keep local copies, run these commands from the repository root.
 
 ```sh
 mkdir -p .direnv
