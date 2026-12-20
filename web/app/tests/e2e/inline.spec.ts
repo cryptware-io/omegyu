@@ -106,17 +106,24 @@ test('Vim keys persist across editors, start in normal mode and follow definitio
   await editor.press('d');
   const tab = await destination;
   await expect(tab).toHaveURL(/module=Omegyu.Dsl.Deriving.Interface#L\d+/);
-  await expect(tab.locator('.source-view .cm-content')).toBeFocused();
-  await tab.close();
+  const source = tab.locator('.source-view .cm-content');
+  const libraryVim = tab.getByRole('checkbox', { name: 'Vim' });
+  await expect(source).toBeFocused();
+  await expect(libraryVim).toBeChecked();
+  await expect(tab.locator('.vim-mode')).toHaveText('normal');
+
+  // Keep the definition open to check that the preference syncs across tabs.
   await page.goto('/playground/?example=Counter');
-  await expect(controls.first()).toBeChecked();
-  await page.goto('/source/?module=Counter');
+  await expect(controls.first()).toBeEnabled();
   await expect(controls.first()).toBeChecked();
   await expect(page.locator('.vim-mode')).toHaveText('normal');
-  await controls.first().uncheck();
-  await expect(editor).toHaveAttribute('aria-readonly', 'true');
-  await page.reload();
+  await libraryVim.uncheck();
+  await expect(source).toHaveAttribute('aria-readonly', 'true');
   await expect(controls.first()).not.toBeChecked();
+  await tab.reload();
+  await expect(libraryVim).toBeEnabled();
+  await expect(libraryVim).not.toBeChecked();
+  await tab.close();
 });
 
 test('Vim keeps a definition card clickable after keyboard and mouse movement', async ({
