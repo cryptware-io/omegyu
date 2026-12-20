@@ -205,7 +205,7 @@ theorem Ready.respond (ready : net.Ready root)
     (source : CallPremises e.contract used { ctx with immutables := e.words } models
       st r.block r.msg r.world r.depth) :
     Matches e.contract used models r.world
-      ((e.contract.respond false (.method sig args) { ctx with immutables := e.words } st).map
+      ((e.contract.respond false .plain (.method sig args) { ctx with immutables := e.words } st).map
         fun (ws, post) => (wordBytes ws, post)) (Replay.result r.world out.result) := by
   have answer := ready.call prior edge target known source
   rw [payload, Contract.call_respond] at answer

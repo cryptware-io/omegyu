@@ -123,9 +123,9 @@ inductive Move (gas size : Nat) where
       (height : Height frame) (bill : Answer after (active frame) → Answer gas size)
 
 def Charge.joinChild {start held grant unused size : Nat}
-    (c : Charge g start (held + grant) size) (child : Ledger grant unused 0)
+    (c : Charge g start (held + grant) size) (entry : Admission) (child : Ledger grant unused 0)
     (rest : Answer (held + unused) size) : Answer g start :=
-  c.apply ⟨rest.left, rest.result, child.child rest.ledger⟩
+  c.apply ⟨rest.left, rest.result, child.child entry rest.ledger⟩
 
 /-- Settle a call or creation from the paid instruction and the actual
 subcall produced by the machine. -/
@@ -140,22 +140,27 @@ def invoke (oracle : Oracle fork) (run : Smaller g) (depth : Nat)
     contradiction
   let s := splitGas g p.own p.terms.action (p.within p.affordable).1
   have valid : Successors f p.expansion.gas (.call sub) := stepEq ▸ Fork.successors (fork := fork) p.toQuote p.height
-  let resume (o : Outcome) (u : World) (journal : Journal) (left : Nat)
+  let requested := match p.terms.action with
+    | .call requested _ => some requested
+    | _ => none
+  let resume (initial : Journal) (exhausted : Bool) (o : Outcome) (u : World) (journal : Journal) (left : Nat)
       (bill : Ledger s.grant left 0) : Except Missing (Move g (active f)) := do
     let t := sub.resume o u
     have ok := valid o u
     let c := p.charge (after := s.held + s.grant) depth (by have := s.paid; omega) ok.2
     return .next (s.held + left) (s.resume_lt pos bill.remaining) journal t ok.1
-      (c.joinChild (held := s.held) bill)
+      (c.joinChild (held := s.held)
+        ⟨opcode f fork.isa, requested, sub.msg, initial, exhausted⟩ bill)
   match enter s.grant w depth f p.terms.journal p.terms.action sub fork with
   | .refused =>
-    resume (.failed .callDepth) f.world p.terms.journal s.grant (.empty _ _)
+    resume p.terms.journal false (.failed .callDepth) f.world p.terms.journal s.grant (.empty _ _)
   | .collision warm =>
-    resume (.reverted .empty) f.world warm 0 (.fee (Nat.zero_le _))
+    resume warm false (.reverted .empty) f.world warm 0 (.fee (Nat.zero_le _))
   | .run r rollback =>
     let out ← resolve oracle run (s.grant_lt pos) r
     let done := if r.msg.codeAddress.isNone then out.deposit fork else out
-    resume done.result.visible (done.result.world f.world) (done.result.journal rollback)
+    resume r.journal done.result.exhausted done.result.visible
+      (done.result.world f.world) (done.result.journal rollback)
       done.left done.ledger
 
 def advance (oracle : Oracle fork) (original : World) (gas : Nat) (run : Smaller gas)

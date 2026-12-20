@@ -82,6 +82,8 @@ structure Machine where
   /-- Finite differences from the world the last child left. -/
   writes : Changes := {}
   transientWrites : Changes := {}
+  /-- Frame-local position during metered replay. -/
+  childIndex : Nat := 0
 
 namespace Machine
 
@@ -366,81 +368,90 @@ def turns (turn : U256 → List U256 → Target → Machine → Outcome) (after 
 def panicData (code : Nat) : ByteArray :=
   ⟨#[0x4e, 0x48, 0x7b, 0x71]⟩ ++ U256.toBytes (BitVec.ofNat 256 code)
 
+/-- Information needed to match a budget to the reached instruction.
+A creation may consume a nonce even when it leaves the stack word zero. -/
+inductive Attempt where
+  | call (spec : CallSpec) (target : Address) (value : U256) (input : ByteArray)
+  | create (value : U256) (init : ByteArray) (salt : Option U256)
+
 namespace Code
 
-/-- What code does from a machine. -/
-def run (c : Context) : Code → Scope → Machine → Outcome
-  | let_ v e rest, s, m => rest.run c { s with vars := s.vars.set v (e.eval c s.vars) } m
-  | sload v region key rest, s, m =>
+/-- Ordinary execution resumes with the resulting machine. During replay,
+a missing or mismatched grant aborts the comparison even if the contract
+would have caught a child failure. -/
+def run (c : Context) : Code → Scope → Machine →
+    optParam (Machine → Attempt → Machine → Option Machine) (fun _ _ post => some post) → Outcome
+  | let_ v e rest, s, m, resume => rest.run c { s with vars := s.vars.set v (e.eval c s.vars) } m resume
+  | sload v region key rest, s, m, resume =>
     let k := key.eval c s.vars
     let w := match region with
       | .persistent => m.storage k
       | .transient => m.transient k
-    rest.run c { s with vars := s.vars.set v w } m
-  | sstore region key value rest, s, m =>
+    rest.run c { s with vars := s.vars.set v w } m resume
+  | sstore region key value rest, s, m, resume =>
     let k := key.eval c s.vars
     let w := value.eval c s.vars
-    rest.run c s (m.put region k w)
-  | mload v offset rest, s, m =>
+    rest.run c s (m.put region k w) resume
+  | mload v offset rest, s, m, resume =>
     if Cells.hit c.cells (offset.eval c s.vars).toNat 32 then .touched
     else
-      rest.run c { s with vars := s.vars.set v (m.memory.loadWord (offset.eval c s.vars).toNat) } m
-  | mstore offset value rest, s, m =>
+      rest.run c { s with vars := s.vars.set v (m.memory.loadWord (offset.eval c s.vars).toNat) } m resume
+  | mstore offset value rest, s, m, resume =>
     if Cells.hit c.cells (offset.eval c s.vars).toNat 32 then .touched
     else
       rest.run c s
-        { m with memory := m.memory.storeWord (offset.eval c s.vars).toNat (value.eval c s.vars) }
-  | mstore8 offset value rest, s, m =>
+        { m with memory := m.memory.storeWord (offset.eval c s.vars).toNat (value.eval c s.vars) } resume
+  | mstore8 offset value rest, s, m, resume =>
     if Cells.hit c.cells (offset.eval c s.vars).toNat 1 then .touched
     else
       let byte := UInt8.ofNat (value.eval c s.vars).toNat
-      rest.run c s { m with memory := m.memory.write (offset.eval c s.vars).toNat ⟨#[byte]⟩ }
-  | mcopy target source size rest, s, m =>
+      rest.run c s { m with memory := m.memory.write (offset.eval c s.vars).toNat ⟨#[byte]⟩ } resume
+  | mcopy target source size rest, s, m, resume =>
     if Cells.hit c.cells (source.eval c s.vars).toNat (size.eval c s.vars).toNat ||
         Cells.hit c.cells (target.eval c s.vars).toNat (size.eval c s.vars).toNat then
       .touched
     else
       let data := m.memory.read (source.eval c s.vars).toNat (size.eval c s.vars).toNat
-      rest.run c s { m with memory := m.memory.write (target.eval c s.vars).toNat data }
-  | calldatacopy target source size rest, s, m =>
+      rest.run c s { m with memory := m.memory.write (target.eval c s.vars).toNat data } resume
+  | calldatacopy target source size rest, s, m, resume =>
     if Cells.hit c.cells (target.eval c s.vars).toNat (size.eval c s.vars).toNat then
       .touched
     else
       let data := padded c.calldata (source.eval c s.vars).toNat (size.eval c s.vars).toNat
-      rest.run c s { m with memory := m.memory.write (target.eval c s.vars).toNat data }
-  | codecopy target source size rest, s, m =>
+      rest.run c s { m with memory := m.memory.write (target.eval c s.vars).toNat data } resume
+  | codecopy target source size rest, s, m, resume =>
     if Cells.hit c.cells (target.eval c s.vars).toNat (size.eval c s.vars).toNat then
       .touched
     else
       let data := padded c.code (source.eval c s.vars).toNat (size.eval c s.vars).toNat
-      rest.run c s { m with memory := m.memory.write (target.eval c s.vars).toNat data }
-  | returndatacopy target source size rest, s, m =>
+      rest.run c s { m with memory := m.memory.write (target.eval c s.vars).toNat data } resume
+  | returndatacopy target source size rest, s, m, resume =>
     let from' := (source.eval c s.vars).toNat
     let n := (size.eval c s.vars).toNat
     if from' + n > m.returned.size then .failed
     else if Cells.hit c.cells (target.eval c s.vars).toNat n then .touched
     else
       rest.run c s
-        { m with memory := m.memory.write (target.eval c s.vars).toNat (padded m.returned from' n) }
-  | returndatasize v rest, s, m =>
-    rest.run c { s with vars := s.vars.set v (BitVec.ofNat 256 m.returned.size) } m
-  | alloc v size rest, s, m =>
+        { m with memory := m.memory.write (target.eval c s.vars).toNat (padded m.returned from' n) } resume
+  | returndatasize v rest, s, m, resume =>
+    rest.run c { s with vars := s.vars.set v (BitVec.ofNat 256 m.returned.size) } m resume
+  | alloc v size rest, s, m, resume =>
     let n := (size.eval c s.vars).toNat
     rest.run c { s with vars := s.vars.set v (BitVec.ofNat 256 m.heap) }
-      { m with heap := m.heap + (n + 31) / 32 * 32 }
-  | keccak v offset size rest, s, m =>
+      { m with heap := m.heap + (n + 31) / 32 * 32 } resume
+  | keccak v offset size rest, s, m, resume =>
     if Cells.hit c.cells (offset.eval c s.vars).toNat (size.eval c s.vars).toNat then
       .touched
     else
       let data := m.memory.read (offset.eval c s.vars).toNat (size.eval c s.vars).toNat
-      rest.run c { s with vars := s.vars.set v (U256.ofBytes (Keccak.hash data)) } m
-  | log topics offset size rest, s, m =>
+      rest.run c { s with vars := s.vars.set v (U256.ofBytes (Keccak.hash data)) } m resume
+  | log topics offset size rest, s, m, resume =>
     if Cells.hit c.cells (offset.eval c s.vars).toNat (size.eval c s.vars).toNat then
       .touched
     else
       let data := m.memory.read (offset.eval c s.vars).toNat (size.eval c s.vars).toNat
-      rest.run c s { m with logs := ⟨topics.map (·.eval c s.vars), data⟩ :: m.logs }
-  | call ok spec target value offset size out outSize rest, s, m =>
+      rest.run c s { m with logs := ⟨topics.map (·.eval c s.vars), data⟩ :: m.logs } resume
+  | call ok spec target value offset size out outSize rest, s, m, resume =>
     if Cells.hit c.cells (offset.eval c s.vars).toNat (size.eval c s.vars).toNat then
       .touched
     else
@@ -450,12 +461,17 @@ def run (c : Context) : Code → Scope → Machine → Outcome
       let copied := output.extract 0 (min (outSize.eval c s.vars).toNat output.size)
       if Cells.hit c.cells (out.eval c s.vars).toNat copied.size then .touched
       else
-        rest.run c { s with vars := s.vars.set ok (ofBool succeeded) }
-          { after with
-            returned := output
-            memory := m.memory.write (out.eval c s.vars).toNat copied
-            heap := m.heap }
-  | create v value offset size salt rest, s, m =>
+        let sent := if spec.kind.noTransfer then 0 else value.eval c s.vars
+        let attempt := Attempt.call spec ((target.eval c s.vars).setWidth 160) sent input
+        match resume m attempt after with
+        | none => .failed
+        | some after =>
+          rest.run c { s with vars := s.vars.set ok (ofBool succeeded) }
+            { after with
+              returned := output
+              memory := m.memory.write (out.eval c s.vars).toNat copied
+              heap := m.heap } resume
+  | create v value offset size salt rest, s, m, resume =>
     let n := (size.eval c s.vars).toNat
     if n > 49152 then .initCodeSize
     else if Cells.hit c.cells (offset.eval c s.vars).toNat n then .touched
@@ -463,48 +479,52 @@ def run (c : Context) : Code → Scope → Machine → Outcome
       let init := m.memory.read (offset.eval c s.vars).toNat n
       let (word, data, after) :=
         c.create (value.eval c s.vars) init (salt.map (·.eval c s.vars)) m
-      rest.run c { s with vars := s.vars.set v word }
-        { after with memory := m.memory, heap := m.heap, returned := data }
-  | extcodesize v account rest, s, m =>
+      let attempt := Attempt.create (value.eval c s.vars) init (salt.map (·.eval c s.vars))
+      match resume m attempt after with
+      | none => .failed
+      | some after =>
+        rest.run c { s with vars := s.vars.set v word }
+          { after with memory := m.memory, heap := m.heap, returned := data } resume
+  | extcodesize v account rest, s, m, resume =>
     let size := m.codeSize ((account.eval c s.vars).setWidth 160)
-    rest.run c { s with vars := s.vars.set v (BitVec.ofNat 256 size) } m
-  | balance v account rest, s, m =>
+    rest.run c { s with vars := s.vars.set v (BitVec.ofNat 256 size) } m resume
+  | balance v account rest, s, m, resume =>
     let held := m.holds c.address ((account.eval c s.vars).setWidth 160)
-    rest.run c { s with vars := s.vars.set v held } m
-  | branch condition nonzero zero, s, m =>
-    if condition.eval c s.vars ≠ 0 then nonzero.run c s m else zero.run c s m
-  | join j params body scope, s, m =>
-    let target : Target := fun args m => body.run c { s with vars := s.vars.bind params args } m
-    scope.run c { s with joins := fun i => if i = j then target else s.joins i } m
-  | jump j args, s, m => s.joins j (args.map (·.eval c s.vars)) m
-  | loop count index state init body after, s, m =>
+    rest.run c { s with vars := s.vars.set v held } m resume
+  | branch condition nonzero zero, s, m, resume =>
+    if condition.eval c s.vars ≠ 0 then nonzero.run c s m resume else zero.run c s m resume
+  | join j params body scope, s, m, resume =>
+    let target : Target := fun args m => body.run c { s with vars := s.vars.bind params args } m resume
+    scope.run c { s with joins := fun i => if i = j then target else s.joins i } m resume
+  | jump j args, s, m, _ => s.joins j (args.map (·.eval c s.vars)) m
+  | loop count index state init body after, s, m, resume =>
     turns
       (fun i values next m =>
-        body.run c { s with vars := (s.vars.set index i).bind state values, next } m)
-      (fun values m => after.run c { s with vars := s.vars.bind state values } m)
+        body.run c { s with vars := (s.vars.set index i).bind state values, next } m resume)
+      (fun values m => after.run c { s with vars := s.vars.bind state values } m resume)
       (count.eval c s.vars).toNat 0 (init.map (·.eval c s.vars)) m
-  | continue_ state, s, m => s.next (state.map (·.eval c s.vars)) m
-  | proc p params body scope, s, m =>
+  | continue_ state, s, m, _ => s.next (state.map (·.eval c s.vars)) m
+  | proc p params body scope, s, m, resume =>
     let routine : Routine := fun args back m =>
-      body.run c { vars := Vars.bind (fun _ => 0) params args, procs := s.procs, back } m
-    scope.run c { s with procs := fun q => if q = p then routine else s.procs q } m
-  | invoke p args results rest, s, m =>
+      body.run c { vars := Vars.bind (fun _ => 0) params args, procs := s.procs, back } m resume
+    scope.run c { s with procs := fun q => if q = p then routine else s.procs q } m resume
+  | invoke p args results rest, s, m, resume =>
     s.procs p (args.map (·.eval c s.vars))
-      (fun values m => rest.run c { s with vars := s.vars.bind results values } m) m
-  | yield results, s, m => s.back (results.map (·.eval c s.vars)) m
-  | stop, _, m => .returned .empty m
-  | ret offset size, s, m =>
+      (fun values m => rest.run c { s with vars := s.vars.bind results values } m resume) m
+  | yield results, s, m, _ => s.back (results.map (·.eval c s.vars)) m
+  | stop, _, m, _ => .returned .empty m
+  | ret offset size, s, m, _ =>
     if Cells.hit c.cells (offset.eval c s.vars).toNat (size.eval c s.vars).toNat then
       .touched
     else .returned (m.memory.read (offset.eval c s.vars).toNat (size.eval c s.vars).toNat) m
-  | revert offset size, s, m =>
+  | revert offset size, s, m, _ =>
     if Cells.hit c.cells (offset.eval c s.vars).toNat (size.eval c s.vars).toNat then
       .touched
     else .reverted (m.memory.read (offset.eval c s.vars).toNat (size.eval c s.vars).toNat)
-  | panic code, _, _ => .reverted (panicData code)
-  | limit b p n, s, _ => .limited (b.demand (p.eval c s.vars) (n.eval c s.vars))
-  | bubble, _, m => .reverted m.returned
-  | deploy, _, m => .deployed m
+  | panic code, _, _, _ => .reverted (panicData code)
+  | limit b p n, s, _, _ => .limited (b.demand (p.eval c s.vars) (n.eval c s.vars))
+  | bubble, _, m, _ => .reverted m.returned
+  | deploy, _, m, _ => .deployed m
 
 end Code
 end Omegyu.Ir

@@ -33,9 +33,8 @@ theorem read_eq (s : State) :
       grants := fun a b => s.get ((p.snd.snd.snd.snd.snd.snd.snd.snd.get a).get b) } := rfl
 
 theorem same {s t : State} (eq : s.storage = t.storage) : read s = read t := by
-  cases s
-  cases t
-  rename_i l _ r _
+  obtain ⟨l, _, _⟩ := s
+  obtain ⟨r, _, _⟩ := t
   cases l
   cases r
   simp only at eq

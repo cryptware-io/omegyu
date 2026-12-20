@@ -34,6 +34,7 @@ open Omegyu
 run_cmd do
   let standard := [``propext, ``Classical.choice, ``Quot.sound]
   for result in [
+      ``Evm.Gas.invoke_grant,
       ``Stmt.ReadOnly.static_eq,
       ``Contract.call_static,
       ``Contract.static_state,

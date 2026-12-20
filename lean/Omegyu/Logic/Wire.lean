@@ -296,7 +296,7 @@ theorem Contract.call_respond (C : Contract) (request : Request) (ctx : Context)
         ∀ m ∈ C.methods.find? sig.reaches, sig.view → m.mutability = .view)
     (static : Bool := false) :
     C.call ctx request.data s static =
-      (C.respond static request ctx s).map fun (out, s') => (wordBytes out, s') := by
+      (C.respond static .plain request ctx s).map fun (out, s') => (wordBytes out, s') := by
   cases request with
   | method sig args =>
     obtain ⟨distinct, view⟩ := wired sig args rfl

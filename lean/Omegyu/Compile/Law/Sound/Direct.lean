@@ -52,16 +52,16 @@ structure Binding (x : Invocation calls) (s : State) (target : Address)
 
 theorem Binding.respond (link : x.Binding s i.target e w n static) (gas : CallGas) :
     x.oracle.respond ⟨x.ctx.toEnv, gas⟩ i s =
-      (e.contract.respond static i.request (x.direct i e (w.oracle n static)) (s.enter x.msg.self i.target)).map
+      (e.contract.respond static .plain i.request (x.direct i e (w.oracle n static)) (s.enter x.msg.self i.target)).map
         (fun (ws, post) => (ws, post.enter i.target x.msg.self)) := by
   rw [link.oracle]
-  simp only [World.oracle, World.run, ctx, State.account_enter, link.lookup, link.words]
-  cases h : e.contract.respond static i.request (x.direct i e (w.oracle n static)) (s.enter x.msg.self i.target)
+  simp only [World.oracle, World.child, Option.map, Option.or, World.run, ctx, State.account_enter, link.lookup, link.words]
+  cases h : e.contract.respond static .plain i.request (x.direct i e (w.oracle n static)) (s.enter x.msg.self i.target)
     <;> simp [direct, ctx] at h ⊢ <;> rw [h] <;> rfl
 
 private theorem view_unchanged {c : Contract} {req : Request} {ctx : Context}
     {ws : List U256} {post : State} (view : (Sim.mode req).noTransfer)
-    (ran : c.respond static req ctx s = .ok (ws, post)) : post = s := by
+    (ran : c.respond static .plain req ctx s = .ok (ws, post)) : post = s := by
   cases req with
   | ether | raw => contradiction
   | method sig args =>
@@ -92,7 +92,7 @@ private theorem view_unchanged {c : Contract} {req : Request} {ctx : Context}
 /-- Only typed calls decode return words. Their memory limit is a
 domain condition on the source value, never an assumed EVM outcome. -/
 def ReplyFits (static : Bool) (e : Endpoint calls) (req : Request) (ctx : Context) (st : State) : Prop :=
-  ∀ sig args, req = .method sig args → ∀ ws post, e.contract.respond static req ctx st = .ok (ws, post) →
+  ∀ sig args, req = .method sig args → ∀ ws post, e.contract.respond static .plain req ctx st = .ok (ws, post) →
     32 * ws.length < 2 ^ 64
 
 theorem Rel.code (rel : x.Rel net used s m) {target : Address}
@@ -165,7 +165,7 @@ theorem Direct.answers (h : x.Direct net used next i gas s e)
     (fun sig args eq => (supports sig args eq).wired) static] at agree
   have response : x.active.oracle.respond ⟨x.active.toEnv, gas⟩ i s = _ := link.respond gas
   rw [response]
-  generalize reply : e.contract.respond static i.request (x.direct i e (w.oracle n static))
+  generalize reply : e.contract.respond static .plain i.request (x.direct i e (w.oracle n static))
     (s.enter x.msg.self i.target) = src at agree ⊢
   unfold answer Send.direct at agree
   simp only [machineChildren]

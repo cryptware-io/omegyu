@@ -100,7 +100,7 @@ theorem protects {w : World} {P : Stores → Prop} {allow : Address → Prop}
     have same (t : State) (a b : Address) : (t.enter a b).stores b = t.stores a := by
       funext who
       simp only [State.stores, State.account_enter]
-    simp only [World.oracle, World.run, World.lookup, known, State.account_enter] at ok
+    simp only [World.oracle, World.child, World.run, World.lookup, known, State.account_enter] at ok
     split at ok
     · rename_i result after ran
       cases ok

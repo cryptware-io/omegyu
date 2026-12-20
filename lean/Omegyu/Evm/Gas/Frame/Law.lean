@@ -79,4 +79,26 @@ theorem Answer.resources (out : Answer g 0) :
   rw [show Memory.price 0 = 0 from rfl, Nat.zero_add] at bound
   exact ⟨out.ledger.equation, bound.1, bound.2, out.ledger.budget⟩
 
+/-- Every reached child records the grant specified by the 63/64 rule
+and the value stipend. The recorded message is the one the machine issued.
+Increasing the expected grant by one broke the proof. -/
+theorem invoke_grant {fork : Fork} {g d : Nat} {w : World} {j : Journal} {f : Frame}
+    {oracle : Oracle fork} {k : Smaller g} {out : Answer g (active f)}
+    (p : Paid g w j f fork) (sub : Subcall)
+    (stepEq : step f limits fork.isa.decode fork.isa.plan = .call sub)
+    (done : Move.finish k d (invoke oracle k d p sub stepEq) = .ok out) :
+    ∃ grant record nested rest,
+      out.ledger.children = .child grant record nested :: rest ∧ record.msg = sub.msg ∧
+      grant = p.terms.action.forward (g - (p.own + p.terms.action.stipend)) +
+        p.terms.action.stipend := by
+  unfold invoke at done
+  dsimp only at done
+  split at done
+  all_goals simp only [bind, Except.bind, pure, Except.pure] at done
+  all_goals try split at done
+  all_goals simp only [Move.finish, Except.map] at done
+  all_goals try contradiction
+  all_goals split at done <;> first | contradiction | cases done
+  all_goals exact ⟨_, _, _, _, rfl, rfl, (splitGas _ _ _ _).assigned⟩
+
 end Omegyu.Evm.Gas

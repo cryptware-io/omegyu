@@ -34,7 +34,7 @@ namespace Contract
 /-- What a contract does with a call through a signature, given the words
 of the arguments: the words returned and the state after, or the failure. -/
 def answer (C : Contract) (sig : Sig) (args : List U256) (c : Context) (s : State)
-    (static : Bool := false) :
+    (static : Bool := false) (schedule : Schedule := .plain) :
     Except Failure (List U256 × State) :=
   match C.methods.find? sig.reaches with
   | none => .error .refused
@@ -45,48 +45,49 @@ def answer (C : Contract) (sig : Sig) (args : List U256) (c : Context) (s : Stat
       match Values.decode m.params args with
       | none => .error .refused
       | some values =>
-        match m.call values {c with input := (Request.method sig args).data} s static with
+        match m.call values {c with input := (Request.method sig args).data} s static schedule with
         | .ok (result, s') => .ok (Values.encode [m.result] (result, ()), s')
         | .error failure => .error failure
 
 /-- What a contract does with what is asked of it: a method, raw
 calldata or ether sent alone. -/
-def respond (C : Contract) (static : Bool) (request : Request) (c : Context) (s : State) :
+def respond (C : Contract) (static : Bool) (schedule : Schedule) (request : Request)
+    (c : Context) (s : State) :
     Except Failure (List U256 × State) :=
   match request with
-  | .method sig args => C.answer sig args c s static
-  | .ether => (C.accept c s static).map fun s' => ([], s')
-  | .raw data => C.dispatch c ⟨data.toArray⟩ s static
+  | .method sig args => C.answer sig args c s static schedule
+  | .ether => (C.accept c s static schedule).map fun s' => ([], s')
+  | .raw data => C.dispatch c ⟨data.toArray⟩ s static schedule
 
 end Contract
 
 /-- What the contract at an address does with what is asked of it. -/
-abbrev Behaviour := Bool → Request → Context → State → Except Failure (List U256 × State)
+abbrev Behaviour := Bool → Schedule → Request → Context → State → Except Failure (List U256 × State)
 
 /-- A linked fallback sees the whole request in calldata and returns
 no data. Its body is an ordinary statement, subject to the same frame
 laws as a dispatched method. -/
 def Behaviour.fallback {ι : Operand} (body : Stmt Ty.denote ι .unit) : Behaviour :=
-  fun static request c s =>
-    (body.run { c with input := request.data } s static).map fun r => ([], r.2)
+  fun static schedule request c s =>
+    (body.run { c with input := request.data } s static schedule.resume).map fun r => ([], r.2)
 
 /-- A DSL constructor paired with its dispatcher or an explicitly
 linked fallback. The fallback reads what that constructor installs.
 Agreement with deployed bytes is checked separately. -/
 structure ContractImage where
-  deploy : Context → State → Except Failure State
+  deploy : Context → State → Schedule → Except Failure State
   run : Behaviour
   contract : ∃ (C : Contract) (args : ByteArray),
-    deploy = (fun ctx s => C.deploy ctx args s) ∧
+    deploy = (fun ctx s schedule => C.deploy ctx args s schedule) ∧
       (run = C.respond ∨
         ∃ body : Stmt Ty.denote C.immutables .unit, run = Behaviour.fallback body)
 
 def ContractImage.ofContract (C : Contract) (args : ByteArray) : ContractImage :=
-  ⟨fun ctx s => C.deploy ctx args s, C.respond, C, args, rfl, .inl rfl⟩
+  ⟨fun ctx s schedule => C.deploy ctx args s schedule, C.respond, C, args, rfl, .inl rfl⟩
 
 def ContractImage.withFallback (C : Contract) (args : ByteArray)
     (body : Stmt Ty.denote C.immutables .unit) : ContractImage :=
-  ⟨fun ctx s => C.deploy ctx args s, Behaviour.fallback body, C, args, rfl, .inr ⟨body, rfl⟩⟩
+  ⟨fun ctx s schedule => C.deploy ctx args s schedule, Behaviour.fallback body, C, args, rfl, .inr ⟨body, rfl⟩⟩
 
 /-- The code installed directly on a chain and the meanings of known
 init byte strings. The catalogue maps exact inputs, including arguments,
@@ -132,29 +133,31 @@ def initial (reserved : State) (self target : Address) (value : U256) : State :=
 /-- Empty init code succeeds with no runtime. In a world of DSL contracts
 unrecognised nonempty init code is modelled as a failed constructor. The
 external agreement premise checks this choice for every reached request. -/
-def construct (w : World) (ctx : Context) (init : ByteArray) (s : State) :
+def construct (w : World) (ctx : Context) (init : ByteArray) (s : State)
+    (schedule : Schedule := .plain) :
     Except Failure State :=
   if init.size = 0 then .ok s
   else match w.image init with
     | none => .error .refused
     | some image => do
-      let after ← image.deploy ctx s
+      let after ← image.deploy ctx s schedule
       return { after with created := some init }
 
 /-- Handle a creation after depth and init size checks. A collision or
 failed constructor consumes the reserved nonce and restores the rest. -/
-def create (w : World) (inner : Oracle) (env : Env) (req : CreationRequest) (s : State) :
+def create (w : World) (inner : Oracle) (env : Env) (req : CreationRequest) (s : State)
+    (schedule : Schedule := .plain) (exhausted : Bool := false) :
     Address × State :=
   if s.nonce = -1 ∨ s.balance < req.value then (0, s)
   else
     let target := req.target env.self s.nonce
     let dest := s.account env.self target
     let reserved := { s with nonce := s.nonce + 1 }
-    if (w.code target).isSome || dest.nonce != 0 || dest.created.isSome then (0, reserved)
+    if exhausted || (w.code target).isSome || dest.nonce != 0 || dest.created.isSome then (0, reserved)
     else
       let ctx : Context :=
         { env with self := target, caller := env.self, callvalue := req.value, oracle := inner }
-      match w.construct ctx req.bytes (initial reserved env.self target req.value) with
+      match w.construct ctx req.bytes (initial reserved env.self target req.value) schedule with
       | .error _ => (0, reserved)
       | .ok after => (target, after.enter target env.self)
 
@@ -162,11 +165,11 @@ def create (w : World) (inner : Oracle) (env : Env) (req : CreationRequest) (s :
 runs. A bytecode-free account may have a native implementation. It cannot
 answer a typed method. -/
 def run (w : World) (target : Address) (request : Request) (c : Context) (s : State)
-    (budget : Option Nat := none) (static : Bool := false) :
+    (budget : Option Nat := none) (static : Bool := false) (schedule : Schedule := .plain) :
     Except Failure (List U256 × State) :=
   match w.lookup target (s.account c.self target), request with
   | some run, _ =>
-    run static request { c with immutables := (s.account c.self target).immutables } s
+    run static schedule request { c with immutables := (s.account c.self target).immutables } s
   | none, .ether | none, .raw _ =>
     -- These call forms observe success, discarding the response bytes.
     let input := match request with | .raw data => data | _ => []
@@ -179,7 +182,7 @@ buffer. Enter in static mode even if the selector names a writable method.
 The inner oracle propagates the restriction through ordinary and delegated
 calls. No child state escapes this frame. -/
 def inspect (w : World) (inner : Oracle) (env : Dispatch) (target : Address)
-    (input : List UInt8) (s : State) : Bool × List UInt8 :=
+    (input : List UInt8) (s : State) (schedule : Schedule := .plain) : Bool × List UInt8 :=
   let account := s.account env.self target
   match w.lookup target account with
   | none => w.staticCall env target input s
@@ -188,31 +191,53 @@ def inspect (w : World) (inner : Oracle) (env : Dispatch) (target : Address)
       { env with
         self := target, caller := env.self, callvalue := 0
         immutables := account.immutables, oracle := inner }
-    match run true (.raw input) ctx (s.enter env.self target) with
+    match run true schedule (.raw input) ctx (s.enter env.self target) with
     | .ok (out, _) => (true, (wordBytes out).data.toList)
     | .error f => (false, f.data.data.toList)
+
+/-- Dispatch a child under its own budget. Only a metered exhaustion
+can replace source execution. An unrelated request has no evidence
+of exhaustion and retains ordinary source semantics. -/
+def child {α : Type} (schedule : Schedule) (s : State) (record : CallRecord)
+    (failed : Unit → α) (run : Schedule → Option (Fin (2^256)) → State → α) : α :=
+  match schedule with
+  | .plain => run .plain none s
+  | .metered select =>
+    match select s.childIndex record with
+    | some (gas, false, nested) => run nested (some gas) { s with childIndex := 0 }
+    | some (_, true, _) => failed ()
+    | none => run .plain none s
 
 /-- What calls between the accounts of a world do, to a depth of calls;
 beyond it a call fails. Build each child oracle only when entered.
 Eagerly constructing both modes branches twice at every depth. -/
-def oracle (w : World) : Nat → optParam Bool false → Oracle
-  | 0, _ => { hasCode := fun a acc => (w.lookup a acc).isSome }
-  | depth + 1, static =>
+def oracle (w : World) : Nat → optParam Bool false → optParam Schedule .plain → Oracle
+  | 0, _, _ => { hasCode := fun a acc => (w.lookup a acc).isSome }
+  | depth + 1, static, schedule =>
     { hasCode := fun a acc => (w.lookup a acc).isSome
       respond := fun env asked s =>
-        let inner : Context :=
-          { env with
-            self := asked.target, caller := env.self, callvalue := asked.value
-            oracle := w.oracle depth static }
-        match w.run asked.target asked.request inner (s.enter env.self asked.target)
-            (env.gas.budget asked.value) static with
-        | .ok (out, s') => .ok (out, s'.enter asked.target env.self)
-        | .error failure => .error failure
-      staticCall := fun env target input s => w.inspect (w.oracle depth true) env target input s
+        child schedule s (.call asked env.gas) (fun _ => .error .refused) fun nested grant start =>
+          let inner : Context :=
+            { env with
+              self := asked.target, caller := env.self, callvalue := asked.value
+              oracle := w.oracle depth static nested }
+          match w.run asked.target asked.request inner (start.enter env.self asked.target)
+              ((grant.map Fin.val).or (env.gas.budget asked.value)) static nested with
+          | .ok (out, s') => .ok (out, s'.enter asked.target env.self)
+          | .error failure => .error failure
+      staticCall := fun env target input s =>
+        child schedule s (.staticCall target input env.gas) (fun _ => (false, [])) fun nested grant start =>
+          let gas := match grant with
+            | none => env.gas
+            | some g => CallGas.request g.val g.isLt
+          w.inspect (w.oracle depth true nested) {env with gas} target input start nested
       delegate := fun env target data s =>
-        (w.run target (.raw data) { env with oracle := w.oracle depth static } s
-          env.gas.budget static).map Prod.snd
-      create := fun env req s => w.create (w.oracle depth static) env req s }
+        child schedule s (.delegate target data env.gas) (fun _ => .error .refused) fun nested grant start =>
+          (w.run target (.raw data) { env with oracle := w.oracle depth static nested } start
+            ((grant.map Fin.val).or env.gas.budget) static nested).map Prod.snd
+      create := fun env req s =>
+        child schedule s (.create req) (fun _ => w.create {} env req s .plain true) fun nested _ start =>
+          w.create (w.oracle depth static nested) env req start nested }
 
 end World
 
@@ -232,10 +257,10 @@ def state (ch : Chain) (a : Address) : State := { toAccount := ch.accounts a, ot
 
 /-- The context of a transaction from an account to a contract. -/
 def context (ch : Chain) (sender target : Address) (value : U256 := 0)
-    (tx : Evm.Transaction := {}) : Context :=
+    (tx : Evm.Transaction := {}) (schedule : Schedule := .plain) : Context :=
   { self := target, caller := sender, origin := sender, callvalue := value
     toBlock := ch.toBlock, tx
-    oracle := ch.world.oracle ch.depth }
+    oracle := ch.world.oracle ch.depth false schedule }
 
 /-- The chain after a transaction that left the contract at an address in a
 state: every account as that state has it, transient storage cleared. -/
@@ -263,11 +288,13 @@ def funded (ch : Chain) (sender target : Address) (value : U256) : Except Failur
 /-- A transaction: what an account asks of another, with the ether it
 sends. -/
 def transact (ch : Chain) (sender target : Address) (request : Request) (value : U256 := 0)
-    (tx : Evm.Transaction := {}) : Except Failure (List U256 × Chain) :=
+    (tx : Evm.Transaction := {}) (schedule : Schedule := .plain) :
+    Except Failure (List U256 × Chain) :=
   match ch.funded sender target value with
   | .error failure => .error failure
   | .ok s =>
-    match ch.world.run target request (ch.context sender target value tx) s with
+    match ch.world.run target request (ch.context sender target value tx schedule) s
+        (schedule := schedule) with
     | .ok (out, s') => .ok (out, ch.settle target s')
     | .error failure => .error failure
 

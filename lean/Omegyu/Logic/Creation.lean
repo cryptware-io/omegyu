@@ -37,7 +37,7 @@ theorem create_collision (room : s.nonce ≠ -1) (funds : ¬s.balance < req.valu
       (s.account env.self target).created.isSome = true) :
     w.create inner env req s = (0, { s with nonce := s.nonce + 1 }) := by
   simp only [create, room, funds, or_self, ↓reduceIte, at_, Bool.or_eq_true,
-    bne_iff_ne, or_assoc, taken]
+    bne_iff_ne, or_assoc, taken, or_true]
 
 /-- The child sees a blank account with any prior balance and the
 endowment. The creator has already paid and reserved the nonce. -/
@@ -72,7 +72,7 @@ theorem create_install (entry : Entry w env req s target) (nonempty : req.bytes.
     {image : ContractImage} (known : w.image req.bytes = some image) {after : State}
     (ran : image.deploy
       { env with self := target, caller := env.self, callvalue := req.value, oracle := inner }
-      (initial { s with nonce := s.nonce + 1 } env.self target req.value) = .ok after) :
+      (initial { s with nonce := s.nonce + 1 } env.self target req.value) .plain = .ok after) :
     let result := w.create inner env req s
     let child := result.2.account env.self target
     result.1 = target ∧ child = { after.toAccount with created := some req.bytes } ∧

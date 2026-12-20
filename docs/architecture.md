@@ -217,6 +217,33 @@ The [composition tests](../lean/Tests/Transitions.lean) check an exact
 opening balance, the joint reserves of two Wrapped deployments and
 actual spending when a request can fill only in part.
 
+## Check a gas-sensitive call
+
+Pass `(meter := some ⟨env.budget, env.access⟩)` to
+[`Check.Net.call`](../lean/Omegyu/Check.lean) with a Prague envelope
+`env` for the same message. The budget is the gas available at the first
+instruction, after intrinsic gas. The [test harness](../lean/Tests/Combinations/Harness.lean)
+also runs the complete transaction to check admission and the result.
+
+The [metered comparison](../lean/Omegyu/Check/Meter.lean) runs the root
+bytecode first. For each child it records the request, grant, entry
+journal and whether the child ran out of gas. Each frame has its own
+sequence. A retry can have different costs even when the calldata and
+the requested gas are identical. [`Gas.invoke_grant`](../lean/Omegyu/Evm/Gas/Frame/Law.lean)
+proves that each recorded grant follows the fork's forwarding rule and
+includes the value stipend when applicable.
+
+The source computes its own replies and effects. Only a matching request
+can use a recorded gas failure. The IR runs child bytecode from its own
+snapshot with the recorded grant and journal. A mismatched IR request or
+an exceptional halt in the root fails the comparison. Without a meter,
+the source and IR assume installed children have enough gas.
+
+This compares observations on one input. It doesn't derive gas costs
+from source alone or extend the compiler theorem to unfunded execution.
+See the [retry and storage tests](../lean/Tests/Combinations/Calls.lean)
+for zero gas, access lists, rollback and delegated execution.
+
 ## Check the premises for your contract
 
 - The starting world represents the source state. The deployment, block,

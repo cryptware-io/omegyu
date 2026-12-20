@@ -39,7 +39,7 @@ private theorem start (known : Registered w)
   cases made
   let target := (request salt).target c.self s.nonce
   have clear : w.code target = none := by
-    simp only [Bool.or_eq_true, Option.isSome_iff_ne_none] at fresh
+    simp only [Bool.false_or, Bool.or_eq_true, Option.isSome_iff_ne_none] at fresh
     change w.code ((request salt).target c.self s.nonce) = _
     apply Classical.byContradiction
     intro fail
@@ -100,7 +100,7 @@ private theorem forwarded (known : Registered w) (apart : c.self ≠ r) (clear :
       show w.image ⟨relay.toArray⟩ = some image from known]
     rfl
   rw [World.oracle] at sent
-  simp only [World.run, State.account_enter, found] at sent
+  simp only [World.child, World.run, State.account_enter, found] at sent
   split at sent
   · cases sent
   rename_i out done sent'
@@ -109,7 +109,7 @@ private theorem forwarded (known : Registered w) (apart : c.self ≠ r) (clear :
   · rename_i words after run
     cases sent'
     simp only [image, ContractImage.withFallback, Behaviour.fallback, forward, msgData,
-      Request.data, evm_simp, List.toList_toArray] at run
+      Request.data, Schedule.resume, evm_simp, List.toList_toArray] at run
     simp at run
     split at run
     · contradiction
@@ -139,7 +139,7 @@ structure Installed (w : World) (c : Context) (s : State) (data : Bytes) (salt v
     w.image ⟨data.toArray⟩ = some found ∧ ctx.self = a ∧ ctx.caller = proxy c.self salt ∧
     ctx.callvalue = value ∧ before.nonce = 1 ∧ before.storage = ({} : State).storage ∧
     (before.account a c.self).storage = s.storage ∧
-    found.deploy ctx before = .ok after ∧
+    found.deploy ctx before .plain = .ok after ∧
     post.storage = (after.account a c.self).storage ∧
     post.others a = {after.toAccount with created := some ⟨data.toArray⟩}
 
@@ -162,7 +162,7 @@ theorem Deployment.installed (dep : Deployment c s data salt value a post)
   have toChild : (CreationRequest.mk value data none).target env.self before.nonce = a := by
     rw [self, first, where_]
     rfl
-  simp only [World.create, toChild] at ran
+  simp only [World.create, Bool.false_or, toChild] at ran
   have noChange : (({before with nonce := before.nonce + 1} : State).account r a).created =
       (before.account r a).created := by
     simp only [State.account]

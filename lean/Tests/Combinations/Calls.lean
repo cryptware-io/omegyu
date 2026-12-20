@@ -152,14 +152,105 @@ def native : Test := both "identity calls at Prague gas thresholds" fun share =>
     let expected := (if n ≤ 32 then data else []) ++ (if n ≤ 64 then data else [])
     let _ ← step net 106 IGrants.probe.sig (data, ()) (encoded .bytes expected) (tx := tx)
 
-/-- Ordinary installed code needs the metered machine to observe child gas exhaustion. -/
+/-- A failed child returns an empty buffer. Its successful retry must use
+its own grant, even though the selector and arguments have not changed. -/
 def exhausted : Test := both "a zero-gas static call leaves enough gas to retry" fun share => do
   let net ← Net.new.deploy service alice 101 () (share := share)
   let net ← net.deploy retry alice 107 () (share := share)
   for n in sizes do
     let data := payload n
-    metered net 107 IRetry.retry.sig (101, data, ()) (encoded .bytes data)
+    let _ ← step net 107 IRetry.retry.sig (101, data, ()) (encoded .bytes data) (gasSensitive := true)
 
-def tests : List Test := [buffers, loops, callbacks, native, exhausted]
+/-- A grant from another request must never turn a successful child into
+a failed call. Corrupt the operand, keeping the original target and bytes. -/
+def wrongGrant : Test := both "reject a grant for a different request" fun share => do
+  let net ← Net.new.deploy service alice 101 () (share := share)
+  let net ← net.deploy retry alice 107 () (share := share)
+  let sig := IRetry.retry.sig
+  let req := Request.method sig (Values.encode sig.params (101, [], ()))
+  let msg : Evm.Message :=
+    { self := 107, caller := alice, origin := alice, data := req.data, code := net.world.executable 107 }
+  let meter : Meter := { gas := 500000 }
+  let (_, _, replay) ← meter.execute net.chain.toBlock net.world net.world msg
+  let #[.child 0 low [], .child 40000 high []] := replay.children
+    | throw "the retry must receive two separate grants"
+  unless low.exhausted && !high.exhausted do throw "only the first call should exhaust its grant"
+  let children := #[Evm.Gas.Subtrace.child 0 {low with requested := some 1} [], .child 40000 high []]
+  let schedule := Meter.schedule net.chain.depth msg children.toList
+  let .error (.panic 1) := net.chain.transact alice 107 req (schedule := schedule)
+    | throw "the source accepted exhaustion for an unrelated gas operand"
+  let some p := net.programs.find? (·.address == 107) | throw "missing retry program"
+  let .ok start := net.chain.funded alice 107 0 | throw "missing retry state"
+  let .failed := net.intermediate p alice req.data 0 start net.world
+      (replay := some { replay with children })
+    | throw "the IR accepted a grant for another request"
+
+structure PriceState where
+  current : AtSlot 6 U256
+  deriving Storage
+
+structure IPrice where
+  read : View U256
+  write (n : U256) : Call Unit
+  deriving Interface
+
+def price : IPrice.Impl where
+  read := PriceState.store.current.load
+  write n := do PriceState.store.current ≔ n
+
+def priced : Contract := price.module.deployed "Price" (layout := .use PriceState.layout)
+  (receive := Receiver.ofCode (pure ()))
+
+structure IClient where
+  warmed (target : Address) : View Bool
+  probe (target : Address) : Call U256
+  limited (target : Address) : View U256
+  nested (target : Address) : View Bool
+  deriving Interface
+
+def client : IClient.Impl where
+  warmed target := do
+    let data := ABI.calldata IPrice.read.sig ()
+    let (first, _) ← staticCall target data (.request 2000)
+    let (again, _) ← staticCall target data (.request 2000)
+    requireElse (first == again) (panicWith 0x01)
+    let (full, _) ← staticCall target data (.request 40000)
+    let (last, _) ← staticCall target data (.request 2000)
+    requireElse (full && last) (panicWith 0x01)
+    return first
+  probe target := do
+    -- The caller has one wei. No child runs when it tries to pay two.
+    let insufficient ← trySendEther target 2
+    let sent ← trySendEther target 1 (.request 0)
+    let set := ABI.calldata IPrice.write.sig (Expr.const (τ := .u256) 9)
+    let low ← rawCall target set (gas := .request 100)
+    let high ← rawCall target set (gas := .request 40000)
+    let left ← delegateCall target set (.request 100)
+    let right ← delegateCall target set (.request 40000)
+    requireElse (!insufficient && sent && !low && high && !left && right) (panicWith 0x01)
+    return (← PriceState.store.current.load) + (← (IPrice.Handle.mk target).read)
+  limited target := (IPrice.read.sig.withGas (.request 1)).invoke target
+  nested target := (IClient.Handle.mk self).warmed target
+
+def buyer : Contract := client.module.deployed "Client" (layout := .use PriceState.layout)
+
+/-- The first two identical reads are cold unless the access list warmed
+the key. The third succeeds and warms the fourth. A reverted child must
+not make its own storage access warm for the next sibling. -/
+def grantsByFrame : Test := both "nested, repeated, delegated and paid gas grants" fun share => do
+  let net ← Net.new.deploy priced alice 108 () (share := share)
+  let net ← net.deploy buyer alice 109 () (share := share)
+  let net := net.fund 109 1
+  let _ ← step net 109 IClient.warmed.sig (108, ()) (words [0]) (gasSensitive := true)
+  let _ ← step net 109 IClient.warmed.sig (108, ()) (words [1])
+    (access := [(108, [6])]) (gasSensitive := true)
+  let _ ← step net 109 IClient.nested.sig (108, ()) (words [0]) (gasSensitive := true)
+  let _ ← step net 109 IClient.limited.sig (108, ()) (.reverted .empty) (gasSensitive := true)
+  let after ← step net 109 IClient.probe.sig (108, ()) (words [18]) (gasSensitive := true)
+  expect "CALL writes to the target" (after.world.sload 108 6) 9
+  expect "DELEGATECALL writes to the client" (after.world.sload 109 6) 9
+  expect "the stipend funded the receiver" (after.chain.balance 108) 1
+
+def tests : List Test := [buffers, loops, callbacks, native, exhausted, wrongGrant, grantsByFrame]
 
 end Tests.Combinations.Calls

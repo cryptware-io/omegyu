@@ -25,6 +25,12 @@ inductive Exit : Nat → Type where
 
 namespace Exit
 
+/-- Only a gas failure can suppress an otherwise executable source call.
+A revert or a static violation must be reproduced by the child itself. -/
+def exhausted : Exit l → Bool
+  | .failed .outOfGas => true
+  | _ => false
+
 def journal (fallback : Journal) : Exit l → Journal
   | .returned _ _ j => j
   | .reverted _ | .failed _ => fallback

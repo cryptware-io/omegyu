@@ -151,7 +151,7 @@ theorem World.respond_method (w : World) (depth : Nat) (C : Contract) (a : Addre
         | .error failure => .error failure := by
   have enter : (s.enter env.self a).account a a = s.account env.self a := by
     simp [State.account, State.enter]
-  simp only [World.oracle, World.run, enter, installed, Contract.respond]
+  simp only [World.oracle, World.child, Option.map, Option.or, World.run, enter, installed, Contract.respond]
   rw [Contract.answer_method C m routed args sized small]
   by_cases paid : (!m.payable && decide (value ≠ 0)) = true
   · simp only [paid, ↓reduceIte]
@@ -198,7 +198,7 @@ theorem World.delegate_implementation (w : World) (depth : Nat) (C : Contract)
       (C.dispatch { env with oracle := w.oracle depth
                              immutables := (s.account env.self target).immutables }
         ⟨data.toArray⟩ s).map Prod.snd := by
-  simp only [World.oracle, World.run, installed, Contract.respond]
+  simp only [World.oracle, World.child, Option.map, Option.or, World.run, installed, Contract.respond]
 
 /-- In a world where a contract that declares an interface is installed, a
 call from another contract through a signature of the interface runs the

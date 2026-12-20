@@ -25,7 +25,7 @@ theorem Binding.delegate (link : x.Binding s target e w n static) (input : List 
     x.oracle.delegate ⟨x.ctx.toEnv, gas⟩ target input s =
       (e.contract.call (x.delegated e (w.oracle n static)) ⟨input.toArray⟩ s static).map Prod.snd := by
   rw [link.oracle]
-  simp only [World.oracle, World.run, ctx, link.lookup, link.words, Contract.respond, Contract.call]
+  simp only [World.oracle, World.child, Option.map, Option.or, World.run, ctx, link.lookup, link.words, Contract.respond, Contract.call]
   cases h : e.contract.dispatch (x.delegated e (w.oracle n static)) ⟨input.toArray⟩ s static
     <;> simp [delegated, ctx] at h ⊢ <;> rw [h] <;> rfl
 
@@ -87,7 +87,7 @@ theorem Binding.read (link : x.Binding s target e w n static) (input : List UInt
       buffer (e.contract.call (x.reading target e (w.oracle n true)) ⟨input.toArray⟩
         (s.enter x.msg.self target) true) := by
   rw [link.oracle]
-  simp only [World.oracle, World.inspect, ctx, link.lookup, link.words, Contract.respond, Contract.call]
+  simp only [World.oracle, World.child, World.inspect, ctx, link.lookup, link.words, Contract.respond, Contract.call]
   cases h : e.contract.dispatch (x.reading target e (w.oracle n true)) ⟨input.toArray⟩
       (s.enter x.msg.self target) true <;> simp [reading, ctx] at h ⊢ <;> rw [h] <;> rfl
 

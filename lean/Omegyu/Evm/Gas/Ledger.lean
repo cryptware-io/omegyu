@@ -121,10 +121,26 @@ theorem known_append (xs ys : History) : known (xs ++ ys) = known xs + known ys 
 
 end History
 
+/-- Resource context of a child frame. Keep the original call operands
+and its entry journal so another evaluator can price the same call from
+its own world. No result bytes or post-state are recorded. -/
+structure Admission where
+  op : Op
+  requested : Option Nat
+  msg : Message
+  journal : Journal
+  exhausted : Bool
+
+/-- Direct children in execution order, including calls that rolled back.
+A nested call consumes its own sequence, independent of its siblings. -/
+inductive Subtrace where
+  | child (gas : Nat) (entry : Admission) (nested : List Subtrace)
+
 /-- A fragment can start in an already expanded frame. Starting a
 separate call resets the allowance for pre-existing memory to zero. -/
 structure Ledger (gas left start : Nat) where
   events : History
+  children : List Subtrace := []
   paid : events.gross + left = gas
   stack : ∀ e ∈ events, e.height ≤ 1024
   memory : ∀ e ∈ events, Memory.price e.size ≤ Memory.price start + events.known
@@ -156,6 +172,7 @@ def fee (h : l ≤ g) : Ledger g l 0 where
 /-- Settle a final charge such as code deposit, or consume all unused
 gas on an exceptional halt after running a constructor. -/
 def finish {left : Nat} (b : Ledger g l n) (ok : left ≤ l) : Ledger g left n where
+  children := b.children
   events := b.events ++ [.fee (l - left)]
   paid := by
     rw [History.gross_append]
@@ -181,7 +198,8 @@ def finish {left : Nat} (b : Ledger g l n) (ok : left ≤ l) : Ledger g left n w
 
 /-- Settle a child while keeping the parent's memory allocation. -/
 def child {grant unused held : Nat} (sub : Ledger grant unused 0)
-    (rest : Ledger (held + unused) l n) : Ledger (held + grant) l n where
+    (entry : Admission) (rest : Ledger (held + unused) l n) : Ledger (held + grant) l n where
+  children := .child grant entry sub.children :: rest.children
   events := sub.events ++ rest.events
   paid := by rw [History.gross_append]; have := sub.paid; have := rest.paid; omega
   stack e mem := (List.mem_append.mp mem).elim (sub.stack e) (rest.stack e)
@@ -200,6 +218,7 @@ an exceptional halt. Its expansion must be covered locally. -/
 def record {after size : Nat} (depth pc stack cost : Nat) (height : stack ≤ 1024)
     (covered : Memory.price size ≤ Memory.price n + cost)
     (balance : cost + after = g) (rest : Ledger after l size) : Ledger g l n where
+  children := rest.children
   events := .instruction depth pc stack size cost :: rest.events
   paid := by
     change cost + rest.events.gross + l = g

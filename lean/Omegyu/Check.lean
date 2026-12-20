@@ -1,3 +1,4 @@
+import Omegyu.Check.Meter
 import Omegyu.Compile.Contract
 import Omegyu.Compile.Emit.Spec
 import Omegyu.Data.Hex
@@ -266,32 +267,43 @@ def agree (net : Net) (what : String) : Except String Unit := do
 /-- The machine's world between transactions: transient storage cleared. -/
 def settled (world : Evm.World) : Evm.World := { world with transient := {} }
 
+/-- Both checking modes execute child code from the intermediate machine's
+snapshot. The metered mode also supplies the child's actual entry journal. -/
+private def invoke (net : Net) (msg : Message) (world : Evm.World) (budget : Option Nat)
+    (replay : Option Meter.Replay) (index : Nat) :
+    Option (Outcome × Evm.World) :=
+  match replay with
+  | some r => r.run index msg world
+  | none =>
+    let run _ := Frame.run .machine fuel 1 world (.enter net.chain.toBlock msg world)
+    (Evm.answer budget 0 msg world run).toOption
+
 /-- Run the selected bytecode with the caller's current storage visible
 to callbacks and delegated code. Payments have already moved. -/
 def answer (net : Net) (parent : Message) (spec : Ir.CallSpec) (to : Address)
-    (value : U256) (input : ByteArray) (m : Ir.Machine) : Ir.Answer :=
+    (value : U256) (input : ByteArray) (m : Ir.Machine)
+    (replay : Option Meter.Replay := none) : Ir.Answer :=
   let world := m.snapshot parent.self
   let msg := Compile.Emit.calleeMessage parent world spec.kind to value input
-  let run _ := Frame.run .machine fuel 1 world (.enter net.chain.toBlock msg world)
-  match Evm.answer (spec.gas.budget value) 0 msg world run with
-  | .ok (.returned output, after) =>
+  match net.invoke msg world (spec.gas.budget value) replay m.childIndex with
+  | some (.returned output, after) =>
     .returned output (Ir.Machine.resumed parent.self m world after)
-  | .ok (.reverted output, _) => .reverted output
+  | some (.reverted output, _) => .reverted output
   | _ => .reverted .empty
 
 /-- A constructor can consume a nonce even if it returns no address.
 Use the same frame limits as the checker uses for nested message calls. -/
 def create (net : Net) (parent : Message) (value : U256) (init : ByteArray)
-    (salt : Option U256) (m : Ir.Machine) : U256 × ByteArray × Ir.Machine :=
+    (salt : Option U256) (m : Ir.Machine) (replay : Option Meter.Replay := none) :
+    U256 × ByteArray × Ir.Machine :=
   let world := m.snapshot parent.self
   match Effect.create parent { world } value init salt with
   | .invoke child initial resume =>
-    let run _ := Frame.run .machine fuel 1 initial (.enter net.chain.toBlock child initial)
-    match Evm.answer none 0 child initial run with
-    | .ok (outcome, after) =>
+    match net.invoke child initial none replay m.childIndex with
+    | some (outcome, after) =>
       let (word, scene) := resume outcome after
       (word, scene.returndata, m.resumed parent.self world scene.world)
-    | .error _ => (0, .empty, m)
+    | none => (0, .empty, m)
   | _ => (0, .empty, m)
 
 /-- What the intermediate code of a contract of the net does with a call,
@@ -299,19 +311,28 @@ from the machine's world once the ether sent has moved (`world`), with the
 target's events as the meaning holds them (`funded`) and the emitter's
 cells guarded. -/
 def intermediate (net : Net) (p : Program) (sender : Address) (data : ByteArray)
-    (value : U256) (funded : State) (world : Evm.World) (tx : Transaction := {}) : Ir.Outcome :=
+    (value : U256) (funded : State) (world : Evm.World) (tx : Transaction := {})
+    (replay : Option Meter.Replay := none) : Ir.Outcome :=
   let code := (world.account p.address).code
   let parent : Message := { self := p.address, code, caller := sender, origin := sender, value, data, tx }
   let context : Ir.Context :=
     { address := p.address, caller := sender, origin := sender, tx, callvalue := value
       calldata := data, code, codeEnd := code.size - 32 * funded.immutables.length
       block := net.chain.toBlock
-      call := net.answer parent, create := net.create parent, cells := some p.cells }
+      call := fun spec to sent input m => net.answer parent spec to sent input m replay
+      create := fun v init salt m => net.create parent v init salt m replay
+      cells := some p.cells }
   let machine : Ir.Machine :=
     { storage := world.sload p.address, heap := p.heap
       logs := funded.logs.map fun e => ⟨e.topics, e.data⟩
       balance := (world.account p.address).balance, world }
-  p.code.run context {} machine
+  match replay with
+  | none => p.code.run context {} machine
+  | some r =>
+    match p.code.run context {} machine (r.resume parent) with
+    | .returned data m =>
+      if m.childIndex = r.children.size then .returned data m else .failed
+    | other => other
 
 /-- Fails unless the intermediate code of the target ended as the meaning
 and the machine did: the data, the target's events and ether, its storage
@@ -399,9 +420,11 @@ def deploy (net : Net) (contract : Contract) (deployer address : Address)
   | .failed reason, _ => throw s!"deployment: the machine failed: {reason}"
 
 /-- Sends a transaction on both sides, which must agree; the net after it
-and how it ended.  A sender that holds less than it sends fails on both. -/
+and how it ended. A sender that holds less than it sends fails on both.
+Supply a meter to check gas-sensitive child calls. A root that runs out
+of gas returns a diagnostic because there is no source result to compare. -/
 def transact (net : Net) (sender target : Address) (request : Request) (value : U256 := 0)
-    (tx : Transaction := {}) : Except String (Net × Ended) := do
+    (tx : Transaction := {}) (meter : Option Meter := none) : Except String (Net × Ended) := do
   let (shown, data) :=
     match request with
     | .method sig args =>
@@ -409,9 +432,8 @@ def transact (net : Net) (sender target : Address) (request : Request) (value : 
       (s!"{sig.name} {Hex.encode data}", data)
     | .ether => (s!"of {value.toNat} wei", ByteArray.empty)
     | .raw bytes => (Hex.encode ⟨bytes.toArray⟩, ⟨bytes.toArray⟩)
-  let model := net.chain.transact sender target request value tx
   let some funded := net.world.transfer sender target value
-    | match model with
+    | match net.chain.transact sender target request value tx with
       | .error failure =>
         if failure.data.size != 0 then
           throw s!"call {shown}: the sender holds too little, expected {Hex.encode failure.data}"
@@ -420,13 +442,18 @@ def transact (net : Net) (sender target : Address) (request : Request) (value : 
   let message : Message :=
     { self := target, code := net.world.executable target, caller := sender,
       origin := sender, value, data, tx }
-  let machine := execute fuel net.chain.toBlock message funded
+  let (machine, schedule, replay) ← match meter with
+    | none => pure (execute fuel net.chain.toBlock message funded, Schedule.plain, none)
+    | some limit => do
+      let (result, schedule, replay) ← limit.execute net.chain.toBlock net.world funded message
+      pure (result, schedule, some replay)
+  let model := net.chain.transact sender target request value tx schedule
   let net ← match machine.outcome, model with
     | .returned _, .ok (_, chain) => net.track chain machine.world
     | _, _ => pure net
   match net.programs.find? (·.address == target), net.chain.funded sender target value with
   | some p, .ok state =>
-    net.agreeIr s!"call {shown}" target (net.intermediate p sender data value state funded tx) model
+    net.agreeIr s!"call {shown}" target (net.intermediate p sender data value state funded tx replay) model
       machine.world
   | _, _ => pure ()
   match machine.outcome, model with
@@ -449,18 +476,20 @@ def transact (net : Net) (sender target : Address) (request : Request) (value : 
 /-- A transaction that calls through a signature, with the words of the
 arguments. -/
 def send (net : Net) (sender target : Address) (sig : Sig) (args : List U256)
-    (value : U256 := 0) (tx : Transaction := {}) : Except String (Net × Ended) :=
-  net.transact sender target (.method sig args) value tx
+    (value : U256 := 0) (tx : Transaction := {}) (meter : Option Meter := none) :
+    Except String (Net × Ended) :=
+  net.transact sender target (.method sig args) value tx meter
 
 /-- A transaction with typed arguments. -/
 def call (net : Net) (sender target : Address) (sig : Sig) (args : Values sig.params)
-    (value : U256 := 0) (tx : Transaction := {}) : Except String (Net × Ended) :=
-  net.send sender target sig (Values.encode sig.params args) value tx
+    (value : U256 := 0) (tx : Transaction := {}) (meter : Option Meter := none) :
+    Except String (Net × Ended) :=
+  net.send sender target sig (Values.encode sig.params args) value tx meter
 
 /-- A transaction that sends ether alone. -/
 def pay (net : Net) (sender target : Address) (value : U256)
-    (tx : Transaction := {}) : Except String (Net × Ended) :=
-  net.transact sender target .ether value tx
+    (tx : Transaction := {}) (meter : Option Meter := none) : Except String (Net × Ended) :=
+  net.transact sender target .ether value tx meter
 
 end Net
 

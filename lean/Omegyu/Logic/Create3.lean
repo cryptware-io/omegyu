@@ -90,7 +90,7 @@ theorem deployed {s post : State} {ι : Operand} {ρ : Ty} {z : ρ.denote}
   simp at ok
   obtain ⟨r, middle, ⟨_, made⟩, live, ⟨nonzero, free⟩, sent, code, rest⟩ := ok
   let outcome := Stmt.rawResult c.toEnv c.oracle middle (r, value, data, ())
-  refine ⟨child r, outcome.2, ⟨nonzero, code, r, middle, made, live, rfl, free, ?_⟩, rest⟩
+  refine ⟨child r, outcome.2, ⟨nonzero, code, r, middle, Prod.ext made.1 made.2, live, rfl, free, ?_⟩, rest⟩
   exact Prod.ext sent rfl
 
 end Create3

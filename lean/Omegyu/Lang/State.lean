@@ -131,7 +131,28 @@ structure Account where
 `others` at the contract's own address is not read. -/
 structure State extends Account where
   others : Address → Account := fun _ => {}
+  /-- Position in the current frame's child budget sequence during replay.
+  The cursor is local to the evaluator and never part of an account. -/
+  childIndex : Nat := 0
   deriving Inhabited
+
+/-- The optional gas schedule gives the grant and exhaustion status of
+each child in execution order. It carries no returned data or effects. -/
+inductive Schedule where
+  | plain
+  | metered (select : Nat → CallRecord → Option (Fin (2^256) × Bool × Schedule))
+
+namespace Schedule
+
+/-- Ignore the cursor in ordinary source semantics. During replay a
+payment that fails before entry consumes no child record. -/
+abbrev resume (schedule : Schedule) : State → U256 → State → State :=
+  match schedule with
+  | .plain => fun _ _ after => after
+  | .metered _ => fun before payment after =>
+    { after with childIndex := before.childIndex + (if before.balance < payment then 0 else 1) }
+
+end Schedule
 
 namespace State
 

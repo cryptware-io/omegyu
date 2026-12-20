@@ -10,13 +10,10 @@ import Tests.Combinations.Values
 # Compiler regression tests across DSL features
 
 Compile and run each scenario on Prague with and without outlining repeated
-code. `Check.Net` compares the source, optimized IR and emitted bytecode on
-ordinary method calls. Replay each input as a metered transaction from the
-same initial world and check the expected return or revert data.
-
-`Frames.readOnly` also compares the source on static child frames, including
-reached writes and explicit reverts. `Calls.exhausted` uses the metered EVM
-to observe child gas exhaustion.
+code. `Check.Net` compares the source, optimized IR and emitted bytecode
+with a Prague execution budget. A full transaction checks the expected
+return or revert data from the same starting world. Run the unmetered
+comparison too when the outcome is independent of child gas.
 -/
 
 namespace Tests.Combinations

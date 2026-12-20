@@ -26,29 +26,28 @@ def encoded (τ : Ty) (x : τ.denote) : Ended :=
 
 def panic (n : Nat) : Ended := .reverted (Failure.panic n).data
 
-/-- Replay one call as a metered Prague transaction from the same initial world.
-The limit funds these test inputs. It is not a certified gas ceiling. -/
-def metered (net : Net) (target : Address) (sig : Sig) (args : Values sig.params)
+/-- Compare the metered source, IR and bytecode, then replay the complete
+Prague transaction. Also check the unmetered interpreter when the result
+is independent of child gas. The test allowance is not a certified bound. -/
+def step (net : Net) (target : Address) (sig : Sig) (args : Values sig.params)
     (answer : Ended) (value : U256 := 0) (sender : Address := alice)
-    (tx : Evm.Transaction := {}) : Except String Unit := do
-  let envelope : Evm.Gas.Envelope :=
-    { sender, to := some target, value, tx, gas := 3_000_000
+    (tx : Evm.Transaction := {}) (access : Evm.Gas.AccessList := []) (gasSensitive := false) :
+    Except String Net := do
+  unless gasSensitive do
+    let (_, got) ← net.call sender target sig args value tx
+    expect s!"{sig.name} at {target}" got answer
+  let env : Evm.Gas.Envelope :=
+    { sender, to := some target, value, tx, access, gas := 3_000_000
       data := (Request.method sig (Values.encode sig.params args)).data }
-  let .ok receipt := Evm.Gas.transact Evm.Prague.Precompile.table.oracle envelope
+  let (after, priced) ← net.call sender target sig args value tx (some ⟨env.budget, access⟩)
+  expect s!"metered comparison of {sig.name} at {target}" priced answer
+  let .ok receipt := Evm.Gas.transact Evm.Prague.Precompile.table.oracle env
       net.chain.toBlock net.world | throw s!"{sig.name} at {target}: no Prague receipt"
   let result ← match receipt.answer with
     | ⟨_, .returned out .., _⟩ => pure (Ended.returned out)
     | ⟨_, .reverted out, _⟩ => pure (Ended.reverted out)
     | ⟨_, .failed why, _⟩ => throw s!"{sig.name} at {target}: exceptional halt {repr why}"
   expect s!"metered {sig.name} at {target}" result answer
-
-/-- Keep the resulting network so a later read also checks the effects of the call. -/
-def step (net : Net) (target : Address) (sig : Sig) (args : Values sig.params)
-    (answer : Ended) (value : U256 := 0) (sender : Address := alice)
-    (tx : Evm.Transaction := {}) : Except String Net := do
-  let (after, got) ← net.call sender target sig args value tx
-  expect s!"{sig.name} at {target}" got answer
-  metered net target sig args answer value sender tx
   return after
 
 /-- Distinct bytes expose shifts, padding and reuse of earlier buffers. -/

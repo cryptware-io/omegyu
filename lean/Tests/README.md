@@ -21,10 +21,10 @@ Prove general claims in the library or in the contract's laws.
 
 The [combination tests](Combinations.lean) run with and without code
 sharing. [`step`](Combinations/Harness.lean) compares the source, optimized
-IR and bytecode, then checks the result of a metered Prague transaction
-from the same starting world. Only the metered run checks gas exhaustion
-in [a call to installed code](Combinations/Calls.lean). See the
-[coverage assumptions](../../docs/architecture.md#read-the-main-theorems)
+IR and bytecode with the same Prague execution budget, then checks a
+complete transaction. Set `gasSensitive := true` when a test depends on
+[child gas exhaustion](Combinations/Calls.lean). This skips the extra
+unmetered comparison. See the [coverage assumptions](../../docs/architecture.md#read-the-main-theorems)
 for registered static calls. The [frame tests](Combinations/Frames.lean)
 compare successful reads, explicit reverts and prohibited effects through
 ordinary and delegated calls.
