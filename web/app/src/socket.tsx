@@ -97,7 +97,14 @@ function Tracks() {
           fill="none"
           d={'M' + x + ' ' + y + 'l-' + run + ' ' + run + 'h-' + across + 'l-' + end + ' ' + end}
         />
-        <circle cx={x - diagonal - across} cy={y + diagonal} r="3.6" stroke="none" />
+        <circle
+          cx={x - diagonal - across}
+          cy={y + diagonal}
+          r="4.6"
+          fill="var(--paper)"
+          strokeWidth="1.8"
+        />
+        <circle cx={x - diagonal - across} cy={y + diagonal} r="1.9" stroke="none" />
       </g>
     );
   });
@@ -111,7 +118,7 @@ export const Socket = memo(function Socket() {
           <path id="socket-edge" d={edge(board)} />
           <linearGradient id="signal" gradientUnits="userSpaceOnUse" x2="0" y1="144" y2="202">
             <stop stopColor="var(--guide)" />
-            <stop offset="1" stopColor="var(--guide)" className="signal-end" />
+            <stop offset="1" stopColor="light-dark(#267588, #7ed1e5)" className="signal-end" />
           </linearGradient>
           <g id="wires">
             <Tracks />
@@ -137,7 +144,7 @@ export const Socket = memo(function Socket() {
           transform={'translate(0 ' + board + ') scale(1 ' + slope + ')'}
           stroke="url(#signal)"
           fill="url(#signal)"
-          strokeWidth="2.4"
+          strokeWidth="2.2"
         >
           <use href="#pair" />
           <use href="#pair" transform="scale(1 -1)" stroke="var(--guide)" fill="var(--guide)" />

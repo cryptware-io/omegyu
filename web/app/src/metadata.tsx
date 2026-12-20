@@ -4,7 +4,7 @@ import { absolute, home, markdownPath, pageAt } from './content/site';
 
 const image = absolute('/omegyu.png');
 const alt =
-  'Omegyu chip with six layers for the compiler proof. Write EVM contracts and prove their behavior and gas bounds in Lean.';
+  'Seven chip layers trace a Lean contract through IR and assembly optimization to EVM execution.';
 
 export function Metadata() {
   const page = pageAt(useLocation().pathname);

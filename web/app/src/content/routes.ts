@@ -150,7 +150,8 @@ export const chapters = [
   },
   {
     slug: 'compiler',
-    keywords: 'verified compiler, semantic preservation, EVM bytecode',
+    keywords:
+      'verified compiler, semantic preservation, IR, assembly optimization, peephole rules, EVM bytecode',
     group: 'Verification',
     title: 'Compiler guarantees',
     summary:

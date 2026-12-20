@@ -10,6 +10,7 @@ import { nativeLean } from './content/native.ts';
 import { timed, Workers } from './content/work.ts';
 import { digest } from './content/cache.ts';
 import { exercises } from '../src/content/routes.ts';
+import { outputs } from '../src/content/pipeline.ts';
 
 const browserRoot = process.env.OMEGYU_BROWSER_LEAN;
 if (!browserRoot) throw new Error('Use nix develop .#docs to load the browser toolchain.');
@@ -209,13 +210,7 @@ async function native() {
   const host = await nativeLean(app, dependencies, graph, version, workers);
   const [sol] = await Promise.all([
     timed('Contracts and benchmarks', () => contracts(app, listings, snippets.Counter!, host)),
-    host.report(compile, sources, [
-      'Counter.json',
-      'Counter.ir.txt',
-      'Counter.optimized.txt',
-      'Counter.assembly.txt',
-      'Trace.json',
-    ]),
+    host.report(compile, sources, [outputs[0].file, ...outputs.slice(1).map((o) => o.file)]),
     host.report(vault, join(generated, 'vault.json')),
     ...reports.map(([name, , , report]) =>
       host.report(join(generated, name + '.lean'), join(generated, report + '.json')),

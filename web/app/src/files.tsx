@@ -50,6 +50,10 @@ function Related({ file }: { file: FileEntry }) {
   const sol = files.find((item) => item.name === contract + '.sol');
   const links: [string, string][] = [];
   if (group === 'Counter') {
+    if (name === 'Counter.assembly.txt')
+      links.push(['Optimized assembly', filePath('Counter.assembly.optimized.txt')]);
+    if (name === 'Counter.assembly.optimized.txt')
+      links.push(['Original assembly', filePath('Counter.assembly.txt')]);
     links.push(['Counter.lean', filePath('Counter.lean')]);
     if (name === 'Trace.json') links.push(['Trace.lean', filePath('Trace.lean')]);
     links.push(

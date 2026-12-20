@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join, basename, posix } from 'node:path';
 import { deepStrictEqual } from 'node:assert';
 import { names, type Solidity } from './solidity.ts';
+import { outputs } from '../../src/content/pipeline.ts';
 
 const read = (path: string) => readFileSync(path, 'utf8');
 
@@ -56,14 +57,10 @@ export function publishFiles(app: string, sol: Solidity) {
   }[] = [];
   const json = (name: string, data: unknown) =>
     writeFileSync(join(out, name), JSON.stringify(data, null, 2) + '\n');
-  for (const [name, title] of [
-    ['Counter.ir.txt', 'Word IR'],
-    ['Counter.optimized.txt', 'Optimized IR'],
-    ['Counter.assembly.txt', 'Assembly'],
-    ['Counter.json', 'Bytecode & ABI'],
-    ['Trace.json', 'Execution trace'],
-  ] as const) {
+  for (const { file: name, name: stage } of outputs) {
     read(join(out, name));
+    const title =
+      stage === 'Bytecode' ? 'Bytecode & ABI' : stage === 'Execution' ? 'Execution trace' : stage;
     files.push({ name, title, group: 'Counter' });
   }
   type Published = { artifact: { contractName: string } };

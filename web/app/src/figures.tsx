@@ -3,6 +3,7 @@ import type { chapters } from './content/routes';
 import { filePath } from './catalog';
 import { playgroundPath } from './content/routes';
 import { bytePosition, Etching, Wafer, write } from './proof-plates';
+import { pipeline } from './content/pipeline';
 import trace from './generated/trace.json';
 import vault from './generated/vault.json';
 import benchmark from './generated/benchmark.json';
@@ -128,38 +129,26 @@ function Label({
 }
 
 function Stack({ names, indices }: { names: string[]; indices: number[] }) {
-  const six = indices.length === 6;
+  const full = indices.length === pipeline.length;
   const x = 139,
-    size = six ? 185 : 225;
+    size = full ? 185 : 225;
   return (
     <>
       <path d="M139 18V237M37 69V192M241 69V192" stroke="var(--rule)" strokeDasharray="3 5" />
       {indices
         .map((index, i) => {
-          const y = (six ? 52 : 63) + i * (six ? 30 : 62);
+          const y = full ? 52 + (150 * i) / (indices.length - 1) : 63 + i * 62;
           const pin = x + size * 0.458;
           return (
             <g key={index}>
-              <Chip
-                x={x}
-                y={y}
-                size={size}
-                index={index}
-                color={[copper, blue, mint, gold, copper, blue][index]!}
-              />
+              <Chip x={x} y={y} size={size} index={index} color={pipeline[index]!.color} />
               <path
-                d={'M' + pin + ' ' + y + 'H256l12 -11h13'}
+                d={'M' + pin + ' ' + y + 'h8l12 -11h9'}
                 stroke="var(--rule)"
                 strokeWidth="1.3"
               />
-              <circle
-                cx={pin}
-                cy={y}
-                r="3.1"
-                stroke="#10191f"
-                fill={[copper, blue, mint, gold, copper, blue][index]!}
-              />
-              <Label x={290} y={y - 6} left accent={i === 0}>
+              <circle cx={pin} cy={y} r="3.1" stroke="#10191f" fill={pipeline[index]!.color} />
+              <Label x={pin + 36} y={y - 6} left accent={i === 0}>
                 {names[i]}
               </Label>
             </g>
@@ -452,7 +441,7 @@ function Image() {
   const [x, y] = bytePosition(write.pc, 170, 128, 297);
   return (
     <>
-      <Chip x={170} y={128} index={4} size={297} color={copper} />
+      <Chip x={170} y={128} index={5} size={297} color={copper} />
       <path
         d={'M' + x + ' ' + y + 'v50l61 57H273l31-31h77'}
         stroke="var(--ink)"
@@ -477,7 +466,7 @@ const figures: Record<Slug, Scene> = {
   '': {
     description:
       'One Lean contract supplies the source for both the proof and the compiled bytecode.',
-    scene: <Stack names={['Lean source', 'Proof', 'Bytecode']} indices={[0, 2, 4]} />,
+    scene: <Stack names={['Lean source', 'Proof', 'Bytecode']} indices={[0, 2, 5]} />,
   },
   'first-contract': {
     description: 'The first increment reads 0, adds 1, and writes 1 to storage.',
@@ -567,12 +556,9 @@ const figures: Record<Slug, Scene> = {
   },
   compiler: {
     description:
-      'The compiler proof relates Lean source to execution through the IR, optimization, assembly, and bytecode.',
+      'The compiler optimizes the IR and then the assembly before encoding the EVM bytecode.',
     scene: (
-      <Stack
-        names={['Lean source', 'Word IR', 'Optimization', 'Assembly', 'Bytecode', 'Execution']}
-        indices={[0, 1, 2, 3, 4, 5]}
-      />
+      <Stack names={pipeline.map((stage) => stage.name)} indices={pipeline.map((_, i) => i)} />
     ),
   },
   lifetime: {

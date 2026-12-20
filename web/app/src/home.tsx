@@ -30,7 +30,7 @@ export default function Home() {
           </h1>
           <p>
             Write your contract and its proofs in Lean. Omegyu proves that compilation preserves the
-            contract's behavior and verifies its <a href="#stage-5">EVM interpreter</a> against a
+            contract's behavior and verifies its <a href="#stage-6">EVM interpreter</a> against a
             formal model of Prague, the execution layer of Pectra.
           </p>
           <div className="actions">

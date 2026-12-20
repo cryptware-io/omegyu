@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { Code, Terminal } from '../code';
 import { filePath, sourcePath } from '../catalog';
 import { Listing, topic } from './topic';
+import { pipeline } from './pipeline';
 import data from '../generated/counter.json';
 import steps from '../generated/deployment.json';
 
@@ -41,16 +42,16 @@ export const Compiler = [
         the contract state.
       </p>
       <div className="pipeline">
-        <Link to={filePath('Counter.lean')}>01 / Source</Link>
-        <Link to={filePath('Counter.ir.txt')}>02 / Word IR</Link>
-        <Link to={filePath('Counter.optimized.txt')}>03 / Optimized IR</Link>
-        <Link to={filePath('Counter.assembly.txt')}>04 / Assembly</Link>
-        <Link to={filePath('Counter.json')}>05 / Bytecode</Link>
-        <Link to={filePath('Trace.json')}>06 / Execution</Link>
+        {pipeline.map(({ name, file }, i) => (
+          <Link key={file} to={filePath(file)}>
+            0{i + 1} / {name}
+          </Link>
+        ))}
       </div>
       <p>
-        Open a stage to inspect the counter in the file viewer. The site build checks that the
-        assembled instructions match the certified runtime bytecode.
+        Open a stage to inspect Counter. Published examples and the browser's <strong>Build</strong>{' '}
+        command use the same compiler. Both optimize the IR and the assembly for the constructor and
+        runtime. <strong>Check</strong> runs Lean without requesting a bytecode build.
       </p>
     </>,
   ),
@@ -89,6 +90,26 @@ export const Compiler = [
         and labels in total. Its certified heap starts at byte {trace.heapBase}.
       </p>
       <Listing name="Compiler" from="def compile (" to="end Omegyu.Compile" />
+    </>,
+  ),
+  topic(
+    'Optimize assembly',
+    <>
+      <p>
+        Compare the <Link to={filePath('Counter.assembly.txt')}>original assembly</Link> with the{' '}
+        <Link to={filePath('Counter.assembly.optimized.txt')}>optimized assembly</Link>. Find the
+        getter by looking for <code>SLOAD</code> followed by a memory write and <code>RETURN</code>.
+        The optimizer moves this block after the two revert paths and updates the jumps. The{' '}
+        <code>RETURN</code> instruction moves from byte {trace.emittedReturn} to byte{' '}
+        {trace.read.steps.at(-1)!.pc}, as you can see in the{' '}
+        <Link to={filePath('Trace.json')}>getter trace</Link>. Both listings encode to{' '}
+        {trace.emittedBytes} bytes.
+      </p>
+      <p>
+        <Link to={sourcePath('Omegyu.Compile.Assembly.Rule')}>Peephole rules</Link> recognize short
+        instruction sequences. For example, two consecutive <code>SWAP1</code> instructions cancel
+        each other. The optimizer can remove both.
+      </p>
       <p>
         The <Link to={sourcePath('Omegyu.Compile.Assembly.Schedule')}>stack scheduler</Link> can
         consume a value on its last use or reuse a product already on the stack. It keeps the order
@@ -97,6 +118,11 @@ export const Compiler = [
         <Link to={sourcePath('Omegyu.Compile.Assembly.Law.Sound', 161)}>size proof</Link> covers the
         encoded byte count, including jump destinations.
       </p>
+    </>,
+  ),
+  topic(
+    'Encode the instructions',
+    <>
       <p>
         The assembler resolves labels and encodes instructions. The interpreter fetches instructions
         from the resulting bytes. The assembly theorem proves that the instructions and their

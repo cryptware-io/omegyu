@@ -1,8 +1,8 @@
 .home {
   --grid: light-dark(#3a767b30, #7496ab38);
   --guide: light-dark(#63818b, #7391a2);
-  --warm: light-dark(#dc6a2d17, #e8612126);
-  --cool: light-dark(#4688981f, #18729336);
+  --warm: light-dark(#dc6a2d20, #fa651c38);
+  --cool: light-dark(#46889825, #197ca944);
 }
 body:has(.home) .site-header {
   background: color-mix(in srgb, var(--paper) 88%, transparent);
@@ -151,7 +151,7 @@ body:has(.home) #main {
   flex-direction: column;
   justify-content: center;
   grid-column: 2;
-  grid-row: 1 / span 7;
+  grid-row: 1 / -1;
   width: 100%;
   max-width: min(100%, max(322px, 110svh - 333px));
   justify-self: center;
@@ -170,8 +170,8 @@ body:has(.home) #main {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 36% 28% at 45% 36%, var(--warm), transparent),
-    radial-gradient(ellipse 47% 41% at 46% 63%, var(--cool), transparent);
+    radial-gradient(ellipse 29% 22% at 51% 40%, var(--warm), transparent),
+    radial-gradient(ellipse 43% 32% at 50% 59%, var(--cool), transparent);
 }
 .plates {
   width: 100%;
@@ -211,11 +211,11 @@ body:has(.home) #main {
   pointer-events: none;
 }
 .proof-stack:not([data-lifted]) .layer .shadow,
-.layer .glint {
+.layer .edge-light {
   opacity: 0;
 }
-.wafer[data-hovered='true'] .glint {
-  opacity: 0.88;
+.wafer[data-hovered='true'] .edge-light {
+  opacity: 0.96;
 }
 .chip-package .traces {
   opacity: 0.76;
@@ -243,6 +243,7 @@ body:has(.home) #main {
   opacity: 1;
 }
 
+.layer .ignition,
 .proof-stack :is(.power, .sheen) {
   opacity: 0;
 }
@@ -252,8 +253,8 @@ body:has(.home) #main {
     .wafer {
       animation: assemble var(--fall) cubic-bezier(0.47, 0, 0.55, 1) var(--lag) backwards;
     }
-    .layer .glint {
-      animation: contact 210ms ease-out calc(var(--lag) + var(--fall) - 90ms);
+    .edge-light {
+      animation: contact 160ms ease-out calc(var(--lag) + var(--fall) - 100ms);
     }
     .power {
       stroke-dasharray: 32 132;
@@ -266,6 +267,9 @@ body:has(.home) #main {
     }
     .sheen {
       animation: burnish 410ms 590ms ease-in-out;
+    }
+    .ignition {
+      animation: contact 210ms 790ms ease-out;
     }
   }
   @keyframes assemble {
@@ -322,18 +326,24 @@ body:has(.home) #main {
 }
 .stack-map button {
   position: absolute;
-  left: 72.5%;
+  left: 69.5%;
   transform: translateY(-50%);
   display: flex;
   align-items: center;
   gap: 0.62em;
   padding: 0 0.32em;
-  font-size: clamp(12px, 2.72cqw, 16px);
+  font-size: clamp(11px, 2.5cqw, 15px);
   font-weight: 540;
   letter-spacing: -0.03em;
-  height: 9.2%;
+  height: 8%;
+  line-height: 1.05;
+  text-align: left;
   white-space: nowrap;
   border-radius: 5px;
+}
+.proof-stack[data-stages] .stack-map button {
+  width: 31%;
+  white-space: normal;
 }
 .stack-map button span {
   font: 0.79em var(--mono);

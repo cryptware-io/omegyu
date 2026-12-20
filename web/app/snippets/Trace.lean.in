@@ -1,6 +1,7 @@
 import Lean.Data.Json
 import Omegyu.Compile.Abi
 import Omegyu.Compile.Law.Inventory
+import Omegyu.Evm.Law.Assemble
 import Examples.Crypto.DoubleHash
 import Tests.Gas.Transaction
 
@@ -65,11 +66,20 @@ def inspectCounter (dir : System.FilePath) : IO Json := do
   let (raw, _) <- IO.ofExcept ((Compile.runtime c).run { slots := Compile.slots c })
   let (ir, scratch) <- IO.ofExcept (Compile.lowered (Compile.slots c) (Compile.runtime c))
   let (assembly, cert) <- IO.ofExcept (Compile.Emit.emittedChecked ir scratch)
-  let runtime <- IO.ofExcept (Compile.assembled assembly)
-  unless runtime == p.runtime do throw (IO.userError "runtime changed")
+  let optimized := Compile.Assembly.optimiseChecked assembly Compile.Target.prague.fork
+  let runtime := p.runtime
+  unless Evm.decodesBack optimized runtime Compile.Target.prague.permits do
+    throw (IO.userError "the certified runtime does not decode to the optimized assembly")
+  -- Counter has one RETURN. Walk instruction boundaries so a PUSH payload
+  -- containing 0xf3 can't be mistaken for the getter.
+  let emitted <- IO.ofExcept (Evm.assembleChecked assembly Compile.Target.prague.permits)
+  let some index := (assembly.toList.flatMap Instr.atoms).idxOf? (.op .return)
+    | throw (IO.userError "the counter has no getter return")
+  let returnOffset := Evm.Asm.walkFrom emitted 0 index
   IO.FS.writeFile (dir / "Counter.ir.txt") (reprStr raw)
   IO.FS.writeFile (dir / "Counter.optimized.txt") (reprStr ir)
   IO.FS.writeFile (dir / "Counter.assembly.txt") (reprStr assembly)
+  IO.FS.writeFile (dir / "Counter.assembly.optimized.txt") (reprStr optimized)
   let deploy <- IO.ofExcept (run initial (tx none p.creation))
   unless (deploy.settled.account deploy.target).code == runtime do
     throw (IO.userError "installed code differs")
@@ -97,6 +107,7 @@ def inspectCounter (dir : System.FilePath) : IO Json := do
     let some b := schedule.limit n | throw (IO.userError "missing DoubleHash quote")
     IO.ofExcept (limits b)
   return Json.mkObj [("labelsAndInstructions", toJson assembly.size),
+    ("emittedBytes", toJson emitted.size), ("emittedReturn", toJson returnOffset),
     ("checkpoints", snapshots), ("heapBase", toJson cert.heapBase), ("quotes", toJson quotes),
     ("creation", <- IO.ofExcept (trace p.creation deploy release.deployment)),
     ("first", <- IO.ofExcept (trace runtime first (budget increment))),

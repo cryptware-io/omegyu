@@ -5,94 +5,127 @@ import { filePath, folderPath, sourcePath } from './catalog';
 import data from './generated/counter.json';
 import trace from './generated/trace.json';
 import { Plates, level, paint, write } from './proof-plates';
+import { pipeline } from './content/pipeline';
 
 const { steps } = trace.first;
 const slot = BigInt(data.artifact.storageLayout.storage[0]!.slot).toString(16).padStart(64, '0');
 const addition = steps.findIndex((s) => s.op === 'ADD');
-const inc = data.source
+const getter = data.source
   .split('\n')
-  .find((s) => s.includes('increment :='))!
+  .find((s) => s.includes('count :='))!
   .trim();
 const number = (n: number) => n.toLocaleString('en-US');
 
 const { deployment, transaction } = data;
-const layers = [
-  {
-    name: 'Lean source',
-    heading: 'Start with a rule',
-    text: 'The counter stores one number. Its increment method adds one. Its getter must return the number without changing it. You can state this rule in Lean and prove it for the installed getter.',
-    detail: inc,
-    file: 'Counter.lean',
+const notes = {
+  'Lean source': {
+    heading: "Prove a method's behavior",
+    text: (
+      <>
+        Write your contract and its proofs in Lean. In Counter, <code>count_reads</code> proves that{' '}
+        <code>count()</code> returns the stored value without changing state.
+      </>
+    ),
+    detail: getter,
     caption: 'Open the source',
     folder: 'Omegyu.Logic',
-    link: 'Prove a handler law',
+    link: 'Prove what a method does',
     guide: 'proofs/',
   },
-  {
-    name: 'Word IR',
-    heading: 'Translate values into words',
-    text: 'The compiler turns the increment into a storage read, a checked addition, and a write. A proof connects these operations in the intermediate representation (IR) to the typed field in Lean.',
+  'Word IR': {
+    heading: 'Represent values as EVM words',
+    text: (
+      <>
+        The compiler's intermediate representation (IR) uses 256-bit words. The code for{' '}
+        <code>increment()</code> reads a storage slot, adds one, checks for overflow, and writes the
+        result back.
+      </>
+    ),
     detail: 'Storage slot    0x' + slot.slice(0, 8) + '...' + slot.slice(-8),
-    file: 'Counter.ir.txt',
     caption: 'Inspect the word IR',
     folder: 'Omegyu.Compile.Law.Lower',
     link: 'Follow the translation',
     guide: 'compiler/#lower-the-contract',
   },
-  {
-    name: 'Optimization',
-    heading: 'Combine two checks',
-    text: 'A call to increment must match its selector and send no ether. The optimizer combines both checks into one branch. The proof shows that the optimized code accepts exactly the same calls.',
+  'Optimized IR': {
+    heading: 'Combine call checks',
+    text: (
+      <>
+        The IR optimizer combines two checks into one branch. A call to <code>increment()</code>{' '}
+        must match the method selector and send no ether.
+      </>
+    ),
     detail: '(selector XOR 0x' + trace.first.input + ') OR value',
-    file: 'Counter.optimized.txt',
     caption: 'Inspect the optimized IR',
     folder: 'Omegyu.Ir.Law',
     link: 'Inspect the optimization passes',
     guide: 'compiler/#optimize-word-operations',
   },
-  {
-    name: 'Assembly',
-    heading: 'Place values on the EVM stack',
-    text: 'The stack must keep the old count available after addition to check for overflow. The compiler checks the emitted instructions against the optimized program. Compilation stops if that check fails.',
+  Assembly: {
+    heading: 'Generate EVM instructions',
+    text: (
+      <>
+        The compiler generates assembly and checks it against the optimized IR. For{' '}
+        <code>increment()</code>, it keeps the old value on the stack to check for overflow after{' '}
+        <code>ADD</code>.
+      </>
+    ),
     detail: steps
       .slice(addition, addition + 4)
       .map((s) => s.op)
       .join('  '),
-    file: 'Counter.assembly.txt',
     caption: 'Open the assembly',
     folder: 'Omegyu.Compile.Emit.Law',
     link: 'See how emission works',
     guide: 'compiler/#check-emission-and-assembly',
   },
-  {
-    name: 'Bytecode',
-    heading: 'Encode the instructions',
-    text: 'The assembler resolves labels and encodes each instruction. Omegyu checks that the EVM decodes those bytes back to the intended operations. Each square represents one byte. The highlighted byte writes to storage.',
-    detail: 'Offset ' + write.pc + '    0x' + write.bytes + '    ' + write.op,
-    file: 'Counter.json',
-    caption: 'Inspect the artifact',
-    folder: 'Omegyu.Compile.Assembly.Law',
-    link: 'Read the assembly theorem',
-    guide: 'compiler/#check-emission-and-assembly',
-  },
-  {
-    name: 'Execution',
-    heading: "Run bytecode on Omegyu's EVM",
+  'Optimized assembly': {
+    heading: 'Reorder instruction blocks',
     text: (
       <>
-        Omegyu implements the EVM in Lean. A{' '}
+        The assembly optimizer moves the code for <code>count()</code> after both revert paths. The
+        compiler checks that the new layout preserves the contract's behavior.
+      </>
+    ),
+    detail: `count()  RETURN offset   ${trace.emittedReturn} -> ${trace.read.steps.at(-1)!.pc}`,
+    caption: 'Inspect the optimized assembly',
+    folder: 'Omegyu.Compile.Assembly.Law',
+    link: 'See the assembly rewrites',
+    guide: 'compiler/#optimize-assembly',
+  },
+  Bytecode: {
+    heading: 'Encode the instructions',
+    text: (
+      <>
+        The assembler resolves jump targets and encodes the instructions as bytes. Each square
+        represents one byte. The highlighted byte encodes <code>SSTORE</code>, which writes to
+        storage.
+      </>
+    ),
+    detail: 'Offset ' + write.pc + '    0x' + write.bytes + '    ' + write.op,
+    caption: 'Inspect the artifact',
+    folder: 'Omegyu.Evm.Asm',
+    link: 'Read the assembly theorem',
+    guide: 'compiler/#encode-the-instructions',
+  },
+  Execution: {
+    heading: 'Run the bytecode',
+    text: (
+      <>
+        Omegyu's EVM executes the bytecode and tracks gas use. A{' '}
         <Link to={sourcePath(transaction.module, transaction.line)}>formal proof</Link> shows that
-        its receipts follow Omegyu's Prague rules for execution and gas, even if a call reverts.
+        each transaction receipt follows Omegyu's Prague rules for execution and gas, including
+        calls that revert.
       </>
     ),
     detail: 'First ' + number(trace.first.used) + '  /  Next ' + number(trace.again.used) + ' gas',
-    file: 'Trace.json',
     caption: 'Stack height by step',
     folder: 'Omegyu.Compile.Law.Sound',
     link: 'Follow deployment and calls',
     guide: 'lifetime/',
   },
-] as const;
+};
+const layers = pipeline.map((stage) => ({ ...stage, ...notes[stage.name] }));
 
 function ExecutionTests() {
   return (
@@ -133,9 +166,10 @@ function stickyHeight(figure: HTMLElement) {
 }
 
 export function ProofStack({ children }: { children: ReactNode }) {
-  const [selected, pick] = useState(0);
+  // Depth -1 is the seated chip. No proof step is selected there.
+  const [selected, pick] = useState(-1);
   const [hovered, highlight] = useState<number>();
-  const current = layers[selected]!;
+  const current = layers[selected];
   const tour = useRef<HTMLDivElement>(null);
   const diagram = useRef<HTMLElement>(null);
   const requested = useRef<number | null>(null);
@@ -155,7 +189,7 @@ export function ProofStack({ children }: { children: ReactNode }) {
     let intro = true,
       lift = 0;
     let last = 0;
-    let active = 0;
+    let active = -1;
     function render(time: number) {
       frame = 0;
       const target = progress(positions, scrollY, start, end);
@@ -164,7 +198,7 @@ export function ProofStack({ children }: { children: ReactNode }) {
         lift = interrupt() ? 1 : 0;
         if (lift) last = time;
       }
-      const next = requested.current ?? Math.max(0, Math.round(target));
+      const next = requested.current ?? Math.round(target);
       if (next !== active) {
         pick(next);
         active = next;
@@ -237,7 +271,11 @@ export function ProofStack({ children }: { children: ReactNode }) {
     });
   }
   return (
-    <div className="proof-tour" ref={tour}>
+    <div
+      className="proof-tour"
+      ref={tour}
+      style={{ gridTemplateRows: `repeat(${layers.length + 1}, auto)` }}
+    >
       <section className="hero">
         {children}
         <div className="tour-start">
@@ -282,9 +320,11 @@ export function ProofStack({ children }: { children: ReactNode }) {
               <i key={name} data-active={i === selected} />
             ))}
           </span>
-          <Link to={'/docs/' + current.guide}>
-            {current.link} <Arrow />
-          </Link>
+          {current && (
+            <Link to={'/docs/' + current.guide}>
+              {current.link} <Arrow />
+            </Link>
+          )}
         </figcaption>
       </figure>
       {layers.map(({ name, heading, text, folder, detail, file, caption }, i) => (

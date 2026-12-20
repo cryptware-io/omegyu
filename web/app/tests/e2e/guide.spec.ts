@@ -182,7 +182,8 @@ test('the diagram, price controls and trace use the published counter and quote 
   const stack = page.getByRole('figure', { name: 'How the compiler proof fits together' });
   await expect(page.locator('#counter .cm-content').first()).toBeAttached();
   await page.getByRole('button', { name: 'Follow the proof' }).click();
-  await expect(page.getByRole('heading', { name: 'Start with a rule' })).toBeInViewport();
+  const source = page.getByRole('region', { name: 'Lean source', exact: true });
+  await expect(source.getByRole('heading')).toBeInViewport();
   const execution = stack.getByRole('button', { name: /Execution$/ });
   await execution.click();
   // The caption link changes as the diagram scrolls through the proof.

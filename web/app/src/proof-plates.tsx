@@ -1,14 +1,22 @@
 import { memo, type ReactNode } from 'react';
 import { edge, Socket } from './socket';
+import { pipeline } from './content/pipeline';
 import data from './generated/counter.json';
 import trace from './generated/trace.json';
 
 // The plate coordinates are local to a 180 by 180 square. Projecting the
 // faces with one matrix keeps the etching aligned with the beveled edges.
-const palette = ['#ff8747', '#86dcff', '#7cddcd', '#ffd18a', '#ff8951', '#80cefe'];
+const palette = pipeline.map((stage) => stage.color);
 const rows = Array.from({ length: 12 }, (_, i) => i);
 const bytes = data.artifact.deployedBytecode.slice(2).match(/../g)!;
 const cells = Math.ceil(Math.sqrt(bytes.length));
+// Batch cells with the same intensity. The highlighted write stays addressable.
+const tiles = new Map<string, string>();
+for (const [i, byte] of bytes.entries()) {
+  const x = 2 + (i % cells) * 12;
+  const y = 6 + Math.floor(i / cells) * 12;
+  tiles.set(byte, (tiles.get(byte) ?? '') + `M${x} ${y}h8`);
+}
 // Project a byte's center from the same grid as the runtime face.
 export function bytePosition(pc: number, x: number, y: number, width: number): [number, number] {
   const scale = width / 354;
@@ -32,26 +40,41 @@ function Surface({ index }: { index: number }) {
     case 0:
       return (
         <>
-          <rect x="25" y="25" width="130" height="130" rx="22" strokeOpacity=".42" />
+          <path fill="url(#die-light)" stroke="none" d="M6 6h168v168H6z" />
+          {[0, 90, 180, 270].map((angle) => (
+            <use key={angle} href="#die-bus" transform={`rotate(${angle} 90 90)`} />
+          ))}
+          <rect x="26" y="26" width="128" height="128" rx="18" fill="#1d1412" stroke="#ffbc7d" />
           <rect
-            x="29"
-            y="29"
-            width="122"
-            height="122"
-            rx="18"
+            x="30"
+            y="30"
+            width="120"
+            height="120"
+            rx="14"
             stroke="url(#rim)"
-            strokeWidth="1.5"
+            strokeWidth="2.5"
             fill="url(#socket)"
           />
-          <path
-            d="M60 36h60M60 144h60M36 60v60M144 60v60"
-            strokeOpacity=".55"
-            strokeDasharray="1 4"
-            strokeWidth="4"
+          <rect
+            x="34"
+            y="34"
+            width="112"
+            height="112"
+            rx="11"
+            stroke="#ffc28a"
+            strokeOpacity=".48"
           />
-          <g transform="translate(41 41) scale(2.33)" stroke="none">
-            <use href="#omega-die" y="2" x="2" fill="#8b2b0c" />
-            <use href="#omega-die" fill="url(#ember)" stroke="#ffbe8c" strokeWidth=".5" />
+          <path
+            d="M46 38h23m42 0h23M38 46v23m0 42v23m8 8h23m42 0h23m8-8v-23m0-42V46"
+            stroke="#ffe5b0"
+            strokeDasharray="1 3"
+            strokeWidth="2"
+          />
+          <g transform="translate(41 41) scale(2.33)" strokeLinejoin="round">
+            <use href="#omega-die" x="2" y="2" fill="#491609" stroke="#210f09" strokeWidth="1" />
+            <use href="#omega-die" x="1.25" y="1.25" fill="url(#rim)" stroke="#bd491e" />
+            <use href="#omega-die" fill="url(#ember)" stroke="#ffe5b8" strokeWidth=".55" />
+            <use href="#omega-die" className="ignition" fill="#fff1bd" stroke="none" />
           </g>
         </>
       );
@@ -108,20 +131,39 @@ function Surface({ index }: { index: number }) {
         </g>
       ));
     case 4:
+      // Route three blocks into their new order. The first moves to the end.
+      return (
+        <g strokeLinejoin="round">
+          <path
+            d="M28 37H64L98 71H150M28 84H64L104 44H150M28 134H74L104 104H150"
+            opacity=".35"
+            strokeDasharray="2 4"
+          />
+          <path d="M48 90H68L116 42H132M48 138H68L116 90H132" strokeWidth="4" />
+          <path d="M48 42H64L116 138H132" stroke="#101724" strokeWidth="12" />
+          <path d="M48 42H64L116 138H132" strokeWidth="4" />
+          <path d="M19 28h32v28H19zm110 96h32v28h-32z" fill="currentColor" />
+          <path
+            d="M19 76h32v28H19zm110-48h32v28h-32zM19 124h32v28H19zm110-48h32v28h-32z"
+            strokeWidth="3"
+          />
+          <path d="M25 42h20m90 96h20" stroke="#251c3c" strokeWidth="4" />
+          <path d="M25 86h20m-20 8h14m96-56h20m-20 8h14M25 138h20m90-48h20" strokeWidth="4" />
+        </g>
+      );
+    case 5:
       return (
         <g
           fill="currentColor"
           stroke="none"
           transform={'translate(12 12) scale(' + 13 / cells + ')'}
         >
-          {bytes.map((byte, i) => (
-            <rect
-              key={i}
-              x={2 + (i % cells) * 12}
-              y={2 + Math.floor(i / cells) * 12}
-              width="8"
-              height="8"
-              rx="1.2"
+          {Array.from(tiles, ([byte, path]) => (
+            <path
+              key={byte}
+              d={path}
+              stroke="currentColor"
+              strokeWidth="8"
               opacity={0.15 + Number.parseInt(byte, 16) / 300}
             />
           ))}
@@ -158,18 +200,33 @@ export function Etching() {
         d="M2 38v-6h8C-5 17 5 2 21 2s26 15 11 30h8v6H25v-8c12-10 6-22-4-22S5 20 17 30v8Z"
       />
       <linearGradient id="ember" x2=".25" y2="1">
-        <stop stopColor="#ffdfad" />
-        <stop offset=".36" stopColor="#ff9457" />
-        <stop offset="1" stopColor="#ff5a22" />
+        <stop stopColor="#fff1bd" />
+        <stop offset=".29" stopColor="#ffa255" />
+        <stop offset=".65" stopColor="#ff6721" />
+        <stop offset="1" stopColor="#ff3d08" />
       </linearGradient>
+      <radialGradient id="die-light">
+        <stop offset=".5" stopColor="#ff7a25" stopOpacity=".8" />
+        <stop offset="1" stopColor="#ff6721" stopOpacity="0" />
+      </radialGradient>
+      <g id="die-bus">
+        <path
+          d="M20 14h9l9 9h104l9-9h9M28 11h7l9 9h14l5-5h54l5 5h14l9-9h7"
+          stroke="#ffa85d"
+          strokeWidth=".95"
+        />
+        <path d="M48 14h9m66 0h9M67 20h46" stroke="#ffdf9d" strokeWidth="2" strokeDasharray="2 2" />
+        <path d="M52 24h76" stroke="#ffcd94" strokeWidth="3" strokeDasharray="1 3" />
+      </g>
       <linearGradient id="rim" x2=".8" y2="1">
         <stop stopColor="#fff1d9" />
         <stop offset=".6" stopColor="#b3461e" />
         <stop offset="1" stopColor="#ffc492" />
       </linearGradient>
       <radialGradient id="socket">
-        <stop stopColor="#71381e" />
-        <stop offset="1" stopColor="#2f1e19" />
+        <stop stopColor="#bd511c" />
+        <stop offset=".65" stopColor="#6a280e" />
+        <stop offset="1" stopColor="#260f0a" />
       </radialGradient>
       <linearGradient id="edge-shade">
         <stop stopColor="white" stopOpacity=".2" />
@@ -206,6 +263,27 @@ export function Etching() {
       />
       <path id="edge" d={edge(12)} />
       <path id="leg" d="M28 12 189 84M203 84 364 12" />
+      <g id="wafer-edge">
+        <use href="#edge" y="3" fill="#08121d" />
+        <use href="#edge" fill="currentColor" stroke="currentColor" />
+        <use href="#edge" fill="url(#edge-shade)" />
+        <use href="#leg" stroke="#101620" strokeWidth="7" strokeDasharray="1.6 3" opacity=".64" />
+        <use href="#leg" y="5" stroke="currentColor" strokeWidth="1" />
+        <use
+          href="#leg"
+          stroke="#0c1720"
+          strokeWidth="5.5"
+          strokeDasharray="0 19 24 78 31 55 12 180"
+        />
+        <use
+          href="#leg"
+          stroke="currentColor"
+          strokeWidth="2.8"
+          strokeDasharray="0 21 20 82 27 59 8 180"
+        />
+        <use href="#leg" stroke="#fffbe4" strokeWidth="1.6" strokeDasharray="1 20 5 98 10 130" />
+        <path d="M193 81v10m6-10v10" stroke="#fff7d9" strokeOpacity=".52" />
+      </g>
       <g id="pad">
         <circle cx="17" cy="17" r="3" fill="#0d171e" />
         <path d="M13 36V24M18 36V26M23 36V23H36M26 18H36M24 13H36" strokeWidth="1.4" />
@@ -224,20 +302,10 @@ export const Wafer = memo(function Wafer({
   return (
     <>
       <use href="#face" className="shadow" y="17" fill="#010609" />
-      <use href="#edge" fill="currentColor" stroke="currentColor" />
-      <use href="#edge" fill="url(#edge-shade)" />
-      <use href="#leg" stroke="#101620" strokeWidth="7" strokeDasharray="1.5 3" opacity=".5" />
-      <use
-        href="#leg"
-        strokeWidth="2"
-        stroke="#fffbef"
-        strokeDasharray="2 30 4 30 9 72"
-        opacity=".92"
-      />
+      <use href="#wafer-edge" />
       <use href="#face" fill="#07141c" />
       <use href="#face" fill="currentColor" fillOpacity=".19" />
       <use href="#face" fill="url(#polish)" stroke="currentColor" strokeWidth="1.6" />
-      <use href="#face" className="glint" stroke="#fff4d8" strokeWidth="2.6" />
       <g transform="matrix(1 .45 -1 .45 196 -81)" stroke="currentColor">
         <rect x="5" y="5" width="170" height="170" rx="5" strokeOpacity=".72" />
         <rect x="9" y="9" width="162" height="162" rx="2" strokeDasharray="1 4" />
@@ -252,17 +320,16 @@ export const Wafer = memo(function Wafer({
 
 // The camera pans to make room for the labels as the stack opens. The
 // socket and its grid share one world transform and never follow a wafer.
-const ground = 380;
-const spacing = 47;
-const seam = 3;
-const thickness = 12 + seam;
+const ground = 386;
+const spacing = 41;
+const thickness = 15;
 export const level = (i: number) => ground - spacing * (palette.length - i);
 
 function camera(depth: number) {
   const closed = Math.max(0, -depth);
-  const x = 212 + 68 * closed;
-  const y = ground - 62 * closed;
-  const zoom = 1 - 0.085 * closed;
+  const x = 200 + 83 * closed;
+  const y = ground - 82 * closed;
+  const zoom = 1 - 0.015 * closed;
   return { closed, x, y, zoom };
 }
 // Each SVG is a separate image. Translate its center in its own viewBox
@@ -277,7 +344,7 @@ function substrate(depth: number) {
   return project(x, y, zoom, 570, 500);
 }
 
-// At depth -1 each wafer sits on the one below. At 0 all six
+// At depth -1 each wafer sits on the one below. At 0 all wafers
 // have lifted away from the socket. Positive depths peel off completed stages.
 function position(i: number, depth: number, lift = 0) {
   const { closed, x: center, y, zoom } = camera(depth);
@@ -287,7 +354,7 @@ function position(i: number, depth: number, lift = 0) {
   const scale = zoom + 0.035 * focus - 0.18 * passed;
   const gap = spacing - (spacing - thickness) * Math.max(0, closed - lift);
   const height = (palette.length - i) * gap;
-  const shift = y - level(i) - height * zoom - 29 * stage - 84 * passed - 6 * focus;
+  const shift = y - level(i) - height * zoom - 26 * stage - 84 * passed - 6 * focus;
   const x = center + 165 * scale;
   return { passed, shift, x, transform: project(center, level(i) + shift, scale, 392, 200) };
 }
@@ -298,8 +365,8 @@ const seats = palette.map((_, i) => {
   return {
     transform: position(i, -1).transform,
     '--raised': position(i, -1, 1).transform,
-    '--lag': order * 66 + 'ms',
-    '--fall': 330 + order * 44 + 'ms',
+    '--lag': order * 55 + 'ms',
+    '--fall': 330 + order * 36 + 'ms',
   };
 });
 
@@ -373,8 +440,14 @@ export function Plates({
               onMouseEnter={() => highlight(i)}
               onMouseLeave={() => highlight(undefined)}
             >
-              <use href="#edge" y={seam} fill="#0b1821" />
               <Wafer index={i} />
+              <use
+                href="#leg"
+                className="edge-light"
+                stroke="currentColor"
+                strokeWidth="3"
+                pointerEvents="none"
+              />
               {i === 0 && (
                 <g clipPath="url(#lid)" pointerEvents="none">
                   <rect
@@ -423,7 +496,7 @@ export function paint(map: HTMLElement) {
       pin: map.querySelector<SVGCircleElement>('[data-pin="' + i + '"]')!,
     };
   });
-  // Only an interrupted landing needs a geometry read. Convert all six
+  // Only an interrupted landing needs a geometry read. Convert the
   // projected heights back to the proportions used by the scroll renderer.
   function interrupt() {
     const moving = nodes[0]!.image.getAnimations().length > 0;
@@ -460,7 +533,7 @@ export function paint(map: HTMLElement) {
       layer.style.pointerEvents = passed === 1 ? 'none' : '';
       if (!labels) continue;
       leader.style.opacity = pin.style.opacity = String(1 - passed);
-      leader.setAttribute('d', 'M' + x + ' ' + shift + 'H395L407 -18H416');
+      leader.setAttribute('d', 'M' + x + ' ' + shift + 'H381L392 -18H397');
       pin.setAttribute('cx', String(x));
       pin.setAttribute('cy', String(shift));
     }

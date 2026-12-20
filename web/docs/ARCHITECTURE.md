@@ -8,7 +8,13 @@ based on the available CPU cores and memory. [Lake builds the imports](../app/sc
 once. Native Lean then checks each standalone snippet in a fresh process
 and treats warnings as errors.
 
-[The counter trace](../app/snippets/Trace.lean.in) records creation, two
+[The counter trace](../app/snippets/Trace.lean.in) publishes the original
+assembly and the result of `optimiseChecked`. It checks that the certified
+runtime decodes to the latter before publishing either listing. The
+[pipeline](../app/src/content/pipeline.ts) sets their order in Artifacts,
+the compiler guide and the home page chip.
+
+The trace records creation, two
 increments, an unknown selector and a read. [The Merkle driver](../app/snippets/Paths.lean.in)
 checks openings before and after a change. The diagrams show these
 specific computations. The [comparison driver](../app/scripts/content/benchmark.ts)

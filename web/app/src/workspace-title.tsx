@@ -2,8 +2,8 @@ import { Etching, Wafer } from './proof-plates';
 
 const faces = {
   Library: [3, '#84d5ff'],
-  Artifacts: [4, '#ff9a65'],
-  'Lean playground': [5, '#77e1c4'],
+  Artifacts: [5, '#ff9a65'],
+  'Lean playground': [6, '#77e1c4'],
 } as const;
 
 // Keep the illustration beside the title so it never sits behind the code.

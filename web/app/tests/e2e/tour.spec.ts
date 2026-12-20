@@ -36,8 +36,8 @@ test('the CPU seats each wafer in order and yields to scrolling during assembly'
     window.scrollTo({ top: innerHeight * 0.6, behavior: 'instant' });
     return { frames, last };
   });
-  const open = [282, 235, 188, 141, 94, 47],
-    closed = [90, 75, 60, 45, 30, 15];
+  const open = [287, 246, 205, 164, 123, 82, 41],
+    closed = [105, 90, 75, 60, 45, 30, 15];
   expect(result.last).toBeLessThanOrEqual(1001);
   expect(result.frames[0]!.heights).toEqual(open);
   expect(result.frames.at(-1)!.heights).toEqual(closed);
@@ -51,7 +51,7 @@ test('the CPU seats each wafer in order and yields to scrolling during assembly'
     }
     landed.add(count);
   }
-  expect([...landed]).toEqual([0, 1, 2, 3, 4, 5, 6]);
+  expect([...landed]).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
   await expect(diagram).toHaveAttribute('data-stages', '');
   expect(await diagram.evaluate((el) => el.querySelector('.wafer')!.getAnimations().length)).toBe(
     0,
@@ -78,19 +78,23 @@ for (const width of [1440, 390]) {
       diagram.evaluate((el) => {
         const pose = (s: string) => el.querySelector<SVGGElement>(s)!.getScreenCTM()!;
         const base = pose('.chip-package');
-        return Array.from({ length: 6 }, (_, i) =>
+        return Array.from({ length: 7 }, (_, i) =>
           Math.round((base.f - pose('[data-plate="' + i + '"]').f) / base.a),
         );
       });
-    const packed = [90, 75, 60, 45, 30, 15];
+    const packed = [105, 90, 75, 60, 45, 30, 15];
     if (width === 390) {
       expect(await diagram.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
       expect(await heights()).toEqual(packed);
     } else await expect.poll(heights).toEqual(packed);
     let ground: number | undefined;
-    for (const i of [5, 0, 4, 1, 3, 2]) {
+    for (const i of [6, 0, 5, 1, 4, 2, 3]) {
+      await page.mouse.move(0, 0);
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
       await expect.poll(heights).toEqual(packed);
+      const lit = diagram.locator('.wafer[data-selected="true"] .layer');
+      await expect(lit).toHaveCount(0);
+      await expect(diagram.getByRole('button', { pressed: true })).toHaveCount(0);
       // Hit a visible edge on the projected wafer, alternating left and right.
       const hit = await diagram.locator('[data-plate="' + i + '"]').evaluate((plate, index) => {
         const { x, y } = new DOMPoint(index % 2 ? 96 : 296, 41).matrixTransform(
@@ -108,18 +112,16 @@ for (const width of [1440, 390]) {
       expect(hit.edge).toBe(String(i));
       await page.mouse.move(hit.x, hit.y);
       await expect(buttons.nth(i)).toHaveCSS('opacity', '1');
-      const lit = diagram.locator('.wafer[data-selected="true"] .layer');
       await expect(lit).toHaveAttribute('data-plate', String(i));
-      await expect(lit.locator('.glint')).not.toHaveCSS('opacity', '0');
+      await expect(lit.locator('.edge-light')).toHaveCSS('opacity', '0.96');
       await page.mouse.move(0, 0);
-      await expect(lit).toHaveAttribute('data-plate', '0');
-      await expect(lit.locator('.glint')).toHaveCSS('opacity', '0');
+      await expect(lit).toHaveCount(0);
       await page.mouse.click(hit.x, hit.y);
       await expect(page.locator('#stage-' + i + ' h2')).toBeInViewport();
       await expect(buttons.nth(i)).toHaveAttribute('aria-pressed', 'true');
       await expect(diagram).toHaveAttribute('data-stages', '');
       await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBeGreaterThan(0);
-      await expect.poll(async () => (await heights())[5]).toBeGreaterThan(40);
+      await expect.poll(async () => (await heights())[6]).toBeGreaterThan(40);
       // The camera keeps easing after the browser finishes scrolling.
       // Measure the socket only once both have stopped moving.
       const y = await socket.evaluate(async (el) => {
@@ -151,9 +153,9 @@ for (const width of [1440, 390]) {
       const names = Object.keys(await (await request.get(catalog.index)).json());
       const buttons = page.locator('.stack-map button');
       const steps = page.locator('.proof-step');
-      await expect(steps).toHaveCount(6);
+      await expect(steps).toHaveCount(7);
       await page.evaluate(() => document.fonts.ready);
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < 7; i++) {
         const step = steps.nth(i);
         const folder = await step.locator('.law-path').first().getAttribute('href');
         const key = new URL(folder!, page.url()).searchParams.get('folder');
@@ -188,6 +190,7 @@ test('the proof stages use the published counter and link each compiler output',
     'Counter.ir.txt',
     'Counter.optimized.txt',
     'Counter.assembly.txt',
+    'Counter.assembly.optimized.txt',
     'Counter.json',
     'Trace.json',
   ];
@@ -205,10 +208,38 @@ test('the proof stages use the published counter and link each compiler output',
   const runtime = sources.artifact.deployedBytecode.slice(2);
   expect(runtime.slice(2 * write.pc, 2 * write.pc + 2)).toBe(write.bytes);
   await expect(example.nth(2)).toContainText('0x' + trace.first.input);
-  await expect(example.nth(4)).toContainText('0x' + write.bytes);
+  const getter = trace.read.steps.at(-1)!;
+  expect(getter.op).toBe('RETURN');
+  await expect(example.nth(4)).toContainText(`${trace.emittedReturn} -> ${getter.pc}`);
+  await expect(example.nth(5)).toContainText('0x' + write.bytes);
   for (const tx of [trace.first, trace.again]) {
-    await expect(example.nth(5)).toContainText(tx.used.toLocaleString('en-US'));
+    await expect(example.nth(6)).toContainText(tx.used.toLocaleString('en-US'));
   }
+});
+
+test('the optimized assembly layer opens both sides of the checked rewrite', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.locator('.cm-content').first().waitFor({ state: 'attached' });
+  const stage = page.getByRole('button', { name: /05 Optimized assembly/ });
+  await stage.focus();
+  await stage.press('Enter');
+  await expect(stage).toHaveAttribute('aria-pressed', 'true');
+  const section = page.getByRole('region', { name: 'Optimized assembly', exact: true });
+  await expect(section.getByRole('heading')).toBeInViewport();
+  await section.getByRole('link', { name: /Inspect the optimized assembly/ }).click();
+  const optimized = page.getByRole('textbox', { name: 'Counter.assembly.optimized.txt' });
+  await expect(optimized).toBeVisible();
+  // CodeMirror renders only visible lines. The jump list covers the whole file.
+  const jumps = page.getByLabel('Jump to section');
+  await expect(jumps).toContainText(/REVERT.*REVERT.*RETURN/);
+  const related = page.getByRole('navigation', { name: 'Related files' });
+  await related.getByRole('link', { name: 'Original assembly' }).click();
+  const original = page.getByRole('textbox', { name: 'Counter.assembly.txt' });
+  await expect(original).toBeVisible();
+  await expect(jumps).toContainText(/RETURN.*REVERT.*REVERT/);
+  await related.getByRole('link', { name: 'Optimized assembly' }).click();
+  await expect(optimized).toBeVisible();
 });
 
 test('the EVM proof and the official Prague fixtures have separate links', async ({ page }) => {
