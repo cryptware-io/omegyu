@@ -39,6 +39,21 @@ namespace Stmt
 
 variable {ι : Operand}
 
+/-- A declared view produces the same value, effects and failure data when
+the frame disallows writes. This includes calls and loops on the executed path.
+The proof rejected crediting the static frame with one extra wei. -/
+theorem ReadOnly.static_eq {τ : Ty} {st : Stmt Ty.denote ι τ} (quiet : st.ReadOnly)
+    (c : Context) (s : State) : st.run c s true = st.run c s false := by
+  induction quiet generalizing s with
+  | bind _ _ first rest => simp only [run, first, rest]
+  | ite _ _ yes no => simp only [run, yes, no]
+  | loop _ step => simp only [run, step]
+  | call target sig ether xs view =>
+    cases ether with
+    | none => simp only [run, Ether.eval, Except.pure_eq, Except.ok_bind]; rfl
+    | some _ payable => simp [Sig.view, payable] at view
+  | _ => rfl
+
 /-- A read-only statement that ends well ends in the state it started
 from. -/
 theorem ReadOnly.state {τ : Ty} {st : Stmt Ty.denote ι τ} (quiet : st.ReadOnly) :

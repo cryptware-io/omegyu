@@ -33,7 +33,8 @@ namespace Contract
 
 /-- What a contract does with a call through a signature, given the words
 of the arguments: the words returned and the state after, or the failure. -/
-def answer (C : Contract) (sig : Sig) (args : List U256) (c : Context) (s : State) :
+def answer (C : Contract) (sig : Sig) (args : List U256) (c : Context) (s : State)
+    (static : Bool := false) :
     Except Failure (List U256 × State) :=
   match C.methods.find? sig.reaches with
   | none => .error .refused
@@ -44,29 +45,30 @@ def answer (C : Contract) (sig : Sig) (args : List U256) (c : Context) (s : Stat
       match Values.decode m.params args with
       | none => .error .refused
       | some values =>
-        match m.call values {c with input := (Request.method sig args).data} s with
+        match m.call values {c with input := (Request.method sig args).data} s static with
         | .ok (result, s') => .ok (Values.encode [m.result] (result, ()), s')
         | .error failure => .error failure
 
 /-- What a contract does with what is asked of it: a method, raw
 calldata or ether sent alone. -/
-def respond (C : Contract) (request : Request) (c : Context) (s : State) :
+def respond (C : Contract) (static : Bool) (request : Request) (c : Context) (s : State) :
     Except Failure (List U256 × State) :=
   match request with
-  | .method sig args => C.answer sig args c s
-  | .ether => (C.accept c s).map fun s' => ([], s')
-  | .raw data => C.dispatch c ⟨data.toArray⟩ s
+  | .method sig args => C.answer sig args c s static
+  | .ether => (C.accept c s static).map fun s' => ([], s')
+  | .raw data => C.dispatch c ⟨data.toArray⟩ s static
 
 end Contract
 
 /-- What the contract at an address does with what is asked of it. -/
-abbrev Behaviour := Request → Context → State → Except Failure (List U256 × State)
+abbrev Behaviour := Bool → Request → Context → State → Except Failure (List U256 × State)
 
 /-- A linked fallback sees the whole request in calldata and returns
 no data. Its body is an ordinary statement, subject to the same frame
 laws as a dispatched method. -/
 def Behaviour.fallback {ι : Operand} (body : Stmt Ty.denote ι .unit) : Behaviour :=
-  fun request c s => (body.run { c with input := request.data } s).map fun r => ([], r.2)
+  fun static request c s =>
+    (body.run { c with input := request.data } s static).map fun r => ([], r.2)
 
 /-- A DSL constructor paired with its dispatcher or an explicitly
 linked fallback. The fallback reads what that constructor installs.
@@ -91,11 +93,11 @@ init byte strings. The catalogue maps exact inputs, including arguments,
 to the contract with the argument bytes bound to its constructor. -/
 structure World where
   /-- Exact read-only byte replies supplied by the environment, including
-  native precompiles. The default refuses unknown reads. -/
+  native precompiles. An empty account without a precompile returns no data. -/
   staticCall : Dispatch → Address → List UInt8 → State → Bool × List UInt8 :=
     fun env target input _ =>
       match env.tx.precompiles target with
-      | none => (false, [])
+      | none => (true, [])
       | some run => Evm.Native.inspect run input env.gas.budget
   code : Address → Option Behaviour := fun _ => none
   image : ByteArray → Option ContractImage := fun _ => none
@@ -160,10 +162,11 @@ def create (w : World) (inner : Oracle) (env : Env) (req : CreationRequest) (s :
 runs. A bytecode-free account may have a native implementation. It cannot
 answer a typed method. -/
 def run (w : World) (target : Address) (request : Request) (c : Context) (s : State)
-    (budget : Option Nat := none) : Except Failure (List U256 × State) :=
+    (budget : Option Nat := none) (static : Bool := false) :
+    Except Failure (List U256 × State) :=
   match w.lookup target (s.account c.self target), request with
   | some run, _ =>
-    run request { c with immutables := (s.account c.self target).immutables } s
+    run static request { c with immutables := (s.account c.self target).immutables } s
   | none, .ether | none, .raw _ =>
     -- These call forms observe success, discarding the response bytes.
     let input := match request with | .raw data => data | _ => []
@@ -172,9 +175,9 @@ def run (w : World) (target : Address) (request : Request) (c : Context) (s : St
   | none, .method _ _ => .error .refused
 
 /-- A static read of installed code returns the exact success or revert
-buffer. No state escapes this frame. As for typed calls, using this source
-model requires that the reached code may execute in static mode. Native
-and other external reads are described by the world's read provider. -/
+buffer. Enter in static mode even if the selector names a writable method.
+The inner oracle propagates the restriction through ordinary and delegated
+calls. No child state escapes this frame. -/
 def inspect (w : World) (inner : Oracle) (env : Dispatch) (target : Address)
     (input : List UInt8) (s : State) : Bool × List UInt8 :=
   let account := s.account env.self target
@@ -185,29 +188,31 @@ def inspect (w : World) (inner : Oracle) (env : Dispatch) (target : Address)
       { env with
         self := target, caller := env.self, callvalue := 0
         immutables := account.immutables, oracle := inner }
-    match run (.raw input) ctx (s.enter env.self target) with
+    match run true (.raw input) ctx (s.enter env.self target) with
     | .ok (out, _) => (true, (wordBytes out).data.toList)
     | .error f => (false, f.data.data.toList)
 
 /-- What calls between the accounts of a world do, to a depth of calls;
-beyond it a call fails. -/
-def oracle (w : World) : Nat → Oracle
-  | 0 => { hasCode := fun a acc => (w.lookup a acc).isSome }
-  | depth + 1 =>
+beyond it a call fails. Build each child oracle only when entered.
+Eagerly constructing both modes branches twice at every depth. -/
+def oracle (w : World) : Nat → optParam Bool false → Oracle
+  | 0, _ => { hasCode := fun a acc => (w.lookup a acc).isSome }
+  | depth + 1, static =>
     { hasCode := fun a acc => (w.lookup a acc).isSome
       respond := fun env asked s =>
         let inner : Context :=
           { env with
             self := asked.target, caller := env.self, callvalue := asked.value
-            oracle := w.oracle depth }
+            oracle := w.oracle depth static }
         match w.run asked.target asked.request inner (s.enter env.self asked.target)
-            (env.gas.budget asked.value) with
+            (env.gas.budget asked.value) static with
         | .ok (out, s') => .ok (out, s'.enter asked.target env.self)
         | .error failure => .error failure
-      staticCall := w.inspect (w.oracle depth)
+      staticCall := fun env target input s => w.inspect (w.oracle depth true) env target input s
       delegate := fun env target data s =>
-        (w.run target (.raw data) { env with oracle := w.oracle depth } s env.gas.budget).map Prod.snd
-      create := w.create (w.oracle depth) }
+        (w.run target (.raw data) { env with oracle := w.oracle depth static } s
+          env.gas.budget static).map Prod.snd
+      create := fun env req s => w.create (w.oracle depth static) env req s }
 
 end World
 

@@ -12,7 +12,7 @@ provider when one of these requirements fails.
 namespace Omegyu.Compile.Network.Invocation
 
 variable {calls : Calls} {net : Network calls} {used : Domain}
-  {x : Invocation calls} {e : Endpoint calls} {s : State} {w : World} {n : Nat}
+  {x : Invocation calls} {e : Endpoint calls} {s : State} {w : World} {n : Nat} {static : Bool}
   {target : Address} {gas : CallGas} {input : List UInt8} {next : Continuation calls}
 
 def Send.delegate (target : Address) (input : List UInt8) (gas : CallGas) : Send :=
@@ -21,26 +21,26 @@ def Send.delegate (target : Address) (input : List UInt8) (gas : CallGas) : Send
 def delegated (x : Invocation calls) (e : Endpoint calls) (inner : Oracle) : Context :=
   { x.ctx.toEnv with immutables := e.words, oracle := inner }
 
-theorem Binding.delegate (link : x.Binding s target e w n) (input : List UInt8) (gas : CallGas) :
+theorem Binding.delegate (link : x.Binding s target e w n static) (input : List UInt8) (gas : CallGas) :
     x.oracle.delegate ⟨x.ctx.toEnv, gas⟩ target input s =
-      (e.contract.call (x.delegated e (w.oracle n)) ⟨input.toArray⟩ s).map Prod.snd := by
+      (e.contract.call (x.delegated e (w.oracle n static)) ⟨input.toArray⟩ s static).map Prod.snd := by
   rw [link.oracle]
   simp only [World.oracle, World.run, ctx, link.lookup, link.words, Contract.respond, Contract.call]
-  cases h : e.contract.dispatch (x.delegated e (w.oracle n)) ⟨input.toArray⟩ s
+  cases h : e.contract.dispatch (x.delegated e (w.oracle n static)) ⟨input.toArray⟩ s static
     <;> simp [delegated, ctx] at h ⊢ <;> rw [h] <;> rfl
 
 def Delegate (net : Network calls) (used : Domain)
     (next : Continuation calls) (x : Invocation calls) (target : Address)
     (input : List UInt8) (gas : CallGas) (s : State) (e : Endpoint calls) : Prop :=
   let entry := s.record (.delegate target input gas)
-  ∃ w n, x.Binding entry target e w n ∧
-    x.Runs net used next entry (.delegate target input gas) e (w.oracle n) entry
+  ∃ w n static, x.Binding entry target e w n static ∧
+    x.Runs net used next entry (.delegate target input gas) e (w.oracle n static) entry
 
 theorem Delegate.agrees (h : x.Delegate net used next target input gas s e)
     (host : x.Hosted net used) (ih : x.Sound net used next) :
     Sim.Delegates (x.Rel net used) x.active (machineChildren x.block x.msg x.depth).call
       target input s gas := by
-  obtain ⟨w, n, link, runs⟩ := h
+  obtain ⟨w, n, static, link, runs⟩ := h
   intro m rel
   have entered := Sim.World.record rel (.delegate target input gas)
   obtain ⟨ran, nested⟩ := runs m entered
@@ -48,11 +48,14 @@ theorem Delegate.agrees (h : x.Delegate net used next target input gas s e)
   let entry := s.record (.delegate target input gas)
   let q := Send.delegate target input gas
   change Reflects net used x.msg.self x.msg.self (x.answer m q)
-    (e.contract.call (x.delegated e (w.oracle n)) ⟨input.toArray⟩ entry) at agree
+    (e.contract.call (x.delegated e (w.oracle n static)) ⟨input.toArray⟩ entry) at agree
   have response : x.active.oracle.delegate ⟨x.active.toEnv, gas⟩ target input entry = _ :=
     link.delegate input gas
-  rw [response]
-  generalize e.contract.call (x.delegated e (w.oracle n)) ⟨input.toArray⟩ entry = src at agree ⊢
+  have checked := ran.static_eq (x.delegated e (w.oracle n static)) entry static
+    (fun restricted => .inr (link.inherited restricted))
+  simp only [Send.delegate] at checked
+  rw [response, checked]
+  generalize e.contract.call (x.delegated e (w.oracle n static)) ⟨input.toArray⟩ entry = src at agree ⊢
   simp only [machineChildren, answer, q, Send.delegate] at agree ⊢
   generalize Emit.machineCall x.block x.msg x.depth ⟨.delegate, gas⟩ target 0 ⟨input.toArray⟩ m =
     actual at agree ⊢
@@ -79,34 +82,31 @@ def buffer : Except Failure (ByteArray × State) → Bool × List UInt8
   | .ok (data, _) => (true, data.data.toList)
   | .error f => (false, f.data.data.toList)
 
-theorem Binding.read (link : x.Binding s target e w n) (input : List UInt8) (gas : CallGas) :
+theorem Binding.read (link : x.Binding s target e w n static) (input : List UInt8) (gas : CallGas) :
     x.oracle.staticCall ⟨x.ctx.toEnv, gas⟩ target input s =
-      buffer (e.contract.call (x.reading target e (w.oracle n)) ⟨input.toArray⟩
-        (s.enter x.msg.self target)) := by
+      buffer (e.contract.call (x.reading target e (w.oracle n true)) ⟨input.toArray⟩
+        (s.enter x.msg.self target) true) := by
   rw [link.oracle]
   simp only [World.oracle, World.inspect, ctx, link.lookup, link.words, Contract.respond, Contract.call]
-  cases h : e.contract.dispatch (x.reading target e (w.oracle n)) ⟨input.toArray⟩
-      (s.enter x.msg.self target) <;> simp [reading, ctx] at h ⊢ <;> rw [h] <;> rfl
+  cases h : e.contract.dispatch (x.reading target e (w.oracle n true)) ⟨input.toArray⟩
+      (s.enter x.msg.self target) true <;> simp [reading, ctx] at h ⊢ <;> rw [h] <;> rfl
 
-/-- The raw response buffer is bounded even on a revert. Success may
-only describe the original state. This condition can be proved for a
-particular input or by dispatching to a declared view. -/
-def Readable (entry : State) (src : Except Failure (ByteArray × State)) : Prop :=
-  (buffer src).2.length < 2^64 ∧ ∀ data post, src = .ok (data, post) → post = entry
-
+/-- Bound the response buffer, including revert data. The checked route
+provides the state preservation guarantee. -/
 def Read (net : Network calls) (used : Domain)
     (next : Continuation calls) (x : Invocation calls) (target : Address)
     (input : List UInt8) (gas : CallGas) (s : State) (e : Endpoint calls) : Prop :=
   let entry := s.enter x.msg.self target
-  ∃ w n, x.Binding s target e w n ∧
-    Readable entry (e.contract.call (x.reading target e (w.oracle n)) ⟨input.toArray⟩ entry) ∧
-    x.Runs net used next s (.read target input gas) e (w.oracle n) entry
+  ∃ w n static, x.Binding s target e w n static ∧
+    (buffer (e.contract.call (x.reading target e (w.oracle n true)) ⟨input.toArray⟩
+      entry true)).2.length < 2^64 ∧
+    x.Runs net used next s (.read target input gas) e (w.oracle n true) entry
 
 theorem Read.agrees (h : x.Read net used next target input gas s e)
     (host : x.Hosted net used) (ih : x.Sound net used next) :
     Sim.Inspects (x.Rel net used) x.active (machineChildren x.block x.msg x.depth).call
       target input s gas := by
-  obtain ⟨w, n, link, ⟨bound, stable⟩, runs⟩ := h
+  obtain ⟨w, n, static, link, bound, runs⟩ := h
   have response : x.active.oracle.staticCall ⟨x.active.toEnv, gas⟩ target input s = _ :=
     link.read input gas
   unfold Sim.Inspects
@@ -117,10 +117,16 @@ theorem Read.agrees (h : x.Read net used next target input gas s e)
   have agree := ran.reflects (ih ran.1 rfl nested)
     (fun _ mir => ((host.focus mir).mpr rel).enter target)
   change Reflects net used x.msg.self target (x.answer m (.read target input gas))
-    (e.contract.call (x.reading target e (w.oracle n)) ⟨input.toArray⟩
+    (e.contract.call (x.reading target e (w.oracle n true)) ⟨input.toArray⟩
       (s.enter x.msg.self target)) at agree
-  generalize e.contract.call (x.reading target e (w.oracle n)) ⟨input.toArray⟩
-    (s.enter x.msg.self target) = src at agree stable ⊢
+  have checked := ran.static_eq (x.reading target e (w.oracle n true))
+    (s.enter x.msg.self target) true (fun _ => .inl rfl)
+  have stable := e.contract.static_state (x.reading target e (w.oracle n true)) ⟨input.toArray⟩
+    (s.enter x.msg.self target) (ran.static_entry (.inl rfl))
+  simp only [Send.read] at checked
+  rw [← checked] at agree
+  generalize e.contract.call (x.reading target e (w.oracle n true)) ⟨input.toArray⟩
+    (s.enter x.msg.self target) true = src at agree stable ⊢
   simp only [machineChildren, answer, Send.read] at agree ⊢
   generalize Emit.machineCall x.block x.msg x.depth ⟨.static, gas⟩ target 0 ⟨input.toArray⟩ m =
     actual at agree ⊢

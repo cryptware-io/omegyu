@@ -130,28 +130,31 @@ def route (c : Contract) (sel : U256) : Option (Method c.immutables) :=
 
 /-- What ether sent alone does: the receiver runs, or the contract refuses
 it. -/
-def accept (c : Contract) (ctx : Context) (s : State) : Except Failure State :=
+def accept (c : Contract) (ctx : Context) (s : State) (static : Bool := false) :
+    Except Failure State :=
   match c.receive with
   | none => .error .refused
-  | some r => (r.method.call () {ctx with input := .empty} s).map (·.2)
+  | some r => (r.method.call () {ctx with input := .empty} s static).map (·.2)
 
 /-- Route the exact input bytes to the receiver or a method. A DSL
 contract always answers with a whole number of ABI words. -/
-def dispatch (c : Contract) (ctx : Context) (data : ByteArray) (s : State) :
+def dispatch (c : Contract) (ctx : Context) (data : ByteArray) (s : State)
+    (static : Bool := false) :
     Except Failure (List U256 × State) := do
-  if data.size = 0 then return ([], ← c.accept ctx s)
+  if data.size = 0 then return ([], ← c.accept ctx s static)
   if data.size < 4 then throw .refused
   let some m := c.route (U256.ofBytes (data.extract 0 4)) | throw .refused
   if !m.payable && ctx.callvalue ≠ 0 then throw .refused
   let some args := Values.read m.params data 4 | throw .refused
-  let (result, s) ← m.call args {ctx with input := data} s
+  let (result, s) ← m.call args {ctx with input := data} s static
   return (Values.encode [m.result] (result, ()), s)
 
 /-- A call on the wire returns the encoded words or reverts with the
 failure. Empty input invokes the receiver. -/
-def call (c : Contract) (ctx : Context) (data : ByteArray) (s : State) :
+def call (c : Contract) (ctx : Context) (data : ByteArray) (s : State)
+    (static : Bool := false) :
     Except Failure (ByteArray × State) :=
-  (c.dispatch ctx data s).map fun (out, after) => (wordBytes out, after)
+  (c.dispatch ctx data s static).map fun (out, after) => (wordBytes out, after)
 
 /-- Installation binds the constructor result once, after its effects. -/
 def finish (c : Contract) (value : c.ctorResult.denote) (s : State) : State :=

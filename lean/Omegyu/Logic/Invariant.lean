@@ -50,7 +50,7 @@ theorem Contract.call_entry {C : Contract} {ctx : Context} {s post : State} {dat
   let req := Request.raw data.data.toList
   have eq : req.data = data := by simp [req, Request.data]
   rw [← eq, C.call_respond req ctx s (by intros; contradiction)] at ok
-  cases run : C.respond req ctx s with
+  cases run : C.respond false req ctx s with
   | error f => simp [run, Except.map] at ok
   | ok result =>
     simp only [run, Except.map, Except.ok.injEq, Prod.mk.injEq] at ok
@@ -195,7 +195,7 @@ theorem respond {req : Request} {out : List U256} {prior : U256}
     (trusted : rely ctx.self ctx.oracle)
     (paid : prior.toNat + ctx.callvalue.toNat = s.balance.toNat)
     (holds : I (.snapshot s.storage ctx.immutables prior))
-    (ok : C.respond req ctx s = .ok (out, post)) :
+    (ok : C.respond false req ctx s = .ok (out, post)) :
     I (.snapshot post.storage ctx.immutables post.balance) := by
   obtain ⟨m, mem, accepts, args, v, run⟩ := Contract.respond_ok ok
   exact cert.entries m mem args {ctx with input := req.data} s v post prior

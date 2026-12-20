@@ -14,9 +14,9 @@ code. `Check.Net` compares the source, optimized IR and emitted bytecode on
 ordinary method calls. Replay each input as a metered transaction from the
 same initial world and check the expected return or revert data.
 
-`Frames.readOnly` checks the IR and EVM directly for effects forbidden in a
-static child frame. `Calls.exhausted` uses the metered EVM to observe a child
-with no gas. Both cases lie outside the source oracle's assumptions.
+`Frames.readOnly` also compares the source on static child frames, including
+reached writes and explicit reverts. `Calls.exhausted` uses the metered EVM
+to observe child gas exhaustion.
 -/
 
 namespace Tests.Combinations

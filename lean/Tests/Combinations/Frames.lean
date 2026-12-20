@@ -37,6 +37,11 @@ def effects : IEffects.Impl where
     if mode == 7 then panicWith 0x12
     -- Even a write of the existing value is forbidden in a static frame.
     if mode == 8 then Fields.store.saved ≔ 0
+    -- Evaluate the argument before checking whether the write is allowed.
+    if mode == 9 then Fields.store.saved ≔ mode / (mode - 9)
+    if mode == 10 then
+      let ok ← trySendEther caller 1
+      requireElse ok (panicWith 0x01)
     return 41 + (← Fields.store.saved.load) + (← Fields.store.staged.load)
 
 def writer : Contract := effects.module.deployed "Effects" (layout := .use Fields.layout)
@@ -70,45 +75,33 @@ def inspector : Contract :=
 def wire (sig : Sig) (args : Values sig.params) : Bytes :=
   (Request.method sig (Values.encode sig.params args)).data.data.toList
 
-/-- The source world's installed-call oracle assumes a static-compatible child.
-Check the outer IR and bytecode directly for a child that violates this assumption. -/
+/-- Compare the source, IR and both EVM runs, including child failures
+caught by the observer. No successful observation can change the target. -/
 def readOnly (net : Net) (target : Address) (input : Bytes) (expected : ByteArray) :
     Except String Unit := do
-  let data : ByteArray := ⟨(wire ILens.peek.sig (target, input, ())).toArray⟩
-  let some program := net.programs.find? (·.address == 113) | throw "missing lens program"
-  let .ok start := net.chain.funded alice 113 0 | throw "could not enter the lens"
-  let .returned output _ := net.intermediate program alice data 0 start net.world
-    | throw "the lens IR failed to report its child's status"
-  let result := encoded .bytes expected.data.toList
-  expect "static result in IR" (Ended.returned output) result
-  let msg : Evm.Message :=
-    { self := 113, code := net.world.executable 113, caller := alice, origin := alice, data }
-  let run := Evm.execute fuel net.chain.toBlock msg net.world
-  let .returned answer := run.outcome | throw "the lens failed to report its child's status"
-  expect "static result in bytecode" (Ended.returned answer) result
-  metered net 113 ILens.peek.sig (target, input, ()) result
-  expect "static logs" run.world.logs.size net.world.logs.size
+  let after ← step net 113 ILens.peek.sig (target, input, ()) (encoded .bytes expected.data.toList)
+  expect "static logs" after.world.logs.size net.world.logs.size
   for account in [111, 112, 113] do
-    expect "persistent slot" (run.world.sload account 9) 0
-    expect "transient slot" (run.world.tload account 9) 0
-    expect "nonce" (run.world.account account).nonce (net.world.account account).nonce
-    expect "balance" (run.world.account account).balance (net.world.account account).balance
+    expect "persistent slot" (after.world.sload account 9) (net.world.sload account 9)
+    expect "nonce" (after.world.account account).nonce (net.world.account account).nonce
+    expect "balance" (after.world.account account).balance (net.world.account account).balance
 
 def staticFrames : Test := both "static refusal through CALL and DELEGATECALL" fun share => do
   let net ← Net.new.deploy writer alice 111 () (share := share)
   let net ← net.deploy relay alice 112 () (share := share)
   let net ← net.deploy inspector alice 113 () (share := share)
   let net := (net.fund 111 2).fund 112 2
+  readOnly net 114 [1, 2, 3] (wordBytes [1])
   -- The branch without effects succeeds. An explicit revert preserves its data.
   let reverted := wordBytes [0] ++ (Failure.panic 0x12).data
-  for (mode, result) in [(0, wordBytes [1, 41]), (7, reverted)] do
+  for (mode, result) in [(0, wordBytes [1, 41]), (7, reverted), (9, reverted)] do
     let data := wire IEffects.choose.sig (mode, ())
     let _ ← step net 113 ILens.peek.sig (111, data, ()) (encoded .bytes result.data.toList)
     for delegate in [false, true] do
       let nested := wire IBridge.forward.sig (111, data, delegate, ())
       let _ ← step net 113 ILens.peek.sig (112, nested, ())
         (encoded .bytes (wordBytes [1, if mode = 0 then 1 else 0]).data.toList)
-  for (mode, answer) in [(1, 60), (2, 64), (3, 41), (4, 41), (5, 41), (6, 41), (8, 41)] do
+  for (mode, answer) in [(1, 60), (2, 64), (3, 41), (4, 41), (5, 41), (6, 41), (8, 41), (10, 41)] do
     let args := (mode, ())
     -- The same method and payload must work without the static constraint.
     let _ ← step net 111 IEffects.choose.sig args (words [answer])

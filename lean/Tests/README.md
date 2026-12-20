@@ -25,7 +25,9 @@ IR and bytecode, then checks the result of a metered Prague transaction
 from the same starting world. Only the metered run checks gas exhaustion
 in [a call to installed code](Combinations/Calls.lean). See the
 [coverage assumptions](../../docs/architecture.md#read-the-main-theorems)
-for effects in a static frame.
+for registered static calls. The [frame tests](Combinations/Frames.lean)
+compare successful reads, explicit reverts and prohibited effects through
+ordinary and delegated calls.
 
 Use an anonymous `example` under `#guard_msgs` for a term that should fail.
 Lean can keep a failed named definition with a `sorry` placeholder even

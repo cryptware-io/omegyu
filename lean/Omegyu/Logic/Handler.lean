@@ -114,8 +114,9 @@ theorem Fn.apply_mapResult {t : Ty}
     obtain ⟨x, xs⟩ := args
     exact ih (body x) xs
 
-theorem Method.run_eq (m : Method ι) (args : Values m.params) :
-    Values.apply m.run args = m.call args :=
-  Fn.apply_mapResult (fun b => b.indexed.run) m.body args
+theorem Method.run_eq (m : Method ι) (args : Values m.params) (c : Context) (s : State) :
+    Values.apply m.run args c s = m.call args c s :=
+  congrFun (congrFun (Fn.apply_mapResult
+    (fun b ctx state => b.indexed.run ctx state) m.body args) c) s
 
 end Omegyu

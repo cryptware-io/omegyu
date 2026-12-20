@@ -70,11 +70,19 @@ funding and allocation requirements.
 
 For a raw `STATICCALL`, the [coverage premise](../lean/Omegyu/Compile/Law/Lower/Spec.lean)
 requires the source and EVM to agree on the child's success flag and
-response bytes. [`World.inspect`](../lean/Omegyu/Lang/World.lean) assumes
-installed code can run in a static frame. It discards the child's state
-changes. The EVM stops the child at a prohibited effect, even a write of
-the value already in storage. The [static call tests](../lean/Tests/Combinations/Frames.lean)
-check this behavior in the IR and bytecode, including calls through a delegate.
+response bytes. [`World.inspect`](../lean/Omegyu/Lang/World.lean) runs
+installed code in static mode. Ordinary calls and delegates inherit this
+restriction. A child that reaches a prohibited effect fails with empty data,
+even if it tries to write the current value. A revert before the effect
+keeps its own data. The [static call tests](../lean/Tests/Combinations/Frames.lean)
+compare these paths across the source, IR and bytecode.
+
+A [registered child](../lean/Omegyu/Compile/Resources/Network.lean) in a
+static frame needs a checked view or an input that fails before dispatch.
+[`Contract.call_static` and `Contract.static_state`](../lean/Omegyu/Logic/Wire.lean)
+prove that these inputs have the same response in either mode and keep the
+state on success. This check is conservative. A writable method can run
+without reaching a write on a particular input.
 
 [Checked.deploy_calls_sound](../lean/Omegyu/Compile/Law/Sound/History.lean)
 connects funded creation to consecutive admissible calls on the installed

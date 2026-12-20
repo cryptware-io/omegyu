@@ -1,5 +1,6 @@
 import Omegyu.Lang.World
 import Omegyu.Logic.Bytes
+import Omegyu.Logic.Policy
 
 /-!
 # A call on the wire is a call through a signature
@@ -166,9 +167,10 @@ arguments, a contract does what it does with a call through the signature,
 the words it returns sent as bytes. -/
 theorem call_answer (C : Contract) (sig : Sig) (args : List U256) (ctx : Context) (s : State)
     (distinct : ∀ m ∈ C.methods, m.selector = selector sig.name sig.params → sig.reaches m)
-    (view : ∀ m ∈ C.methods.find? sig.reaches, sig.view → m.mutability = .view) :
-    C.call ctx (selectorBytes sig.name sig.params ++ wordBytes args) s =
-      (C.answer sig args ctx s).map fun (out, s') => (wordBytes out, s') := by
+    (view : ∀ m ∈ C.methods.find? sig.reaches, sig.view → m.mutability = .view)
+    (static : Bool := false) :
+    C.call ctx (selectorBytes sig.name sig.params ++ wordBytes args) s static =
+      (C.answer sig args ctx s static).map fun (out, s') => (wordBytes out, s') := by
   have size : (selectorBytes sig.name sig.params ++ wordBytes args).size =
       4 + 32 * args.length := by
     rw [ByteArray.size_append, size_selectorBytes, size_wordBytes]
@@ -202,15 +204,86 @@ theorem call_answer (C : Contract) (sig : Sig) (args : List U256) (ctx : Context
       | none => rfl
       | some values =>
         dsimp only
-        cases m.call values {ctx with input := selectorBytes sig.name sig.params ++ wordBytes args} s with
+        cases m.call values {ctx with input := selectorBytes sig.name sig.params ++ wordBytes args} s static with
         | ok r => rfl
         | error f => rfl
 
 /-- A call without data is ether sent alone. -/
-theorem call_empty (C : Contract) (ctx : Context) (s : State) :
-    C.call ctx .empty s = (C.accept ctx s).map fun s' => (.empty, s') := by
+theorem call_empty (C : Contract) (ctx : Context) (s : State) (static : Bool := false) :
+    C.call ctx .empty s static = (C.accept ctx s static).map fun s' => (.empty, s') := by
   simp only [Contract.call, Contract.dispatch, ByteArray.size_empty, ↓reduceIte]
-  cases C.accept ctx s <;> rfl
+  cases C.accept ctx s static <;> rfl
+
+/-- Check the installed dispatch table before treating a child as a view.
+Unknown selectors and short inputs are safe because they revert before
+entering a handler. A receiver has no read-only declaration. -/
+def staticEntry (C : Contract) (data : ByteArray) : Bool :=
+  if data.size = 0 then C.receive.isNone
+  else if data.size < 4 then true
+  else match C.route (U256.ofBytes (data.extract 0 4)) with
+    | none => true
+    | some m => decide (m.mutability = .view)
+
+/-- A statically admissible selector has the same response in either
+execution mode. This includes decoding failures and unknown selectors.
+Accepting payable methods in place of views broke the proof. -/
+theorem call_static (C : Contract) (ctx : Context) (data : ByteArray) (s : State)
+    (static : Bool) (safe : static → C.staticEntry data) :
+    C.call ctx data s static = C.call ctx data s false := by
+  cases static
+  · rfl
+  have h := safe rfl
+  unfold staticEntry at h
+  by_cases empty : data.size = 0
+  · simp only [empty, ↓reduceIte, Option.isNone_iff_eq_none] at h
+    simp only [call, dispatch, empty, ↓reduceIte, accept, h]
+  by_cases short : data.size < 4
+  · simp only [call, dispatch, empty, short, ↓reduceIte]
+    rfl
+  simp only [empty, short, ↓reduceIte] at h
+  cases found : C.route (U256.ofBytes (data.extract 0 4)) with
+  | none => simp only [call, dispatch, empty, short, ↓reduceIte, found]
+  | some m =>
+    rw [found] at h
+    have view : m.mutability = .view := of_decide_eq_true h
+    have same (args : Values m.params) (c : Context) :
+        m.call args c s true = m.call args c s false :=
+      ((m.reads view).apply args).indexed.static_eq c s
+    simp only [call, dispatch, empty, short, ↓reduceIte, found, same]
+
+/-- A successful static call to a checked selector leaves the whole source
+state intact. The caller needs no additional assumption about the reply.
+The proof rejected a postcondition that credited one extra wei. -/
+theorem static_state (C : Contract) (ctx : Context) (data : ByteArray) (s : State)
+    (safe : C.staticEntry data) (out : ByteArray) (post : State)
+    (ran : C.call ctx data s true = .ok (out, post)) : post = s := by
+  rw [C.call_static ctx data s true (fun _ => safe)] at ran
+  unfold staticEntry at safe
+  by_cases empty : data.size = 0
+  · simp only [empty, ↓reduceIte, Option.isNone_iff_eq_none] at safe
+    simp [call, dispatch, empty, accept, safe, Except.map, bind, Except.bind] at ran
+  by_cases short : data.size < 4
+  · simp [call, dispatch, empty, short, Except.map, bind, Except.bind] at ran
+  simp only [empty, short, ↓reduceIte] at safe
+  cases found : C.route (U256.ofBytes (data.extract 0 4)) with
+  | none => simp [call, dispatch, empty, short, found, Except.map] at ran
+  | some m =>
+    rw [found] at safe
+    have view : m.mutability = .view := of_decide_eq_true safe
+    simp only [call, dispatch, empty, short, ↓reduceIte, found] at ran
+    split at ran
+    · cases ran
+    split at ran
+    next args _ =>
+      cases result : m.call args {ctx with input := data} s with
+      | error =>
+        rw [result] at ran
+        cases ran
+      | ok pair =>
+        rw [result] at ran
+        cases ran
+        exact m.view_state view result
+    · cases ran
 
 end Contract
 
@@ -220,16 +293,17 @@ of `call_answer`. -/
 theorem Contract.call_respond (C : Contract) (request : Request) (ctx : Context) (s : State)
     (wired : ∀ sig args, request = .method sig args →
       (∀ m ∈ C.methods, m.selector = selector sig.name sig.params → sig.reaches m) ∧
-        ∀ m ∈ C.methods.find? sig.reaches, sig.view → m.mutability = .view) :
-    C.call ctx request.data s =
-      (C.respond request ctx s).map fun (out, s') => (wordBytes out, s') := by
+        ∀ m ∈ C.methods.find? sig.reaches, sig.view → m.mutability = .view)
+    (static : Bool := false) :
+    C.call ctx request.data s static =
+      (C.respond static request ctx s).map fun (out, s') => (wordBytes out, s') := by
   cases request with
   | method sig args =>
     obtain ⟨distinct, view⟩ := wired sig args rfl
-    exact C.call_answer sig args ctx s distinct view
+    exact C.call_answer sig args ctx s distinct view static
   | raw _ => rfl
   | ether =>
-    rw [Request.data, C.call_empty, Contract.respond]
-    cases C.accept ctx s <;> rfl
+    rw [Request.data, C.call_empty ctx s static, Contract.respond]
+    cases C.accept ctx s static <;> rfl
 
 end Omegyu

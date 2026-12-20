@@ -200,9 +200,8 @@ inductive Failure where
   /-- Solidity's `Panic(code)`: `0x11` for arithmetic out of range, `0x12`
   for a zero divisor. -/
   | panic (code : Nat)
-  /-- The call was refused before any method ran: it names no method, its
-  arguments are malformed, or it sends ether where none is accepted.  The
-  revert carries no data. -/
+  /-- A refusal carries no data. It can occur before dispatch or when
+  a static frame attempts a prohibited effect. -/
   | refused
   deriving DecidableEq, Repr, Inhabited
 

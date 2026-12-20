@@ -203,7 +203,7 @@ theorem distinct (s : State) (host : Host) :
   let ctx := Check.context {} 21 20 0 { precompiles := table.reference host }
   let empty : Omegyu.World := {}
   have same : ctx.oracle.staticCall = empty.staticCall :=
-    Omegyu.World.inspect_external (empty.oracle 1023) _
+    Omegyu.World.inspect_external (empty.oracle 1023 true) _
   have ctxEq : ctx = {ctx with oracle := {ctx.oracle with staticCall := empty.staticCall}} := by
     rw [← same]
   change pair.call () ctx s = _

@@ -100,6 +100,7 @@ structure Resolution (r : Evm.Gas.Request g) (out : Answer g 0) where
   endpoint : Endpoint calls
   registered : net.lookup address = some endpoint
   link : endpoint.Link address r out
+  staticEntry : r.msg.static → endpoint.contract.staticEntry r.msg.data
 
 def resolve (r : Evm.Gas.Request g) (out : Answer g 0) : Option (net.Resolution r out) :=
   match r.msg.codeAddress with
@@ -110,7 +111,10 @@ def resolve (r : Evm.Gas.Request g) (out : Answer g 0) : Option (net.Resolution 
     | some e =>
       match e.link addr r out with
       | none => none
-      | some hit => some ⟨addr, e, found, hit⟩
+      | some hit =>
+        if safe : r.msg.static → e.contract.staticEntry r.msg.data then
+          some ⟨addr, e, found, hit, safe⟩
+        else none
 
 /-- Only an unregistered address can require foreign replay evidence. -/
 def Permitted (budget : Option Nat) (addr : Address) (r : Evm.Gas.Request g) (out : Answer g 0) : Prop :=
@@ -154,18 +158,25 @@ theorem Ready.within (ready : net.Ready root) (here : Replay.Reached calls.oracl
     | child _ hit ih => exact .child ih hit
   exact ready reached edge
 
-theorem Ready.link (ready : net.Ready root)
+theorem Ready.resolved (ready : net.Ready root)
     (prior : Replay.Reached calls.oracle root s) (edge : Edge calls.oracle s r out budget)
     {addr : Address} {e : Endpoint calls}
     (target : r.msg.codeAddress = some addr) (known : net.lookup addr = some e) :
-    Nonempty (e.Link addr r out) := by
+    Nonempty (e.Link addr r out) ∧ (r.msg.static → e.contract.staticEntry r.msg.data) := by
   have accepted := ready prior edge addr target
   rw [Permitted, known] at accepted
   obtain ⟨hit, _⟩ := Option.isSome_iff_exists.mp accepted
   have addrEq := Option.some.inj (hit.link.target.symm.trans target)
   have eq : hit.endpoint = e := Option.some.inj (hit.registered.symm.trans (addrEq.symm ▸ known))
   subst e
-  exact ⟨addrEq ▸ hit.link⟩
+  exact ⟨⟨addrEq ▸ hit.link⟩, hit.staticEntry⟩
+
+theorem Ready.link (ready : net.Ready root)
+    (prior : Replay.Reached calls.oracle root s) (edge : Edge calls.oracle s r out budget)
+    {addr : Address} {e : Endpoint calls}
+    (target : r.msg.codeAddress = some addr) (known : net.lookup addr = some e) :
+    Nonempty (e.Link addr r out) :=
+  (ready.resolved prior edge target known).1
 
 /-- Reuse the callee's own compilation theorem. The remaining source
 premises belong to the child's state and its DSL environment. -/
@@ -194,7 +205,7 @@ theorem Ready.respond (ready : net.Ready root)
     (source : CallPremises e.contract used { ctx with immutables := e.words } models
       st r.block r.msg r.world r.depth) :
     Matches e.contract used models r.world
-      ((e.contract.respond (.method sig args) { ctx with immutables := e.words } st).map
+      ((e.contract.respond false (.method sig args) { ctx with immutables := e.words } st).map
         fun (ws, post) => (wordBytes ws, post)) (Replay.result r.world out.result) := by
   have answer := ready.call prior edge target known source
   rw [payload, Contract.call_respond] at answer

@@ -118,7 +118,8 @@ def Executed (e : Endpoint calls) : Prop :=
   ∃ (g : Nat) (r : Evm.Gas.Request g) (out : Evm.Gas.Answer g 0),
     r.block = x.block ∧ r.depth = x.depth + 1 ∧
     r.msg = Emit.calleeMessage x.msg m.world q.spec.kind q.target q.value q.input ∧
-    Emit.Mirrors x.msg.self m r.world ∧ Nonempty (e.Link q.target r out) ∧
+    Emit.Mirrors x.msg.self m r.world ∧
+    (Nonempty (e.Link q.target r out) ∧ (r.msg.static → e.contract.staticEntry r.msg.data)) ∧
     Evm.Fork.Child calls.oracle r out ∧ net.Ready (.enter r)
 
 /-- What a parent can learn about a registered child. On success the
@@ -132,13 +133,34 @@ def Reflects (caller owner : Address) :
 
 variable {net used x m q} {inner : Oracle}
 
+/-- The network checks the installed selector independently of the label
+in a proposed gas rule, including when the parent imposes static mode.
+Reversing the parent's static flag broke the proof. -/
+theorem Executed.static_entry (ran : x.Executed net m q e)
+    (restricted : q.spec.kind = .static ∨ x.msg.static) :
+    e.contract.staticEntry q.input := by
+  obtain ⟨_, g, r, out, _, _, message, _, ⟨_, safe⟩, _⟩ := ran
+  rw [message] at safe
+  apply safe
+  rcases restricted with kind | parent
+  · simp [Emit.calleeMessage, kind]
+  · simp [Emit.calleeMessage, parent]
+
+/-- The child sees the same input in either mode. The proof rejected
+substituting empty calldata for the ordinary call. -/
+theorem Executed.static_eq (ran : x.Executed net m q e)
+    (ctx : Context) (entry : State) (static : Bool)
+    (inherits : static → q.spec.kind = .static ∨ x.msg.static) :
+    e.contract.call ctx q.input entry static = e.contract.call ctx q.input entry false :=
+  Contract.call_static _ _ _ _ static fun h => ran.static_entry (inherits h)
+
 theorem Executed.reflects (ran : x.Executed net m q e)
     (valid : (x.via m q e inner).Valid net used s)
     (start : ∀ w, Emit.Mirrors x.msg.self m w →
       net.Realizes used (x.via m q e inner).msg.self s w) :
     Reflects net used x.msg.self (x.via m q e inner).msg.self (x.answer m q)
       (e.contract.call (x.via m q e inner).ctx q.input s) := by
-  obtain ⟨below, g, r, out, block, depth, msg, mir, ⟨hit⟩, child, ready⟩ := ran
+  obtain ⟨below, g, r, out, block, depth, msg, mir, ⟨⟨hit⟩, _⟩, child, ready⟩ := ran
   let y := x.via m q e inner
   have message : r.msg = y.msg := msg
   have source := valid.premises (start _ mir)

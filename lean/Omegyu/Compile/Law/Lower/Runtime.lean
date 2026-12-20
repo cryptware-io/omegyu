@@ -192,6 +192,7 @@ theorem short_sat (C : Contract) (constants : Constants S.ctx S.c C.ctorResult)
   | none =>
     refine Sat.bind (Sat.pure' (Sat.pure' (next _ _ ?_ (.refl _))))
     intro short _ s st m _ _ _ _ _
+    dsimp only
     rw [run_revertEmpty, call_short C _ _ _ short hr]
     exact .inr rfl
   | some r =>

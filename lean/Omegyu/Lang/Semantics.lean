@@ -226,65 +226,85 @@ def createResult (c : Context) (s : State) (req : CreationRequest) :
 account first moves the ether it carries, which fails when the contract
 holds less, then asks the context's oracle; a call of a view keeps the
 state, as a static call does.  The expressions of a statement are computed
-in the order it lists them. -/
-def run : Stmt Ty.denote ι τ → Context → State → Except Failure (τ.denote × State)
-  | ret e, c, s => do return (← e.eval c, s)
-  | bind x k, c, s => do
-    let (v, s) ← x.run c s
-    (k v).run c s
-  | ite b t e, c, s => do
+in the order it lists them. In a static frame an attempted effect aborts
+the frame after its operands have been evaluated. A child receiving zero
+value can still run and fail independently. -/
+def run : Stmt Ty.denote ι τ → Context → State → optParam Bool false → Except Failure (τ.denote × State)
+  | ret e, c, s, _ => do return (← e.eval c, s)
+  | bind x k, c, s, static => do
+    let (v, s) ← x.run c s static
+    (k v).run c s static
+  | ite b t e, c, s, static => do
     let chosen : Bool ← b.eval c
-    if chosen then t.run c s else e.run c s
-  | load (τ := τ) r, c, s => do
+    if chosen then t.run c s static else e.run c s static
+  | load (τ := τ) r, c, s, _ => do
     let path ← r.path.eval c
     return (s.read r.region r.name path τ, s)
-  | store (τ := τ) r v, c, s => do
+  | store (τ := τ) r v, c, s, static => do
     let path ← r.path.eval c
     let x ← v.eval c
-    return ((), s.write r.region r.name path τ x)
-  | revert e xs, c, _ => do throw (Failure.error e (← xs.encoded c))
-  | panic code, _, _ => throw (.panic code)
-  | emit e xs, c, s => do
+    match static with
+    | true => throw .refused
+    | false => return ((), s.write r.region r.name path τ x)
+  | revert e xs, c, _, _ => do throw (Failure.error e (← xs.encoded c))
+  | panic code, _, _, _ => throw (.panic code)
+  | emit e xs, c, s, static => do
     let vs ← xs.values c
-    return ((), s.log ⟨e, vs⟩)
-  | loop n init body, c, s => do
+    match static with
+    | true => throw .refused
+    | false => return ((), s.log ⟨e, vs⟩)
+  | loop n init body, c, s, static => do
     let count : U256 ← n.eval c
     let start ← init.eval c
-    iterate (fun i (acc, s) => (body (BitVec.ofNat 256 i) acc).run c s) count.toNat 0
+    iterate (fun i (acc, s) => (body (BitVec.ofNat 256 i) acc).run c s static) count.toNat 0
       (start, s)
-  | call target sig ether xs gas, c, s => do
+  | call target sig ether xs gas, c, s, static => do
     let to ← target.eval c
     let sent ← ether.eval c
     let ws ← xs.encoded c
-    let made ← s.calling sig.view c.self ⟨to, sent, .method sig ws⟩ gas
-    let (out, after) ← c.oracle.respond ⟨c.toEnv, gas⟩ ⟨to, sent, .method sig ws⟩ made
-    let value ← received sig.result out
-    return (value, if sig.view then s else after)
-  | staticCall xs gas, c, s => do
+    match static, sent != 0 with
+    | true, true => throw .refused
+    | _, _ => do
+      let made ← s.calling sig.view c.self ⟨to, sent, .method sig ws⟩ gas
+      let (out, after) ← c.oracle.respond ⟨c.toEnv, gas⟩ ⟨to, sent, .method sig ws⟩ made
+      let value ← received sig.result out
+      return (value, if sig.view then s else after)
+  | staticCall xs gas, c, s, _ => do
     let (target, data, ()) ← xs.values c
     let (success, output) := c.oracle.staticCall ⟨c.toEnv, gas⟩ target data s
     return ((success, output, ()), s)
-  | rawCall xs gas, c, s => do
-    return rawResult ⟨c.toEnv, gas⟩ c.oracle s (← xs.values c)
-  | delegateCall xs gas, c, s => do
+  | rawCall xs gas, c, s, static => do
+    let args ← xs.values c
+    match static, args.2.1 != 0 with
+    | true, true => throw .refused
+    | _, _ => do
+      return rawResult ⟨c.toEnv, gas⟩ c.oracle s args
+  | delegateCall xs gas, c, s, _ => do
     return delegateResult ⟨c.toEnv, gas⟩ c.oracle s (← xs.values c)
-  | create xs, c, s => do
+  | create xs, c, s, static => do
     let (init, value, ()) ← xs.values c
-    createResult c s ⟨value, init, none⟩
-  | create2 xs, c, s => do
+    match static with
+    | true => throw .refused
+    | false => createResult c s ⟨value, init, none⟩
+  | create2 xs, c, s, static => do
     let (init, salt, value, ()) ← xs.values c
-    createResult c s ⟨value, init, some salt⟩
-  | transfer target amount gas status, c, s => do
+    match static with
+    | true => throw .refused
+    | false => createResult c s ⟨value, init, some salt⟩
+  | transfer target amount gas status, c, s, static => do
     let to ← target.eval c
     let sent ← amount.eval c
-    let i : Interaction := ⟨to, sent, .ether⟩
-    status.finish s (s.calling false c.self i gas >>= c.oracle.respond ⟨c.toEnv, gas⟩ i)
-  | immutable, c, s => .ok (ι.ty.decode c.immutables, s)
-  | calldata, c, s => .ok (c.input.data.toList, s)
-  | hasCode account, c, s => do
+    match static, sent != 0 with
+    | true, true => throw .refused
+    | _, _ => do
+      let i : Interaction := ⟨to, sent, .ether⟩
+      status.finish s (s.calling false c.self i gas >>= c.oracle.respond ⟨c.toEnv, gas⟩ i)
+  | immutable, c, s, _ => .ok (ι.ty.decode c.immutables, s)
+  | calldata, c, s, _ => .ok (c.input.data.toList, s)
+  | hasCode account, c, s, _ => do
     let a ← account.eval c
     return (c.oracle.hasCode a (s.account c.self a), s)
-  | balance account, c, s => do return (s.holds c.self (← account.eval c), s)
+  | balance account, c, s, _ => do return (s.holds c.self (← account.eval c), s)
 
 end Stmt
 end Omegyu

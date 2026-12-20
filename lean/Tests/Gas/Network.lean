@@ -34,6 +34,9 @@ private def funding : Except String Unit := do
   let net := (Compile.Network.empty.install account wallet).install customer (client.endpoint ())
   let deposit := payload IWrapped.deposit.sig []
   let balance := payload IWrapped.balanceOf.sig [customer.toWord]
+  unless wallet.contract.staticEntry balance && !wallet.contract.staticEntry deposit &&
+      wallet.contract.staticEntry ⟨#[1, 2, 3]⟩ && !wallet.contract.staticEntry .empty do
+    throw "static dispatch must distinguish a view, a write, a short selector and a receiver"
   let price := (wrapped.plan.ruleFor deposit).val.budget
   let .total gas := price.gas | throw "missing total"
   unless decide (wallet.Supports IWrapped.deposit.sig) &&

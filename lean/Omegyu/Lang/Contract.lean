@@ -175,9 +175,9 @@ def payable (m : Method ι) : Bool := m.mutability = .payable
 def selector (m : Method ι) : U256 := Omegyu.selector m.name m.params
 
 /-- What a call of the method with the given arguments does. -/
-def call (m : Method ι) (args : Values m.params) (c : Context) (s : State) :
-    Result m.result.denote :=
-  (Fn.apply m.body args).indexed.run c s
+def call (m : Method ι) (args : Values m.params) (c : Context) (s : State)
+    (static : Bool := false) : Result m.result.denote :=
+  (Fn.apply m.body args).indexed.run c s static
 
 /-- The method as its callers name it. -/
 def sig (m : Method ι) : Sig :=

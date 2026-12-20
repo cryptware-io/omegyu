@@ -38,6 +38,12 @@ separately for recursive layouts.
 
 ## EVM execution
 
+When changing [`World.oracle`](../lean/Omegyu/Lang/World.lean), compare a
+single `hasCode` lookup at depths 10, 18 and 1,024. Then run the
+[frame tests](../lean/Tests/Combinations/Frames.lean). Construct child
+oracles inside each callback. Preparing both static and ordinary children
+ahead of time doubles the work at each depth.
+
 Specify the fork, transaction, block, access list, initial world, child
 implementations and grant limits. Record gross execution, intrinsic gas,
 refund and final charge separately. State whether a bound covers other

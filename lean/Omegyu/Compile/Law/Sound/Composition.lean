@@ -37,7 +37,8 @@ theorem Ready.executed (ready : net.Ready root)
     cases edge
     exact ⟨by assumption, rfl⟩
   exact ⟨depth ▸ below.1, g, r, out, block, depth ▸ below.2, msg, paid,
-    ready.link prior edge (by rw [msg]; rfl) known, edge.executed, ready.within (.child prior edge)⟩
+    ready.resolved prior edge (by rw [msg]; rfl) known, edge.executed,
+    ready.within (.child prior edge)⟩
 
 namespace Invocation
 

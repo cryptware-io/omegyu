@@ -326,7 +326,7 @@ world that keeps it. -/
 def Behaviour.KeepsAccount (b : Behaviour) (self a : Address) (Q : Account → Prop) : Prop :=
   ∀ (request : Request) (c : Context) (s : State) (out : List U256) (s' : State),
     c.self = self → c.oracle.KeepsAccount a Q → Q (s.account self a) →
-      b request c s = .ok (out, s') → Q (s'.account self a)
+      b false request c s = .ok (out, s') → Q (s'.account self a)
 
 namespace Contract
 
@@ -354,7 +354,7 @@ private theorem accept_entry {C : Contract} {c : Context} {s s' : State}
 
 /-- What a contract answers is what one of the ways into it did. -/
 theorem respond_ok {C : Contract} {request : Request} {c : Context} {s s' : State}
-    {out : List U256} (ok : C.respond request c s = .ok (out, s')) :
+    {out : List U256} (ok : C.respond false request c s = .ok (out, s')) :
     ∃ m ∈ C.entries, (m.payable = true ∨ c.callvalue = 0) ∧
       ∃ (args : Values m.params) (v : m.result.denote),
         m.call args {c with input := request.data} s = .ok (v, s') := by
@@ -448,7 +448,7 @@ theorem run_keeps {budget : Option Nat} {w : World} {a : Address} {Q : Account �
     (target self : Address)
     (code : ∀ acc b, (target = a → Q acc) → w.lookup target acc = some b →
       Behaviour.KeepsAccount b self a Q) :
-    Behaviour.KeepsAccount (fun req c s => w.run target req c s budget) self a Q := by
+    Behaviour.KeepsAccount (fun static req c s => w.run target req c s budget static) self a Q := by
   intro request c s out s' at_ world holds ok
   cases found : w.lookup target (s.account c.self target) with
   | some b =>
