@@ -452,6 +452,7 @@ export function Workbench({
   return (
     <>
       <div
+        data-language={standalone ?? 'lean'}
         className={'workspace ' + (inline ? 'inline-editor' : 'playground')}
         onKeyDownCapture={(e) => {
           if (allowCheck && (e.ctrlKey || e.metaKey) && e.key === 'Enter') {

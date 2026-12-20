@@ -1,6 +1,12 @@
-.setup-notice {
-  position: fixed;
+/* Stop at the footer so links stay reachable while Lean loads. */
+.setup-anchor {
+  position: sticky;
+  bottom: 0;
+  height: 0;
   z-index: 15;
+}
+.setup-notice {
+  position: absolute;
   bottom: max(12px, env(safe-area-inset-bottom));
   right: 12px;
   width: min(314px, calc(100% - 24px));

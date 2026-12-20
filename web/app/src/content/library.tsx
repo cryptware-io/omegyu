@@ -224,8 +224,8 @@ export const Library = [
         Anyone can pay the gas. The handler checks the proof, sets the bit, and pays the account in
         the leaf. The transient lock blocks another claim during the transfer. A revert restores the
         previous bitmap. The{' '}
-        <Link to="/docs/calls/#read-a-restriction-proof">call restriction</Link> fixes the token,
-        method, and ether value.
+        <Link to="/docs/calls/#read-the-token-address-from-the-constructor">call restriction</Link>{' '}
+        fixes the token, method, and ether value.
       </p>
       <Listing name="ClaimLaws" from="theorem claim_settles" to=" := by" />
       <p>

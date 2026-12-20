@@ -80,7 +80,6 @@ export default function Source() {
   const download = name?.split('.').at(-1) + '.lean';
   return (
     <main className="wrap source">
-      <title>{(name || folder || 'Library') + ' | Library | Omegyu'}</title>
       <FileBrowser
         section="Library"
         files={links}

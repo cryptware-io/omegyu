@@ -167,15 +167,44 @@ from the cache or use a mirror with the same digests. When upgrading,
 update both hashes, check the worker entry points, and run a valid and
 an invalid proof.
 
+## Publish Markdown and link previews
+
+The [page catalog](../app/src/content/site.ts) supplies the routes, search
+terms, canonical URLs, and page descriptions. [The HTML head](../app/src/metadata.tsx)
+includes structured data, Open Graph and X card metadata, and links to the
+[agent index and Markdown pages](../README.md#read-the-site-as-markdown).
+Search also matches chapter slugs and keywords. For example, both
+`linked contracts` and `gas across contracts` open the vault guide.
+
+After prerendering, [the exporter](../app/scripts/content/markdown.ts)
+reads the static HTML. It preserves the code that the editor displays
+before JavaScript starts, converts comparison tables, and reports the
+initial state of interactive figures. The vault table includes every
+method in the generated study. The explorer and playground indexes link
+to the complete files from the build. They exclude local edits.
+
+[The publication step](../app/scripts/postbuild.ts) writes the sitemap
+and `robots.txt`. The sitemap lists the canonical HTML pages. HTTP
+headers keep duplicate Markdown copies out of search results while
+allowing direct access.
+
+To update the shared preview image, run `npm run prerender`, then
+`npm run card` in `web/app` in the docs shell. [The capture script](../app/scripts/card.ts)
+renders the homepage chip and typefaces in Chromium at 1200 by 630 pixels.
+Review [the PNG](../app/public/omegyu.png) at thumbnail size. Commit it
+with the design change and rerun `npm run prerender` to copy it into the
+build. Run `npm run e2e -- --project chromium discovery.chromium.spec.ts`
+to check the published metadata, Markdown, and links.
+
 ## Serve the static build
 
-React Router prerenders [the routes](../app/scripts/content/site.ts) and
+React Router prerenders [the routes](../app/src/content/site.ts) and
 a 404 page. Serve only `web/app/build/client` over HTTPS or localhost.
 Use directory indexes, `application/wasm` for Wasm, and both isolation
 headers from [the headers file](../app/public/_headers). The editor needs
 shared WebAssembly memory. Cache content-addressed files across releases
 and revalidate HTML and named artifacts. The [preview server](../app/scripts/serve.ts)
-uses the same headers.
+uses the same isolation headers. Use Wrangler to check the deployment headers.
 
 ## Check the guide's examples
 

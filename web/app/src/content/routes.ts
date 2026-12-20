@@ -2,6 +2,7 @@ export const NOT_FOUND = '/404';
 export const chapters = [
   {
     slug: '',
+    keywords: 'EVM smart contracts, Lean 4, formal verification',
     group: 'Get started',
     title: 'Introduction',
     summary:
@@ -9,6 +10,7 @@ export const chapters = [
   },
   {
     slug: 'first-contract',
+    keywords: 'counter contract, Lean DSL, transaction',
     group: 'Get started',
     title: 'Your first contract',
     summary:
@@ -16,6 +18,7 @@ export const chapters = [
   },
   {
     slug: 'data-types',
+    keywords: 'EVM types, expressions, ABI encoding',
     group: 'Get started',
     title: 'Types and expressions',
     summary:
@@ -23,6 +26,7 @@ export const chapters = [
   },
   {
     slug: 'from-solidity',
+    keywords: 'Solidity to Lean, contract interface, handlers',
     group: 'For Solidity developers',
     title: 'Read a counter',
     summary:
@@ -30,6 +34,7 @@ export const chapters = [
   },
   {
     slug: 'mappings',
+    keywords: 'storage mapping, delegation, deadlines',
     group: 'For Solidity developers',
     title: 'State and mappings',
     summary:
@@ -37,6 +42,7 @@ export const chapters = [
   },
   {
     slug: 'sum-types',
+    keywords: 'inductive types, enums, pattern matching',
     group: 'For Solidity developers',
     title: 'Enums with data',
     summary:
@@ -44,6 +50,7 @@ export const chapters = [
   },
   {
     slug: 'modifiers',
+    keywords: 'reentrancy lock, restricted calls, ERC-20',
     group: 'For Solidity developers',
     title: 'Modifiers and calls',
     summary:
@@ -51,6 +58,7 @@ export const chapters = [
   },
   {
     slug: 'solidity',
+    keywords: 'ERC-20 escrow, token transfers, settlement',
     group: 'For Solidity developers',
     title: 'ERC-20 escrow',
     summary:
@@ -58,6 +66,7 @@ export const chapters = [
   },
   {
     slug: 'contract-laws',
+    keywords: 'contract invariants, handler proofs, property testing',
     group: 'For Solidity developers',
     title: 'From tests to proofs',
     summary:
@@ -65,6 +74,7 @@ export const chapters = [
   },
   {
     slug: 'gas-budgets',
+    keywords: 'gas certification, execution gas, gas limits',
     group: 'For Solidity developers',
     title: 'Set a gas budget',
     summary:
@@ -72,6 +82,7 @@ export const chapters = [
   },
   {
     slug: 'benchmarks',
+    keywords: 'Solidity benchmarks, deployment gas, bytecode size',
     group: 'For Solidity developers',
     title: 'Size and gas',
     summary:
@@ -79,6 +90,7 @@ export const chapters = [
   },
   {
     slug: 'deployment',
+    keywords: 'Foundry, Forge, Cast, upgradeable proxy',
     group: 'For Solidity developers',
     title: 'Deploy with Foundry',
     summary:
@@ -86,24 +98,28 @@ export const chapters = [
   },
   {
     slug: 'storage',
+    keywords: 'storage layout, slot packing, transient storage',
     group: 'Contracts',
     title: 'Storage and packing',
     summary: 'Place fields in a slot and reuse one packed record across two storage regions.',
   },
   {
     slug: 'composition',
+    keywords: 'access manager, authorization, restricted methods',
     group: 'Contracts',
     title: 'Access control',
     summary: 'Use an access manager to protect a setter while keeping the getter public.',
   },
   {
     slug: 'calls',
+    keywords: 'call permissions, gas stipend, external contracts',
     group: 'Contracts',
     title: 'External calls',
     summary: 'Limit which contracts a method can call and how much gas it can forward.',
   },
   {
     slug: 'quorum',
+    keywords: 'recursive types, weighted voting, ERC-1271',
     group: 'Contracts',
     title: 'Recursive policies',
     summary:
@@ -111,12 +127,14 @@ export const chapters = [
   },
   {
     slug: 'library',
+    keywords: 'Merkle trees, inclusion proofs, airdrop',
     group: 'Contracts',
     title: 'Merkle proofs',
     summary: 'Generate proofs for four tree types and verify a token allocation in an airdrop.',
   },
   {
     slug: 'groth16',
+    keywords: 'Groth16 verifier, BLS12-381, zero-knowledge proofs',
     group: 'Contracts',
     title: 'Groth16 on BLS12-381',
     summary:
@@ -124,6 +142,7 @@ export const chapters = [
   },
   {
     slug: 'proofs',
+    keywords: 'handler verification, dispatch, Lean theorem',
     group: 'Verification',
     title: 'Prove a handler law',
     summary:
@@ -131,6 +150,7 @@ export const chapters = [
   },
   {
     slug: 'compiler',
+    keywords: 'verified compiler, semantic preservation, EVM bytecode',
     group: 'Verification',
     title: 'Compiler guarantees',
     summary:
@@ -138,6 +158,7 @@ export const chapters = [
   },
   {
     slug: 'lifetime',
+    keywords: 'contract deployment, transaction history, state invariants',
     group: 'Verification',
     title: 'Deployment and calls',
     summary:
@@ -145,6 +166,7 @@ export const chapters = [
   },
   {
     slug: 'resources',
+    keywords: 'symbolic gas, memory bounds, stack depth',
     group: 'Verification',
     title: 'Gas, memory, and stack',
     summary:
@@ -152,13 +174,15 @@ export const chapters = [
   },
   {
     slug: 'linked-contracts',
+    keywords: 'linked contracts, gas composition, certified dependencies',
     group: 'Verification',
     title: 'Gas across contracts',
     summary:
-      'Set a gas limit for a vault that calls an ERC-20 token. See how the two certificates combine for each method.',
+      'Combine gas certificates for linked contracts. Set a limit for each vault method that calls an ERC-20 token.',
   },
   {
     slug: 'execution',
+    keywords: 'Prague EVM, Pectra, Ethereum execution tests',
     group: 'Verification',
     title: 'Pectra execution',
     summary:
@@ -166,6 +190,7 @@ export const chapters = [
   },
   {
     slug: 'artifacts',
+    keywords: 'ABI, creation code, runtime bytecode',
     group: 'Reference',
     title: 'Bytecode and ABI',
     summary: 'Inspect the counter build and deploy its bytecode on a local chain.',

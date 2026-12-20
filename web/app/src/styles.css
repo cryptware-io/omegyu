@@ -384,7 +384,11 @@ button.primary:enabled:hover {
 .folio > span {
   color: var(--muted);
 }
-.folio > a:last-child {
+.folio nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
   margin-left: auto;
 }
 code,
@@ -809,6 +813,19 @@ output {
   }
   .folio > span {
     display: none;
+  }
+}
+@media (max-width: 570px) {
+  .folio {
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    padding-block: 16px;
+  }
+  .folio nav {
+    justify-content: center;
+    margin-left: 0;
+    gap: 12px;
   }
 }
 @media (max-width: 470px) {

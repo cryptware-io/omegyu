@@ -12,3 +12,18 @@
   Cache-Control: public, max-age=31536000, immutable
 /sources/modules-*.json
   Cache-Control: public, max-age=31536000, immutable
+
+# Keep the HTML pages as search results. Agents can fetch Markdown directly.
+/*.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: </llms.txt>; rel="describedby"
+  X-Robots-Tag: noindex
+/llms*.txt
+  Content-Type: text/plain; charset=utf-8
+  X-Robots-Tag: noindex
+
+# Serve raw source links as text, including content-addressed modules.
+/sources/*.lean
+  Content-Type: text/plain; charset=utf-8
+/sources/*.sol
+  Content-Type: text/plain; charset=utf-8

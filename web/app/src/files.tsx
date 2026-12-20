@@ -4,6 +4,7 @@ import { Compartment } from '@codemirror/state';
 import { EditorView, keymap } from '@codemirror/view';
 import { defaultKeymap } from '@codemirror/commands';
 import { search, searchKeymap, openSearchPanel } from '@codemirror/search';
+import { artifactPath } from './content/site';
 import files from './generated/files.json';
 import { filePath, sourcePath, usePageQuery } from './catalog';
 import { Copy } from './copy';
@@ -203,7 +204,7 @@ function Contents({ file, raw, url }: { file: FileEntry; raw: string; url: strin
 }
 
 function Reader({ file }: { file: FileEntry }) {
-  const url = (file.group === 'Browser' ? '/runtime/' : '/sources/') + file.name;
+  const url = artifactPath(file);
   return (
     <FileContent url={url} download={file.name}>
       {(raw) => <Contents raw={raw} url={url} file={file} />}
@@ -216,7 +217,6 @@ export default function Files() {
   const file = files.find((f) => f.name === name);
   return (
     <main className="wrap files">
-      <title>{(file?.name ?? 'File not found') + ' | Artifacts | Omegyu'}</title>
       <FileBrowser
         section="Artifacts"
         files={artifacts}

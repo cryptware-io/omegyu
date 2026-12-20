@@ -261,7 +261,13 @@ test('search ranks pages and declarations and links to the matching line', async
   const all = await sections();
   const results = (q: string) => search(q, all, searchSource(q, entries));
   expect(results('compiler')[0]?.path).toBe('/docs/compiler/');
-  expect(results('gas across contracts')[0]?.path).toBe('/docs/linked-contracts/');
+  for (const query of [
+    'gas across contracts',
+    'linked contracts',
+    'linked-contracts',
+    'gas composition',
+  ])
+    expect(results(query)[0]?.path, query).toBe('/docs/linked-contracts/');
   expect(
     results('certify_links').some((e) => e.path === '/docs/linked-contracts/#set-a-gas-limit'),
   ).toBe(true);

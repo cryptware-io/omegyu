@@ -31,6 +31,26 @@ run `just site`, then `just preview` and open
 - Run `npm run typecheck`, `npm run lint` and `npm run format` in
   `web/app`. Select a Vitest test with `npm test -- -t 'pattern'`.
 
+## Read the site as Markdown
+
+Open **Agent index** in the footer to find a guide by task. Select
+**Markdown** to read the current page without loading the editor.
+
+| Path | Contents |
+| --- | --- |
+| `/llms.txt` | A short index of all pages, grouped by topic |
+| `/llms-full.txt` | All pages in one Markdown document |
+| `/docs/linked-contracts/index.md` | One guide, including the vault gas table |
+| `/source/index.md` | Lean modules grouped by namespace, with links to the complete files |
+| `/artifacts/index.md` | Solidity, compiler outputs, execution traces, and builds |
+| `/playground/index.md` | Examples with source, guide, and playground links |
+
+To fetch another page, append `index.md` to its path ending in `/`.
+The static build generates these files. After a site-only change, run
+`npm run prerender` in `web/app` with the latest content build, then
+`npm run serve`. Follow [the publishing guide](docs/ARCHITECTURE.md#publish-markdown-and-link-previews)
+to update the link preview.
+
 ## Test a browser change
 
 Run Playwright from `web/app` against the latest static build. Set

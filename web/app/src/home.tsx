@@ -9,11 +9,6 @@ const bytes = (data.artifact.deployedBytecode.length - 2) / 2;
 export default function Home() {
   return (
     <main className="wrap home">
-      <title>Omegyu | Verified compilation from Lean to EVM bytecode</title>
-      <meta
-        name="description"
-        content="Write smart contracts in Lean 4 and formally verify their behavior and gas bounds in the same language. Follow the compiler proof from source to EVM bytecode."
-      />
       <ProofStack>
         <div className="intro">
           <div className="eyebrow">

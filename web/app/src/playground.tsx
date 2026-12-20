@@ -84,7 +84,6 @@ function Workspace({ initial }: { initial: Example }) {
   const deployable = entries(example.id).length > 0;
   return (
     <main className="wrap lab">
-      <title>Lean playground | Omegyu</title>
       <header className="pg-title">
         <h1>
           <WorkspaceTitle name="Lean playground" />

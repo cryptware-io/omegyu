@@ -1,30 +1,21 @@
 import { isValidElement, type ReactNode } from 'react';
 import { chapters, chapterPath, exercises, playgroundPath } from './content/routes';
+import { guides, tools } from './content/site';
 import artifacts from './generated/files.json';
 import { filePath } from './catalog';
 import { snippet, type Match } from './search-source';
 
-export type Entry = { title: string; summary: string; path: string; group: string };
+export type Entry = {
+  title: string;
+  summary: string;
+  path: string;
+  group: string;
+  keywords?: string;
+  slug?: string;
+};
 export const primary: Entry[] = [
-  ...chapters.map((c) => ({ ...c, group: 'Guide', path: chapterPath(c.slug) })),
-  {
-    title: 'Playground',
-    summary: 'Check Lean, deploy in a local EVM and call a contract in your browser.',
-    path: '/playground/',
-    group: 'Tools',
-  },
-  {
-    title: 'Library',
-    summary: 'Browse source files and proofs by directory.',
-    path: '/source/',
-    group: 'Tools',
-  },
-  {
-    title: 'Artifacts',
-    summary: 'Explore the Counter compiler stages, Solidity files and published builds.',
-    group: 'Tools',
-    path: '/artifacts/',
-  },
+  ...guides.map((page) => ({ ...page, group: 'Guide' })),
+  ...tools,
   ...artifacts.map(({ name, title, group }) => ({
     title: name,
     summary: group + ' / ' + title,
@@ -75,11 +66,19 @@ export function search(query: string, topics: Entry[], source: Match[]) {
   }
   for (const e of [...primary, ...topics]) {
     const title = e.title.toLowerCase();
-    const text = (title + ' ' + e.summary).toLowerCase();
+    const slug = e.slug ?? '';
+    const phrase = slug.replaceAll('-', ' ');
+    const text = [title, e.summary, e.keywords, slug, phrase].join(' ').toLowerCase();
     if (terms.every((t) => text.includes(t)))
       add(
         { ...e, summary: snippet(e.summary, terms) },
-        title === q ? 0 : title.includes(q) ? 1 : primary.includes(e) ? 4 : 5,
+        title === q || slug === q || phrase === q
+          ? 0
+          : title.includes(q) || e.keywords?.toLowerCase().split(', ').includes(q)
+            ? 1
+            : primary.includes(e)
+              ? 4
+              : 5,
       );
   }
   return hits

@@ -1,5 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { SetupNotice } from './setup-notice';
+import { Metadata } from './metadata';
+import { markdownPath, pageAt } from './content/site';
 import { Search } from './search';
 import catalog from './generated/index.json';
 import { Link, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from 'react-router';
@@ -27,6 +29,7 @@ export function Layout({ children }: { children: ReactNode }) {
             __html: `try{if(localStorage.getItem('omegyu-theme')==='light')document.documentElement.dataset.theme='light'}catch{}`,
           }}
         />
+        <Metadata />
         <Meta />
         <Links />
       </head>
@@ -82,10 +85,10 @@ function Brand() {
 }
 export default function App() {
   const path = useLocation().pathname;
+  const page = pageAt(path);
   useEffect(warm, []);
   return (
     <>
-      <SetupNotice />
       <a className="skip" href="#main">
         Skip to content
       </a>
@@ -128,11 +131,22 @@ export default function App() {
       </header>
       <div id="main" tabIndex={-1}>
         <Outlet />
+        <div className="setup-anchor">
+          <SetupNotice />
+        </div>
       </div>
       <footer className="wrap folio">
         <Brand />
         <span>Lean {catalog.toolchain} / Prague</span>
-        <Link to="/docs/compiler/">Proof scope</Link>
+        <nav aria-label="Resources">
+          <Link to="/docs/compiler/">Proof scope</Link>
+          {page && (
+            <a href={markdownPath(page)} type="text/markdown">
+              Markdown
+            </a>
+          )}
+          <a href="/llms.txt">Agent index</a>
+        </nav>
       </footer>
     </>
   );

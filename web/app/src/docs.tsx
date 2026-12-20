@@ -152,8 +152,6 @@ export default function Docs() {
   if (!chapter) return <Missing />;
   return (
     <main className="wrap docs">
-      <title>{chapter.title + ' | Omegyu'}</title>
-      <meta name="description" content={chapter.summary} />
       <Chapters chapter={chapter} />
       <Chapter key={slug} chapter={chapter} index={index} />
     </main>
