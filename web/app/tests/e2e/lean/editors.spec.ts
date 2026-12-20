@@ -1,9 +1,10 @@
 import { test, expect } from '@playwright/test';
-import sources from '../../../src/generated/sources.json' with { type: 'json' };
+import snippets from '../../../src/generated/playground.json' with { type: 'json' };
+import counter from '../../../src/generated/counter.json' with { type: 'json' };
 import catalog from '../../../src/generated/contracts.json' with { type: 'json' };
 import { apiDefinition } from '../counter';
 
-const { snippets, artifact } = sources;
+const { artifact } = counter;
 
 test('check and build the inline Counter, query Lean, and reuse its imports', async ({ page }) => {
   test.setTimeout(390_000);

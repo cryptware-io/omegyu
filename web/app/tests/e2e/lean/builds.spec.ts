@@ -2,10 +2,10 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, test as base, type Page } from '@playwright/test';
 import catalog from '../../../src/generated/contracts.json' with { type: 'json' };
-import sources from '../../../src/generated/sources.json' with { type: 'json' };
+import sources from '../../../src/generated/playground.json' with { type: 'json' };
 import { sandbox } from '../sandbox';
 
-type OpenExample = (name: keyof typeof sources.snippets) => Promise<Page>;
+type OpenExample = (name: keyof typeof sources) => Promise<Page>;
 
 // Each worker keeps its own compiler. Leaving the playground unmounts the
 // editor and EVM. Clear saved drafts before mounting the next example.
@@ -78,7 +78,7 @@ for (const name of [
       await editor.click();
       await page.keyboard.press('Control+a');
       await page.keyboard.insertText(
-        sources.snippets.TokenReader.replace('fun _ token _ _', 'fun _ _ token _'),
+        sources.TokenReader.replace('fun _ token _ _', 'fun _ _ token _'),
       );
       await editor.press('Control+Enter');
       await expect(verdict).toHaveText('Check failed', { timeout: 60_000 });
@@ -128,7 +128,7 @@ test('local EVM deploys the exact modified browser build', async ({ open }) => {
   await expect(editor).toContainText('value += 1');
   await editor.click();
   await editor.press('Control+a');
-  await page.keyboard.insertText(sources.snippets.Counter.replace('value += 1', 'value += 2'));
+  await page.keyboard.insertText(sources.Counter.replace('value += 1', 'value += 2'));
   await expect(button('Deploy Counter')).toHaveCount(0);
   await page.getByRole('button', { name: 'Build', exact: true }).click();
   await expect(page.locator('.diagnostics h2')).toHaveText('Build complete', { timeout: 300000 });
@@ -152,9 +152,7 @@ test('the browser checks an installed getter and rejects a different handler', a
   await expect(verdict).toHaveText('File accepted', { timeout: 255000 });
   await editor.click();
   await page.keyboard.press('Control+a');
-  await page.keyboard.insertText(
-    sources.snippets.Counter.replace('State.store.value.load', 'pure 0'),
-  );
+  await page.keyboard.insertText(sources.Counter.replace('State.store.value.load', 'pure 0'));
   await editor.press('Control+Enter');
   await expect(verdict).toHaveText('Check failed', { timeout: 60000 });
   await expect(page.locator('.diagnostics pre')).toContainText('contract.handler API.count.sig');

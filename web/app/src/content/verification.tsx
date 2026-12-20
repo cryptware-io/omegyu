@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { Code, Terminal } from '../code';
 import { filePath, sourcePath } from '../catalog';
 import { Listing, topic } from './topic';
-import data from '../generated/sources.json';
+import data from '../generated/counter.json';
 import steps from '../generated/deployment.json';
 
 import { CounterHistory, HistoryWindows } from '../lessons';

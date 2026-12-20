@@ -8,6 +8,45 @@ import files from '../../src/generated/files.json' with { type: 'json' };
 
 const origin = 'https://omegyu.cryptware.io';
 
+for (const [connection, preload] of [
+  [{ effectiveType: '4g', saveData: false }, true],
+  [{ effectiveType: '4g', saveData: true }, false],
+  [{ effectiveType: '2g', saveData: false }, false],
+] as const) {
+  const mode = connection.saveData ? 'Data Saver' : connection.effectiveType;
+  test('homepage navigation requests on ' + mode, async ({ page, request }) => {
+    // Read the current build's URLs so chunk names can change independently.
+    async function preloads(path: string) {
+      const html = parse(await (await request.get(path)).text());
+      return html
+        .querySelectorAll('link[rel=modulepreload]')
+        .map((link) => link.getAttribute('href')!);
+    }
+    const home = await preloads('/');
+    const docs = (await preloads('/docs/')).filter((url) => !home.includes(url));
+    const reference = (await preloads('/docs/compiler/')).filter(
+      (url) => !home.includes(url) && !docs.includes(url),
+    );
+    expect(docs.length).toBeGreaterThan(0);
+    expect(reference.length).toBeGreaterThan(0);
+
+    await page.addInitScript(
+      (value) => Object.defineProperty(navigator, 'connection', { value }),
+      connection,
+    );
+    await page.clock.install();
+    const fetched = new Set<string>();
+    page.on('request', (req) => fetched.add(new URL(req.url()).pathname));
+    await page.goto('/');
+    await page.locator('.cm-content').first().waitFor({ state: 'attached' });
+    await page.clock.fastForward(1000);
+    const requested = (url: string) => fetched.has(url);
+    if (preload) await expect.poll(() => docs.filter(requested)).toEqual(docs);
+    else expect(docs.filter(requested)).toEqual([]);
+    expect(reference.filter(requested)).toEqual([]);
+  });
+}
+
 test('agent pages preserve the published listings, headings, and file links', async ({
   request,
 }) => {

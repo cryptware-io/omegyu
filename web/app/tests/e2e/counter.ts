@@ -1,8 +1,8 @@
-import sources from '../../src/generated/sources.json' with { type: 'json' };
+import sources from '../../src/generated/playground.json' with { type: 'json' };
 
 // Locate the symbol in the published source independently of Lean's hover data.
 export function counterPosition(text: string) {
-  const lines = sources.snippets.Counter.split('\n');
+  const lines = sources.Counter.split('\n');
   const row = lines.findIndex((line) => line.includes(text));
   if (row < 0) throw new Error(`Missing ${text} in Counter.lean`);
   const line = row + 1;

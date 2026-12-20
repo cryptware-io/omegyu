@@ -93,19 +93,20 @@ const converter = new NodeHtmlMarkdown({ bulletMarker: '-', ignore: ['svg', 'but
 const asMarkdown = (el: HTMLElement) => converter.translate(el.outerHTML).replaceAll(' ](', '](');
 const blocks = (items: string[]) => items.filter(Boolean).join('\n\n');
 
+function codeBlock(text: string, language: string) {
+  const fence = '`'.repeat(
+    Math.max(3, ...Array.from(text.matchAll(/`+/g), (m) => m[0].length + 1)),
+  );
+  return fence + language + '\n' + text.trimEnd() + '\n' + fence;
+}
+
 function listing(el: HTMLElement) {
   const text = el.querySelector('pre')!.text;
   const language = el.getAttribute('data-language');
   if (!language) throw new Error('Missing listing language');
   const file = el.querySelector('.file-info span')!.text;
   const source = el.querySelector('.file-info a')?.getAttribute('href');
-  const fence = '`'.repeat(
-    Math.max(3, ...Array.from(text.matchAll(/`+/g), (m) => m[0].length + 1)),
-  );
-  return blocks([
-    source ? link(file, source) : file,
-    fence + language + '\n' + text.trimEnd() + '\n' + fence,
-  ]);
+  return blocks([source ? link(file, source) : file, codeBlock(text, language)]);
 }
 
 const text = (n: HTMLElement) => n.structuredText.replace(/\s+/g, ' ').trim();
@@ -194,10 +195,7 @@ function block(el: HTMLElement): string {
   }
 }
 
-function prose(page: SitePage, html: string) {
-  const main = parse(html, { blockTextElements: { script: true, style: true } }).querySelector(
-    'main',
-  )!;
+function prose(page: SitePage, main: HTMLElement) {
   for (const a of main.querySelectorAll('a[href]'))
     a.setAttribute('href', target(a.getAttribute('href')!, page));
   if (page !== home) {
@@ -226,15 +224,29 @@ function prose(page: SitePage, html: string) {
   );
 }
 
+function preview(main: HTMLElement) {
+  const container = main.hasAttribute('data-file') ? main : main.querySelector('[data-file]');
+  const name = container?.getAttribute('data-file');
+  const language = container?.getAttribute('data-language');
+  const contents = container?.querySelector('.editor pre')?.text;
+  if (!name || !language || !contents)
+    throw new Error('Missing initial file for ' + main.getAttribute('class'));
+  return blocks(['## ' + name, codeBlock(contents, language)]);
+}
+
 export function markdown(page: SitePage, html: string) {
-  const body =
+  const main = parse(html, { blockTextElements: { script: true, style: true } }).querySelector(
+    'main',
+  )!;
+  const index =
     page.path === '/source/'
       ? library()
       : page.path === '/playground/'
         ? playground()
         : page.path === '/artifacts/'
           ? artifacts()
-          : prose(page, html);
+          : undefined;
+  const body = index ? blocks([index, preview(main)]) : prose(page, main);
   if (!body) throw new Error('Missing Markdown for ' + page.path);
   return blocks([
     '# ' + page.title,

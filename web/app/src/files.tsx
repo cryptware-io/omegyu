@@ -6,6 +6,7 @@ import { defaultKeymap } from '@codemirror/commands';
 import { search, searchKeymap, openSearchPanel } from '@codemirror/search';
 import { artifactPath } from './content/site';
 import files from './generated/files.json';
+import counter from './generated/counter.json';
 import { filePath, sourcePath, usePageQuery } from './catalog';
 import { Copy } from './copy';
 import { FileContent, FileReader, type LineControls } from './file-reader';
@@ -15,7 +16,6 @@ import { codeView } from './code-view';
 import { Snippet } from './snippet';
 import { Arrow } from './arrow';
 import { FileBrowser, type DocumentLink } from './explorer';
-import './files.css';
 
 type FileEntry = (typeof files)[number];
 const groups = [
@@ -32,6 +32,7 @@ const ordered = groups.map((title) => ({
     .filter((f) => f.group === title)
     .toSorted((a, b) => (title === 'Counter' ? 0 : a.name.localeCompare(b.name, 'en'))),
 }));
+const initialFile = 'Counter.ir.txt';
 
 const artifacts: DocumentLink[] = ordered.flatMap(({ title, items }) =>
   items.map((file) => ({
@@ -126,7 +127,7 @@ function DocumentView({
       effects: wrapping.reconfigure(wrap ? EditorView.lineWrapping : []),
     });
   }, [editorRef, wrap, wrapping]);
-  return <Snippet layout="artifact" host={host} />;
+  return <Snippet layout="artifact" host={host} fallback={name === initialFile ? text : ''} />;
 }
 
 function Contents({ file, raw, url }: { file: FileEntry; raw: string; url: string }) {
@@ -206,17 +207,21 @@ function Contents({ file, raw, url }: { file: FileEntry; raw: string; url: strin
 function Reader({ file }: { file: FileEntry }) {
   const url = artifactPath(file);
   return (
-    <FileContent url={url} download={file.name}>
+    <FileContent
+      url={url}
+      download={file.name}
+      initial={file.name === initialFile ? counter.ir : undefined}
+    >
       {(raw) => <Contents raw={raw} url={url} file={file} />}
     </FileContent>
   );
 }
 
 export default function Files() {
-  const name = new URLSearchParams(usePageQuery()).get('file') ?? 'Counter.ir.txt';
+  const name = new URLSearchParams(usePageQuery()).get('file') ?? initialFile;
   const file = files.find((f) => f.name === name);
   return (
-    <main className="wrap files">
+    <main className="wrap files" data-file={name} data-language={fileLanguage(name)}>
       <FileBrowser
         section="Artifacts"
         files={artifacts}

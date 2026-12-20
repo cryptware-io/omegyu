@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import data from './generated/paths.json';
-import './opening.css';
 
 function Digest({ hex }: { hex: string }) {
   return <b title={'0x' + hex}>{hex.slice(0, 6)}&hellip;</b>;

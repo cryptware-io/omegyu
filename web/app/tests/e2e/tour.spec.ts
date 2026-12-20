@@ -1,6 +1,6 @@
 import { test, expect } from './ui';
 import catalog from '../../src/generated/index.json' with { type: 'json' };
-import sources from '../../src/generated/sources.json' with { type: 'json' };
+import sources from '../../src/generated/counter.json' with { type: 'json' };
 import trace from '../../src/generated/trace.json' with { type: 'json' };
 
 test('the CPU seats each wafer in order and yields to scrolling during assembly', async ({

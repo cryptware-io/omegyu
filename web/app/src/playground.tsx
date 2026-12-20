@@ -8,7 +8,8 @@ import { entries } from './artifact';
 import { Panel } from './evm/panel';
 import { useChain } from './evm/use-chain';
 import { Workbench } from './workbench';
-import sources from './generated/sources.json';
+import sources from './generated/playground.json';
+import catalog from './generated/index.json';
 import assets from './generated/checker.json';
 type Example = (typeof exercises)[number];
 type Instance = {
@@ -102,7 +103,7 @@ function Workspace({ initial }: { initial: Example }) {
       <Workbench
         name={example.id}
         key={example.id}
-        original={sources.snippets[example.id]}
+        original={sources[example.id]}
         selector={
           <select
             aria-label="Example"
@@ -176,7 +177,7 @@ function Workspace({ initial }: { initial: Example }) {
         {Math.ceil(assets.bytes / 1e6)} MB. The browser can reuse it across files and visits.
         Warnings fail the check.{' '}
         <Link to="/docs/first-contract/#compile-the-file">Check your release locally</Link> with
-        Lean {sources.toolchain}.
+        Lean {catalog.toolchain}.
       </p>
     </main>
   );

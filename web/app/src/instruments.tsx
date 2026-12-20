@@ -4,7 +4,7 @@ import { filePath } from './catalog';
 import { displayFile } from './file-syntax';
 import { Arrow } from './arrow';
 import trace from './generated/trace.json';
-import { artifact } from './generated/sources.json';
+import { artifact } from './generated/counter.json';
 
 const displays = {
   creation: 'Creation',

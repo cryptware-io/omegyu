@@ -1,4 +1,5 @@
-import { Intro, First, Types, Storage, Composition, Calls, Proofs } from './contracts';
+import { startPages } from './start';
+import { Types, Storage, Composition, Calls, Proofs } from './contracts';
 import { Solidity, Benchmarks } from './solidity';
 import { CounterWalkthrough, Mappings, SumTypes } from './solidity-start';
 import { Modifiers, ContractLaws, GasBudgets } from './solidity-checks';
@@ -12,8 +13,7 @@ import type { chapters } from './routes';
 import type { topic } from './topic';
 
 export const pages = {
-  '': Intro,
-  'first-contract': First,
+  ...startPages,
   'data-types': Types,
   'from-solidity': CounterWalkthrough,
   mappings: Mappings,

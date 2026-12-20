@@ -1,7 +1,6 @@
 import { useId, useState } from 'react';
 import trace from './generated/trace.json';
 import history from './generated/history.json';
-import './lessons.css';
 
 const format = new Intl.NumberFormat('en-US').format;
 function Pick({

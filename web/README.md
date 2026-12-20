@@ -21,6 +21,9 @@ run `just site`, then `just preview` and open
 - Register a chapter in [navigation](app/src/content/routes.ts) and
   [the guide](app/src/content/guide.ts). Use headings that describe tasks.
 - Use [Listing](app/src/content/topic.tsx) for a checked Lean excerpt.
+  In the [first two chapters](app/src/content/start.tsx), use
+  [Example](app/src/content/section.tsx) to select a playground file
+  without loading the rest of the guide.
   Use [Code](app/src/code.tsx) with `readOnly`, `language`, `name` and
   `text` for a standalone file, or `Terminal` for a shell command.
   See [the Foundry guide](app/src/content/deployment.tsx) for examples.

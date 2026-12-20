@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { examples } from '../../src/content/routes';
-import sources from '../../src/generated/sources.json';
+import { snippets } from '../../src/content/topic';
+import counter from '../../src/generated/counter.json';
 import solidity from '../../src/generated/solidity.json';
 import manifest from '../../src/generated/checker.json';
 import { createHash } from 'node:crypto';
@@ -60,7 +61,7 @@ test('published examples match both the checked files and the Lasm input', () =>
   const program = readFileSync('src/generated/lasm/Main.lean', 'utf8');
   for (const { id } of examples) {
     const source = readFileSync('snippets/' + id + '.lean', 'utf8');
-    expect(sources.snippets[id]).toBe(source);
+    expect(snippets[id]).toBe(source);
     expect(program).toContain(source);
     expect(readFileSync('public/sources/' + id + '.lean', 'utf8')).toBe(source);
   }
@@ -73,7 +74,7 @@ function read(path: string) {
 
 test('method certificates use the same declarations in the guide and the playground', () => {
   const { DoubleHash, Many, Quorum, Airdrop, ManagedLimit, TokenReader, Verifier, CounterBudget } =
-    sources.snippets;
+    snippets;
   for (const program of [DoubleHash, Many, Quorum, Airdrop, ManagedLimit, TokenReader, Verifier]) {
     expect(program).toContain('def certified := certify_equations contract');
     expect(program).toContain('.method ');
@@ -175,7 +176,7 @@ test('the library serves hover data and valid targets for published files', () =
 test('inferred fold results show the expression type and method aliases link to their source', () => {
   type Row = [number, number, number, string, [string, number] | null];
   function hover(name: 'Quorum' | 'Vault', needle: string, token: string) {
-    const lines = sources.snippets[name].split('\n');
+    const lines = snippets[name].split('\n');
     const line = lines.findIndex((s) => s.includes(needle));
     const rows: Row[] = JSON.parse(readFileSync('public' + hints.files[name], 'utf8'));
     const row = rows.find(([n, a, b]) => n === line + 1 && lines[line]!.slice(a, b) === token);
@@ -195,7 +196,7 @@ test('inferred fold results show the expression type and method aliases link to 
 });
 
 test('the vault chapter uses the checked budgets and separates each token charge', () => {
-  expect(sources.snippets.Vault).toBe(readFileSync('../../lean/Omegyu/Std/ERC/Vault.lean', 'utf8'));
+  expect(snippets.Vault).toBe(readFileSync('../../lean/Omegyu/Std/ERC/Vault.lean', 'utf8'));
   expect(vault.methods).toHaveLength(26);
   expect(new Set(vault.methods.map((m) => m.method)).size).toBe(vault.methods.length);
   expect(vault.replyWords).toBe(4);
@@ -215,7 +216,7 @@ test('counter traces address the installed bytes and stay within the reported ce
   for (const key of ['creation', 'first', 'again', 'read'] as const) {
     const r = trace[key];
     const code = (
-      key === 'creation' ? sources.artifact.bytecode : sources.artifact.deployedBytecode
+      key === 'creation' ? counter.artifact.bytecode : counter.artifact.deployedBytecode
     ).slice(2);
     for (const s of r.steps) expect(code.slice(2 * s.pc, 2 * s.pc + s.bytes.length)).toBe(s.bytes);
     expect(r.gross).toBeLessThanOrEqual(r.bound.gas);
@@ -240,7 +241,7 @@ test('counter history includes rejected calldata and checks every settled value'
 test('Solidity lessons quote checked files and index both languages', async () => {
   for (const [name, text] of Object.entries(solidity))
     expect(readFileSync('public/sources/' + name, 'utf8')).toBe(text);
-  const { Counter, CounterBudget, BlockHashes } = sources.snippets;
+  const { Counter, CounterBudget, BlockHashes } = snippets;
   expect(CounterBudget).toContain(Counter.trim());
   expect(CounterBudget).toContain(
     '.total ' + trace.first.bound.gas.toLocaleString('en-US').replaceAll(',', '_'),

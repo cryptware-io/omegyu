@@ -77,3 +77,36 @@ unpacked bytes separately. Use the same browser, viewport and published
 module. Include a failing proof and a working one. Check keyboard navigation,
 reduced motion and layout on mobile and desktop. See the
 [site architecture](../web/docs/ARCHITECTURE.md).
+
+### Measure page loads and navigation
+
+Use a local static build with gzip compression and the site's cache and
+isolation headers. Use Chromium and block the Lean archives as in the
+[UI fixture](../web/app/tests/e2e/ui.ts). Run each profile five times.
+
+| Profile | Viewport | Latency | Download | CPU slowdown |
+| --- | --- | --- | --- | --- |
+| Desktop | 1440 × 900 | 50 ms | 15 Mbit/s | None |
+| Phone | 390 × 844 | 90 ms | 6 Mbit/s | 3× |
+
+1. Open the homepage, **Your first contract**, Library, Playground and
+   Artifacts in separate, fresh browser contexts. Record first contentful
+   paint, largest contentful paint and the first frame with a CodeMirror
+   editor. Check layout shifts as the editor replaces the file preview.
+2. Sample encoded and decoded body sizes 400 ms after the editor mounts.
+   Include the document, fonts and background requests. Prefetching can
+   reduce the wait for a click while increasing downloads on a single visit.
+3. From the homepage, open Docs, **Your first contract**, Library, Artifacts,
+   Playground, Home and Library in order. Click links without hovering.
+   Measure each click to the first frame with the destination heading and
+   to the first frame with its editor. Wait 450 ms after the editor appears
+   before the next click. Add the seven waits for each run and report the
+   median total. Check each destination for regressions too.
+
+Repeat the Playground check with the real Lean archives and no throttling.
+Alternate the two builds on the same host. Record time to **Lean is ready**
+on first load and reload, and count archive requests on each. Check Counter,
+repeat with a trailing newline, replace the getter with `pure 0` and confirm
+that its proof fails. Restore the source and append
+`#reduce Nat.succ (List.range 100).length`. This measures a check that
+includes normalization. It doesn't isolate reduction time.

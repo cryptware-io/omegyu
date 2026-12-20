@@ -9,7 +9,7 @@ async function jumpToSection(page: Page, label: string) {
   await jump.selectOption(line);
 }
 
-test('the Library fetches one file until a full-text search needs all sources', async ({
+test('the Library renders Counter before search and fetches only the selected module', async ({
   page,
 }) => {
   const paths: string[] = [];
@@ -17,7 +17,7 @@ test('the Library fetches one file until a full-text search needs all sources', 
   await page.goto('/source/');
   await expect(page.getByRole('textbox', { name: 'Program' })).toContainText('namespace Counter');
   await expect(page.locator('.build-result')).toContainText('Runtime Keccak-256');
-  expect(paths.filter((p) => p.endsWith('.lean'))).toEqual([modules.Counter]);
+  expect(paths.filter((p) => p.endsWith('.lean'))).toEqual([]);
   expect(paths).not.toContain(catalog.index);
   await page.keyboard.press('Control+k');
   const search = page.getByRole('searchbox', { name: 'Search pages' });
@@ -29,7 +29,24 @@ test('the Library fetches one file until a full-text search needs all sources', 
   await expect(first).toHaveAttribute('href', /Sound\.History#L\d+$/);
   await first.click();
   await expect(page.locator('.selected-line')).toContainText('theorem Checked.deploy_calls_sound');
+  expect(paths.filter((p) => p.endsWith('.lean'))).toEqual([
+    modules['Omegyu.Compile.Law.Sound.History'],
+  ]);
   expect(paths.filter((p) => p === catalog.index)).toHaveLength(1);
+});
+
+test('default files are readable before the app loads', async ({ page }) => {
+  await page.route('**/assets/*.js', (route) => route.abort());
+  for (const [path, content] of [
+    ['/source/', 'namespace Counter'],
+    ['/artifacts/', 'branch'],
+    ['/playground/', 'theorem count_reads'],
+  ] as const) {
+    await page.goto(path);
+    const preview = page.locator('main .editor pre');
+    await expect(preview).toBeInViewport();
+    await expect(preview).toContainText(content);
+  }
 });
 
 test('artifact browser follows Counter, preserves links and searches trace instructions', async ({

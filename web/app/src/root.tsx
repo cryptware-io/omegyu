@@ -1,23 +1,37 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import { SetupNotice } from './setup-notice';
 import { Metadata } from './metadata';
-import { markdownPath, pageAt } from './content/site';
+import { home, markdownPath, pageAt, tools } from './content/site';
 import { Search } from './search';
 import catalog from './generated/index.json';
-import { Link, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from 'react-router';
-
-import '@fontsource-variable/space-grotesk/index.css';
-import '@fontsource-variable/inter/index.css';
-import '@fontsource-variable/jetbrains-mono/index.css';
+import {
+  Link,
+  Links,
+  Meta,
+  Outlet,
+  PrefetchPageLinks,
+  Scripts,
+  ScrollRestoration,
+  useLocation,
+} from 'react-router';
+import sheet from './site.css?inline';
 import { warm } from './checker';
-import './styles.css';
-import './tour.css';
-import './guide.css';
-import './library.css';
-import './workbench.css';
-import './setup.css';
+import { usePageQuery } from './catalog';
+
+// The prerendered document owns the stylesheet across client navigations.
+// Reuse it on hydration so the client bundle doesn't contain a second copy.
+const styles =
+  import.meta.env.DEV || import.meta.env.SSR
+    ? sheet
+    : document.getElementById('site-css')!.textContent;
 
 export function Layout({ children }: { children: ReactNode }) {
+  // A deep link selects a different file from the static preview. Reveal
+  // the reader only when the router has applied the requested selection.
+  const query = usePageQuery();
+  useLayoutEffect(() => {
+    if (query === location.search) delete document.documentElement.dataset.selecting;
+  }, [query]);
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -26,9 +40,10 @@ export function Layout({ children }: { children: ReactNode }) {
         <link rel="icon" href="/favicon.svg" />
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.getItem('omegyu-theme')==='light')document.documentElement.dataset.theme='light'}catch{}`,
+            __html: `if(location.search)document.documentElement.dataset.selecting='';try{if(localStorage.getItem('omegyu-theme')==='light')document.documentElement.dataset.theme='light'}catch{}`,
           }}
         />
+        <style id="site-css" dangerouslySetInnerHTML={{ __html: styles }} />
         <Metadata />
         <Meta />
         <Links />
@@ -40,6 +55,33 @@ export function Layout({ children }: { children: ReactNode }) {
       </body>
     </html>
   );
+}
+
+// Prepare the navigation bar's destinations after the current page loads.
+// The larger reference chapters load when a reader selects a chapter.
+const destinations = [home.path, '/docs/', ...tools.map((tool) => tool.path)];
+
+function NextPages() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const connection = (
+      navigator as Navigator & {
+        connection?: { saveData?: boolean; effectiveType?: string };
+      }
+    ).connection;
+    if (connection?.saveData || connection?.effectiveType?.includes('2g')) return;
+    let timer: number;
+    function schedule() {
+      timer = window.setTimeout(() => setReady(true), 150);
+    }
+    if (document.readyState === 'complete') schedule();
+    else window.addEventListener('load', schedule, { once: true });
+    return () => {
+      window.removeEventListener('load', schedule);
+      clearTimeout(timer);
+    };
+  }, []);
+  return ready && destinations.map((page) => <PrefetchPageLinks key={page} page={page} />);
 }
 
 function toggleTheme() {
@@ -148,6 +190,7 @@ export default function App() {
           <a href="/llms.txt">Agent index</a>
         </nav>
       </footer>
+      <NextPages />
     </>
   );
 }

@@ -31,18 +31,19 @@ export const primary: Entry[] = [
 ];
 
 export async function sections(): Promise<Entry[]> {
-  const [{ pages }, { Listing, excerpt }] = await Promise.all([
+  const [{ pages }, { Listing, snippets }, { Example, excerpt }] = await Promise.all([
     import('./content/guide'),
     import('./content/topic'),
+    import('./content/section'),
   ]);
   // Reuse the guide's checked excerpts so search and reading show the same text.
   function content(node: ReactNode): string {
     if (typeof node === 'string' || typeof node === 'number') return String(node);
     if (Array.isArray(node)) return node.map(content).join(' ');
     if (!isValidElement<{ children?: ReactNode; text?: string }>(node)) return '';
-    if (node.type === Listing) {
+    if (node.type === Listing || node.type === Example) {
       const { name, from, to } = node.props as Parameters<typeof Listing>[0];
-      return excerpt(name, from, to);
+      return excerpt(snippets[name], name, from, to);
     }
     return node.props.text ?? content(node.props.children);
   }

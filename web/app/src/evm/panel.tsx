@@ -3,7 +3,6 @@ import { parameters, sampleInputs, type Build, type Entry, type Param } from '..
 import { Copy } from '../copy';
 import { actions, readOnly, users, type Receipt } from './model';
 import type { useChain, Instance } from './use-chain';
-import './panel.css';
 
 const short = (a: string) => a.slice(0, 6) + '...' + a.slice(-4);
 const number = (n: bigint) => n.toLocaleString('en-US');

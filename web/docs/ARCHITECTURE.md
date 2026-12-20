@@ -20,10 +20,10 @@ the same Forge scripts that readers can open in Artifacts.
 
 The build publishes Lean modules from `Omegyu` and `Examples`, selected
 test sources, exercises and [compiler products](../app/scripts/content/files.ts).
-Keep private material out of those inputs. The file trees fetch a selected
-file by its content hash. Full-text search loads a separate corpus. The
-[native Lean executable](../app/scripts/Hovers.lean) elaborates each file
-and reads types and declaration locations from Lean's information trees.
+Keep private material out of those inputs. Full-text search loads a
+separate corpus. The [native Lean executable](../app/scripts/Hovers.lean)
+elaborates each file and reads types and declaration locations from
+Lean's information trees.
 [The publisher](../app/scripts/content/hovers.ts) shares that data between
 a module and its listings. The editor discards published hints after an edit.
 
@@ -32,6 +32,31 @@ pointer covers. If the browser clears that information, the editor can
 restore a visible hint from the tab's session storage. It checks the
 published file and character position at the saved coordinates. It saves
 no source text and skips edited drafts.
+
+### Load a page
+
+The [page layout](../app/src/root.tsx) includes the [shared stylesheet](../app/src/site.css)
+in the HTML. The browser can paint the page without fetching a stylesheet.
+Client navigation reuses the same styles. The [publisher](../app/scripts/postbuild.ts)
+uses Vite's manifest to preload the editor and its static imports on pages
+with a workbench. The browser fetches Vim separately when a reader enables it.
+
+The Library, Artifacts and Playground pages include the initial file in
+the HTML. CodeMirror takes over when it loads. For a link to a specific
+file, the page hides the default preview until the router reads the URL.
+The file trees fetch other files on selection. The Library uses
+content hashes in its file URLs. Artifacts uses the published filenames.
+
+The [introductory chapters](../app/src/content/start.tsx) share the
+playground examples. Readers can open either chapter without downloading
+the rest of the guide. Hovering over or focusing a chapter link prepares
+that chapter's code.
+
+The site starts prefetching the main navigation destinations 150 ms after
+the page loads. It skips this step when the browser reports Data Saver
+or a 2G connection. The [navigation tests](../app/tests/e2e/discovery.chromium.spec.ts)
+check the requests in each mode. [Lean startup](#check-a-draft) runs
+independently on every visit.
 
 ### Show code in the guide
 
@@ -180,8 +205,9 @@ After prerendering, [the exporter](../app/scripts/content/markdown.ts)
 reads the static HTML. It preserves the code that the editor displays
 before JavaScript starts, converts comparison tables, and reports the
 initial state of interactive figures. The vault table includes every
-method in the generated study. The explorer and playground indexes link
-to the complete files from the build. They exclude local edits.
+method in the generated study. The explorer and playground indexes include
+the initial file and link to the complete files from the build. They
+exclude local edits.
 
 [The publication step](../app/scripts/postbuild.ts) writes the sitemap
 and `robots.txt`. The sitemap lists the canonical HTML pages. HTTP

@@ -6,7 +6,7 @@ import { bytePosition, Etching, Wafer, write } from './proof-plates';
 import trace from './generated/trace.json';
 import vault from './generated/vault.json';
 import benchmark from './generated/benchmark.json';
-import { artifact } from './generated/sources.json';
+import { artifact } from './generated/counter.json';
 
 type Slug = (typeof chapters)[number]['slug'];
 export const actions: Record<Slug, [string, string]> = {

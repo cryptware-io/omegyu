@@ -452,6 +452,8 @@ export function Workbench({
   return (
     <>
       <div
+        data-editor="workbench"
+        data-file={standalone ? name : name + '.lean'}
         data-language={standalone ?? 'lean'}
         className={'workspace ' + (inline ? 'inline-editor' : 'playground')}
         onKeyDownCapture={(e) => {
@@ -531,7 +533,7 @@ export function Workbench({
               <Snippet
                 layout={inLibrary ? 'library' : 'playground'}
                 host={host}
-                fallback={!ready && inline ? visible : ''}
+                fallback={ready ? '' : visible}
               />
             )}
             {inline ? (

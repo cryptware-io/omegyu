@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { filePath, sourcePath, folderPath, usePageQuery, type Modules } from './catalog';
 import sources from './generated/modules.json';
+import counter from './generated/counter.json';
 import { exercises, playgroundPath } from './content/routes';
 import { Workbench } from './workbench';
 import catalog from './generated/declarations.json';
@@ -87,7 +88,12 @@ export default function Source() {
         heading={name && url ? <Breadcrumbs name={name} /> : <h1>Module not found</h1>}
       >
         {name && url ? (
-          <FileContent key={url} url={url} download={download}>
+          <FileContent
+            key={url}
+            url={url}
+            download={download}
+            initial={name === 'Counter' ? counter.source : undefined}
+          >
             {(text) => (
               <FileReader
                 key={name}

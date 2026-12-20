@@ -3,7 +3,6 @@ import { Link } from 'react-router';
 import { sourcePath } from '../catalog';
 import study from '../generated/vault.json';
 import { Listing, topic } from './topic';
-import './linked-contracts.css';
 
 const format = (n: number) => n.toLocaleString('en-US');
 const deposit = study.methods.find((row) => row.method === 'deposit')!;

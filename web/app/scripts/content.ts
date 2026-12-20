@@ -9,6 +9,7 @@ import { contracts } from './content/contracts.ts';
 import { nativeLean } from './content/native.ts';
 import { timed, Workers } from './content/work.ts';
 import { digest } from './content/cache.ts';
+import { exercises } from '../src/content/routes.ts';
 
 const browserRoot = process.env.OMEGYU_BROWSER_LEAN;
 if (!browserRoot) throw new Error('Use nix develop .#docs to load the browser toolchain.');
@@ -257,10 +258,18 @@ for (const line of entries) {
   cases[format] = (cases[format] ?? 0) + 1;
 }
 const fixtures = { release: 'v21.0.3', total: entries.length, cases };
-writeFileSync(
-  join(generated, 'sources.json'),
-  JSON.stringify({ snippets, toolchain, artifact, fixtures }),
-);
+// Keep the playground independent of the guide's compiler listings.
+const playable = new Set<string>(exercises.map(({ id }) => id));
+const playground: Record<string, string> = {};
+const guide: Record<string, string> = {};
+for (const [name, text] of Object.entries(snippets)) {
+  const group = playable.has(name) ? playground : guide;
+  group[name] = text;
+}
+for (const id of playable)
+  if (!playground[id]) throw new Error('Missing playground source for ' + id);
+writeFileSync(join(generated, 'playground.json'), JSON.stringify(playground));
+writeFileSync(join(generated, 'guide.json'), JSON.stringify(guide));
 // The home page and the title illustrations only need the counter. Resolve
 // proof links here so readers needn't download the files to find a line.
 function theorem(name: keyof typeof listings, declaration: string) {
@@ -273,6 +282,7 @@ writeFileSync(
   join(generated, 'counter.json'),
   JSON.stringify({
     source: snippets.Counter,
+    ir: read(join(sources, 'Counter.ir.txt')),
     artifact,
     fixtures,
     deployment: theorem('History', 'Checked.deploy_calls_sound'),

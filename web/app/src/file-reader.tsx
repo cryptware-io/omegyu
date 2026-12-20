@@ -7,15 +7,18 @@ import { Copy } from './copy';
 export function FileContent({
   url,
   download,
+  initial,
   children,
 }: {
   url: string;
   download: string;
+  initial?: string | undefined;
   children: (text: string) => ReactNode;
 }) {
-  const [raw, load] = useState<string>();
+  const [raw, load] = useState(initial);
   const [failed, fail] = useState(false);
   useEffect(() => {
+    if (initial !== undefined) return;
     const stop = new AbortController();
     void fetch(url, { signal: stop.signal })
       .then(async (r) => {
@@ -27,7 +30,7 @@ export function FileContent({
         if (!stop.signal.aborted) fail(true);
       });
     return () => stop.abort();
-  }, [url]);
+  }, [url, initial]);
   if (failed)
     return (
       <p role="alert">
@@ -157,7 +160,11 @@ export function FileReader({
         </form>
         <span>{count.toLocaleString('en-US')} lines</span>
         <Copy
-          value={new URL(path(range?.from, range?.to), window.location.href).href}
+          value={
+            typeof window === 'undefined'
+              ? ''
+              : new URL(path(range?.from, range?.to), window.location.href).href
+          }
           label="Copy link"
         />
 

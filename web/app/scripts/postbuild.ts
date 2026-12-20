@@ -1,9 +1,31 @@
 import { copyFileSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import type { Manifest } from 'vite';
 import { absolute, markdownPath, sitePages } from '../src/content/site.ts';
 import { agentIndex, markdown } from './content/markdown.ts';
 
 const root = 'build/client';
+const manifest: Manifest = JSON.parse(readFileSync(join(root, '.vite/manifest.json'), 'utf8'));
+
+// Fetch the editor in parallel with hydration. Skip optional imports such
+// as Vim and never make the document wait for the editor to execute.
+function prepareEditor(html: string) {
+  if (!html.includes('data-editor="workbench"')) return html;
+  const files = new Set<string>();
+  function collect(key: string) {
+    const chunk = manifest[key];
+    if (!chunk) throw Error('Missing editor dependency ' + key);
+    if (files.has(chunk.file)) return;
+    files.add(chunk.file);
+    chunk.imports?.forEach(collect);
+  }
+  collect('src/editor.ts');
+  const links = [...files]
+    .filter((file) => !html.includes('href="/' + file + '"'))
+    .map((file) => '<link rel="modulepreload" fetchpriority="low" href="/' + file + '"/>')
+    .join('');
+  return html.replace('</head>', links + '</head>');
+}
 for (const notice of ['LICENSE', 'COPYRIGHT']) {
   copyFileSync(join('../..', notice), join(root, notice + '.txt'));
 }
@@ -13,13 +35,16 @@ function publish(path: string, text: string) {
 
 const pages = sitePages.map((page) => {
   const { path } = page;
-  const html = readFileSync(join(root, path, 'index.html'), 'utf8');
+  const file = join(root, path, 'index.html');
+  const html = prepareEditor(readFileSync(file, 'utf8'));
   if (!html.includes('<main') || html.includes('Page not found'))
     throw new Error('Prerender failed for ' + path);
+  writeFileSync(file, html);
   const body = markdown(page, html);
   publish(markdownPath(page), body);
   return body;
 });
+rmSync(join(root, '.vite/manifest.json'));
 publish('llms.txt', agentIndex());
 publish('llms-full.txt', pages.join('\n\n---\n\n'));
 publish('robots.txt', 'User-agent: *\nAllow: /\n\nSitemap: ' + absolute('/sitemap.xml'));
