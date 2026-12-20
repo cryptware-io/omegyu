@@ -72,6 +72,28 @@ def counter : Contract := capped.module.deployed "Counter" setup
 
 /-! ## Views -/
 
+-- A Lean parameter can choose the handler before deployment. The layout,
+-- read-only check and uniformity proof must cover both choices.
+def selectable (enabled : Bool) : ICounter.Impl where
+  count := if enabled then Counter.store.count.load else pure 0
+  bump := do
+    if enabled then Counter.store.count += 1
+  fund := pure ()
+
+example (enabled : Bool) : Contract := (selectable enabled).module.deployed "Selectable"
+
+/--
+error: `count` is a view, so its code can only read, but it writes storage. Declare the method
+as a `Call`, or move that to a method that is one.
+-/
+#guard_msgs in
+example (enabled : Bool) : ICounter.Impl where
+  count := do
+    if enabled then Counter.store.count += 1
+    Counter.store.count.load
+  bump := pure ()
+  fund := pure ()
+
 /--
 error: `count` is a view, so its code can only read, but it writes storage. Declare the method
 as a `Call`, or move that to a method that is one.

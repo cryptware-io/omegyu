@@ -280,6 +280,9 @@ private partial def proveUniform (goal : MVarId) : MetaM Unit := goal.withContex
           | throwError "cannot derive uniformity here, supply the uniformity proof explicitly"
         if kind == ``sorryAx then
           throwError "this code uses a definition that has an error: correct that definition first"
+        unless (← getEnv).isConstructor kind do
+          throwError "Lean could not determine the handler's next operation. Fix its parameters \
+            or supply the uniformity proof explicitly."
         let ctor := Name.str relation kind.getString!
         Structural.apply goal type ctor #[left, ← whnf type.getAppArgs.back!]
       else goal.constructor
@@ -289,7 +292,7 @@ private partial def proveUniform (goal : MVarId) : MetaM Unit := goal.withContex
 
 open Lean Elab Tactic in
 /-- Derive uniformity by reducing the handlers and pairing their binders. -/
-elab "uniform_proof" : tactic => Derived.guard do
+elab "uniform_proof" : tactic => Derived.guard <| Derived.byChoices do
   -- A shared argument can occur in both readings. Filling it once does
   -- not check the other occurrence. Naming the completed term checks it
   -- before the tactic can report success, including inside a speculative

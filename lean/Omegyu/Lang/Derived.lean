@@ -1,6 +1,7 @@
 import Lean.Elab.Tactic.Basic
 import Lean.Elab.SyntheticMVars
 import Lean.Meta.Eval
+import Lean.Meta.Tactic.Cases
 
 /-!
 # Evidence a function derives for its author
@@ -317,7 +318,39 @@ def reporting (stx : Syntax) (elaborate : TermElabM Expr) : TermElabM Expr := do
     modify fun s => { s with syntheticMVars := s.syntheticMVars.insert mvarId { decl with kind } }
   return term
 
+/-- If reduction stops at a choice of implementation, check each constructor
+of the Lean enumeration separately. Contract arguments are expressions, so
+they never participate in this split. Try the unsplit goal first to share
+proofs that do not depend on the choice. -/
+def byChoices (prove : TacticM Unit) : TacticM Unit := do
+  let rec solve (remaining : Nat) : TacticM Unit := withMainContext do
+    let goal ← getMainGoal
+    let current ← Tactic.saveState
+    Tactic.tryCatch (withoutRecover do
+      prove
+      unless (← getUnsolvedGoals).isEmpty do throwError "incomplete proof") fun failure => do
+      current.restore
+      let remaining + 1 := remaining | throw failure
+      let target ← instantiateMVars (← goal.getType)
+      for id in (collectFVars {} target).fvarIds do
+        if ← id.isLetVar then continue
+        let .const name _ ← whnf (← id.getType) | continue
+        unless ← isEnumType name do continue
+        let branches ← goal.cases id
+        for branch in branches do
+          setGoals [branch.mvarId]
+          solve remaining
+        setGoals []
+        return
+      throw failure
+  focus do solve (← getLCtx).numIndices
+
 end Omegyu.Derived
+
+open Lean.Elab.Tactic in
+/-- Retry a structural check under each value of an open Lean enumeration. -/
+elab "check_choices " proof:tacticSeq : tactic =>
+  Omegyu.Derived.byChoices (evalTactic proof)
 
 /-- `derived tac` proves a default argument with `tac`, once elaboration
 has completed its goal. After a reported error in another argument it stays

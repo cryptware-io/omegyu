@@ -43,6 +43,11 @@ fault and what to change, such as the two storage roots that overlap or
 the view that writes. For a new check, write that message with
 [`explains` or `refuse`](../lean/Omegyu/Dsl/README.md).
 
+Use a Lean enumeration to choose a handler before deployment. If a choice
+blocks reduction, the layout, view and uniformity checks try each constructor.
+Every branch must pass. [The byte-counting tests](../lean/Tests/Combinations/Matrix.lean)
+combine two such parameters. Runtime inputs still use the DSL's branches.
+
 ## Use the public DSL
 
 | Task | Preferred notation |

@@ -121,7 +121,7 @@ open Lean Meta Elab Tactic in
 /-- Prove the code of a view read-only, one statement at a time. At the
 first statement that is not, say what it does. `method` names the view
 where the caller knows it. -/
-def Method.proveReads (method : Option String) : TacticM Unit := do
+def Method.proveReads (method : Option String) : TacticM Unit := Derived.byChoices do
   evalTactic (← `(tactic| (simp only [Omegyu.Fn.All]; repeat' (first | intro _ | constructor))))
   Method.refuseEffect <| match method with
     | some name => m!"`{name}` is a view"

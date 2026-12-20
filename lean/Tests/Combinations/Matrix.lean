@@ -46,12 +46,10 @@ def impl (a b : Measure) : IPair.Impl where
     State.store.last ≔ result
     return result
 
--- Each contract fixes both operations before the layout and uniformity checks.
+-- The contract declaration leaves both choices open. Lean checks all 36 bodies.
 set_option maxHeartbeats 4000000 in
 def contract (a b : Measure) : Contract :=
-  (impl a b).module.deployed "Pair"
-    (layout := by cases a <;> cases b <;> exact .use State.layout)
-    (uniform := by cases a <;> cases b <;> uniform_proof)
+  (impl a b).module.deployed "Pair" (layout := .use State.layout)
 
 def check (base : Net) (share : Bool) (a b : Measure) : Except String Unit := do
   let net ← base.deploy (contract a b) alice 162 () (share := share)

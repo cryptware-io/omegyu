@@ -354,7 +354,7 @@ def moved (p : Placed) (kept : Option Nat) : String :=
 /-- Closed layouts use kernel reduction. Some layouts have an open
 handler parameter which disappears when gathering storage references. -/
 macro "placement_proof" : tactic =>
-  `(tactic| derived first | decide +kernel | exact of_decide_eq_true rfl)
+  `(tactic| derived check_choices first | decide +kernel | exact of_decide_eq_true rfl)
 
 /-- Automatic placement of roots not supplied by a component layout. -/
 def inferred (roots : List FieldDecl) (pins : List Placed)
