@@ -134,5 +134,8 @@ commit. Rerun each affected suite after a fix.
   Keep observations, proposals and kernel-checked results distinct.
 - Review the diff and run `git diff --check`. Commit each completed batch
   after its focused checks. Use explicit pathspecs for your own files.
-  Record which checks ran and which were deferred in the commit message.
+  Follow the [contributing guide](CONTRIBUTING.md). Sign every commit and
+  keep pull requests up to date with `master`. Use precise, meaningful
+  commit messages that describe only the changes. Report validation in
+  the handoff or pull request description.
   Push, publish, deploy or rewrite history only on explicit request.

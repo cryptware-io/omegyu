@@ -72,7 +72,10 @@ dependencies and its deployment before using it with funds.
 | [nix](nix/README.md) and [ci](ci/README.md) | Reproducible packages, checks and releases |
 | [docs](docs/README.md) | Guides for authors and maintainers |
 
-Read [AGENTS.md](AGENTS.md) before changing the repository.
+## Contribute
+
+Read the [contributing guide](CONTRIBUTING.md) for signing requirements,
+commit messages and pull requests.
 
 ## License
 
